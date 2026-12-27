@@ -1,0 +1,198 @@
+'use strict';
+const $ = (s, r = document) => r.querySelector(s);
+const E = (h) => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const I = (n) => `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICON[n] || ''}</svg>`;
+const size = (b) => b < 1000 ? `${b} B` : b < 1e6 ? `${(b / 1e3).toFixed(0)} KB` : b < 1e9 ? `${(b / 1e6).toFixed(b < 1e7 ? 1 : 0)} MB` : `${(b / 1e9).toFixed(1)} GB`;
+const when = (t) => { const s = (Date.now() - t) / 1000; return s < 60 ? 'just now' : s < 3600 ? `${Math.floor(s / 60)} min ago` : s < 86400 ? new Date(t).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : new Date(t).toLocaleDateString([], { day: 'numeric', month: 'short' }); };
+
+// ---- talking to the engine ----
+const native = !!(window.ipc && window.ipc.postMessage); let seq = 0; const waits = new Map();
+window.__re = (id, ok, v) => { const w = waits.get(id); waits.delete(id); if (w) ok ? w[0](v) : w[1](new Error(v)); };
+const call = (what, more = {}) => {
+  const m = { do: what, ...more };
+  if (native) return new Promise((a, b) => { const id = ++seq; waits.set(id, [a, b]); window.ipc.postMessage(JSON.stringify({ id, m })); });
+  return fetch('/do', { method: 'POST', body: JSON.stringify(m) }).then(async (r) => { const j = await r.json(); if (!r.ok) throw new Error(j.err); return j; });
+};
+const ask = (t, more = {}) => call('ask', { phone: phone()?.id, q: { t, ...more } });
+const run = (p) => Promise.resolve(p).catch((e) => toast(e.message || 'That did not work', true));
+
+let S = null, page = 'home', sub = {};
+const phone = () => S && (S.phones.find((p) => p.on) || S.phones[0]);
+
+window.__ev = (v) => {
+  if (v.t === 'changed') refresh();
+  else if (v.t === 'moves') { if (S) { S.moves = v.moves; nav(); if (page === 'moves' || page === 'home') drawMoves(); pulse(); } }
+  else if (v.t === 'landed') { burst(); }
+  else if (v.t === 'toast') toast(v.text);
+  else if (v.t === 'drag') { $('#drop').classList.toggle('on', !!v.on); $('#drop span').textContent = phone() ? `to ${phone().name}` : 'after you pair a phone'; }
+  else if (v.t === 'go') go(v.page);
+};
+if (!native) { const s = new EventSource('/events'); s.onmessage = (e) => window.__ev(JSON.parse(e.data)); }
+let busy = false, again = false;
+async function refresh() { if (busy) { again = true; return; } busy = true; try { S = await call('state'); look(); paint(); } catch (e) { } busy = false; if (again) { again = false; refresh(); } }
+function look() { const d = document.documentElement; d.dataset.theme = S.settings.theme; d.dataset.motion = S.settings.motion; }
+
+function toast(t, bad) { const e = E(`<div class="toast${bad ? ' bad' : ''}">${esc(t)}</div>`); $('#toasts').append(e); setTimeout(() => e.remove(), bad ? 6000 : 3500); }
+function sheet(html, wire) { const s = $('#sheet'); s.innerHTML = `<div class="box" role="dialog" aria-modal="true">${html}</div>`; s.hidden = false; const close = () => { s.hidden = true; s.innerHTML = ''; }; s.onclick = (e) => { if (e.target === s || e.target.closest('[data-x]')) close(); }; wire && wire(s, close); (s.querySelector('.go') || s.querySelector('button'))?.focus(); return close; }
+addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden && !S?.pairing?.asking) { $('#sheet').hidden = true; } });
+
+// ---- frame ----
+const PAGES = [['home', 'house', 'Home'], ['phone', 'images', 'Browse phone'], ['moves', 'download', 'Transfers'], ['copies', 'clipboard', 'Copies'], ['settings', 'settings', 'Settings'], ['guide', 'circle-help', 'Guide']];
+function nav() {
+  const live = S.moves.filter((m) => m.state === 'go' || m.state === 'wait').length;
+  const h = `<div class="me"><i>${I('smartphone')}</i><b>Sidekick</b></div>` + PAGES.map(([k, i, n]) => `${k === 'settings' ? '<div class="gap"></div>' : ''}<button data-go="${k}" title="${n}" ${page === k ? 'aria-current="page"' : ''}>${I(i)}<span>${n}</span>${k === 'moves' && live ? `<b class="n">${live}</b>` : ''}</button>`).join('');
+  const n = $('#nav'); if (n.dataset.h !== h) { n.innerHTML = h; n.dataset.h = h; }
+}
+$('#nav').onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
+function go(p) { page = p; $('#page').scrollTop = 0; $('#page').dataset.p = ''; paint(); }
+
+function head() {
+  const p = phone(); const b = p?.battery;
+  const state = !p ? '<small>No phone yet</small>' : S.paused ? '<small>Paused</small>' : p.on ? `<small>${S.steering ? 'is steering this PC' : 'connected'}</small>` : '<small>looking for it on your Wi-Fi</small>';
+  const h = `<div class="who"><span class="dot ${S.paused ? 'wait' : p?.on ? 'on' : p ? 'wait' : ''}"></span><b>${esc(p ? p.name : S.name)}</b>${state}${p?.on && b?.level != null ? `<small class="row" style="gap:5px">${I(b.charging ? 'battery-charging' : 'battery')}${b.level}%</small>` : ''}</div>` +
+    (p ? `<button class="b ${S.paused ? 'go' : 'stop'}" id="pause">${I(S.paused ? 'play' : 'pause')}${S.paused ? 'Let the phone in again' : 'Pause phone'}</button>` : '');
+  const t = $('#top'); if (t.dataset.h !== h) { t.innerHTML = h; t.dataset.h = h; $('#pause') && ($('#pause').onclick = () => run(call('pause', { on: !S.paused }))); }
+}
+
+function paint() {
+  if (!S) return; nav(); head(); asking(); const m = $('#page'); m.classList.toggle('wide', page === 'phone');
+  ({ home, phone: browse, moves, copies, settings, guide })[page](m);
+}
+/** Redraws only when something visible changed, so lists don't jump and focus stays. */
+function put(m, key, html, wire) { if (m.dataset.p === key && m.dataset.h === html) return false; const y = m.scrollTop; const f = document.activeElement?.id; m.innerHTML = html; m.dataset.p = key; m.dataset.h = html; m.scrollTop = y; if (f) document.getElementById(f)?.focus(); wire && wire(m); return true; }
+
+let asked = null;
+function asking() {
+  const a = S.pairing?.asking; if (!a) { if (asked) { $('#sheet').hidden = true; asked = null; } return; } if (asked) return; asked = a;
+  sheet(`<div class="col"><span class="ic">${I('shield-check')}</span><h1>Let ${esc(a.name)} in?</h1><p class="dim">${a.model && a.model !== a.name ? esc(a.model) + '. ' : ''}It will be able to move the mouse, type, copy, and open files on this PC. You can stop it any time.</p><div class="row"><button class="b go" id="yes">${I('check')}Yes, that's my phone</button><button class="b" id="no">No</button></div></div>`, (s, close) => { s.onclick = null; $('#yes').onclick = () => { asked = null; close(); run(call('answer', { yes: true })); go('home'); }; $('#no').onclick = () => { asked = null; close(); run(call('answer', { yes: false })); }; });
+}
+
+// ---- home ----
+function qr(p) { let d = ''; const n = p.size; for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (p.dots[y * n + x] === '1') { let w = 1; while (x + w < n && p.dots[y * n + x + w] === '1') w++; d += `M${x} ${y}h${w}v1h-${w}z`; x += w - 1; } return `<svg viewBox="0 0 ${n} ${n}" shape-rendering="crispEdges" role="img" aria-label="Pairing code"><path fill="#05070d" d="${d}"/></svg>`; }
+function pairing(m, first) {
+  const p = S.pairing; if (!p) { run(call('pair', { on: true })); return; }
+  put(m, 'pair' + p.link, `<div class="pair card" style="padding:32px"><div class="qr in">${qr(p)}</div><div><h1>${first ? 'Bring your phone over' : 'Add another phone'}</h1><ol class="steps"><li><span>Install Sidekick on the phone and open it.</span></li><li><span>Tap <b>Scan the code</b> and point it here.</span></li><li><span>Say yes on this screen.</span></li></ol><p class="dim small">Both need to be on the same Wi-Fi. The code changes every three minutes and works once.</p>${first ? '' : '<p style="margin-top:14px"><button class="b" id="nopair">Cancel</button></p>'}</div></div>`, () => { $('#nopair') && ($('#nopair').onclick = () => { sub.pair = false; run(call('pair', { on: false })); }); });
+}
+function home(m) {
+  if (!S.phones.length || sub.pair) { sub.was = S.phones.length; return pairing(m, !S.phones.length); }
+  const p = phone(); const recent = S.moves.length;
+  const h = `<div class="col"><div class="card hero"><canvas id="link" aria-hidden="true"></canvas><div class="in"><button class="b go" id="send">${I('send')}Send files</button><button class="b" id="photos" ${p.on ? '' : 'disabled'}>${I('images')}Phone photos</button><button class="b" id="ring" ${p.on ? '' : 'disabled'}>${I('bell-ring')}${sub.ring ? 'Stop ringing' : 'Ring my phone'}</button></div></div>
+  <form class="card row" id="note"><input class="field" id="text" placeholder="Type or paste something to put on the phone's clipboard" aria-label="Text for the phone" autocomplete="off"><button class="b" ${p.on ? '' : 'disabled'}>${I('clipboard-copy')}Copy to phone</button></form>
+  <div><div class="head"><h2 style="flex:1">Lately</h2>${recent > 4 ? '<button class="b" id="all">See all</button>' : ''}</div><div class="list" id="moves"></div></div>${S.phones.length > 1 ? `<p class="dim small">${S.phones.length} phones are paired. See Settings.</p>` : ''}</div>`;
+  if (put(m, 'home', h, () => {
+    $('#send').onclick = pick; $('#photos').onclick = () => go('phone'); $('#ring').onclick = () => { sub.ring = !sub.ring; run(call('find_phone', { on: sub.ring })); paint(); };
+    $('#note').onsubmit = (e) => { e.preventDefault(); const t = $('#text').value; if (!t) return; $('#text').value = ''; run(call('text', { text: t }).then(() => { toast("It's on your phone's clipboard"); burst(); })); };
+    $('#all') && ($('#all').onclick = () => go('moves'));
+  })) { drawn = null; scene(); }
+  drawMoves(4); if (drawn !== p.on + S.settings.theme) scene();
+}
+async function pick() { if (!native) { toast('Drop files on the window'); return; } const p = await call('app:pick'); if (p && p.length) run(call('send', { paths: p })); }
+
+// ---- the light between the two: drawn when something happens, still otherwise ----
+let drawn = null, beams = [], raf = 0, lastBeam = 0;
+const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function scene() { const p = phone(); drawn = (p?.on) + S.settings.theme; frame(performance.now(), true); }
+function burst() { if (S?.settings.motion === 'off') return; for (let i = 0; i < 14; i++) beams.push({ t: performance.now() + i * 45, d: 900, y: Math.random() - .5, out: false }); tick(); }
+function pulse() { const n = performance.now(); if (S.settings.motion === 'off' || n - lastBeam < 180) return; const m = S.moves.find((m) => m.state === 'go'); if (!m) return; lastBeam = n; for (let i = 0; i < 6; i++) beams.push({ t: n + i * 80, d: 1000, y: Math.random() - .5, out: m.out }); tick(); }
+function tick() { if (!raf && $('#link') && !document.hidden) raf = requestAnimationFrame((t) => { raf = 0; frame(t); if (beams.length) tick(); }); }
+function frame(t) {
+  const c = $('#link'); if (!c || !S) { beams = []; return; } const r = c.getBoundingClientRect(), k = devicePixelRatio || 1; if (c.width !== Math.round(r.width * k)) { c.width = Math.round(r.width * k); c.height = Math.round(r.height * k); }
+  const g = c.getContext('2d'), W = r.width, H = r.height; g.setTransform(k, 0, 0, k, 0, 0); g.clearRect(0, 0, W, H); const a = css('--a'), b = css('--b'), line = css('--line'), dim = css('--faint'), on = phone()?.on && !S.paused;
+  const cy = H * .41, pw = 150, ph = 92, px = W * .24 - pw / 2, fw = 50, fh = 100, fx = W * .76 - fw / 2; const x0 = px + pw + 6, x1 = fx - 6;
+  const glow = g.createRadialGradient(W / 2, cy, 0, W / 2, cy, W * .5); glow.addColorStop(0, on ? b + '33' : line + '44'); glow.addColorStop(1, 'transparent'); g.fillStyle = glow; g.fillRect(0, 0, W, H);
+  const rr = (x, y, w, h, q) => { g.beginPath(); g.roundRect(x, y, w, h, q); };
+  const wave = (y, x) => cy + Math.sin((x - x0) / (x1 - x0) * Math.PI) * y * 62;
+  for (let i = -3; i <= 3; i++) { g.beginPath(); for (let x = x0; x <= x1; x += 8) g.lineTo(x, wave(i / 6, x)); const l = g.createLinearGradient(x0, 0, x1, 0); l.addColorStop(0, on ? a : dim); l.addColorStop(1, on ? b : dim); g.strokeStyle = l; g.globalAlpha = on ? .3 - Math.abs(i) * .05 : .14; g.lineWidth = 1.4; if (!on) g.setLineDash([3, 7]); g.stroke(); g.setLineDash([]); }
+  g.globalAlpha = 1; beams = beams.filter((q) => t < q.t + q.d); g.globalCompositeOperation = S.settings.theme === 'paper' ? 'source-over' : 'lighter';
+  for (const q of beams) { const f = (t - q.t) / q.d; if (f < 0) continue; const e = f < .5 ? 2 * f * f : 1 - (2 - 2 * f) ** 2 / 2, dir = q.out ? 1 : -1, x = q.out ? x0 + (x1 - x0) * e : x1 - (x1 - x0) * e; for (let j = 0; j < 12; j++) { const X = x - dir * j * 6; if (X < x0 || X > x1) continue; g.globalAlpha = (1 - j / 12) * Math.sin(f * Math.PI); g.fillStyle = j < 2 ? a : b; g.beginPath(); g.arc(X, wave(q.y, X), 3.4 - j * .22, 0, 7); g.fill(); } }
+  g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; g.lineWidth = 2;
+  const body = (x, y, w, h, q) => { rr(x, y, w, h, q); g.fillStyle = css('--bg2'); g.fill(); const l = g.createLinearGradient(x, y, x + w, y + h); l.addColorStop(0, on ? a : dim); l.addColorStop(1, on ? b : dim); g.strokeStyle = l; g.stroke(); };
+  body(px, cy - ph / 2 - 6, pw, ph, 10); g.beginPath(); g.moveTo(px + pw / 2, cy + ph / 2 - 5); g.lineTo(px + pw / 2, cy + ph / 2 + 10); g.moveTo(px + pw / 2 - 26, cy + ph / 2 + 11); g.lineTo(px + pw / 2 + 26, cy + ph / 2 + 11); g.stroke(); body(fx, cy - fh / 2, fw, fh, 12);
+  g.fillStyle = css('--dim'); g.font = '600 13px "Segoe UI",system-ui'; g.textAlign = 'center'; const fit = (s, w) => { while (g.measureText(s).width > w && s.length > 4) s = s.slice(0, -2).trimEnd() + '…'; return s; };
+  g.fillText(fit(S.name, pw - 20), px + pw / 2, cy); if (phone()?.battery?.level != null && on) g.fillText(phone().battery.level + '%', fx + fw / 2, cy + 5);
+}
+addEventListener('resize', () => page === 'home' && scene());
+
+// ---- transfers ----
+const ICONS = { jpg: 'image', jpeg: 'image', png: 'image', webp: 'image', gif: 'image', heic: 'image', mp4: 'film', mov: 'film', mkv: 'film', mp3: 'music', m4a: 'music', wav: 'music', zip: 'archive', rar: 'archive', '7z': 'archive', pdf: 'file-text', txt: 'file-text', docx: 'file-text', doc: 'file-text' };
+const icon = (n, d) => d ? 'folder' : ICONS[(n.split('.').pop() || '').toLowerCase()] || 'file';
+function move(m) {
+  const part = m.total ? m.done / m.total : 0, left = m.rate > 1000 ? (m.total - m.done) / m.rate : 0;
+  const s = { go: `${size(m.done)} of ${size(m.total)}${m.rate ? `, ${size(m.rate)} a second` : ''}${left > 2 ? `, ${left < 90 ? Math.ceil(left) + ' s' : Math.ceil(left / 60) + ' min'} left` : ''}`, wait: 'Waiting for the phone, goes on by itself', done: `${m.out ? 'Sent' : 'Arrived'} ${when(m.at)}, ${size(m.total)}`, failed: m.err || 'Did not work', stopped: 'Stopped' }[m.state];
+  return `<div class="it" data-id="${m.id}"><span class="ic ${m.state === 'failed' ? 'bad' : m.out ? '' : 'in'}">${I(m.state === 'failed' ? 'triangle-alert' : m.out ? 'arrow-up-right' : 'arrow-down-left')}</span><div class="t"><div>${esc(m.title)}</div><small>${esc(s)}</small>${m.state === 'go' ? `<div class="bar"><i style="transform:scaleX(${part.toFixed(4)})"></i></div>` : ''}</div>${m.state === 'go' || m.state === 'wait' ? `<button class="b" data-stop="${m.id}">Stop</button>` : m.got?.length ? `<button class="b" data-open="${esc(m.got[0])}">Open</button><button class="b sq" title="Show in folder" aria-label="Show in folder" data-show="${esc(m.got[0])}">${I('folder')}</button>` : ''}</div>`;
+}
+function drawMoves(max = page === 'home' ? 4 : 99) {
+  const l = $('#moves'); if (!l) return; const v = S.moves.slice(0, max); const h = v.length ? v.map(move).join('') : `<div class="empty">${I('send')}<b>Nothing moved yet</b>Drop files anywhere on this window, or right click a file and choose Send to, My phone.</div>`;
+  if (l.dataset.h === h) return;
+  // While files move only the numbers change, so buttons keep their place under the pointer.
+  const ids = v.map((m) => m.id + m.state).join(); if (l.dataset.ids === ids && v.length) { v.forEach((m, i) => { const n = E(move(m)), o = l.children[i]; o.querySelector('small').textContent = n.querySelector('small').textContent; const b = o.querySelector('.bar i'); if (b) b.style.transform = n.querySelector('.bar i').style.transform; }); } else l.innerHTML = h; l.dataset.h = h; l.dataset.ids = ids;
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-stop],[data-open],[data-show]'); if (!b) return; if (b.dataset.stop) run(call('stop', { id: b.dataset.stop })); if (b.dataset.open) run(call('open', { path: b.dataset.open })); if (b.dataset.show) run(call('reveal', { path: b.dataset.show })); });
+function moves(m) { put(m, 'moves', `<div><div class="head"><h1>Transfers</h1><button class="b go" id="send">${I('send')}Send files</button><button class="b" id="tidy">Clear finished</button></div><div class="list" id="moves"></div></div>`, () => { $('#send').onclick = pick; $('#tidy').onclick = () => run(call('tidy')); }); drawMoves(); }
+
+function copies(m) {
+  const on = phone()?.on; const row = (c) => `<div class="it"><span class="ic ${c.phone ? 'in' : ''}">${I(c.kind === 'image' ? 'image' : c.kind === 'files' ? 'file' : 'clipboard')}</span><div class="t"><div>${c.kind === 'image' ? 'A picture' : esc(c.text)}</div><small>${c.phone ? 'From the phone' : 'From this PC'} ${when(c.at)}${c.kind === 'text' && c.len > 60 ? `, ${c.len} characters` : c.kind === 'files' ? `, ${c.len} file${c.len > 1 ? 's' : ''}` : ''}</small></div><button class="b" data-here="${c.at}">Copy here</button><button class="b" data-there="${c.at}" ${on ? '' : 'disabled'}>To phone</button></div>`;
+  put(m, 'copies', `<div><div class="head"><h1>Copies</h1><button class="b" id="wipe" ${S.clips.length ? '' : 'disabled'}>${I('trash-2')}Forget all</button></div><p class="dim" style="margin-bottom:14px">The last 30 things copied on either side. They're kept only until Sidekick closes, and what a password manager marks as private never gets here.</p><div class="list">${S.clips.length ? S.clips.map(row).join('') : `<div class="empty">${I('clipboard')}<b>Nothing copied yet</b>Copy something on this PC and it's on your phone a moment later.</div>`}</div></div>`, () => { $('#wipe').onclick = () => run(call('clips_clear')); m.onclick = (e) => { const b = e.target.closest('[data-here],[data-there]'); if (!b) return; const h = b.dataset.here; run(call('clip', { at: +(h || b.dataset.there), to: h ? 'pc' : 'phone' }).then(() => toast(h ? 'Copied' : "It's on your phone's clipboard"))); }; });
+}
+
+// ---- looking around the phone ----
+const B = { tab: 'photos', items: [], sel: new Set(), more: true, loading: false, path: null, list: null, places: null };
+let eye = null; const thumbs = new Map(), queue = []; let flying = 0;
+function thumb(el, q) { const k = JSON.stringify(q); if (thumbs.has(k)) { show(el, thumbs.get(k)); return; } queue.push([el, q, k]); feed(); }
+function feed() { while (flying < 6 && queue.length) { const [el, q, k] = queue.pop(); if (!el.isConnected) continue; flying++; ask('thumb', q).then((r) => { if (r.data) { const u = `data:image/jpeg;base64,${r.data}`; thumbs.set(k, u); if (thumbs.size > 1500) thumbs.delete(thumbs.keys().next().value); show(el, u); } }).catch(() => { }).finally(() => { flying--; feed(); }); } }
+function show(el, u) { if (el.isConnected && !el.querySelector('img')) { const i = new Image(); i.alt = ''; i.src = u; el.prepend(i); } }
+function browse(m) {
+  const p = phone(); if (!p?.on) { put(m, 'nophone', `<div class="empty card">${I('wifi-off')}<b>${p ? esc(p.name) + " isn't here right now" : 'No phone yet'}</b>${p ? 'Open Sidekick on the phone, or check that both are on the same Wi-Fi.' : 'Pair your phone first, on the Home page.'}</div>`); return; }
+  if (!put(m, 'browse' + B.tab, `<div><div class="head"><div class="tabs" role="group"><button id="tp" aria-pressed="${B.tab === 'photos'}">${I('images')}Photos</button><button id="tf" aria-pressed="${B.tab === 'files'}">${I('folder')}Files</button></div><div class="sp"></div><button class="b" id="up2">${I('upload')}Send files here</button><button class="b sq" id="again" title="Look again" aria-label="Look again">${I('refresh-cw')}</button></div><div id="area"></div><div id="sel"></div></div>`, () => {
+    $('#tp').onclick = () => { B.tab = 'photos'; B.sel.clear(); paint(); }; $('#tf').onclick = () => { B.tab = 'files'; B.sel.clear(); paint(); }; $('#up2').onclick = pick; $('#again').onclick = () => { B.items = []; B.more = true; B.list = null; B.places = null; B.sel.clear(); thumbs.clear(); fill(); };
+  })) return; fill();
+}
+function fill() { B.tab === 'photos' ? photos() : files(); selbar(); }
+function selbar() {
+  const s = $('#sel'); if (!s) return; if (!B.sel.size) { s.innerHTML = ''; return; } s.innerHTML = `<div class="selbar"><b>${B.sel.size} chosen</b><div class="sp"></div><button class="b" id="none">${I('x')}None</button><button class="b go" id="get">${I('download')}Save to this PC</button></div>`;
+  $('#none').onclick = () => { B.sel.clear(); document.querySelectorAll('#area [aria-pressed=true]').forEach((x) => x.setAttribute('aria-pressed', 'false')); selbar(); };
+  $('#get').onclick = () => { const items = [...B.sel].map((x) => JSON.parse(x)); const n = items[0].n; run(call('fetch', { items, title: items.length > 1 ? `${n} and ${items.length - 1} more` : n })); toast(`Saving to ${S.inbox}`); $('#none').onclick(); };
+}
+async function photos() {
+  const a = $('#area'); a.innerHTML = '<div id="ph"></div><div id="end" style="height:1px"></div>'; let day = '';
+  const add = (list) => { const box = $('#ph'); if (!box) return; for (const i of list) { const d = new Date(i.m).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); if (d !== day) { day = d; box.append(E(`<div class="day">${esc(d)}</div>`), E('<div class="grid"></div>')); } const key = JSON.stringify({ id: i.id, n: i.n }); const b = E(`<button class="ph" aria-pressed="${B.sel.has(key)}" aria-label="${esc(i.n)}">${i.v ? `<span class="vd">${i.dur ? Math.floor(i.dur / 60000) + ':' + String(Math.floor(i.dur / 1000) % 60).padStart(2, '0') : 'Video'}</span>` : ''}<span class="ck">${I('check')}</span></button>`); b.onclick = (e) => { if (e.target.closest('.ck') || B.sel.size) { B.sel.has(key) ? B.sel.delete(key) : B.sel.add(key); b.setAttribute('aria-pressed', B.sel.has(key)); selbar(); } else big(i, key); }; box.lastElementChild.append(b); see(b, { id: i.id, size: 280 }); } };
+  const next = async () => { if (B.loading || !B.more) return; B.loading = true; try { const r = await ask('photos', { from: B.items.length, count: 120 }); B.items.push(...r.items); B.more = r.more; add(r.items); if (!B.items.length) a.innerHTML = r.denied ? `<div class="empty card">${I('lock')}<b>The phone hasn't allowed photos yet</b>Open Sidekick on the phone and tap Allow photos.</div>` : `<div class="empty card">${I('images')}<b>No photos on this phone</b></div>`; } catch (e) { if (!B.items.length) a.innerHTML = `<div class="empty card">${I('triangle-alert')}<b>Couldn't look</b>${esc(e.message)}</div>`; } B.loading = false; };
+  add(B.items); if (!B.items.length) await next(); const end = $('#end'); if (end) new IntersectionObserver((e) => e[0].isIntersecting && next(), { root: $('#page'), rootMargin: '900px' }).observe(end);
+}
+function see(el, q) { if (!eye) eye = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) { eye.unobserve(x.target); thumb(x.target, x.target._q); } }), { root: $('#page'), rootMargin: '300px' }); el._q = q; eye.observe(el); }
+function big(i, key) { sheet(`<div class="col"><div class="ph" style="aspect-ratio:auto;min-height:180px;border-radius:12px"></div><div><b style="overflow-wrap:anywhere">${esc(i.n)}</b><div class="dim small">${new Date(i.m).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}, ${size(i.s)}</div></div><div class="row wrap"><button class="b go" id="save">${I('download')}Save</button><button class="b" id="open">${I('external-link')}Save and open</button><button class="b" data-x>Close</button></div></div>`, (s, close) => { thumb($('.ph', s), { id: i.id, size: 900 }); const get = (open) => { run(call('fetch', { items: [JSON.parse(key)], title: i.n, open })); close(); toast(`Saving to ${S.inbox}`); }; $('#save').onclick = () => get(false); $('#open').onclick = () => get(true); }); }
+async function files() {
+  const a = $('#area'); try {
+    if (!B.path) { if (!B.places) B.places = await ask('places'); const l = B.places.places; a.innerHTML = `${B.places.all ? '' : `<div class="card row" style="margin-bottom:12px">${I('lock')}<span class="t sp">The phone shares only what you allow. To see all folders, open Sidekick on the phone, then Settings, All files.</span></div>`}<div class="list">${l.map((p, i) => `<button class="it" data-i="${i}"><span class="ic">${I(p.kind === 'drive' ? 'hard-drive' : 'folder')}</span><div class="t"><div>${esc(p.name)}</div>${p.total ? `<small>${size(p.free)} free of ${size(p.total)}</small>` : ''}</div>${I('chevron-right')}</button>`).join('')}</div>`; a.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { B.root = l[b.dataset.i]; B.path = B.root.path; B.list = null; files(); } }; return; }
+    if (!B.list) B.list = (await ask('ls', { path: B.path })).items; const rest = B.path.slice(B.root.path.length).split('/').filter(Boolean);
+    a.innerHTML = `<div class="crumbs"><button data-to="">Phone</button>${I('chevron-right')}<button data-to="${esc(B.root.path)}">${esc(B.root.name)}</button>${rest.map((r, i) => `${I('chevron-right')}<button data-to="${esc(B.root.path + '/' + rest.slice(0, i + 1).join('/'))}">${esc(r)}</button>`).join('')}</div><div class="list">${B.list.length ? B.list.map((f, i) => { const k = JSON.stringify({ path: B.path + '/' + f.n, n: f.n }); return `<button class="it" data-i="${i}" ${f.d ? '' : `aria-pressed="${B.sel.has(k)}"`}><span class="ic">${I(icon(f.n, f.d))}</span><div class="t"><div>${esc(f.n)}</div><small>${f.d ? '' : size(f.s) + ', '}${when(f.m)}</small></div>${f.d ? I('chevron-right') : `<span class="pick">${B.sel.has(k) ? I('check') : I('plus')}</span>`}</button>`; }).join('') : `<div class="empty">${I('folder')}<b>Empty folder</b></div>`}</div>`;
+    a.onclick = (e) => { const c = e.target.closest('[data-to]'); if (c) { B.path = c.dataset.to || null; B.list = null; files(); return; } const b = e.target.closest('[data-i]'); if (!b) return; const f = B.list[b.dataset.i]; if (f.d) { B.path += '/' + f.n; B.list = null; files(); } else { const k = JSON.stringify({ path: B.path + '/' + f.n, n: f.n }); B.sel.has(k) ? B.sel.delete(k) : B.sel.add(k); b.setAttribute('aria-pressed', B.sel.has(k)); $('.pick', b).innerHTML = B.sel.has(k) ? I('check') : I('plus'); selbar(); } };
+  } catch (e) { a.innerHTML = `<div class="empty card">${I('triangle-alert')}<b>Couldn't look there</b>${esc(e.message)}<br><br><button class="b" id="back">Back</button></div>`; $('#back').onclick = () => { B.path = null; B.list = null; files(); }; }
+}
+
+// ---- settings ----
+const THEMES = [['aurora', 'Aurora', '#35e0ff,#9a6bff', '#070a13'], ['ember', 'Ember', '#ffb057,#ff4f7b', '#120a0a'], ['moss', 'Moss', '#7dffb0,#2fb7c9', '#070d0a'], ['ink', 'Ink', '#fff,#8d8d96', '#000'], ['paper', 'Paper', '#0a63e0,#7a3ff2', '#f3f5fa']];
+function settings(m) {
+  const s = S.settings; const sw = (k, n, d) => `<div class="set"><div class="t">${n}${d ? `<small>${d}</small>` : ''}</div><button class="sw" role="switch" aria-checked="${!!s[k]}" aria-label="${n}" data-k="${k}" id="s-${k}"></button></div>`;
+  put(m, 'settings', `<div><h1 style="margin-bottom:16px">Settings</h1>
+  <h2 class="sec">Phones</h2><div class="list">${S.phones.map((p) => `<div class="it"><span class="ic">${I('smartphone')}</span><div class="t"><div>${esc(p.name)}</div><small>${p.on ? 'Connected' : 'Not here right now'}</small></div><button class="b bad" data-unpair="${p.id}">Unpair</button></div>`).join('')}<div class="it"><div class="t dim">${S.phones.length ? 'Pair another phone with this PC' : 'No phone is paired'}</div><button class="b" id="addp">${I('qr-code')}Show code</button></div></div>
+  <h2 class="sec">What the phone may do</h2><div class="list">${sw('control', 'Mouse and keyboard', 'Also volume, lock and sleep')}${sw('browse', 'See files on this PC')}${sw('change', 'Make folders, rename, and move to the Recycle Bin')}${sw('grab', 'Point to grab', 'Aim the phone at the screen and take what is there')}${sw('shots', 'See pictures of the screen')}${sw('links', 'Open web pages here')}${sw('stop_key', 'Stop shortcut', '<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> pauses the phone at once, and lets it in again')}</div>
+  <h2 class="sec">Clipboard</h2><div class="list">${sw('clip_out', 'Copies here go to the phone')}${sw('clip_in', 'Copies on the phone come here')}${sw('clip_pictures', 'Pictures too')}</div>
+  <h2 class="sec">Files</h2><div class="list"><div class="set"><div class="t">Save what arrives in<small>${esc(S.inbox)}</small></div><button class="b" id="where">Change</button></div>${sw('hidden', 'Show hidden files on the phone')}</div>
+  <h2 class="sec">Look</h2><div class="card col"><div class="themes">${THEMES.map(([k, n, g, b]) => `<button class="th" aria-pressed="${s.theme === k}" data-theme-to="${k}"><i style="background:linear-gradient(135deg,${g}) padding-box,${b};background:radial-gradient(circle at 70% 35%,${g.split(',')[0]},${g.split(',')[1]} 38%,${b} 80%)"></i>${n}</button>`).join('')}</div><div class="row"><span class="sp">Movement</span><div class="tabs" role="group">${[['full', 'Full'], ['off', 'Still']].map(([k, n]) => `<button aria-pressed="${s.motion === k}" data-motion-to="${k}">${n}</button>`).join('')}</div></div></div><div class="list" style="margin-top:12px">${sw('glow', 'Light on the desktop', 'A short glow at the pointer when something arrives')}${sw('notes', 'Windows notifications')}</div>
+  <h2 class="sec">This PC</h2><div class="list">${sw('start', 'Start with Windows', 'It waits quietly beside the clock')}<div class="set"><div class="t">Address of the phone<small>Only if the two don't find each other, for example 192.168.1.20:47111. The phone shows it under Settings.</small></div><input class="field" id="addr" style="max-width:220px" value="${esc(S.addrs.join(', '))}" aria-label="Address of the phone"><button class="b" id="addrs">Save</button></div><div class="set"><div class="t">Sidekick ${esc(S.version)}<small>Working name. Icons by Lucide.</small></div></div></div></div>`, () => {
+    m.onclick = (e) => { const t = e.target.closest('button'); if (!t || page !== 'settings') return; const d = t.dataset; if (d.k) { const v = t.getAttribute('aria-checked') !== 'true'; t.setAttribute('aria-checked', v); run(call('set', { key: d.k, value: v })); } if (d.themeTo) run(call('set', { key: 'theme', value: d.themeTo })); if (d.motionTo) run(call('set', { key: 'motion', value: d.motionTo }));
+      if (d.unpair) { const p = S.phones.find((x) => x.id === d.unpair); sheet(`<div class="col"><h1>Unpair ${esc(p.name)}?</h1><p class="dim">It loses access to this PC at once. To use it again, scan a new code.</p><div class="row"><button class="b bad" id="un">Unpair</button><button class="b" data-x>Keep it</button></div></div>`, (s, c) => { $('#un').onclick = () => { c(); run(call('unpair', { id: p.id })); }; }); } };
+    $('#addp').onclick = () => { sub.pair = true; run(call('pair', { on: true })); go('home'); }; $('#where').onclick = async () => { if (!native) return toast('Only in the app'); const p = await call('app:folder'); if (p) run(call('set', { key: 'inbox', value: p })); };
+    $('#addrs').onclick = () => { const l = $('#addr').value.split(/[,\s]+/).filter(Boolean).map((x) => x.includes(':') ? x : x + ':47111'); run(call('addrs', { list: l }).then((n) => toast(n < l.length ? "That doesn't look like an address" : l.length ? 'Saved, trying it now' : 'Cleared', n < l.length))); };
+  });
+}
+
+const TIPS = [['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops.'], ['hand', 'Lean back', 'Tilt the phone while holding Move and the pointer follows. Media and volume are under your thumb.'], ['scan-line', 'Point to grab', 'Hold the phone up at this screen, tap a window, and its file or page is on your phone. Swipe up to throw something back.'], ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'], ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'], ['images', 'Phone photos', 'Browse the phone here and save what you want, without a cable.'], ['pause', 'Stop it', 'The Pause button at the top, or Ctrl Alt . on this keyboard, stops the phone at once.'], ['shield-check', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'], ['lock', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.']];
+function guide(m) { put(m, 'guide', `<div><h1 style="margin-bottom:16px">What you can do</h1><div class="guide">${TIPS.map(([i, t, d]) => `<div class="card"><span class="ic">${I(i)}</span><h2>${t}</h2><p class="dim">${d}</p></div>`).join('')}</div></div>`); }
+
+// Files dropped in a normal browser have no path; the app's own window handles drops itself.
+addEventListener('contextmenu', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); } });
+refresh().then(() => { if (S && S.pairing && !S.phones.length) go('home'); if (S && S.phones.length) setTimeout(burst, 250); });

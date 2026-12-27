@@ -1,0 +1,43 @@
+# Uses the finished Windows app on a real Windows desktop: first with a simulated phone, then the way a person installs and removes it.
+$ErrorActionPreference = 'Continue'; $bad = 0
+New-Item -ItemType Directory -Force shots | Out-Null
+function Say($ok, $what, $more = '') { if ($ok) { "  ok    $what  ($more)" } else { $script:bad++; "  FAIL  $what  ($more)" } }
+Start-Transcript shots/report.txt | Out-Null
+"Windows $([Environment]::OSVersion.Version)"
+$env:SIDEKICK_DATA = "$env:RUNNER_TEMP\lab"
+$p = Start-Process out/lab.exe '--portable','--lab','47180' -PassThru
+Start-Sleep 3
+Say (!$p.HasExited) 'the app starts'
+$env:JAVA_OPTS = "-Dshots=$PWD\shots"
+& phone/sim/build/install/sim/bin/sim.bat http://127.0.0.1:47180 "$env:RUNNER_TEMP\phone" windows | Out-Host
+if ($LASTEXITCODE) { $bad++ }
+Say (!$p.HasExited) 'still running after all that'
+Stop-Process -Id $p.Id -Force
+if (Test-Path "$env:SIDEKICK_DATA\last-problem.txt") { Get-Content "$env:SIDEKICK_DATA\last-problem.txt"; $bad++ }
+$env:SIDEKICK_DATA = $null
+
+'Installing like a person would'
+$dl = "$env:RUNNER_TEMP\dl"; New-Item -ItemType Directory -Force $dl | Out-Null; Copy-Item out/Sidekick.exe $dl
+Start-Process "$dl\Sidekick.exe"; Start-Sleep 8
+$home2 = "$env:LOCALAPPDATA\Programs\Sidekick\Sidekick.exe"
+Say (Test-Path $home2) 'it moved to its own folder'
+$r = Get-Process Sidekick -ErrorAction SilentlyContinue; Say ($r.Count -eq 1 -and $r[0].Path -eq $home2) 'one copy runs, from there' ($r.Path -join ', ')
+Say (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Sidekick.lnk") 'Start menu'
+Say (Test-Path "$env:APPDATA\Microsoft\Windows\SendTo\My phone (Sidekick).lnk") 'Send to'
+Say ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Sidekick -like '*--quiet') 'starts with Windows'
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$PWD\shots\8-installed.png")
+Start-Process $home2; Start-Sleep 2; Say ((Get-Process Sidekick).Count -eq 1) 'opening it again shows the same one'
+Start-Process $home2 '--send',"$dl\Sidekick.exe"; Start-Sleep 2; Say ((Get-Process Sidekick).Count -eq 1) '"Send to" talks to the one that runs'
+$id = (Get-Process Sidekick).Id
+$listen = Get-NetTCPConnection -OwningProcess $id -State Listen -ErrorAction SilentlyContinue; Say (!$listen) 'it opens no port' ($listen.LocalPort -join ', ')
+$rule = Get-NetFirewallApplicationFilter -ErrorAction SilentlyContinue | Where-Object { $_.Program -like '*Sidekick*' }; Say (!$rule) 'no firewall question'
+Stop-Process -Name Sidekick; Start-Sleep 1; Start-Process $home2 '--quiet'; Start-Sleep 6; $q = Get-Process Sidekick
+$c0 = $q.TotalProcessorTime.TotalMilliseconds; Start-Sleep 30; $q.Refresh(); $c = ($q.TotalProcessorTime.TotalMilliseconds - $c0) / 300
+$kids = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($q.Id)"
+Say ($c -lt 1.5) 'waiting quietly costs' ("{0:n2}% of one core, {1:n0} MB, {2} helper processes" -f $c, ($q.WorkingSet64 / 1MB), @($kids).Count)
+'Updating over itself'; Start-Process "$dl\Sidekick.exe"; Start-Sleep 7; $r = Get-Process Sidekick; Say (@($r).Count -eq 1 -and $r.Id -ne $q.Id) 'the new copy took over'
+'Removing it'; Start-Process $home2 '--uninstall','--quiet'; Start-Sleep 8
+Say (!(Test-Path $home2)) 'program gone'; Say (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Sidekick.lnk")) 'Start menu clean'; Say (!(Test-Path "$env:LOCALAPPDATA\Sidekick\sidekick.json")) 'settings gone'; Say (!(Get-Process Sidekick -ErrorAction SilentlyContinue)) 'nothing left running'
+"$bad problems"; Stop-Transcript | Out-Null
+if ($bad) { exit 1 }

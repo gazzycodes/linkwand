@@ -195,7 +195,7 @@ impl Engine {
             "pong" => {}
             "ping" => { let _ = l.tx.send(Frame::msg(json!({"t": "pong"}))); }
             "awake" => {
-                let on = v["on"] == true; l.awake.store(on, Relaxed);
+                let on = v["on"] == true; l.awake.store(on, Relaxed); self.desk.awake(self.all().iter().any(|l| l.awake.load(Relaxed)));
                 if on { for (t, x) in [("front", &self.front), ("media", &self.media)] { let x = x.lock().unwrap().clone(); if !x.is_null() { let mut x = x; x["t"] = json!(t); let _ = l.tx.send(Frame::msg(x)); } } }
                 self.poke()
             }

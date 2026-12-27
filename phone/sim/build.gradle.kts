@@ -2,5 +2,5 @@
 plugins { kotlin("jvm") version "2.1.0"; application }
 dependencies { implementation("org.json:json:20240303") }
 kotlin { compilerOptions { suppressWarnings.set(true) } }
-sourceSets { main { kotlin.setSrcDirs(listOf("src", "../app/src/main/kotlin/com/uruj/sidekick/link")) } }
+sourceSets { main { kotlin.setSrcDirs(listOf("src", "../app/src/main/kotlin/com/uruj/sidekick/link", "../app/src/main/kotlin/com/uruj/sidekick/core")) } }
 application { mainClass.set("com.uruj.sidekick.sim.MainKt") }

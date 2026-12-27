@@ -47,6 +47,8 @@ pub trait Desk: Send + Sync + 'static {
     fn act(&self, _: &Value) -> Result<Value> { bail!("not here") }
     /// The phone started or stopped steering.
     fn steering(&self, _: bool) {}
+    /// The phone's screen is on with the app in view, so it's worth telling it what happens here.
+    fn awake(&self, _: bool) {}
     /// Something arrived.
     fn landed(&self, _: &[PathBuf], _: &Value) {}
     /// Phone came, phone left, someone wants to pair.

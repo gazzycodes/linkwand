@@ -5,7 +5,7 @@ use std::path::PathBuf;
 use std::sync::OnceLock;
 use tokio::sync::mpsc::UnboundedSender;
 use windows::core::{w, PCWSTR};
-use windows::Win32::{Foundation::*, System::{DataExchange::*, LibraryLoader::GetModuleHandleW, Memory::*, Ole::*, Power::*}, UI::{Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*}};
+use windows::Win32::{Foundation::*, System::{DataExchange::*, LibraryLoader::GetModuleHandleW, Memory::*, Ole::*}, UI::{Input::KeyboardAndMouse::*, Shell::*, WindowsAndMessaging::*}};
 
 static TX: OnceLock<UnboundedSender<Event>> = OnceLock::new();
 fn format(name: PCWSTR) -> u32 { unsafe { RegisterClipboardFormatW(name) } }

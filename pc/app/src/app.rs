@@ -1,0 +1,164 @@
+//! The window, the icon beside the clock, and what holds them together.
+use crate::win::{self, setup, shell};
+use anyhow::Result;
+use serde_json::{json, Value};
+use sidekick_core::{desk::Event as DeskEvent, engine::Engine};
+use std::path::PathBuf;
+use std::sync::{Arc, Mutex};
+use std::time::{Duration, Instant};
+use tao::{dpi::{LogicalSize, PhysicalPosition, PhysicalSize}, event::{Event, WindowEvent}, event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget}, platform::windows::{EventLoopBuilderExtWindows, WindowExtWindows}, window::{Icon, Theme, Window, WindowBuilder}};
+use tray_icon::{menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem}, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
+use wry::{DragDropEvent, WebContext, WebView, WebViewBuilder};
+
+#[derive(Debug)]
+enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, String), Send(Vec<PathBuf>), Drag(bool) }
+
+const PIPE: &str = r"\\.\pipe\sidekick-";
+fn pipe() -> String { let d = setup::data(); let h = sidekick_core::id::sha256(d.to_string_lossy().to_lowercase().as_bytes()); format!("{PIPE}{}", h[..8].iter().map(|b| format!("{b:02x}")).collect::<String>()) }
+
+pub fn page(p: &str) -> Option<(Vec<u8>, &'static str)> {
+    Some(match p { "/" | "/index.html" => (include_bytes!("../ui/index.html").to_vec(), "text/html; charset=utf-8"), "/app.css" => (include_bytes!("../ui/app.css").to_vec(), "text/css; charset=utf-8"), "/app.js" => (include_bytes!("../ui/app.js").to_vec(), "text/javascript; charset=utf-8"), "/icons.js" => (include_bytes!("../ui/icons.js").to_vec(), "text/javascript; charset=utf-8"), _ => return None })
+}
+
+/// Hands a message to the copy that already runs. False when there is none.
+fn tell_running(v: &Value) -> bool {
+    use std::io::Write; for _ in 0..10 { match std::fs::OpenOptions::new().write(true).open(pipe()) { Ok(mut f) => return f.write_all(v.to_string().as_bytes()).is_ok(), Err(e) if e.raw_os_error() == Some(231) => std::thread::sleep(Duration::from_millis(60)), Err(_) => return false } } false
+}
+
+fn message(text: &str) { use windows::{core::{w, HSTRING}, Win32::UI::WindowsAndMessaging::*}; unsafe { MessageBoxW(None, &HSTRING::from(text), w!("Sidekick"), MB_OK | MB_ICONINFORMATION); } }
+
+pub fn main() {
+    let args: Vec<String> = std::env::args().skip(1).collect(); let has = |a: &str| args.iter().any(|x| x == a);
+    std::panic::set_hook(Box::new(|i| { let _ = std::fs::create_dir_all(setup::data()); let _ = std::fs::write(setup::data().join("last-problem.txt"), format!("Sidekick {}\n{i}\n", env!("CARGO_PKG_VERSION"))); }));
+    if has("--uninstall") { tell_running(&json!({"quit": true})); std::thread::sleep(Duration::from_millis(800)); setup::uninstall(); if !has("--quiet") { message("Sidekick is gone from this PC. Files you received are still where you saved them.") } return }
+    if let Some(i) = args.iter().position(|a| a == "--send") {
+        let paths: Vec<&String> = args[i + 1..].iter().collect(); if tell_running(&json!({"send": paths})) { return }
+        // Not running yet: start, then send.
+        let _ = std::process::Command::new(setup::installed()).arg("--quiet").spawn(); for _ in 0..40 { std::thread::sleep(Duration::from_millis(250)); if tell_running(&json!({"send": paths})) { return } } return
+    }
+    if !has("--portable") && !setup::is_installed_copy() {
+        // Opened from Downloads: move in properly, replace an older version, and go on from there.
+        if tell_running(&json!({"quit": true})) { std::thread::sleep(Duration::from_millis(700)) }
+        match setup::install() { Ok(p) => { let _ = std::process::Command::new(p).args(args.iter()).spawn(); return } Err(e) => { message(&format!("Sidekick couldn't be set up: {e:#}")); return } }
+    }
+    if tell_running(&json!({"show": true})) { return }
+    if let Err(e) = run(&args) { message(&format!("Sidekick couldn't start: {e:#}")) }
+}
+
+fn run(args: &[String]) -> Result<()> {
+    let quiet = args.iter().any(|a| a == "--quiet"); let started = Instant::now();
+    let ev = EventLoopBuilder::<Ask>::with_user_event().with_any_thread(false).build(); let px = ev.create_proxy();
+    let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()?;
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<DeskEvent>();
+    let p = Mutex::new(px.clone()); let desk = Arc::new(win::Windows { tell: Box::new(move |k, w| { let _ = p.lock().unwrap().send_event(Ask::Tell(k.into(), w.into())); }), glow: Mutex::new(true) });
+    let eng = { let _g = rt.enter(); Engine::start(&setup::data(), desk.clone(), rx)? };
+    *desk.glow.lock().unwrap() = eng.settings().glow; win::clip::watch(tx.clone()); win::front::watch(tx.clone());
+    if setup::is_installed_copy() { let _ = setup::autostart(eng.settings().start); }
+
+    // Another start of the program, or "Send to", talks to this one here. Only this Windows user can write to it.
+    { let (p, me) = (px.clone(), pipe()); rt.spawn(async move {
+        use tokio::{io::AsyncReadExt, net::windows::named_pipe::ServerOptions}; let mut first = true;
+        loop { let Ok(mut s) = ServerOptions::new().first_pipe_instance(first).access_outbound(false).reject_remote_clients(true).create(&me) else { tokio::time::sleep(Duration::from_secs(1)).await; continue }; first = false;
+            if s.connect().await.is_err() { continue } let mut b = Vec::new(); let _ = tokio::time::timeout(Duration::from_secs(3), (&mut s).take(1 << 20).read_to_end(&mut b)).await; let v: Value = serde_json::from_slice(&b).unwrap_or(Value::Null);
+            if v["quit"] == true { let _ = p.send_event(Ask::Quit); } if v["show"] == true { let _ = p.send_event(Ask::Show("")); } if let Some(l) = v["send"].as_array() { let _ = p.send_event(Ask::Send(l.iter().filter_map(|x| x.as_str()).map(PathBuf::from).collect())); } }
+    }); }
+    // What the engine reports goes to the page, at most a few times a second.
+    { let (p, mut r) = (px.clone(), eng.listen()); rt.spawn(async move {
+        loop { let mut changed = false; let v = match r.recv().await { Ok(v) => v, Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => json!({"t": "changed"}), Err(_) => return };
+            let mut out = vec![]; let mut take = |v: Value| if v["t"] == "changed" { changed = true } else if v["t"] != "log" { out.push(v) }; take(v); tokio::time::sleep(Duration::from_millis(40)).await; while let Ok(v) = r.try_recv() { take(v) } if changed { out.push(json!({"t": "changed"})) }
+            let mut js = String::new(); for v in &out { js += &format!("window.__ev&&__ev({v});") } if !js.is_empty() { let _ = p.send_event(Ask::Js(js)); } if changed { let _ = p.send_event(Ask::Tray); } }
+    }); }
+    #[cfg(feature = "lab")] if let Some(port) = args.iter().position(|a| a == "--lab").and_then(|i| args.get(i + 1)).and_then(|p| p.parse().ok()) { let (e, t, p) = (eng.clone(), tx.clone(), px.clone()); rt.spawn(async move { let _ = sidekick_core::lab::serve(port, e, t, page, Arc::new(move |v| lab(&v, &p))).await; }); }
+
+    let _ = MenuEvent::receiver; let p = px.clone(); let show = MenuItem::with_id("show", "Open Sidekick", true, None); let send = MenuItem::with_id("send", "Send files…", true, None); let hold = CheckMenuItem::with_id("pause", "Pause phone\tCtrl+Alt+.", true, false, None); let quit = MenuItem::with_id("quit", "Quit", true, None);
+    let menu = Menu::new(); menu.append_items(&[&show, &send, &PredefinedMenuItem::separator(), &hold, &PredefinedMenuItem::separator(), &quit])?;
+    { let (p, e, rt) = (p.clone(), eng.clone(), rt.handle().clone()); MenuEvent::set_event_handler(Some(Arc::new(move |m: MenuEvent| match m.id.0.as_str() { "show" => { let _ = p.send_event(Ask::Show("")); } "quit" => { let _ = p.send_event(Ask::Quit); } "pause" => { let e = e.clone(); rt.spawn(async move { e.pause(!e.paused()) }); } "send" => { let p = p.clone(); std::thread::spawn(move || { let f = pick(false); if !f.is_empty() { let _ = p.send_event(Ask::Send(f)); } }); } _ => {} }))); }
+    { let p = p.clone(); TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e { let _ = p.send_event(Ask::Show("")); })); }
+
+    let mut tray: Option<TrayIcon> = None; let mut face = ""; let mut win: Option<(Window, WebView)> = None; let mut ctx = WebContext::new(Some(setup::data().join("page"))); let mut told: Option<Instant> = None;
+    let first = eng.state()["phones"].as_array().is_none_or(|p| p.is_empty());
+    if !quiet || first && !quiet { let _ = px.send_event(Ask::Show("")); }
+    ev.run(move |e, target, flow| {
+        *flow = ControlFlow::Wait; let _ = &rt;
+        match e {
+            Event::NewEvents(tao::event::StartCause::Init) => { tray = TrayIconBuilder::new().with_menu(Box::new(menu.clone())).with_menu_on_left_click(false).with_tooltip("Sidekick").with_icon(picture("off")).build().ok(); let _ = px.send_event(Ask::Tray); }
+            Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
+                // Closing the window keeps the link. The page itself is let go, and its memory with it.
+                win = None; let e = eng.clone(); rt.spawn(async move { e.pair_stop() }); if !eng.settings().seen_guide { let e = eng.clone(); rt.spawn(async move { let _ = e.ui(json!({"do": "set", "key": "seen_guide", "value": true})).await; }); toast(&eng, "Sidekick is still here", "It waits beside the clock. Right click its icon to quit.", None); }
+            }
+            Event::UserEvent(a) => match a {
+                Ask::Show(go) => { match open(target, &mut win, &mut ctx, &px) { Ok(()) => { if let (Some((_, v)), false) = (&win, go.is_empty()) { let _ = v.evaluate_script(&format!("window.__ev&&__ev({{\"t\":\"go\",\"page\":\"{go}\"}})")); } } Err(e) => message(&format!("The window can't open, because Microsoft's WebView2 is missing or broken on this PC. It comes with Windows 11 and with Edge.\n\n{e}")) } }
+                Ask::Quit => { win = None; tray = None; win::aim::quit(); *flow = ControlFlow::Exit }
+                Ask::Js(js) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&js); },
+                Ask::Drag(on) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&format!("window.__ev&&__ev({{\"t\":\"drag\",\"on\":{on}}})")); },
+                Ask::Tray => { let s = eng.state(); let on = s["phones"].as_array().into_iter().flatten().find(|p| p["on"] == true).and_then(|p| p["name"].as_str()).map(String::from); let paused = s["paused"] == true; hold.set_checked(paused); let f = if paused { "pause" } else if on.is_some() { "on" } else { "off" }; if let Some(t) = &tray { if f != face { let _ = t.set_icon(Some(picture(f))); face = f } let _ = t.set_tooltip(Some(match (&on, paused) { (_, true) => "Sidekick: phone is paused".to_string(), (Some(n), _) => format!("Sidekick: {n} is connected"), _ => "Sidekick: no phone here".into() })); } }
+                Ask::Send(p) => { if let Err(e) = { let _g = rt.enter(); eng.send_files(p, None) } { toast(&eng, "Nothing was sent", &format!("{e:#}"), None) } else if win.is_none() { toast(&eng, "On its way to your phone", "", None) } }
+                Ask::Tell(k, w) => { let seen = win.as_ref().is_some_and(|(w, _)| w.is_focused()); match k.as_str() {
+                    "asking" => { let _ = px.send_event(Ask::Show("home")); }
+                    "landed" => if !seen && told.is_none_or(|t| t.elapsed() > Duration::from_millis(1500)) { told = Some(Instant::now()); let p = PathBuf::from(&w); toast(&eng, &p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), "came from your phone. Click to open.", Some(&w)) },
+                    "paused" => toast(&eng, "Phone is paused", "It can't touch this PC until you let it in again.", None), "resumed" => toast(&eng, "Phone is back in", "", None),
+                    _ => {} } }
+                Ask::Ui(s) => { let v: Value = serde_json::from_str(&s).unwrap_or(Value::Null); let id = v["id"].as_u64().unwrap_or(0); let m = v["m"].clone(); let (e, p, d) = (eng.clone(), px.clone(), desk.clone()); let back = move |r: Result<Value>| { let _ = p.send_event(Ask::Js(match r { Ok(v) => format!("__re({id},true,{v})"), Err(e) => format!("__re({id},false,{})", json!(format!("{e:#}"))) })); };
+                    match m["do"].as_str().unwrap_or("") { "app:pick" => { std::thread::spawn(move || back(Ok(json!(pick(false))))); } "app:folder" => { std::thread::spawn(move || back(Ok(json!(pick(true).first())))); }
+                        _ => { rt.spawn(async move { let r = e.ui(m.clone()).await; if m["do"] == "set" { let s = e.settings(); *d.glow.lock().unwrap() = s.glow; if m["key"] == "start" && setup::is_installed_copy() { let _ = setup::autostart(s.start); } } back(r) }); } } }
+            },
+            _ => {}
+        }
+        let _ = started;
+    })
+}
+
+fn open(target: &EventLoopWindowTarget<Ask>, win: &mut Option<(Window, WebView)>, ctx: &mut WebContext, px: &EventLoopProxy<Ask>) -> Result<()> {
+    if let Some((w, _)) = win { w.set_minimized(false); w.set_visible(true); w.set_focus(); return Ok(()) }
+    let ico = image::load_from_memory(include_bytes!("../art/icon-256.png"))?.to_rgba8(); let (a, b) = ico.dimensions();
+    let w = WindowBuilder::new().with_title("Sidekick").with_inner_size(LogicalSize::new(1060.0, 740.0)).with_min_inner_size(LogicalSize::new(460.0, 420.0)).with_theme(Some(Theme::Dark)).with_visible(false).with_window_icon(Icon::from_rgba(ico.into_raw(), a, b).ok()).build(target)?;
+    if let Some(m) = w.current_monitor() { let (s, o) = (m.size(), w.outer_size()); let fit = PhysicalSize::new(o.width.min(s.width * 94 / 100), o.height.min(s.height * 88 / 100)); if fit != o { w.set_inner_size(fit) } w.set_outer_position(PhysicalPosition::new(m.position().x + (s.width.saturating_sub(fit.width) / 2) as i32, m.position().y + (s.height.saturating_sub(fit.height) / 3) as i32)); }
+    let (p, q) = (px.clone(), px.clone());
+    let v = WebViewBuilder::new_with_web_context(ctx).with_background_color((7, 10, 19, 255)).with_devtools(cfg!(feature = "lab")).with_hotkeys_zoom(true)
+        .with_custom_protocol("app".into(), |_, r| { let (b, k, c) = match page(r.uri().path()) { Some((b, k)) => (b, k, 200), None => (b"no".to_vec(), "text/plain", 404) }; wry::http::Response::builder().status(c).header("Content-Type", k).header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; frame-src 'none'").body(b.into()).unwrap() })
+        // The page is the app's own and nothing else can ever load in its place.
+        .with_navigation_handler(|u| u.starts_with("app://") || u.starts_with("http://app.") || u.starts_with("https://app.")).with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
+        .with_ipc_handler(move |r| { let _ = p.send_event(Ask::Ui(r.body().clone())); })
+        .with_drag_drop_handler(move |e| { match e { DragDropEvent::Enter { .. } => { let _ = q.send_event(Ask::Drag(true)); } DragDropEvent::Leave => { let _ = q.send_event(Ask::Drag(false)); } DragDropEvent::Drop { paths, .. } => { let _ = q.send_event(Ask::Drag(false)); let _ = q.send_event(Ask::Send(paths)); } _ => {} } true })
+        .with_url("app://sidekick/").build(&w)?;
+    w.set_visible(true); w.set_focus(); let _ = w.hwnd(); *win = Some((w, v)); Ok(())
+}
+
+fn picture(state: &str) -> tray_icon::Icon {
+    let b: &[u8] = match state { "on" => include_bytes!("../art/tray-on.png"), "pause" => include_bytes!("../art/tray-pause.png"), _ => include_bytes!("../art/tray-off.png") }; let i = image::load_from_memory(b).unwrap().to_rgba8(); let (w, h) = i.dimensions(); tray_icon::Icon::from_rgba(i.into_raw(), w, h).unwrap()
+}
+
+/// Windows' own window for choosing files or a folder.
+fn pick(folder: bool) -> Vec<PathBuf> {
+    use windows::Win32::{System::Com::*, UI::Shell::*}; unsafe {
+        let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let r = (|| -> windows::core::Result<Vec<PathBuf>> { let d: IFileOpenDialog = CoCreateInstance(&FileOpenDialog, None, CLSCTX_ALL)?; d.SetOptions(d.GetOptions()? | FOS_FORCEFILESYSTEM | if folder { FOS_PICKFOLDERS } else { FOS_ALLOWMULTISELECT })?; d.Show(Some(windows::Win32::UI::WindowsAndMessaging::GetForegroundWindow()))?; let l = d.GetResults()?; let mut o = vec![]; for i in 0..l.GetCount()? { let p = l.GetItemAt(i)?.GetDisplayName(SIGDN_FILESYSPATH)?; o.push(PathBuf::from(p.to_string().unwrap_or_default())); CoTaskMemFree(Some(p.0 as _)) } Ok(o) })(); CoUninitialize(); r.unwrap_or_default()
+    }
+}
+
+/// A Windows notification. Clicking it opens the file, if there is one.
+fn toast(e: &Engine, title: &str, text: &str, open: Option<&str>) {
+    if !e.settings().notes { return } use windows::{core::{w, HSTRING}, Data::Xml::Dom::XmlDocument, Win32::System::Registry::*, UI::Notifications::*};
+    const ID: &str = "com.uruj.sidekick"; let esc = |s: &str| s.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;").replace('"', "&quot;").chars().filter(|c| !c.is_control()).collect::<String>();
+    let _ = (|| -> windows::core::Result<()> { unsafe {
+        let mut k = HKEY::default(); RegCreateKeyExW(HKEY_CURRENT_USER, w!("Software\\Classes\\AppUserModelId\\com.uruj.sidekick"), None, None, REG_OPTION_NON_VOLATILE, KEY_WRITE, None, &mut k, None).ok()?; let n: Vec<u8> = win::front::wide("Sidekick").iter().flat_map(|u| u.to_le_bytes()).collect(); let _ = RegSetValueExW(k, w!("DisplayName"), None, REG_SZ, Some(&n)); let _ = RegCloseKey(k); }
+        let uri = open.map(|p| format!(" activationType=\"protocol\" launch=\"file:///{}\"", esc(&p.replace('\\', "/").bytes().map(|b| if b.is_ascii_alphanumeric() || b"/:-_.~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect::<String>()))).unwrap_or_default();
+        let x = XmlDocument::new()?; x.LoadXml(&HSTRING::from(format!("<toast{uri}><visual><binding template=\"ToastGeneric\"><text>{}</text>{}</binding></visual><audio silent=\"true\"/></toast>", esc(title), if text.is_empty() { String::new() } else { format!("<text>{}</text>", esc(text)) })))?;
+        ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(ID))?.Show(&ToastNotification::CreateToastNotification(&x)?) })();
+    let _ = shell::known;
+}
+
+/// What tests may ask of the real thing.
+#[cfg(feature = "lab")]
+fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
+    use windows::Win32::{Foundation::POINT, UI::WindowsAndMessaging::*};
+    match v["t"].as_str().unwrap_or("") {
+        "cursor" => { let mut c = POINT::default(); unsafe { let _ = GetCursorPos(&mut c); } json!([c.x, c.y]) }
+        "monitors" => json!(win::shot::monitors().iter().map(|m| json!([m.x, m.y, m.w, m.h])).collect::<Vec<_>>()), "windows" => win::shot::list(),
+        "place" => { unsafe { let _ = SetCursorPos(v["x"].as_i64().unwrap_or(0) as i32, v["y"].as_i64().unwrap_or(0) as i32); } Value::Null }
+        "show" => { let _ = p.send_event(Ask::Show("")); Value::Null } "js" => { let _ = p.send_event(Ask::Js(v["js"].as_str().unwrap_or("").into())); Value::Null } "quit" => { let _ = p.send_event(Ask::Quit); Value::Null }
+        "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
+        "screen" => { let m = win::shot::monitors(); match win::shot::screen(m[0]).and_then(|i| Ok(i.save(v["path"].as_str().unwrap_or("screen.png"))?)) { Ok(()) => json!(true), Err(e) => json!(e.to_string()) } }
+        "markers" => match win::aim::aim(v["on"] == true) { Ok(v) => v, Err(e) => json!(e.to_string()) },
+        _ => Value::Null,
+    }
+}
