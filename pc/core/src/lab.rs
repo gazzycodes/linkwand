@@ -59,7 +59,7 @@ impl Desk for Fake {
 fn poster(p: &Path, code: Option<&str>) -> Result<()> {
     let mut i = image::RgbImage::from_fn(1920, 1080, |x, y| image::Rgb([40 + (x / 30) as u8, 60 + (y / 20) as u8, 120])); let mut fill = |x0: i32, y0: i32, w: i32, h: i32, c: [u8; 3]| for y in y0..y0 + h { for x in x0..x0 + w { if x >= 0 && y >= 0 && x < 1920 && y < 1080 { i.put_pixel(x as u32, y as u32, image::Rgb(c)) } } };
     fill(100, 80, 900, 700, [235, 235, 240]); fill(1040, 60, 800, 900, [250, 250, 250]); for n in 0..18 { fill(150, 160 + n * 32, 500 + (n * 97) % 300, 10, [90, 90, 100]); fill(1090, 200 + n * 36, 400 + (n * 71) % 280, 12, [70, 80, 120]) }
-    if let Some(c) = code { let (n, q) = crate::pair::picture(c)?; let u = 760 / n as i32; let s = u * n as i32; let (x, y) = ((1920 - s) / 2, (1080 - s) / 2); fill(x - 60, y - 60, s + 120, s + 120, [255; 3]); for (k, dark) in q.iter().enumerate() { if *dark { fill(x + (k % n) as i32 * u, y + (k / n) as i32 * u, u, u, [0; 3]) } } }
+    if let Some(c) = code { let (n, q) = crate::pair::picture(c)?; let u = 1000 / n as i32; let s = u * n as i32; let (x, y) = ((1920 - s) / 2, (1080 - s) / 2); fill(x - 40, y - 40, s + 80, s + 80, [255; 3]); for (k, dark) in q.iter().enumerate() { if *dark { fill(x + (k % n) as i32 * u, y + (k / n) as i32 * u, u, u, [0; 3]) } } }
     else { for m in crate::marks::place(0, 1920, 1080) { for y in 0..8 { for x in 0..8 { fill(m.x + x * m.unit, m.y + y * m.unit, m.unit, m.unit, if crate::marks::light(m.id, x as usize, y as usize) { [255; 3] } else { [0; 3] }) } } } }
     i.save(p)?; Ok(())
 }

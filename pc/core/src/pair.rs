@@ -10,7 +10,7 @@ pub const LIFE: Duration = Duration::from_secs(180);
 pub struct Offer { pub secret: [u8; 16], pub print: [u8; 32], pub name: String, pub born: Instant }
 
 impl Offer {
-    pub fn new(print: [u8; 32], name: &str) -> Offer { Offer { secret: random(), print, name: name.into(), born: Instant::now() } }
+    pub fn new(print: [u8; 32], name: &str) -> Offer { Offer { secret: random(), print, name: name.chars().take(24).collect(), born: Instant::now() } }
     pub fn fresh(&self) -> bool { self.born.elapsed() < LIFE }
     /// The key both sides use to find each other while pairing.
     pub fn find_key(&self) -> [u8; 32] { tag(&self.secret, &[b"find"]) }
@@ -40,9 +40,10 @@ fn unescape(s: &str) -> String {
     String::from_utf8_lossy(&o).into_owned()
 }
 
+/// A screen has no scratches, so the least spare data and the largest squares are easiest to read.
 /// The code as an SVG path on a grid of `size` modules, so the window can draw it in any colour and size.
 pub fn picture(link: &str) -> Result<(usize, Vec<bool>)> {
-    let c = qrcode::QrCode::with_error_correction_level(link, qrcode::EcLevel::M)?;
+    let c = qrcode::QrCode::with_error_correction_level(link, qrcode::EcLevel::L)?;
     Ok((c.width(), c.to_colors().into_iter().map(|c| c == qrcode::Color::Dark).collect()))
 }
 

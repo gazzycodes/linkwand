@@ -28,9 +28,10 @@ class PairPage(a: MainActivity, private var offer: Offer? = null) : Page(a) {
     override fun show() { a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_NOSENSOR; s.listenHard(true); if (offer != null) found(offer!!) else restart() }
     override fun hide() { cam.close(); s.link.stopPairing(); s.listenHard(false); view.removeCallbacks(slow); a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
     private fun restart() { offer = null; again.visibility = View.GONE; finder.done = false; if (a.has(Manifest.permission.CAMERA)) scan() else a.permit(Manifest.permission.CAMERA) { if (a.has(Manifest.permission.CAMERA)) scan() else say("Sidekick needs the camera to read the code", true, "Allow it here, or scan the code with your phone's own camera app and open the link.") } }
-    private fun scan() { text.text = "Point at the code on your PC"; more.text = "Open Sidekick on the PC to see it"; cam.open() }
+    private fun scan() { n = 0; cam.zoom = 1f;  text.text = "Point at the code on your PC"; more.text = "Open Sidekick on the PC to see it"; cam.open() }
 
-    private fun look(y: ByteArray, w: Int, h: Int, stride: Int) { n++; val side = minOf(w, h) * (if (n % 2 == 0) 9 else 7) / 10
+    private fun look(y: ByteArray, w: Int, h: Int, stride: Int) { n++; /* From further away the squares are too small, so look closer now and then. */ if (n % 60 == 0) cam.zoom = floatArrayOf(1f, 1.8f, 3f)[n / 60 % 3]
+        val side = minOf(w, h) * (if (n % 2 == 0) 9 else 7) / 10
         val src = PlanarYUVLuminanceSource(y, stride, h, (w - side) / 2, (h - side) / 2, side, side, false); val r = try { reader.decode(BinaryBitmap(HybridBinarizer(src)), hints) } catch (_: ReaderException) { null } finally { reader.reset() } ?: return
         val o = Offer.parse(r.text); view.post { if (offer == null) if (o != null) found(o) else more.text = "That's another kind of code" } }
     private fun found(o: Offer) { offer = o; finder.done = true; view.tapFeel(); cam.close(); text.text = "Found ${o.name.ifEmpty { "your PC" }}"; more.text = "Now say yes on its screen"; s.link.start(); s.link.pair(o); view.postDelayed(slow, 14000) }
