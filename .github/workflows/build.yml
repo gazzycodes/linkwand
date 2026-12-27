@@ -7,7 +7,7 @@ permissions: { contents: write }
 concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   windows:
-    if: ${{ !inputs.only }}
+    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') }}
     runs-on: windows-latest
     timeout-minutes: 40
     steps:
@@ -43,7 +43,7 @@ jobs:
           cp out/Sidekick.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
           git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-windows
   link:
-    if: ${{ !inputs.only }}
+    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -56,6 +56,7 @@ jobs:
       - run: phone/sim/run.sh
       - run: phone/sim/build/install/sim/bin/sim lens 40
   app:
+    if: ${{ !startsWith(github.ref_name, 'try-windows') }}
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -98,5 +99,5 @@ jobs:
       - name: Put pictures and report on a branch
         if: always()
         run: |
-          mkdir -p ci-out && cd ci-out && for f in $(find . -name '*.png'); do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null && rm "$f"; done
+          sudo apt-get install -y -q imagemagick >/dev/null 2>&1; mkdir -p ci-out && cd ci-out && for f in $(find . -name '*.png'); do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null && rm "$f"; done
           git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, build ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-android-${{ matrix.api }}
