@@ -165,7 +165,7 @@ impl Engine {
                 _ = sleep(Duration::from_secs(1)) => {
                     // A jump in the clock means this PC slept: check at once.
                     let t = std::time::SystemTime::now(); let slept = t.duration_since(clock).map(|d| d > Duration::from_secs(8)).unwrap_or(false); clock = t;
-                    let quiet = heard.lock().unwrap().elapsed(); let limit = if slept { 0 } else if l.awake.load(Relaxed) { 4 } else { 50 };
+                    let quiet = heard.lock().unwrap().elapsed(); let limit = if slept { 0 } else if l.awake.load(Relaxed) { 4 } else { 110 };
                     match asked {
                         Some(a) if *heard.lock().unwrap() > a => asked = None,
                         Some(a) if a.elapsed() > Duration::from_secs(if l.awake.load(Relaxed) { 5 } else { 12 }) => break anyhow::anyhow!("the phone went quiet"),

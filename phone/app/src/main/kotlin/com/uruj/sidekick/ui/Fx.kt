@@ -34,6 +34,7 @@ class LinkView(c: Context) : Alive(c) {
     var on = false; set(v) { if (v != field) { field = v; if (v) burst(false); invalidate() } }
     var pcName = ""; set(v) { if (v != field) { field = v; invalidate() } }
     init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+    override fun onDetachedFromWindow() { super.onDetachedFromWindow(); beams.clear() }
     fun burst(up: Boolean, n: Int = 16) { if (Fx.level == "off" || beams.size > 60) return; repeat(n) { beams.add(Beam(-it * .05f, r.nextFloat() - .5f, up)) }; wake() }
     override fun step(dt: Float): Boolean { for (b in beams) b.t += dt / .95f; beams.removeAll { it.t >= 1f }; return beams.isNotEmpty() }
     override fun onDraw(c: Canvas) {

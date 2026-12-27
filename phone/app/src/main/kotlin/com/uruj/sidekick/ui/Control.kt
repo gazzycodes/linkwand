@@ -54,6 +54,8 @@ class ControlPage(a: MainActivity, start: String) : Page(a), SensorEventListener
     override fun onSensorChanged(e: SensorEvent) { val h = posture.feel(e.values[0], e.values[1], e.values[2], SystemClock.uptimeMillis()) ?: return
         // How it's held when the screen opens is only the starting point: what was tapped wins.
         if (first) { first = false; return }; if (typing || body?.let { it is AimBody && it.busy } == true) return
+        // Aiming means moving the phone about, so only laying it down ends that.
+        if (mode == "aim" && h != Hold.FLAT) return
         val m = when (h) { Hold.FLAT -> "pad"; Hold.LEAN -> "remote"; Hold.UP -> if (s.store.on("auto.aim") && a.has(Manifest.permission.CAMERA)) "aim" else return }; if (m != mode && a.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) { feel(); set(m) } }
 
     // ---- keys ----

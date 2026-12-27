@@ -86,7 +86,7 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
     fun close() { alive = false; try { socket.close() } catch (_: Exception) { } }
 
     internal fun run() {
-        val w = Thread({ try { while (alive) { pipe.write(out.poll(5, TimeUnit.SECONDS) ?: continue) } } catch (_: Exception) { close() } }, "link out").apply { isDaemon = true; start() }
+        val w = Thread({ try { while (alive) pipe.write(out.take()) } catch (_: Exception) { close() } }, "link out").apply { isDaemon = true; start() }
         try {
             while (alive) when (val f = pipe.read()) {
                 is Frame.Msg -> { heard = System.nanoTime(); hear(f) }
@@ -196,7 +196,7 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
         free()
         when (kind) {
             "main" -> {
-                pipe.write("hello", "v" to 1, "name" to host.name, "model" to host.model); s.soTimeout = 75_000
+                pipe.write("hello", "v" to 1, "name" to host.name, "model" to host.model); s.soTimeout = 150_000
                 val me = Session(pc, this, pipe, s, h); sessions.put(pc.id, me)?.close()
                 if (me.name != pc.name) host.save(host.pcs().map { if (it.id == pc.id) it.copy(name = me.name) else it })
                 host.event(Event.Changed)

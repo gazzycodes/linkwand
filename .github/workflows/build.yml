@@ -95,6 +95,7 @@ jobs:
           ram-size: 4096M
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -virtualscene-poster wall=/tmp/pc/monitor.png
+          pre-emulator-launch-script: ./tools/ci/poster.sh
           script: ./tools/ci/emulator.sh ${{ matrix.api }}
       - name: Put pictures and report on a branch
         if: always()

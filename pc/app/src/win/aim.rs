@@ -167,6 +167,15 @@ fn recent(title: &str) -> Option<PathBuf> {
     all.into_iter().take(150).filter(|(_, n, _)| n.len() > 2 && t.contains(&n.to_lowercase())).find_map(|(_, _, p)| shell::target(&p).filter(|p| p.is_file()))
 }
 
+/// The page's own title, without the browser's name and, in Edge, without the profile and the count of other tabs.
+fn page_name(t: &str) -> String {
+    let mut n = t.rsplit_once(" - ").map(|x| x.0).unwrap_or(t); let extra = |p: &str| matches!(p, "Personal" | "Work" | "InPrivate" | "School") || p.strip_prefix("Profile ").is_some_and(|d| d.parse::<u32>().is_ok());
+    if let Some((a, b)) = n.rsplit_once(" - ") { if extra(b) { n = a } }
+    if let Some((a, b)) = n.rsplit_once(" and ") { if b.ends_with(" more page") || b.ends_with(" more pages") { n = a } }
+    n.trim().to_string()
+}
+#[cfg(test)] #[test] fn names_of_pages() { for (t, n) in [("Example Domain - Profile 1 - Microsoft\u{200b} Edge", "Example Domain"), ("A - B - Google Chrome", "A - B"), ("News and 3 more pages - Personal - Microsoft\u{200b} Edge", "News"), ("Mail", "Mail")] { assert_eq!(page_name(t), n) } }
+
 pub fn grab(v: &Value) -> Result<Value> {
     let (x, y, area) = spot(v)?; com(move || {
         let Some(h) = under(x, y) else {
@@ -183,7 +192,7 @@ pub fn grab(v: &Value) -> Result<Value> {
                     Some(p) => items.push(file(&p)), None if !sel.is_empty() => items.extend(sel.iter().map(|p| file(p))), None => items.push(file(&dir)),
                 }
             }
-        } else if BROWSERS.contains(&exe.as_str()) { if let Some(u) = address(h) { items.push(json!({"kind": "page", "url": u, "name": title.rsplit_once(" - ").map(|t| t.0).unwrap_or(&title)})) } }
+        } else if BROWSERS.contains(&exe.as_str()) { if let Some(u) = address(h) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
         else {
             let mut f: Vec<PathBuf> = office(&exe).into_iter().collect(); let t = title.to_lowercase();
             if f.is_empty() { f.extend(started_with(h).into_iter().filter(|p| p.file_stem().is_some_and(|s| t.contains(&s.to_string_lossy().to_lowercase())))) }

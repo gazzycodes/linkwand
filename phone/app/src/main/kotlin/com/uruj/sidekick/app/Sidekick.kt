@@ -52,6 +52,7 @@ class Sidekick private constructor(val c: Context) : Host {
             is Event.Front -> front = e.app
             is Event.Media -> media = e.media
             is Event.Arrived -> if (!visible || e.move.hint == null) Notes.arrived(c, e.move)
+            is Event.Unpaired -> if (list.isEmpty()) { offer = null; c.stopService(Intent(c, LinkService::class.java)) }
             is Event.Ring -> main.post { ring(e.on) }
             is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true); battery() } } else if (greeted !== link.now) { greeted = link.now; battery() }; main.post { Notes.refresh(this) } }
             else -> {}
