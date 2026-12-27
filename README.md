@@ -1,8 +1,22 @@
 # Sidekick (working name)
 
-Your phone and your Windows PC working as one: a shared clipboard, files and photos both ways, and the phone as mouse, keyboard and remote.
+Your phone and your Windows PC working as one: a shared clipboard, files and photos both ways, and the phone as trackpad, keyboard, remote and "point to grab" camera.
 
-**Being built.** Nothing to install yet.
+## Get it
+
+1. **PC:** [Sidekick.exe](https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.exe) for Windows 11, and for Windows 10 where it can. It isn't signed yet, so Windows may show "Windows protected your PC" the first time and names no publisher.
+2. **Phone:** [Sidekick.apk](https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.apk) for Android 10 and newer.
+3. Open both, scan the code on the PC with the phone, and say yes on the PC.
+
+Both have to be on the same network. New versions install over the old ones.
+
+## What it does
+
+- **Clipboard:** what you copy on the PC is on the phone at once. From the phone it takes one tap, because Android lets only the app on screen read the clipboard: a Quick Settings button, "Send to PC" over selected text, or opening the app.
+- **Files and photos:** share from any app, drop on the PC's window, "Send to" in Explorer, browse the phone from the PC and the PC from the phone. A broken transfer goes on where it stopped.
+- **Trackpad and keyboard:** taps, scrolling, pinch, three finger swipes, and buttons that change with the app in front on the PC. Every gesture has a plain button too, and gestures can be switched off.
+- **Remote:** hold the round pad and turn the phone to point. Media, volume, full screen, lock.
+- **Point to grab:** aim the camera at the monitor, tap a window, and its file or web page is on the phone. Throw a photo back with a swipe. There is a mode without the camera as well. This part is new and still being tried out.
 
 ## How the two find and trust each other
 
@@ -10,6 +24,9 @@ Your phone and your Windows PC working as one: a shared clipboard, files and pho
 - **The link:** TLS 1.3, where both sides prove a key that never leaves the device. A phone that isn't paired is turned away before a single message.
 - **No open door on the PC:** the PC always calls the phone, so it listens on no port and needs no firewall rule.
 - **No account, no server:** everything stays on your own network.
+- **You can stop it:** Pause on the PC or Ctrl Alt . on its keyboard, switches for each kind of access, and unpairing from either side.
+
+What Windows keeps for itself: the lock screen, "allow this app to make changes", and apps that run as administrator can't be steered from the phone.
 
 ## Folders
 
@@ -17,3 +34,9 @@ Your phone and your Windows PC working as one: a shared clipboard, files and pho
 |---|---|
 | `pc/core` | The link, pairing, file moving and rules, without anything from Windows. Tested on any system. |
 | `pc/app` | The Windows app. |
+| `phone/app` | The Android app. Plain Kotlin, with one library, for reading the pairing code. |
+| `phone/sim` | A phone made of folders, for trying the whole link on a computer. |
+| `phone/tools/local` | Draws every screen of the phone app without an Android SDK. |
+| `tools` | Icons, and the scripts that use both apps on test machines. |
+
+Every push builds both apps and uses them: on Windows with a pretend phone, and on several Android versions with a pretend PC.

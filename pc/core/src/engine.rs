@@ -501,6 +501,7 @@ impl Engine {
         Ok(match v["do"].as_str().unwrap_or("") {
             "state" => self.state(),
             "pair" => { if v["on"] == true { self.pair_start() } else { self.pair_stop() } Value::Null }
+            "appcode" => { let (n, d) = pair::picture(APP)?; json!({"size": n, "dots": d.iter().map(|b| if *b { '1' } else { '0' }).collect::<String>(), "link": APP}) }
             "answer" => { self.pair_answer(v["yes"] == true); Value::Null }
             "unpair" => { self.forget(&s("id")); Value::Null }
             "pause" => { self.pause(v["on"] == true); Value::Null }
@@ -532,6 +533,8 @@ impl Move {
 }
 
 fn title(i: &[files::Item]) -> String { let n = i[0].name.rsplit('/').next().unwrap_or("").to_string(); if i.len() == 1 { n } else { format!("{n} and {} more", i.len() - 1) } }
+/// Where the phone's side of this app is.
+const APP: &str = "https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.apk";
 /// Only web pages may be opened by the other side, never programs or files.
 pub fn web(u: &str) -> bool { let l = u.trim().to_lowercase(); (l.starts_with("https://") || l.starts_with("http://")) && u.len() < 8000 && !u.chars().any(|c| c.is_control() || c == '"') }
 

@@ -113,9 +113,12 @@ fun Context.toggle(title: String, sub: String, on: Boolean, set: (Boolean) -> Un
 private fun View.stateDescription(on: Boolean) { if (Build.VERSION.SDK_INT >= 30) stateDescription = if (on) "On" else "Off" }
 
 /** A few choices side by side. */
+/** A narrow screen or large letters: names matter more than pictures. */
+val Context.tight get() = resources.configuration.let { it.screenWidthDp / it.fontScale < 370 }
+
 @SuppressLint("ViewConstructor")
 class Pick(c: Context, val items: List<Triple<String, String, String>>, var now: String, private val set: (String) -> Unit) : LinearLayout(c) {
-    init { background = shape(look.low, dp(15).toFloat(), look.line, dp(1)); setPadding(dp(4), dp(4), dp(4), dp(4)); items.forEach { (k, i, t) -> addView(row(c) { tag = k; gravity = Gravity.CENTER; minimumHeight = dp(42); pad(3, 4); if (i.isNotEmpty()) addView(IconView(c, i, 17f)); addView(c.label(t, 14f, look.text, true, 1), lp(WRAP_CONTENT, l = if (i.isEmpty()) 0 else dp(5))); isClickable = true; isFocusable = true; setOnClickListener { tapFeel(); if (now != k) { choose(k); set(k) } } }, lp(0, WRAP_CONTENT, 1f)) }; paint() }
+    init { background = shape(look.low, dp(15).toFloat(), look.line, dp(1)); setPadding(dp(4), dp(4), dp(4), dp(4)); items.forEach { (k, icon, t) -> val i = if (c.tight) "" else icon; addView(row(c) { tag = k; gravity = Gravity.CENTER; minimumHeight = dp(42); pad(3, 4); if (i.isNotEmpty()) addView(IconView(c, i, 17f)); addView(c.label(t, 14f, look.text, true, 1), lp(WRAP_CONTENT, l = if (i.isEmpty()) 0 else dp(5))); isClickable = true; isFocusable = true; setOnClickListener { tapFeel(); if (now != k) { choose(k); set(k) } } }, lp(WRAP_CONTENT, WRAP_CONTENT, 1f)) }; paint() }
     fun choose(k: String) { now = k; paint() }
     private fun paint() { for (i in 0 until childCount) { val v = getChildAt(i) as LinearLayout; val on = v.tag == now; v.isSelected = on; v.background = context.touch(if (on) look.a else Color.TRANSPARENT, dp(11).toFloat()); for (j in 0 until v.childCount) when (val x = v.getChildAt(j)) { is IconView -> x.color = if (on) look.on else look.dim; is TextView -> x.setTextColor(if (on) look.on else look.text) } } }
 }

@@ -31,7 +31,9 @@ class ClipActivity : Activity() {
 class SendActivity : Activity() {
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); val s = Sidekick.of(this); s.start(); if (s.pcs().isEmpty()) { Toast.makeText(this, "Pair a PC first", Toast.LENGTH_SHORT).show(); startActivity(Intent(this, com.uruj.sidekick.ui.MainActivity::class.java)); finish(); return }
-        @Suppress("DEPRECATION") val uris: List<Uri> = when (intent.action) { Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra(Intent.EXTRA_STREAM)); Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty(); else -> emptyList() }
+        @Suppress("DEPRECATION") val given: List<Uri> = when (intent.action) { Intent.ACTION_SEND -> listOfNotNull(intent.getParcelableExtra(Intent.EXTRA_STREAM)); Intent.ACTION_SEND_MULTIPLE -> intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM).orEmpty(); else -> emptyList() }
+        // Only what another app hands over properly. A path into this app's own folder would come from someone with bad ideas.
+        val uris = given.filter { it.scheme == "content" && it.authority?.startsWith(packageName) != true }
         val text = (if (intent.action == Intent.ACTION_PROCESS_TEXT) intent.getCharSequenceExtra(Intent.EXTRA_PROCESS_TEXT) else intent.getCharSequenceExtra(Intent.EXTRA_TEXT))?.toString()?.trim().orEmpty(); val name = s.link.now?.name ?: s.pcs().first().name
         if (uris.isNotEmpty()) s.send(uris) { m -> say(if (m == null) "That couldn't be read" else if (s.link.now != null) "Sending to $name" else "It goes as soon as $name is here"); finish() }
         else if (text.isNotEmpty()) { val h = Handler(Looper.getMainLooper()); val end = System.currentTimeMillis() + 3500; lateinit var go: Runnable; go = Runnable { if (s.link.now == null && System.currentTimeMillis() < end) h.postDelayed(go, 60) else { val l = s.link.now

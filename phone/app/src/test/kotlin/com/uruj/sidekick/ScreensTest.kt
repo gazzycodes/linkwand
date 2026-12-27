@@ -40,6 +40,9 @@ class ScreensTest {
         val aim = ControlPage(a, "pad"); a.open(aim); tap(a, "Grab"); Rig.idle(); Thread.sleep(700); shot(a, "26-picture"); val v = Rig.all(aim.view).first { it is AimView }; val at = MotionEvent.obtain(0, 0, 0, v.width * .2f, v.height * .43f, 0); v.dispatchTouchEvent(at); v.dispatchTouchEvent(MotionEvent.obtain(0, 60, 1, at.x, at.y, 0)); Rig.idle(); Thread.sleep(900); shot(a, "27-grabbed"); a.back()
         live(a, "aurora")
     }
+    /** A small phone with large letters, and one on its side. */
+    @Test @Config(qualifiers = "w360dp-h640dp-320dpi", fontScale = 1.3f) fun small() { val a = Rig.open(); Rig.pair(); Rig.fake("media", "media" to obj("title" to "A rather long name of a song that goes on", "artist" to "Some band", "playing" to true, "vol" to 40)); a.back(); shot(a, "50-small-home"); for (m in listOf("pad", "remote")) { val c = ControlPage(a, m); a.open(c); shot(a, "51-small-$m"); a.back() } }
+    @Test @Config(qualifiers = "w873dp-h393dp-land-440dpi") fun side() { val a = Rig.open(); Rig.pair(); shot(a, "55-side-home"); for (m in listOf("pad", "remote", "aim")) { val c = ControlPage(a, m); a.open(c); Thread.sleep(400); shot(a, "56-side-$m"); a.back() } }
     @Test fun looks() { for (t in listOf("ember", "moss", "ink", "day")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "aurora") }
 
     /** What the camera screen draws, with a made-up monitor behind it, seen from the side. */
