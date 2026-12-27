@@ -46,7 +46,7 @@ impl Desk for Windows {
         match v["what"].as_str().unwrap_or("") {
             "lock" => unsafe { LockWorkStation()? },
             "sleep" => { std::thread::spawn(|| { std::thread::sleep(std::time::Duration::from_millis(600)); unsafe { SetSuspendState(false, false, false); } }); }
-            "volume" => { let n = (v["to"].as_f64().unwrap_or(50.0) / 100.0).clamp(0.0, 1.0) as f32; std::thread::spawn(move || unsafe { let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED); let a = front::volume()?; a.SetMasterVolumeLevelScalar(n, std::ptr::null())?; if n > 0.0 { a.SetMute(false, std::ptr::null())? } windows::core::Result::Ok(()) }).join().unwrap_or_else(|_| Err(E_FAIL.into()))? }
+            "volume" => { let n = (v["to"].as_f64().unwrap_or(50.0) / 100.0).clamp(0.0, 1.0) as f32; std::thread::spawn(move || unsafe { let _ = windows::Win32::System::Com::CoInitializeEx(None, windows::Win32::System::Com::COINIT_MULTITHREADED); let a = front::volume()?; a.SetMasterVolumeLevelScalar(n, std::ptr::null())?; if n > 0.0 { a.SetMute(false, std::ptr::null())? } windows::core::Result::Ok(()) }).join().ok().and_then(|r| r.ok()).ok_or_else(|| anyhow::anyhow!("This PC has no sound output right now"))? }
             x => bail!("This PC doesn't know \"{x}\" yet"),
         }
         Ok(json!({}))

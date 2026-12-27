@@ -46,6 +46,10 @@ fn read() -> Option<Clip> {
     None
 }
 
+/// For tests: which kinds of content are there, and what was made of them.
+#[cfg(feature = "lab")]
+pub fn describe() -> String { let mut v = vec![]; if let Ok(_o) = Open::new(None) { let mut f = 0; loop { f = unsafe { EnumClipboardFormats(f) }; if f == 0 { break } v.push(format!("{f}:{}", bytes(f).map(|b| format!("{} {:02x?}", b.len(), &b[..b.len().min(40)])).unwrap_or_default())) } } format!("{v:?} -> {}", match read() { Some(Clip::Image(b)) => format!("image {}", b.len()), Some(c) => format!("{c:?}"), None => "nothing".into() }) }
+
 /// A Windows bitmap without its file header, as PNG.
 pub fn from_dib(b: &[u8]) -> Result<Vec<u8>> {
     let u = |i: usize| b.get(i..i + 4).map(|x| u32::from_le_bytes(x.try_into().unwrap())).context("short bitmap");

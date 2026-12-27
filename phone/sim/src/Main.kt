@@ -53,6 +53,7 @@ fun step(n: String, f: () -> Unit) { println(n); try { f() } catch (e: Throwable
 fun refused(f: () -> Unit) = try { f(); null } catch (e: Refused) { e.message }
 
 fun main(a: Array<String>) {
+    if (a[0] == "logic") { Logic.run(); println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1) }
     if (a[0] == "lens") { Lens.run(a.getOrNull(1)?.toInt() ?: 24); println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1) }
     base = a[0]; val dir = File(a[1]); dir.deleteRecursively(); val real = a.getOrNull(2) == "windows"
     if (real) real(dir) else scenario(dir, false)

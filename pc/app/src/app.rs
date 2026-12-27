@@ -156,7 +156,7 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "monitors" => json!(win::shot::monitors().iter().map(|m| json!([m.x, m.y, m.w, m.h])).collect::<Vec<_>>()), "windows" => win::shot::list(),
         "place" => { unsafe { let _ = SetCursorPos(v["x"].as_i64().unwrap_or(0) as i32, v["y"].as_i64().unwrap_or(0) as i32); } Value::Null }
         "show" => { let _ = p.send_event(Ask::Show("")); Value::Null } "js" => { let _ = p.send_event(Ask::Js(v["js"].as_str().unwrap_or("").into())); Value::Null } "quit" => { let _ = p.send_event(Ask::Quit); Value::Null }
-        "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
+        "clipboard" => json!(win::clip::describe()), "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
         "screen" => { let m = win::shot::monitors(); match win::shot::screen(m[0]).and_then(|i| Ok(i.save(v["path"].as_str().unwrap_or("screen.png"))?)) { Ok(()) => json!(true), Err(e) => json!(e.to_string()) } }
         "markers" => match win::aim::aim(v["on"] == true) { Ok(v) => v, Err(e) => json!(e.to_string()) },
         _ => Value::Null,

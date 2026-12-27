@@ -1,0 +1,131 @@
+package com.uruj.sidekick.ui
+
+import android.annotation.SuppressLint
+import android.content.Context
+import android.content.res.ColorStateList
+import android.graphics.*
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
+import android.graphics.drawable.RippleDrawable
+import android.os.Build
+import android.text.TextUtils
+import android.util.TypedValue
+import android.view.Gravity
+import android.view.HapticFeedbackConstants
+import android.view.View
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.view.accessibility.AccessibilityNodeInfo
+import android.widget.*
+import com.uruj.sidekick.app.Store
+
+/** Colors. The PC window has the same themes. */
+class Look(val id: String, val name: String, val bg: Int, val low: Int, val card: Int, val high: Int, val line: Int, val text: Int, val dim: Int, val a: Int, val b: Int, val on: Int, val light: Boolean = false) {
+    companion object {
+        private fun l(id: String, n: String, vararg c: Long, light: Boolean = false) = c.map { it.toInt() or (0xFF shl 24) }.let { Look(id, n, it[0], it[1], it[2], it[3], it[4], it[5], it[6], it[7], it[8], it[9], light) }
+        val ALL = listOf(
+            l("aurora", "Aurora", 0x070a13, 0x0c1120, 0x111828, 0x182136, 0x2b3a5c, 0xeef3ff, 0xa6b6d6, 0x35e0ff, 0x9a6bff, 0x04121a), l("ember", "Ember", 0x120a0a, 0x1a0f10, 0x221516, 0x301d1e, 0x543232, 0xfff2ec, 0xdab6ab, 0xffb057, 0xff4f7b, 0x200a04),
+            l("moss", "Moss", 0x070d0a, 0x0b1410, 0x101d17, 0x172a21, 0x2b4d3c, 0xecfff5, 0xa6ccb8, 0x7dffb0, 0x2fb7c9, 0x04170c), l("ink", "Ink", 0x000000, 0x060606, 0x0e0e0f, 0x1a1a1c, 0x3a3a3e, 0xffffff, 0xbdbdc2, 0xffffff, 0x8d8d96, 0x000000),
+            l("paper", "Paper", 0xf3f5fa, 0xffffff, 0xffffff, 0xe6ebf6, 0xbcc7dc, 0x101828, 0x42506b, 0x0a63e0, 0x7a3ff2, 0xffffff, light = true))
+        @Volatile var now: Look = ALL[0]
+        fun use(s: Store, c: Context) { val id = s.word("theme"); now = if (id == "yours" && Build.VERSION.SDK_INT >= 31) yours(c) else ALL.firstOrNull { it.id == id } ?: ALL[0] }
+        /** Colors from the wallpaper, on Android 12 and newer. */
+        fun yours(c: Context): Look { val r = c.resources; fun g(n: String) = r.getColor(r.getIdentifier(n, "color", "android"), null); val a = g("system_accent1_200"); val b = g("system_accent3_300"); return Look("yours", "Yours", mix(g("system_neutral1_900"), Color.BLACK, .45f), mix(g("system_neutral1_900"), Color.BLACK, .25f), g("system_neutral1_900"), g("system_neutral1_800"), g("system_neutral2_700"), g("system_neutral1_50"), g("system_neutral2_200"), a, b, g("system_accent1_900")) }
+        fun mix(a: Int, b: Int, f: Float) = Color.rgb((Color.red(a) * (1 - f) + Color.red(b) * f).toInt(), (Color.green(a) * (1 - f) + Color.green(b) * f).toInt(), (Color.blue(a) * (1 - f) + Color.blue(b) * f).toInt())
+        fun fade(c: Int, f: Float) = c and 0xffffff or ((Color.alpha(c) * f).toInt().coerceIn(0, 255) shl 24)
+        const val BAD = 0xFFFF7A8A.toInt(); const val OK = 0xFF4BE3A4.toInt(); const val WARN = 0xFFFFBE5C.toInt()
+    }
+}
+val look get() = Look.now
+val Context.dp get() = resources.displayMetrics.density
+fun Context.dp(n: Number) = (n.toFloat() * resources.displayMetrics.density + .5f).toInt()
+fun View.dp(n: Number) = context.dp(n)
+
+fun shape(fill: Int, r: Float, line: Int = 0, w: Int = 0) = GradientDrawable().apply { setColor(fill); cornerRadius = r; if (w > 0) setStroke(w, line) }
+/** A surface that answers to touch with a wash of light. */
+fun Context.touch(fill: Int, r: Float, line: Int = 0, glow: Int = look.a): RippleDrawable = RippleDrawable(ColorStateList.valueOf(Look.fade(glow, .28f)), shape(fill, r, line, if (line != 0) dp(1) else 0), shape(Color.WHITE, r))
+
+@SuppressLint("ViewConstructor")
+class IconView(c: Context, var icon: String, val size: Float, color: Int = look.text, private val stroke: Float = 1.9f) : View(c) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG).apply { this.color = color }
+    var color: Int get() = p.color; set(v) { p.color = v; invalidate() }
+    init { importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO }
+    fun set(i: String) { if (i != icon) { icon = i; invalidate() } }
+    override fun onMeasure(w: Int, h: Int) { val s = dp(size); setMeasuredDimension(resolveSize(s, w), resolveSize(s, h)) }
+    override fun onDraw(c: Canvas) { if (icon.isNotEmpty()) Icons.draw(c, icon, width / 2f, height / 2f, dp(size).toFloat(), p, stroke) }
+}
+
+fun Context.label(t: CharSequence, size: Float = 15f, color: Int = look.text, bold: Boolean = false, lines: Int = 0) = TextView(this).apply { text = t; setTextSize(TypedValue.COMPLEX_UNIT_SP, size); setTextColor(color); typeface = if (bold) Typeface.create("sans-serif-medium", Typeface.NORMAL) else Typeface.create("sans-serif", Typeface.NORMAL); if (lines > 0) { maxLines = lines; ellipsize = TextUtils.TruncateAt.END }; includeFontPadding = false; setLineSpacing(0f, 1.15f) }
+fun col(c: Context, f: LinearLayout.() -> Unit = {}) = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; f() }
+fun row(c: Context, f: LinearLayout.() -> Unit = {}) = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; f() }
+fun lp(w: Int, h: Int = WRAP_CONTENT, weight: Float = 0f, l: Int = 0, t: Int = 0, r: Int = 0, b: Int = 0) = LinearLayout.LayoutParams(w, h, weight).apply { setMargins(l, t, r, b) }
+fun View.pad(h: Int, v: Int) = apply { setPadding(dp(h), dp(v), dp(h), dp(v)) }
+fun View.tapFeel() { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
+
+enum class Kind { MAIN, PLAIN, BAD }
+/** A button that looks like one: filled or outlined, never bare text. */
+@SuppressLint("ViewConstructor")
+class Btn(c: Context, t: String, icon: String = "", val kind: Kind = Kind.PLAIN, tall: Int = 48, wide: Boolean = true, click: () -> Unit) : LinearLayout(c) {
+    val text: TextView; val pic: IconView?
+    init {
+        gravity = Gravity.CENTER; minimumHeight = dp(tall); minimumWidth = dp(48); val main = kind == Kind.MAIN; val fg = when (kind) { Kind.MAIN -> look.on; Kind.BAD -> if (look.light) 0xFFB3203A.toInt() else Look.BAD; else -> look.text }
+        background = c.touch(if (main) look.a else look.high, dp(14).toFloat(), if (main) 0 else look.line, if (main) look.on else look.a); pad(if (t.isEmpty()) 0 else 16, 6); if (t.isEmpty()) contentDescription = icon
+        pic = if (icon.isNotEmpty()) IconView(c, icon, 20f, fg).also { addView(it) } else null
+        text = c.label(t, 15f, fg, true, 2).apply { gravity = Gravity.CENTER; if (t.isEmpty()) visibility = GONE }; addView(text, lp(WRAP_CONTENT, l = if (icon.isNotEmpty() && t.isNotEmpty()) dp(9) else 0)); isClickable = true; isFocusable = true; setOnClickListener { click() }
+    }
+    fun label(s: String) { if (text.text != s) text.text = s }
+    override fun setEnabled(e: Boolean) { super.setEnabled(e); alpha = if (e) 1f else .4f; isClickable = e }
+    override fun onInitializeAccessibilityNodeInfo(i: AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(i); i.className = Button::class.java.name }
+}
+fun Context.square(icon: String, about: String, size: Int = 48, click: () -> Unit) = Btn(this, "", icon, tall = size, click = click).apply { contentDescription = about; minimumWidth = dp(size); if (Build.VERSION.SDK_INT >= 26) tooltipText = about }
+
+/** One line in a list. */
+@SuppressLint("ViewConstructor")
+class Line(c: Context, icon: String, title: String, sub: String = "", tint: Int = look.a, tail: View? = null, click: (() -> Unit)? = null) : LinearLayout(c) {
+    val name = c.label(title, 16f, look.text, false, 1); val more = c.label(sub, 13f, look.dim, false, 2); val pic = ImageView(c); val badge = IconView(c, icon, 20f, tint); val bar = Bar(c)
+    init {
+        gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(62); pad(12, 9)
+        if (icon.isNotEmpty()) addView(FrameLayout(c).apply { background = shape(look.high, dp(11).toFloat()); clipToOutline = true; addView(badge, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)); pic.scaleType = ImageView.ScaleType.CENTER_CROP; addView(pic, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }, lp(dp(42), dp(42), r = dp(13)))
+        addView(col(c) { addView(name); addView(more, lp(MATCH_PARENT, t = dp(3))); more.visibility = if (sub.isEmpty()) GONE else VISIBLE; addView(bar, lp(MATCH_PARENT, dp(5), t = dp(7))); bar.visibility = GONE }, lp(0, WRAP_CONTENT, 1f)); if (tail != null) addView(tail, lp(WRAP_CONTENT, WRAP_CONTENT, l = dp(10)))
+        if (click != null) { background = c.touch(Color.TRANSPARENT, 0f); isClickable = true; isFocusable = true; setOnClickListener { click() } }
+    }
+    fun sub(s: String) { if (more.text != s) more.text = s; more.visibility = if (s.isEmpty()) GONE else VISIBLE }
+}
+class Bar(c: Context) : View(c) { private val p = Paint(Paint.ANTI_ALIAS_FLAG); var f = 0f; set(v) { if (v != field) { field = v; invalidate() } }
+    override fun onDraw(c: Canvas) { val r = height / 2f; p.shader = null; p.color = look.high; c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p); p.shader = LinearGradient(0f, 0f, width.toFloat(), 0f, look.b, look.a, Shader.TileMode.CLAMP); c.drawRoundRect(0f, 0f, width * f.coerceIn(0f, 1f), height.toFloat(), r, r, p) } }
+
+/** Lines inside one outlined card. */
+fun Context.group(vararg v: View?) = col(this) { background = shape(look.card, dp(18).toFloat(), look.line, dp(1)); clipToOutline = true; v.filterNotNull().forEachIndexed { i, x -> if (i > 0) addView(View(context).apply { setBackgroundColor(Look.fade(look.line, .6f)) }, lp(MATCH_PARENT, dp(1))); addView(x, lp(MATCH_PARENT)) } }
+fun Context.section(t: String) = label(t, 14f, look.dim, true).apply { setPadding(dp(4), dp(20), 0, dp(9)); if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }
+
+@SuppressLint("ViewConstructor")
+class Toggle(c: Context, on: Boolean) : View(c) {
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var at = if (on) 1f else 0f; private var anim: android.animation.ValueAnimator? = null
+    var on = on; set(v) { if (v == field) return; field = v; anim?.cancel(); if (isShown && Fx.level != "off") anim = android.animation.ValueAnimator.ofFloat(at, if (v) 1f else 0f).apply { duration = 160; addUpdateListener { at = it.animatedValue as Float; invalidate() }; start() } else { at = if (v) 1f else 0f; invalidate() } }
+    override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(dp(50), dp(30))
+    override fun onDraw(c: Canvas) { val r = height / 2f; val d = context.dp; p.style = Paint.Style.FILL; p.color = Look.mix(look.high, look.a, at); c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p); p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = Look.mix(look.dim, look.a, at); c.drawRoundRect(d / 2, d / 2, width - d / 2, height - d / 2, r, r, p); p.style = Paint.Style.FILL; p.color = Look.mix(look.dim, look.on, at); c.drawCircle(r + (width - 2 * r) * at, r, r - 5 * d, p) }
+}
+fun Context.toggle(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit): Line { val t = Toggle(this, on); lateinit var l: Line; l = Line(this, "", title, sub, tail = t) { t.on = !t.on; l.stateDescription(t.on); l.tapFeel(); set(t.on) }; l.more.maxLines = 5; l.name.maxLines = 2; l.stateDescription(on)
+    l.accessibilityDelegate = object : View.AccessibilityDelegate() { override fun onInitializeAccessibilityNodeInfo(h: View, i: AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(h, i); i.className = Switch::class.java.name; i.isCheckable = true; i.isChecked = t.on } }; return l }
+private fun View.stateDescription(on: Boolean) { if (Build.VERSION.SDK_INT >= 30) stateDescription = if (on) "On" else "Off" }
+
+/** A few choices side by side. */
+@SuppressLint("ViewConstructor")
+class Pick(c: Context, val items: List<Triple<String, String, String>>, var now: String, private val set: (String) -> Unit) : LinearLayout(c) {
+    init { background = shape(look.low, dp(15).toFloat(), look.line, dp(1)); setPadding(dp(4), dp(4), dp(4), dp(4)); items.forEach { (k, i, t) -> addView(row(c) { tag = k; gravity = Gravity.CENTER; minimumHeight = dp(42); pad(6, 4); if (i.isNotEmpty()) addView(IconView(c, i, 18f)); addView(c.label(t, 14f, look.text, true, 1), lp(WRAP_CONTENT, l = if (i.isEmpty()) 0 else dp(7))); isClickable = true; isFocusable = true; setOnClickListener { tapFeel(); if (now != k) { choose(k); set(k) } } }, lp(0, WRAP_CONTENT, 1f)) }; paint() }
+    fun choose(k: String) { now = k; paint() }
+    private fun paint() { for (i in 0 until childCount) { val v = getChildAt(i) as LinearLayout; val on = v.tag == now; v.isSelected = on; v.background = context.touch(if (on) look.a else Color.TRANSPARENT, dp(11).toFloat()); for (j in 0 until v.childCount) when (val x = v.getChildAt(j)) { is IconView -> x.color = if (on) look.on else look.dim; is TextView -> x.setTextColor(if (on) look.on else look.text) } } }
+}
+
+fun Context.slider(title: String, v: Float, lo: Float, hi: Float, set: (Float) -> Unit) = col(this) { pad(14, 12); addView(label(title, 16f)); addView(SeekBar(context).apply { max = 100; progress = ((v - lo) / (hi - lo) * 100).toInt(); progressTintList = ColorStateList.valueOf(look.a); thumbTintList = ColorStateList.valueOf(look.a); progressBackgroundTintList = ColorStateList.valueOf(look.dim); contentDescription = title; minimumHeight = dp(44); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { if (u) set(lo + (hi - lo) * p / 100) }; override fun onStartTrackingTouch(s: SeekBar) {}; override fun onStopTrackingTouch(s: SeekBar) { s.tapFeel() } }) }, lp(MATCH_PARENT, WRAP_CONTENT, t = dp(4))) }
+
+/** Buttons that wrap to the next line. */
+class Flow(c: Context, private val gap: Int = 8) : ViewGroup(c) {
+    override fun onMeasure(ws: Int, hs: Int) { val w = MeasureSpec.getSize(ws); val g = dp(gap); var x = 0; var y = 0; var h = 0; for (i in 0 until childCount) { val v = getChildAt(i); v.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED); if (x > 0 && x + v.measuredWidth > w) { x = 0; y += h + g; h = 0 }; x += v.measuredWidth + g; h = maxOf(h, v.measuredHeight) }; setMeasuredDimension(w, resolveSize(y + h, hs)) }
+    override fun onLayout(c: Boolean, l: Int, t: Int, r: Int, b: Int) { val w = r - l; val g = dp(gap); var x = 0; var y = 0; var h = 0; for (i in 0 until childCount) { val v = getChildAt(i); if (x > 0 && x + v.measuredWidth > w) { x = 0; y += h + g; h = 0 }; v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight); x += v.measuredWidth + g; h = maxOf(h, v.measuredHeight) } }
+}
+
+fun bytes(b: Long) = when { b < 1000 -> "$b B"; b < 1_000_000 -> "${b / 1000} KB"; b < 1_000_000_000 -> if (b < 10_000_000) "%.1f MB".format(b / 1e6) else "${b / 1_000_000} MB"; else -> "%.1f GB".format(b / 1e9) }
+fun ago(t: Long): String { val s = (System.currentTimeMillis() - t) / 1000; return when { s < 60 -> "just now"; s < 3600 -> "${s / 60} min ago"; s < 86400 -> java.text.DateFormat.getTimeInstance(java.text.DateFormat.SHORT).format(t); else -> java.text.DateFormat.getDateInstance(java.text.DateFormat.MEDIUM).format(t) } }
+fun fileIcon(n: String, dir: Boolean) = if (dir) "folder" else when (n.substringAfterLast('.', "").lowercase()) { "jpg", "jpeg", "png", "webp", "gif", "heic", "bmp", "svg" -> "image"; "mp4", "mov", "mkv", "avi", "webm" -> "film"; "mp3", "m4a", "wav", "flac", "ogg" -> "music"; "zip", "rar", "7z", "gz" -> "archive"; "pdf", "txt", "doc", "docx", "md", "xlsx", "pptx" -> "file-text"; else -> "file" }

@@ -176,7 +176,8 @@ class Aimer(val marks: List<Mark>) {
             val f = Warp.fit(from, to); val b = f?.back(); if (f == null || b == null) null else {
                 // One misread marker would bend everything. All corners have to agree.
                 var worst = 0.0; for (i in 0 until from.size / 2) worst = max(worst, hypot(b.x(to[2 * i], to[2 * i + 1]) - from[2 * i], b.y(to[2 * i], to[2 * i + 1]) - from[2 * i + 1]))
-                if (worst > 9) null else View(m, f, b, s.size, from[0], from[1]) }
+                // One tiny marker says too little about the rest of the monitor.
+                val side = hypot(from[2] - from[0], from[3] - from[1]); if (worst > 9 || s.size == 1 && side < 26 || s.size == 2 && side < 11) null else View(m, f, b, s.size, from[0], from[1]) }
         }
         if (v != null) { missed = 0; view = v } else if (++missed > 6) view = null
         return view

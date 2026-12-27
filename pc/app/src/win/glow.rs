@@ -19,7 +19,7 @@ fn frame(k: Kind, t: f32, n: i32, px: &mut [u8]) {
         let (dx, dy) = (x as f32 + 0.5 - c, y as f32 + 0.5 - c); let d = (dx * dx + dy * dy).sqrt(); let mut v = (-((d - r0) / wide).powi(2)).exp() + 0.35 * (-((d - r0) / (wide * 3.5)).powi(2)).exp();
         if k == Kind::Landed { v += 0.8 * (1.0 - t).powi(4) * (-(d / (c * 0.3)).powi(2)).exp() }
         for s in &sparks { let q = (x as f32 - s.0).powi(2) + (y as f32 - s.1).powi(2); if q < 90.0 { v += (-q / (s.2 * s.2 * 2.0)).exp() } }
-        let v = (v * fade).min(1.0); let i = ((y * n + x) * 4) as usize; let m = (dy.atan2(dx) / 6.2832 + 0.5 + t * 0.6).fract(); let m = 1.0 - (m * 2.0 - 1.0).abs();
+        let v = (v * fade).min(1.0) * (1.0 - (d / c).powi(5)).max(0.0); let i = ((y * n + x) * 4) as usize; let m = (dy.atan2(dx) / 6.2832 + 0.5 + t * 0.6).fract(); let m = 1.0 - (m * 2.0 - 1.0).abs();
         for j in 0..3 { px[i + j] = ((A[j] * m + B[j] * (1.0 - m)) * v) as u8 } px[i + 3] = (v * 235.0) as u8;
     } }
 }

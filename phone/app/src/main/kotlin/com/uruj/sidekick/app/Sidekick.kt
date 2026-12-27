@@ -1,0 +1,199 @@
+package com.uruj.sidekick.app
+
+import android.app.*
+import android.content.*
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.media.AudioAttributes
+import android.media.RingtoneManager
+import android.net.*
+import android.net.wifi.WifiManager
+import android.os.*
+import android.provider.Settings
+import com.uruj.sidekick.R
+import com.uruj.sidekick.link.*
+import com.uruj.sidekick.ui.MainActivity
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.concurrent.CopyOnWriteArraySet
+
+/** The one place that holds the link. Screens and the background service both look here. */
+class Sidekick private constructor(val c: Context) : Host {
+    val store = Store(c); val things = Things(c); private val id by lazy { Identity() }
+    val link = Link(this)
+    private val main = Handler(Looper.getMainLooper())
+    @Volatile private var list = store.pcs()
+    /** What the PC said last: the app in front, and what plays. */
+    @Volatile var front: JSONObject? = null; private set
+    @Volatile var media: JSONObject? = null; private set
+    /** Files the PC copied and offers. */
+    @Volatile var offer: JSONObject? = null
+    private val ears = CopyOnWriteArraySet<(Event) -> Unit>()
+    @Volatile var visible = false; private set
+
+    override val name: String get() = store.word("name").ifEmpty { Settings.Global.getString(c.contentResolver, "device_name") ?: Build.MODEL }
+    override val model: String = (if (Build.MODEL.startsWith(Build.MANUFACTURER, true)) Build.MODEL else "${Build.MANUFACTURER} ${Build.MODEL}").replaceFirstChar { it.uppercase() }
+    override val keys get() = id.keys
+    override val cert: ByteArray get() = id.cert.encoded
+    override fun pcs() = list
+    override fun save(pcs: List<Pc>) { list = pcs; store.save(pcs) }
+    override fun sink(op: JSONObject) = things.sink(op, store.on("photos.here"))
+    override fun items(op: JSONObject) = things.items(op)
+    override fun answer(q: JSONObject) = things.answer(q)
+
+    fun hear(f: (Event) -> Unit) { ears.add(f) }
+    fun deaf(f: (Event) -> Unit) { ears.remove(f) }
+    val pc: Session? get() = link.now
+
+    override fun event(e: Event) {
+        when (e) {
+            is Event.Clip -> clip(e)
+            is Event.Front -> front = e.app
+            is Event.Media -> media = e.media
+            is Event.Arrived -> if (!visible || e.move.hint == null) Notes.arrived(c, e.move)
+            is Event.Ring -> main.post { ring(e.on) }
+            is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true); battery() } } else if (greeted !== link.now) { greeted = link.now; battery() }; main.post { Notes.refresh(this) } }
+            else -> {}
+        }
+        main.post { for (f in ears) f(e) }
+    }
+    private var greeted: Session? = null
+
+    fun shown(on: Boolean) { visible = on; link.now?.let { it.send("awake", "on" to on); greeted = it }; if (on) { start(); link.now?.ping() } }
+
+    /** Runs while a PC is paired: in the background when allowed, else only while the app is open. */
+    fun start() { if (list.isEmpty() && !link.pairing) return; link.start(); watchNet(); if (store.on("stay") && list.isNotEmpty()) try { c.startForegroundService(Intent(c, LinkService::class.java)) } catch (_: Exception) { } }
+    fun hidden() { shown(false); if (!store.on("stay")) main.postDelayed({ if (!visible && !store.on("stay") && link.moves.none { it.state == "go" }) link.stop() }, 20_000) }
+    fun stop() { link.stop(); c.stopService(Intent(c, LinkService::class.java)); event(Event.Changed) }
+
+    private var net: ConnectivityManager.NetworkCallback? = null
+    private fun watchNet() { if (net != null) return; net = object : ConnectivityManager.NetworkCallback() { override fun onLost(n: Network) { link.lost() } }
+        try { c.getSystemService(ConnectivityManager::class.java).registerNetworkCallback(NetworkRequest.Builder().addTransportType(NetworkCapabilities.TRANSPORT_WIFI).build(), net!!) } catch (_: Exception) { net = null } }
+    /** Hearing broadcasts costs battery, so only while someone is looking for the PC with the app open. */
+    private val multicast by lazy { c.getSystemService(WifiManager::class.java).createMulticastLock("sidekick").apply { setReferenceCounted(false) } }
+    fun listenHard(on: Boolean) = try { if (on) multicast.acquire() else multicast.release() } catch (_: Exception) { }
+    private val quick by lazy { c.getSystemService(WifiManager::class.java).createWifiLock(if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF, "sidekick").apply { setReferenceCounted(false) } }
+    fun quickWifi(on: Boolean) = try { if (on) quick.acquire() else quick.release() } catch (_: Exception) { }
+
+    fun battery() { val b = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return; link.now?.send("battery", "level" to b.getIntExtra("level", 0) * 100 / b.getIntExtra("scale", 100).coerceAtLeast(1), "charging" to (b.getIntExtra("plugged", 0) != 0)) }
+
+    // ---- clipboard ----
+
+    private val board get() = c.getSystemService(ClipboardManager::class.java)
+    @Volatile private var lastSent = ""
+    private fun clip(e: Event.Clip) {
+        if (!store.on("clip.in")) return; val j = e.msg.json
+        when (j.optString("kind")) {
+            "text" -> { val t = j.optString("text"); lastSent = "t$t"; main.post { board.setPrimaryClip(ClipData.newPlainText(MARK, t)) } }
+            "image" -> if (store.on("clip.pics")) { val f = File(c.cacheDir, "clip").apply { mkdirs() }.let { File(it, "copied.png") }; f.writeBytes(e.msg.blob); lastSent = "p"; main.post { board.setPrimaryClip(ClipData(MARK, arrayOf("image/png"), ClipData.Item(Files.uri(c, f)))) } }
+            "files" -> { offer = j; Notes.offered(c, j) }
+        }
+    }
+    enum class Copied { SENT, NOTHING, NO_PC, SAME, OFF }
+    /** Sends what is on this phone's clipboard. Android shows it only to the app on screen. */
+    fun sendClip(asked: Boolean): Copied {
+        val s = link.now ?: return Copied.NO_PC; if (!s.allows("clip")) return Copied.OFF
+        val d = board.primaryClipDescription ?: return Copied.NOTHING; if (!asked && (d.label == MARK || d.timestamp == store.p.getLong("clip.at", 0))) return Copied.SAME
+        // What a password manager marks as private is sent only when asked for.
+        if (!asked && Build.VERSION.SDK_INT >= 24 && d.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return Copied.SAME
+        store.p.edit().putLong("clip.at", d.timestamp).apply(); val i = board.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0) ?: return Copied.NOTHING
+        val u = i.uri; if (u != null && d.hasMimeType("image/*")) { link.later { picture(u)?.let { s.send(Frame.Msg(obj("t" to "clip", "kind" to "image", "mime" to "image/png"), it)) } }; return Copied.SENT }
+        val t = i.coerceToText(c)?.toString().orEmpty(); if (t.isEmpty()) return Copied.NOTHING; if (!asked && lastSent == "t$t") return Copied.SAME; sendText(t); return Copied.SENT
+    }
+    fun sendText(t: String): Boolean { val s = link.now ?: return false; lastSent = "t$t"; s.send("clip", "kind" to "text", "text" to t.take(1 shl 20)); return true }
+    private fun picture(u: Uri): ByteArray? = try { val b = c.contentResolver.openInputStream(u)!!.use { BitmapFactory.decodeStream(it) }; ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray().takeIf { it.size < 20 shl 20 } } catch (_: Exception) { null }
+
+    /** Sends files, photos or anything shared with the app. */
+    fun send(uris: List<Uri>, at: JSONObject? = null, to: String? = null, done: (Move?) -> Unit = {}) { val id = link.now?.pc?.id ?: list.firstOrNull()?.id ?: return done(null); link.later { val i = uris.mapNotNull { things.item(it) }; val m = if (i.isEmpty()) null else link.put(id, i, JSONObject().apply { at?.let { put("at", it) }; to?.let { put("dir", it) } }); main.post { done(m) } } }
+
+    // ---- ringing ----
+
+    private var player: android.media.MediaPlayer? = null
+    private fun ring(on: Boolean) {
+        player?.release(); player = null; val v = c.getSystemService(Vibrator::class.java); v.cancel(); Notes.ringing(c, on); if (!on) return
+        try { player = android.media.MediaPlayer().apply { setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()); setDataSource(c, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)); isLooping = true; prepare(); start() } } catch (_: Exception) { }
+        v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 400), 0)); main.postDelayed({ if (player != null) ring(false) }, 45_000)
+    }
+    fun quiet() = ring(false)
+
+    companion object {
+        const val MARK = "Sidekick"
+        @Volatile private var it: Sidekick? = null
+        fun of(c: Context): Sidekick = it ?: synchronized(this) { it ?: Sidekick(c.applicationContext).also { s -> it = s } }
+    }
+}
+
+/** Keeps the link alive in the background. It holds no locks and does nothing while nothing happens. */
+class LinkService : Service() {
+    override fun onBind(i: Intent?): IBinder? = null
+    override fun onStartCommand(i: Intent?, f: Int, n: Int): Int {
+        val s = Sidekick.of(this); try { if (Build.VERSION.SDK_INT >= 34) startForeground(1, Notes.steady(s), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) else startForeground(1, Notes.steady(s)) } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
+        if (i?.action == "off") { s.store.set("stay", false); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); if (!s.visible) s.link.stop(); return START_NOT_STICKY }
+        if (i?.action == "quiet") s.quiet()
+        if (s.pcs().isEmpty()) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
+        s.link.start(); return START_STICKY
+    }
+}
+
+class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) { val s = Sidekick.of(c); if (s.store.on("boot")) s.start() } } }
+
+/** Everything in the notification shade. */
+object Notes {
+    private fun man(c: Context) = c.getSystemService(NotificationManager::class.java)
+    private fun channel(c: Context, id: String, name: String, level: Int) = man(c).createNotificationChannel(NotificationChannel(id, name, level).apply { setShowBadge(id != "link"); if (id != "ring") setSound(null, null) })
+    private fun go(c: Context, i: Intent, n: Int) = PendingIntent.getActivity(c, n, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+    private fun home(c: Context, page: String = "") = go(c, Intent(c, MainActivity::class.java).putExtra("page", page).setAction("open.$page"), page.hashCode())
+    private var last = ""
+
+    fun steady(s: Sidekick): Notification {
+        val c = s.c; channel(c, "link", "Connection", NotificationManager.IMPORTANCE_MIN); val on = s.link.now
+        return Notification.Builder(c, "link").setSmallIcon(R.drawable.ic_note).setContentTitle(if (on != null) "Connected to ${on.name}" else "Looking for ${s.pcs().firstOrNull()?.name ?: "your PC"}").setContentIntent(home(c)).setOngoing(true).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET)
+            .apply { if (on != null) { addAction(Notification.Action.Builder(null, "Send clipboard", go(c, Intent(c, ClipActivity::class.java), 2)).build()); addAction(Notification.Action.Builder(null, "Control PC", home(c, "control")).build()) } }.build()
+    }
+    fun refresh(s: Sidekick) { val k = "${s.link.now?.name}"; if (k == last) return; last = k; ClipTile.refresh(s.c); if (s.store.on("stay") && s.pcs().isNotEmpty() && s.link.running) try { man(s.c).notify(1, steady(s)) } catch (_: Exception) { } }
+    fun arrived(c: Context, m: Move) {
+        channel(c, "files", "Files from the PC", NotificationManager.IMPORTANCE_DEFAULT); val u = Uri.parse(m.got.firstOrNull() ?: return)
+        val open = if (m.got.size == 1 && u.scheme == "content") go(c, Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(u, c.contentResolver.getType(u) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null), m.id.hashCode()) else home(c, "moves")
+        man(c).notify(m.id.hashCode(), Notification.Builder(c, "files").setSmallIcon(R.drawable.ic_note).setContentTitle(m.title).setContentText(if (m.got.size == 1) "From your PC. Tap to open." else "${m.got.size} files from your PC").setContentIntent(open).setAutoCancel(true).build())
+    }
+    fun offered(c: Context, j: JSONObject) { channel(c, "files", "Files from the PC", NotificationManager.IMPORTANCE_DEFAULT); val n = j.optInt("count"); val f = j.optJSONArray("files")?.optJSONObject(0)?.optString("n") ?: "Files"
+        man(c).notify(7, Notification.Builder(c, "files").setSmallIcon(R.drawable.ic_note).setContentTitle(if (n > 1) "$f and ${n - 1} more" else f).setContentText("Copied on your PC. Tap to get ${if (n > 1) "them" else "it"} here.").setContentIntent(home(c, "offer")).setAutoCancel(true).setTimeoutAfter(600_000).build()) }
+    fun ringing(c: Context, on: Boolean) { if (!on) { man(c).cancel(8); return }; channel(c, "ring", "Ring my phone", NotificationManager.IMPORTANCE_HIGH)
+        man(c).notify(8, Notification.Builder(c, "ring").setSmallIcon(R.drawable.ic_note).setContentTitle("Here I am").setContentText("Your PC is ringing this phone.").setContentIntent(home(c)).setAutoCancel(true).addAction(Notification.Action.Builder(null, "Stop", PendingIntent.getService(c, 9, Intent(c, LinkService::class.java).setAction("quiet"), PendingIntent.FLAG_IMMUTABLE)).build()).build()) }
+}
+
+/** Lets other apps read one file from this app's cache: a picture copied on the PC, a grabbed window. Nothing else. */
+class Files : ContentProvider() {
+    override fun onCreate() = true
+    private fun file(u: Uri): File { val f = File(context!!.cacheDir, u.path!!.trimStart('/')).canonicalFile; if (!f.path.startsWith(File(context!!.cacheDir, "clip").canonicalPath + "/")) throw SecurityException(); return f }
+    override fun openFile(u: Uri, m: String): ParcelFileDescriptor = ParcelFileDescriptor.open(file(u), ParcelFileDescriptor.MODE_READ_ONLY)
+    override fun getType(u: Uri) = Things.mime(u.path!!)
+    override fun query(u: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?): android.database.Cursor { val f = file(u); val k = (p ?: arrayOf("_display_name", "_size")).filter { it == "_display_name" || it == "_size" }; return android.database.MatrixCursor(k.toTypedArray()).apply { addRow(k.map { if (it == "_size") f.length() else f.name }) } }
+    override fun insert(u: Uri, v: ContentValues?): Uri? = null
+    override fun delete(u: Uri, s: String?, a: Array<String>?) = 0
+    override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+    companion object { fun uri(c: Context, f: File): Uri = Uri.parse("content://${c.packageName}.files/clip/${Uri.encode(f.name)}?${f.lastModified()}") }
+}
+
+/**
+ * The door for the user's own keyboard. A keyboard sees every copy, and has no internet of its own, so it hands the text over here.
+ * Only that keyboard gets in: its package and its signing key are both checked. It can hand over text and ask whether a PC is there, nothing more.
+ */
+class Bridge : ContentProvider() {
+    override fun onCreate() = true
+    override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
+        val c = context!!; val s = Sidekick.of(c); val who = callingPackage; if (who == null || !trusted(c, who) || !s.store.on("bridge")) throw SecurityException("not for this app")
+        return Bundle().apply { when (method) {
+            "copied" -> { val t = extras?.getString("text").orEmpty(); putBoolean("sent", t.isNotEmpty() && s.link.now?.allows("clip") == true && s.sendText(t)) }
+            "there" -> putBoolean("there", s.link.now != null).also { putString("name", s.link.now?.name) }
+        } }
+    }
+    private fun trusted(c: Context, p: String): Boolean = p in KEYBOARDS && try { c.packageManager.hasSigningCertificate(p, Id.unhex(KEYBOARDS.getValue(p)), android.content.pm.PackageManager.CERT_INPUT_SHA256) } catch (_: Exception) { false }
+    override fun query(u: Uri, p: Array<String>?, s: String?, a: Array<String>?, o: String?) = null
+    override fun getType(u: Uri): String? = null
+    override fun insert(u: Uri, v: ContentValues?): Uri? = null
+    override fun delete(u: Uri, s: String?, a: Array<String>?) = 0
+    override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
+    companion object { val KEYBOARDS = mapOf("com.uruj.keyboard" to "f566d9ccf9455750c091c8b5efadc637a913dacc524d7cf9c84ca1acc1207859") }
+}

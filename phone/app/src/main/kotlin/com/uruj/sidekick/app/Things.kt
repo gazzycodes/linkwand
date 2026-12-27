@@ -1,0 +1,107 @@
+package com.uruj.sidekick.app
+
+import android.Manifest
+import android.content.ContentUris
+import android.content.ContentValues
+import android.content.Context
+import android.content.pm.PackageManager
+import android.graphics.Bitmap
+import android.net.Uri
+import android.os.Build
+import android.os.Environment
+import android.os.ParcelFileDescriptor
+import android.os.StatFs
+import android.provider.MediaStore
+import android.provider.OpenableColumns
+import android.util.Size
+import android.webkit.MimeTypeMap
+import com.uruj.sidekick.link.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.io.FileInputStream
+import java.io.FileOutputStream
+import java.io.InputStream
+
+/** Photos and files on this phone: what the PC may look at, and where things from the PC go. */
+class Things(private val c: Context) {
+    val allFiles: Boolean get() = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else c.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED && c.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
+    private fun may(p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
+    val photos: Boolean get() = allFiles || when { Build.VERSION.SDK_INT >= 34 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO) || may("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"); Build.VERSION.SDK_INT >= 33 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO); else -> may(Manifest.permission.READ_EXTERNAL_STORAGE) }
+    fun photoPermissions(): Array<String> = when { Build.VERSION.SDK_INT >= 34 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"); Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO); Build.VERSION.SDK_INT >= 30 -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE); else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE) }
+
+    private val media: Uri = MediaStore.Files.getContentUri("external")
+    private fun uri(id: Long, video: Boolean) = ContentUris.withAppendedId(if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
+
+    /** Newest first. Ids are `i12` for a picture and `v12` for a video. */
+    fun photos(from: Int, count: Int): JSONObject {
+        if (!photos) return obj("items" to JSONArray(), "more" to false, "denied" to true)
+        val out = JSONArray(); var more = false
+        c.contentResolver.query(media, arrayOf("_id", "_display_name", "_size", "date_added", "media_type", "duration", "datetaken"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { q ->
+            if (q.moveToPosition(from)) do { if (out.length() >= count) { more = true; break }; val v = q.getInt(4) == 3; out.put(obj("id" to (if (v) "v" else "i") + q.getLong(0), "n" to (q.getString(1) ?: "photo"), "s" to q.getLong(2), "m" to q.getLong(3) * 1000, "v" to v, "dur" to if (v) q.getLong(5) else null)) } while (q.moveToNext())
+        }
+        return obj("items" to out, "more" to more)
+    }
+    private fun byId(s: String) = uri(s.drop(1).toLong(), s.startsWith("v"))
+    fun newest(): Uri? = c.contentResolver.query(media, arrayOf("_id", "media_type"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { if (it.moveToFirst()) uri(it.getLong(0), it.getInt(1) == 3) else null }
+
+    fun thumb(u: Uri, n: Int): Bitmap = c.contentResolver.loadThumbnail(u, Size(n, n), null)
+    fun answer(q: JSONObject): Frame.Msg = when (q.optString("t")) {
+        "photos" -> Frame.Msg(photos(q.optInt("from"), q.optInt("count", 100).coerceIn(1, 400)))
+        "thumb" -> { val o = ByteArrayOutputStream(); val n = q.optInt("size", 256).coerceIn(32, 1600); val b = if (q.has("id")) thumb(byId(q.getString("id")), n) else android.media.ThumbnailUtils.createImageThumbnail(open(q.getString("path")), Size(n, n), null); b.compress(Bitmap.CompressFormat.JPEG, 82, o); Frame.Msg(JSONObject(), o.toByteArray()) }
+        "places" -> Frame.Msg(obj("all" to allFiles, "places" to JSONArray(if (allFiles) roots().map { (n, f) -> val s = StatFs(f.path); obj("name" to n, "kind" to "drive", "path" to f.path, "free" to s.availableBytes, "total" to s.totalBytes) } + listOf("DCIM" to "Camera", "Download" to "Downloads", "Documents" to "Documents", "Pictures" to "Pictures", "Movies" to "Movies", "Music" to "Music", "WhatsApp" to "WhatsApp", "Android/media/com.whatsapp/WhatsApp/Media" to "WhatsApp media").map { (d, n) -> n to File(Environment.getExternalStorageDirectory(), d) }.filter { it.second.isDirectory }.map { (n, f) -> obj("name" to n, "kind" to "folder", "path" to f.path) } else emptyList<JSONObject>())))
+        "ls" -> { val d = open(q.getString("path")); val l = d.listFiles() ?: throw Refused("The phone doesn't let this folder be seen"); Frame.Msg(obj("path" to d.path, "items" to JSONArray(l.filter { !it.name.startsWith(".") }.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })).map { obj("n" to it.name, "d" to it.isDirectory, "s" to it.length(), "m" to it.lastModified()) }))) }
+        else -> throw Refused("The phone doesn't know that yet")
+    }
+    private fun roots(): List<Pair<String, File>> = c.getSystemService(android.os.storage.StorageManager::class.java).storageVolumes.mapNotNull { v -> val d = if (Build.VERSION.SDK_INT >= 30) v.directory else if (v.isPrimary) Environment.getExternalStorageDirectory() else null; d?.let { (if (v.isPrimary) "Phone storage" else v.getDescription(c)) to it } }
+
+    /** Only shared storage, and only when the user has allowed all files. This app's own folder is never reachable. */
+    private fun open(p: String): File {
+        if (!allFiles) throw Refused("Allow all files in Sidekick on the phone first")
+        val f = File(p).canonicalFile; if (roots().none { (_, r) -> f.path == r.canonicalPath || f.path.startsWith(r.canonicalPath + "/") }) throw Refused("That folder isn't shared"); if (!f.exists()) throw Refused("It's no longer there"); return f
+    }
+
+    fun items(op: JSONObject): List<Item> {
+        val a = op.getJSONArray("items"); return (0 until a.length()).map { a.getJSONObject(it) }.flatMap { j -> if (j.has("id")) listOfNotNull(item(byId(j.getString("id")))) else { val f = open(j.getString("path")); if (f.isDirectory) f.walkTopDown().filter { it.isFile }.map { file(it, f.name + "/" + it.relativeTo(f).path) }.toList() else listOf(file(f, f.name)) } }
+    }
+    private fun file(f: File, n: String) = Item(n, f.length(), f.lastModified()) { FileInputStream(f) }
+
+    /** Something shared with this app, or a photo. Null when it can't be read. */
+    fun item(u: Uri): Item? = try {
+        var n: String? = null; var s = -1L; var m = 0L
+        c.contentResolver.query(u, null, null, null, null)?.use { q -> if (q.moveToFirst()) { q.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { n = q.getString(it) }; q.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !q.isNull(it) }?.let { s = q.getLong(it) }; q.getColumnIndex("date_modified").takeIf { it >= 0 }?.let { m = q.getLong(it) * 1000 } } }
+        // The size has to be exact. Some apps don't say or guess, so look at the file itself.
+        val real = c.contentResolver.openFileDescriptor(u, "r")?.use { it.statSize } ?: -1; if (real >= 0) s = real
+        var name = n ?: u.lastPathSegment?.substringAfterLast('/') ?: "file"; if ('.' !in name) c.contentResolver.getType(u)?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }?.let { name += ".$it" }
+        if (s >= 0) Item(name, s, m) { c.contentResolver.openInputStream(u) ?: throw Refused("$name can't be read") } else { val b = c.contentResolver.openInputStream(u)!!.use { it.readBytes() }; Item(name, b.size.toLong(), m) { b.inputStream() } }
+    } catch (_: Exception) { null }
+
+    fun sink(op: JSONObject, photosApart: Boolean): Sink = op.optString("to").takeIf { it.isNotEmpty() && allFiles }?.let { DirSink(open(it)) } ?: Shelf(photosApart)
+
+    /** Android's own shelves: pictures go where the gallery looks, everything else to Download/Sidekick. No permission needed. */
+    private inner class Shelf(private val apart: Boolean) : Sink {
+        override fun room() = StatFs(Environment.getExternalStorageDirectory().path).availableBytes
+        override fun open(path: String, size: Long, mtime: Long, key: String): Slot {
+            val name = path.substringAfterLast('/'); val dir = path.substringBeforeLast('/', ""); val mime = mime(name)
+            val (table, base) = when { apart && dir.isEmpty() && mime.startsWith("image/") -> MediaStore.Images.Media.getContentUri("external_primary") to "Pictures/Sidekick"; apart && dir.isEmpty() && mime.startsWith("video/") -> MediaStore.Video.Media.getContentUri("external_primary") to "Movies/Sidekick"; else -> MediaStore.Downloads.getContentUri("external_primary") to "Download/Sidekick" + if (dir.isEmpty()) "" else "/$dir" }
+            val r = c.contentResolver; val kept = PENDING[key]?.takeIf { u -> try { r.openFileDescriptor(u, "r")?.use { true } ?: false } catch (_: Exception) { false } }
+            val u = kept ?: r.insert(table, ContentValues().apply { put("_display_name", name); put("mime_type", mime); put("relative_path", base); put("is_pending", 1) })?.also { PENDING[key] = it } ?: throw Refused("The phone couldn't make $name")
+            val fd: ParcelFileDescriptor = r.openFileDescriptor(u, "rw") ?: throw Refused("The phone couldn't make $name"); val had = fd.statSize.coerceAtLeast(0).let { if (it > size) { android.system.Os.ftruncate(fd.fileDescriptor, 0); 0 } else it }
+            android.system.Os.lseek(fd.fileDescriptor, had, android.system.OsConstants.SEEK_SET)
+            return object : Slot {
+                override val have = had; private val out = FileOutputStream(fd.fileDescriptor)
+                override fun old(): InputStream = r.openInputStream(u)!!
+                override fun add(b: ByteArray, n: Int) = out.write(b, 0, n)
+                override fun keep(): String { out.flush(); fd.close(); PENDING.remove(key); r.update(u, ContentValues().apply { put("is_pending", 0); if (mtime > 0 && table != MediaStore.Downloads.getContentUri("external_primary")) put("datetaken", mtime) }, null, null); return u.toString() }
+                override fun drop() { fd.close(); PENDING.remove(key); r.delete(u, null, null) }
+                override fun close() { fd.close() }
+            }
+        }
+    }
+
+    companion object {
+        private val PENDING = java.util.concurrent.ConcurrentHashMap<String, Uri>()
+        fun mime(n: String) = MimeTypeMap.getSingleton().getMimeTypeFromExtension(n.substringAfterLast('.', "").lowercase()) ?: "application/octet-stream"
+    }
+}
