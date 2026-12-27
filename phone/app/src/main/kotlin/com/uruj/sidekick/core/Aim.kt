@@ -37,7 +37,10 @@ class Warp(val m: DoubleArray) {
         val a = m; val d = a[0] * (a[4] * a[8] - a[5] * a[7]) - a[1] * (a[3] * a[8] - a[5] * a[6]) + a[2] * (a[3] * a[7] - a[4] * a[6]); if (abs(d) < 1e-300) return null
         return Warp(doubleArrayOf(a[4] * a[8] - a[5] * a[7], a[2] * a[7] - a[1] * a[8], a[1] * a[5] - a[2] * a[4], a[5] * a[6] - a[3] * a[8], a[0] * a[8] - a[2] * a[6], a[2] * a[3] - a[0] * a[5], a[3] * a[7] - a[4] * a[6], a[1] * a[6] - a[0] * a[7], a[0] * a[4] - a[1] * a[3]))
     }
+    /** This warp first, then [n]. */
+    fun then(n: Warp) = Warp(DoubleArray(9) { val i = it / 3; val j = it % 3; n.m[3 * i] * m[j] + n.m[3 * i + 1] * m[3 + j] + n.m[3 * i + 2] * m[6 + j] })
     companion object {
+        fun plain(a: Double, b: Double, c: Double, d: Double, e: Double, f: Double) = Warp(doubleArrayOf(a, b, c, d, e, f, 0.0, 0.0, 1.0))
         /** The best warp that takes each (from x, y) to (to x, y). Four points or more. */
         fun fit(from: DoubleArray, to: DoubleArray): Warp? {
             val n = from.size / 2; if (n < 4) return null

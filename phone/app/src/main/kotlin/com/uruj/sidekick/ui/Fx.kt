@@ -21,7 +21,7 @@ object Fx {
 
 abstract class Alive(c: Context) : View(c), Choreographer.FrameCallback {
     private var on = false; private var last = 0L
-    protected fun wake() { if (!on && isAttachedToWindow && Fx.level != "off") { on = true; last = 0; Choreographer.getInstance().postFrameCallback(this) } else invalidate() }
+    protected fun wake() { if (!on && isAttachedToWindow && Fx.level != "off") { on = true; last = 0; Choreographer.getInstance().postFrameCallback(this) } else { if (Fx.level == "off") { var n = 0; while (n++ < 90 && step(.05f)) { } }; invalidate() } }
     override fun doFrame(t: Long) { if (!on) return; val dt = if (last == 0L) .016f else ((t - last) / 1e9f).coerceIn(.001f, .05f); last = t; Fx.frames++; on = isShown && step(dt); invalidate(); if (on) Choreographer.getInstance().postFrameCallback(this) }
     /** Moves everything on. False when all is still. */
     abstract fun step(dt: Float): Boolean

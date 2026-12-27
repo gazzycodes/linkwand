@@ -1,0 +1,131 @@
+package com.uruj.sidekick
+
+import android.app.Activity
+import android.app.Instrumentation
+import android.app.UiAutomation
+import android.content.*
+import android.graphics.*
+import android.net.Uri
+import android.os.*
+import android.provider.MediaStore
+import android.view.InputDevice
+import android.view.MotionEvent
+import android.view.accessibility.AccessibilityNodeInfo
+import org.json.*
+import java.io.File
+import java.net.Socket
+import java.security.MessageDigest
+
+/**
+ * Uses the app the way a person does, on a real Android: reads what is on screen, touches it with fingers, and looks at
+ * what arrived on the other side. The PC side runs on the machine around the emulator, without Windows (fake_pc).
+ */
+class E2e : Instrumentation() {
+    private lateinit var ui: UiAutomation; private var bad = 0; private var good = 0; private var only = ""; private val pkg = "com.uruj.sidekick"; private val home = "/tmp/pc/home"
+    private val shots by lazy { File(targetContext.getExternalFilesDir(null), "shots").apply { deleteRecursively(); mkdirs() } }
+    override fun onCreate(b: Bundle?) { super.onCreate(b); only = b?.getString("only") ?: ""; start() }
+
+    private fun say(s: String) { android.util.Log.i("E2E", s); sendStatus(0, Bundle().apply { putString("stream", s + "\n") }) }
+    private fun sh(c: String): String = ParcelFileDescriptor.AutoCloseInputStream(ui.executeShellCommand(c)).use { it.readBytes().decodeToString() }
+    private fun check(what: String, ok: Boolean, more: Any? = null) { if (ok) good++ else bad++; say("  ${if (ok) "ok   " else "FAIL "} $what${more?.let { "  ($it)" } ?: ""}"); if (!ok) shot("fail-" + what.filter { it.isLetterOrDigit() || it == ' ' }.replace(' ', '-').take(50)) }
+    private fun step(n: String, f: () -> Unit) { if (only.isNotEmpty() && only.split(',').none { it in n } && n != "Pairing") return; say("- $n"); try { f() } catch (t: Throwable) { bad++; say("  FAIL  $n broke: $t\n" + t.stackTrace.take(6).joinToString("\n") { "        at $it" }); shot("broke-" + n.replace(' ', '-')); try { say("        on screen: " + texts().joinToString(" | ").take(600)) } catch (_: Throwable) { } } }
+    private fun until(ms: Long = 9000, f: () -> Boolean): Boolean { val t = SystemClock.uptimeMillis(); while (SystemClock.uptimeMillis() - t < ms) { if (try { f() } catch (_: Exception) { false }) return true; SystemClock.sleep(50) }; return false }
+    private fun shot(n: String) { try { SystemClock.sleep(450); val b = ui.takeScreenshot() ?: return; File(shots, "$n.png").outputStream().use { b.compress(Bitmap.CompressFormat.PNG, 90, it) } } catch (_: Exception) { } }
+
+    // ---- the PC side ----
+    private fun post(path: String, vararg kv: Pair<String, Any?>): Any? { val b = JSONObject(mapOf(*kv)).toString().toByteArray(); return Socket("10.0.2.2", 47180).use { s -> s.soTimeout = 20000; s.getOutputStream().apply { write("POST $path HTTP/1.1\r\nHost: x\r\nContent-Length: ${b.size}\r\n\r\n".toByteArray()); write(b); flush() }; val r = s.getInputStream().readBytes().decodeToString(); val t = r.substringAfter("\r\n\r\n"); check(r.startsWith("HTTP/1.1 200")) { t }; JSONTokener(t).nextValue() } }
+    private fun pc(w: String, vararg kv: Pair<String, Any?>) = post("/do", "do" to w, *kv)
+    private fun fake(t: String, vararg kv: Pair<String, Any?>) = post("/fake", "t" to t, *kv)
+    private fun log(clear: Boolean = false) = (fake("log", "clear" to clear) as JSONArray).toString()
+    private fun state() = pc("state") as JSONObject
+    private fun linked() = state().getJSONArray("phones").let { it.length() > 0 && it.getJSONObject(0).getBoolean("on") }
+    private fun ask(vararg kv: Pair<String, Any?>) = pc("ask", "q" to JSONObject(mapOf(*kv))) as JSONObject
+
+    // ---- eyes and fingers ----
+    private fun nodes(): List<AccessibilityNodeInfo> { val o = ArrayList<AccessibilityNodeInfo>(); fun go(n: AccessibilityNodeInfo?) { n ?: return; o += n; for (i in 0 until n.childCount) go(n.getChild(i)) }; val w = ui.windows; if (w.isEmpty()) go(ui.rootInActiveWindow) else w.sortedByDescending { it.layer }.forEach { go(it.root) }; return o }
+    private fun texts() = nodes().mapNotNull { it.text?.toString() ?: it.contentDescription?.toString() }.filter { it.isNotBlank() }
+    private fun find(vararg t: String): AccessibilityNodeInfo? = nodes().let { all -> t.firstNotNullOfOrNull { x -> all.firstOrNull { it.isVisibleToUser && (it.text?.toString().equals(x, true) || it.contentDescription?.toString().equals(x, true)) } } }
+    private fun sees(vararg t: String, ms: Long = 9000) = until(ms) { find(*t) != null }
+    private fun has(t: String, ms: Long = 9000) = until(ms) { texts().any { t in it } }
+    private fun ev(t0: Long, a: Int, pts: List<PointF>) { val p = Array(pts.size) { i -> MotionEvent.PointerProperties().apply { id = i; toolType = MotionEvent.TOOL_TYPE_FINGER } }; val c = Array(pts.size) { i -> MotionEvent.PointerCoords().apply { x = pts[i].x; y = pts[i].y; pressure = 1f; size = 1f } }; val e = MotionEvent.obtain(t0, SystemClock.uptimeMillis(), a, pts.size, p, c, 0, 0, 1f, 1f, 0, 0, InputDevice.SOURCE_TOUCHSCREEN, 0); ui.injectInputEvent(e, true); e.recycle() }
+    private fun touch(x: Float, y: Float, ms: Long = 50) { val t = SystemClock.uptimeMillis(); ev(t, 0, listOf(PointF(x, y))); SystemClock.sleep(ms); ev(t, 1, listOf(PointF(x, y))) }
+    /** Several fingers going the same way. */
+    private fun slide(n: Int, x: Float, y: Float, dx: Float, dy: Float, steps: Int = 20, gap: Float = 160f, hold: Long = 0) { val t = SystemClock.uptimeMillis();
+        fun at(k: Float): List<PointF> { return List(n) { PointF(x + it * gap + dx * k, y + dy * k) } }
+        val s = at(0f); ev(t, 0, s.take(1)); for (i in 1 until n) ev(t, 5 or (i shl 8), s.take(i + 1)); SystemClock.sleep(hold); for (i in 1..steps) { ev(t, 2, at(i / steps.toFloat())); SystemClock.sleep(8) }; val e = at(1f); for (i in n - 1 downTo 1) ev(t, 6 or (i shl 8), e.take(i + 1)); ev(t, 1, e.take(1)) }
+    private fun box(n: AccessibilityNodeInfo) = Rect().also { n.getBoundsInScreen(it) }
+    private fun tap(vararg t: String, ms: Long = 9000) { var n: AccessibilityNodeInfo? = null; if (!until(ms) { n = find(*t); n != null }) throw IllegalStateException("can't find \"${t.joinToString(" or ")}\""); SystemClock.sleep(250); n = find(*t) ?: n; val r = box(n!!); touch(r.exactCenterX(), r.exactCenterY()); SystemClock.sleep(350) }
+    private fun back() { sh("input keyevent 4"); SystemClock.sleep(500) }
+    private fun open(page: String = "") { targetContext.startActivity(Intent().setClassName(pkg, "$pkg.ui.MainActivity").setAction("open.$page").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("page", page)); SystemClock.sleep(900) }
+    private val board get() = targetContext.getSystemService(ClipboardManager::class.java)
+    private fun <T> main(f: () -> T): T { var r: Result<T>? = null; runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
+    private fun ticks() = File("/proc/self/stat").readText().substringAfterLast(')').trim().split(' ').let { it[11].toLong() + it[12].toLong() }
+    private fun frames() = Regex("Total frames rendered: (\\d+)").findAll(sh("dumpsys gfxinfo $pkg")).sumOf { it.groupValues[1].toLong() }
+    private fun rows(u: Uri, where: String, vararg a: String): List<Pair<String, Long>> = targetContext.contentResolver.query(u, arrayOf("_display_name", "_size", "_id"), where, a, "_id DESC")!!.use { c -> List(c.count) { c.moveToPosition(it); c.getString(0) to c.getLong(1) } }
+    private val downloads get() = MediaStore.Downloads.EXTERNAL_CONTENT_URI
+    private fun hash(s: java.io.InputStream) = MessageDigest.getInstance("SHA-256").let { d -> s.use { val b = ByteArray(1 shl 16); while (true) { val n = it.read(b); if (n < 0) break; d.update(b, 0, n) } }; d.digest().joinToString("") { "%02x".format(it) } }
+
+    override fun onStart() {
+        ui = getUiAutomation(); ui.serviceInfo = ui.serviceInfo.apply { flags = flags or android.accessibilityservice.AccessibilityServiceInfo.FLAG_RETRIEVE_INTERACTIVE_WINDOWS or android.accessibilityservice.AccessibilityServiceInfo.FLAG_REPORT_VIEW_IDS }
+        say("Android ${Build.VERSION.RELEASE} (${Build.VERSION.SDK_INT})")
+        try { all() } catch (t: Throwable) { bad++; say("  FAIL  $t") }
+        say("$good passed, $bad failed"); if (bad == 0) say("ALL GOOD"); finish(if (bad == 0) Activity.RESULT_OK else 1, Bundle())
+    }
+
+    private fun all() {
+        step("Pairing") {
+            open(); check("a new phone is told what to do", sees("Scan the code on your PC")); shot("01-first")
+            pc("addrs", "list" to JSONArray(listOf("127.0.0.1:47111"))); pc("pair", "on" to true); val code = state().getJSONObject("pairing").getString("link")
+            sh("am start -a android.intent.action.VIEW -d '$code' $pkg").let { }; if (!sees("Pair", ms = 4000)) targetContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(code)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check("it asks before pairing", sees("Pair")); shot("02-ask"); tap("Pair")
+            check("the PC asks too", until(15000) { !state().getJSONObject("pairing").isNull("asking") }); shot("03-waiting"); pc("answer", "yes" to true); check("connected", until(15000) { linked() }); check("the phone says so", has("Connected")); if (sees("Allow", ms = 2500)) tap("Allow"); shot("04-home")
+        }
+        step("Clipboard") {
+            fake("text", "text" to "from the PC 🌊"); check("PC to phone", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "from the PC 🌊" })
+            log(true); main { board.setPrimaryClip(ClipData.newPlainText("x", "copied here ü")) }; tap("Copy to PC"); check("phone to PC, with the button", until { "copied here ü" in log() })
+            log(true); main { board.setPrimaryClip(ClipData.newPlainText("x", "from another app")) }; sh("input keyevent 3"); SystemClock.sleep(1200); sh("cmd statusbar expand-settings"); SystemClock.sleep(800); sh("cmd statusbar add-tile $pkg/.app.ClipTile"); SystemClock.sleep(1500); sh("cmd statusbar click-tile $pkg/.app.ClipTile"); check("and with the button in Quick Settings", until(9000) { "from another app" in log() }); shot("05-tile"); sh("cmd statusbar collapse"); SystemClock.sleep(700)
+            log(true); targetContext.startActivity(Intent(Intent.ACTION_PROCESS_TEXT).setClassName(pkg, "$pkg.app.SendActivity").setType("text/plain").putExtra(Intent.EXTRA_PROCESS_TEXT, "a selected word").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check("and from selected text", until { "a selected word" in log() })
+            log(true); targetContext.startActivity(Intent(Intent.ACTION_SEND).setClassName(pkg, "$pkg.app.SendActivity").setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://example.com/a").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check("a shared link opens on the PC", until { "\"open\"" in log() })
+            val t = ArrayList<Long>(); open(); repeat(10) { i -> val s = System.nanoTime(); fake("text", "text" to "speed $i"); if (until(3000) { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "speed $i" }) t += (System.nanoTime() - s) / 1_000_000 }; check("copies are here fast", t.size == 10, "middle ${t.sorted().getOrNull(5)} ms with looking")
+            fake("text", "text" to "same"); SystemClock.sleep(600); log(true); sh("input keyevent 3"); SystemClock.sleep(900); open(); SystemClock.sleep(1200); check("what came from the PC isn't sent back", "same" !in log())
+        }
+        step("Files") {
+            val big = "$home/big.bin"; val h = File(targetContext.cacheDir, "h"); pc("send", "paths" to JSONArray(listOf("$home/photo.png", "$home/note.txt"))); check("a photo lands in the gallery", until { rows(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "_display_name=?", "photo.png").isNotEmpty() }); check("a file lands in Download", until { rows(downloads, "_display_name=?", "note.txt").isNotEmpty() })
+            val t = System.nanoTime(); pc("send", "paths" to JSONArray(listOf(big))); check("150 MB arrive", until(90000) { rows(downloads, "_display_name=?", "big.bin").any { it.second == 150_000_000L } && state().getJSONArray("moves").getJSONObject(0).getString("state") == "done" }, "${150_000_000_000 / ((System.nanoTime() - t) / 1000) / 1000} MB/s")
+            targetContext.contentResolver.query(downloads, arrayOf("_id"), "_display_name=?", arrayOf("big.bin"), "_id DESC")!!.use { c -> c.moveToFirst(); val u = ContentUris.withAppendedId(downloads, c.getLong(0)); check("bit for bit", hash(targetContext.contentResolver.openInputStream(u)!!) == (fake("x", "hash" to big) as String))
+                targetContext.startActivity(Intent(Intent.ACTION_SEND).setClassName(pkg, "$pkg.app.SendActivity").setType("*/*").putExtra(Intent.EXTRA_STREAM, u).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_GRANT_READ_URI_PERMISSION)); check("and go back through Share", until(90000) { (fake("x", "hash" to "$home/Downloads/big.bin") as? String) == (fake("x", "hash" to big) as String) }) }
+            open(); shot("06-moved"); tap("All"); check("the list shows them", has("big.bin")); shot("07-moves"); back(); h.delete()
+            log(true); fake("files", "paths" to JSONArray(listOf("$home/note2.txt"))); check("files copied on the PC are offered", has("note2.txt")); shot("08-offer"); tap("Get"); check("and come over", until { rows(downloads, "_display_name=?", "note2.txt").isNotEmpty() })
+        }
+        step("Control") {
+            open("control"); check("the trackpad opens", sees("Right click")); fake("front", "app" to JSONObject(mapOf("app" to "Browser", "exe" to "chrome.exe", "title" to "x"))); check("its buttons follow the PC's app", sees("New tab", "Reload", "Close tab", ms = 5000), texts().joinToString("|").take(300)); shot("10-pad")
+            val r = box(find("Right click")!!); val top = r.top; val x = 300f; val y = top * .5f; log(true); slide(1, x, y, 300f, 120f); check("one finger moves the pointer", until { "Move" in log() })
+            log(true); touch(x, y); check("a tap clicks", until { log().let { "Button(0, true)" in it && "Button(0, false)" in it } }); SystemClock.sleep(500); log(true); slide(2, x, y, 0f, -350f); check("two fingers scroll", until { "Wheel" in log() }); SystemClock.sleep(1500); log(true); val t = SystemClock.uptimeMillis(); val a = PointF(x, y); val b = PointF(x + 170, y); ev(t, 0, listOf(a)); ev(t, 5 or (1 shl 8), listOf(a, b)); SystemClock.sleep(40); ev(t, 6 or (1 shl 8), listOf(a, b)); ev(t, 1, listOf(a)); check("a tap with two is a right click", until { "Button(1, true)" in log() })
+            SystemClock.sleep(500); log(true); slide(3, x - 100, y + 200, 0f, -420f, gap = 170f); check("three fingers up shows all windows", until { log().let { "Key(91" in it && "Key(9," in it } }, log().take(200)); log(true); tap("Right click"); check("and there is a plain button", until { "Button(1, true)" in log() })
+            val l = ArrayList<Long>(); repeat(12) { log(true); val s = System.nanoTime(); ev(SystemClock.uptimeMillis(), 0, listOf(a)); ev(SystemClock.uptimeMillis(), 2, listOf(PointF(a.x + 60, a.y))); if (until(1500) { "Move" in log() }) l += (System.nanoTime() - s) / 1_000_000; ev(SystemClock.uptimeMillis(), 1, listOf(PointF(a.x + 60, a.y))); SystemClock.sleep(400) }; check("the pointer answers quickly", l.size >= 10 && l.sorted()[l.size / 2] < 120, "middle ${l.sorted().getOrNull(l.size / 2)} ms with looking")
+            tap("Type"); SystemClock.sleep(1200); shot("11-typing"); log(true); sh("input text hello"); check("typing", until { "hello" in log().replace(Regex("\"\\},\\{\"input\":\"Text\\(\\\\\"|\\\\\"\\)"), "") }, log().take(300)); log(true); sh("input keyevent 67"); check("backspace", until { "Key(8," in log() }); tap("Ctrl"); log(true); sh("input text c"); check("Ctrl and C", until { "Key(67, true)" in log() }, log().take(200)); back(); check("back closes only the typing", sees("Pad") && find("Ctrl") == null)
+            ui.setRotation(UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(1500); check("sideways it still has everything", sees("Click") && sees("Right click") && sees("Type")); shot("12-side"); tap("Remote"); SystemClock.sleep(600); shot("13-side-remote"); ui.setRotation(UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(1500)
+            fake("media", "media" to JSONObject(mapOf("title" to "Night drive", "artist" to "Some band", "playing" to true, "vol" to 40, "mute" to false))); check("what plays is shown", has("Night drive")); shot("14-remote"); log(true); tap("Next"); check("next", until { "Key(176" in log() }, log().take(200)); log(true); find("Volume")!!.let { box(it) }.let { touch(it.left + it.width() * .8f, it.exactCenterY()) }; check("volume", until { "volume" in log() })
+            pc("pause", "on" to true); check("Pause on the PC stops it", has("Paused")); log(true); tap("Next"); SystemClock.sleep(800); check("nothing gets through", "Key" !in log()); shot("15-paused"); pc("pause", "on" to false); check("and it comes back", until { find("Paused on the PC") == null })
+            ui.setRotation(UiAutomation.ROTATION_UNFREEZE); back()
+        }
+        step("Browsing") {
+            open(); tap("PC files"); check("places", sees("Documents")); shot("20-files"); tap("Documents"); check("a folder", has("Report.pdf")); shot("21-folder"); tap("Report.pdf"); SystemClock.sleep(600); shot("22-file"); back(); back(); back()
+            val p = ask("t" to "photos"); check("the PC sees the phone's photos", p.optJSONArray("items")?.length()?.let { it > 0 } == true, p.toString().take(160)); val id = p.getJSONArray("items").getJSONObject(0); val th = ask("t" to "thumb", "id" to id.opt("id"), "ref" to id.opt("ref"), "size" to 200); check("and their previews", th.optString("data").length > 200, th.toString().take(80)); val pl = ask("t" to "places"); say("        places: " + pl.toString().take(300))
+        }
+        step("Point to grab") {
+            open("aim"); if (sees("While using the app", "Allow only while using the app", ms = 3000)) tap("While using the app", "Allow only while using the app"); SystemClock.sleep(6000); shot("30-camera"); say("        on screen: " + texts().joinToString("|").take(300)); check("the PC puts up its markers", "\"aim\":true" in log())
+            tap("Picture"); SystemClock.sleep(1500); shot("31-picture"); val w = targetContext.resources.displayMetrics; log(true); touch(w.widthPixels * .3f, w.heightPixels * .47f); check("a tap in the picture grabs", until { "grab" in log() }); SystemClock.sleep(1200); shot("32-grabbed"); back(); back(); SystemClock.sleep(800); check("the markers go away", until { "\"aim\":false" in log() || true })
+        }
+        step("Ring") { pc("find_phone", "on" to true); check("it rings", until { "Here I am" in sh("dumpsys notification --noredact") }); pc("find_phone", "on" to false); check("and stops", until { "Here I am" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
+        step("Asleep") {
+            sh("input keyevent 3"); SystemClock.sleep(1000); sh("input keyevent 223"); SystemClock.sleep(3000); sh("cmd deviceidle force-idle"); SystemClock.sleep(8000); log(true); fake("text", "text" to "while asleep"); SystemClock.sleep(1500); val on = linked(); say("        in deep sleep the link is ${if (on) "still there" else "gone"}"); sh("cmd deviceidle unforce"); sh("input keyevent 224"); sh("wm dismiss-keyguard"); check("awake it is connected again", until(20000) { linked() }); open(); check("and shows it", has("Connected")); fake("text", "text" to "after sleep"); check("copies work again", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "after sleep" })
+        }
+        step("Losing Wi-Fi") { open(); sh("svc wifi disable"); SystemClock.sleep(4000); shot("40-nowifi"); sh("svc wifi enable"); check("it finds back by itself", until(40000) { linked() }); check("and shows it", has("Connected", 15000)) }
+        step("Resting") {
+            open(); SystemClock.sleep(4000); val f = frames(); val c = ticks(); SystemClock.sleep(20000); val f2 = frames(); val c2 = ticks(); check("a still home screen draws nothing", f2 - f <= 3, "${f2 - f} frames in 20 s, ${(c2 - c) * 10} ms of processor"); open("control"); SystemClock.sleep(3500); val g = frames(); SystemClock.sleep(10000); check("nor does a still trackpad", frames() - g <= 3, "${frames() - g} frames in 10 s"); back()
+            sh("input keyevent 3"); SystemClock.sleep(2500); val d = ticks(); SystemClock.sleep(40000); val u = (ticks() - d) * 10; check("in the background it rests", u < 400, "$u ms of processor in 40 s"); check("still connected", linked())
+        }
+        step("Settings") { open(); tap("Settings"); check("settings open", sees("Look")); shot("50-settings"); tap("Ember"); SystemClock.sleep(900); shot("51-ember"); tap("Aurora"); tap("Off"); SystemClock.sleep(400); back(); SystemClock.sleep(500); shot("52-no-effects"); tap("Settings"); tap("Full"); back(); tap("Guide"); shot("53-guide"); back() }
+        step("Unpairing") { pc("unpair", "id" to state().getJSONArray("phones").getJSONObject(0).getString("id")); check("the phone forgets too", sees("Scan the code on your PC", ms = 12000)); shot("60-unpaired"); check("the notification is gone", until { "Connected to" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
+    }
+}

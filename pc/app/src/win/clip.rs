@@ -17,7 +17,9 @@ impl Open {
 }
 impl Drop for Open { fn drop(&mut self) { unsafe { let _ = CloseClipboard(); } } }
 
+/// What lies there as plain bytes. Bitmaps, metafiles and the like are other kinds of handles, and reading those as bytes would crash.
 fn bytes(f: u32) -> Option<Vec<u8>> {
+    if matches!(f, 2 | 3 | 9 | 14 | 0x80..=0x8E | 0x200..=0x3FF) { return None }
     unsafe { let h = GetClipboardData(f).ok()?; let g = HGLOBAL(h.0); let n = GlobalSize(g); let p = GlobalLock(g) as *const u8; if p.is_null() { return None } let v = std::slice::from_raw_parts(p, n).to_vec(); let _ = GlobalUnlock(g); Some(v) }
 }
 fn put(f: u32, b: &[u8]) -> Result<()> {
@@ -52,9 +54,14 @@ pub fn describe() -> String { let mut v = vec![]; if let Ok(_o) = Open::new(None
 
 /// A Windows bitmap without its file header, as PNG.
 pub fn from_dib(b: &[u8]) -> Result<Vec<u8>> {
+    if b.len() < 40 { bail!("short bitmap") }
+    match plain_dib(b) { Ok(v) => Ok(v), Err(_) => { // Palettes and other old kinds are rare, and slower to read.
+        let d = image::codecs::bmp::BmpDecoder::new_without_file_header(std::io::Cursor::new(b))?; let mut o = std::io::Cursor::new(vec![]); image::DynamicImage::from_decoder(d)?.write_to(&mut o, image::ImageFormat::Png)?; Ok(o.into_inner()) } }
+}
+fn plain_dib(b: &[u8]) -> Result<Vec<u8>> {
     let u = |i: usize| b.get(i..i + 4).map(|x| u32::from_le_bytes(x.try_into().unwrap())).context("short bitmap");
     let (head, w, h, bits, kind, used) = (u(0)? as usize, u(4)? as i32, u(8)? as i32, u16::from_le_bytes([b[14], b[15]]) as usize, u(16)?, u(32)? as usize);
-    if w <= 0 || h == 0 || w > 32000 || h.unsigned_abs() > 32000 || !matches!(bits, 24 | 32) || !matches!(kind, 0 | 3) { bail!("a kind of bitmap this app doesn't read") }
+    if head < 40 || used > 256 || w <= 0 || h == 0 || w > 32000 || h.unsigned_abs() > 32000 || !matches!(bits, 24 | 32) || !matches!(kind, 0 | 3) { bail!("a kind of bitmap this app doesn't read") }
     let start = head + if kind == 3 && head == 40 { 12 } else { 0 } + used * 4; let row = (w as usize * bits / 8).div_ceil(4) * 4; let n = h.unsigned_abs() as usize; let px = b.get(start..start + row * n).context("short bitmap")?;
     // Many apps leave the fourth byte at zero. Then it isn't transparency.
     let alpha = bits == 32 && px.chunks_exact(4).any(|p| p[3] != 0);

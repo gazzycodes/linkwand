@@ -31,7 +31,9 @@ class Look(val id: String, val name: String, val bg: Int, val low: Int, val card
         @Volatile var now: Look = ALL[0]
         fun use(s: Store, c: Context) { val id = s.word("theme"); now = if (id == "yours" && Build.VERSION.SDK_INT >= 31) yours(c) else ALL.firstOrNull { it.id == id } ?: ALL[0] }
         /** Colors from the wallpaper, on Android 12 and newer. */
-        fun yours(c: Context): Look { val r = c.resources; fun g(n: String) = r.getColor(r.getIdentifier(n, "color", "android"), null); val a = g("system_accent1_200"); val b = g("system_accent3_300"); return Look("yours", "Yours", mix(g("system_neutral1_900"), Color.BLACK, .45f), mix(g("system_neutral1_900"), Color.BLACK, .25f), g("system_neutral1_900"), g("system_neutral1_800"), g("system_neutral2_700"), g("system_neutral1_50"), g("system_neutral2_200"), a, b, g("system_accent1_900")) }
+        fun yours(c: Context): Look { val r = c.resources
+            fun g(n: String) = r.getColor(r.getIdentifier(n, "color", "android"), null)
+            val a = g("system_accent1_200"); val b = g("system_accent3_300"); return Look("yours", "Yours", mix(g("system_neutral1_900"), Color.BLACK, .45f), mix(g("system_neutral1_900"), Color.BLACK, .25f), g("system_neutral1_900"), g("system_neutral1_800"), g("system_neutral2_700"), g("system_neutral1_50"), g("system_neutral2_200"), a, b, g("system_accent1_900")) }
         fun mix(a: Int, b: Int, f: Float) = Color.rgb((Color.red(a) * (1 - f) + Color.red(b) * f).toInt(), (Color.green(a) * (1 - f) + Color.green(b) * f).toInt(), (Color.blue(a) * (1 - f) + Color.blue(b) * f).toInt())
         fun fade(c: Int, f: Float) = c and 0xffffff or ((Color.alpha(c) * f).toInt().coerceIn(0, 255) shl 24)
         const val BAD = 0xFFFF7A8A.toInt(); const val OK = 0xFF4BE3A4.toInt(); const val WARN = 0xFFFFBE5C.toInt()
@@ -113,7 +115,7 @@ private fun View.stateDescription(on: Boolean) { if (Build.VERSION.SDK_INT >= 30
 /** A few choices side by side. */
 @SuppressLint("ViewConstructor")
 class Pick(c: Context, val items: List<Triple<String, String, String>>, var now: String, private val set: (String) -> Unit) : LinearLayout(c) {
-    init { background = shape(look.low, dp(15).toFloat(), look.line, dp(1)); setPadding(dp(4), dp(4), dp(4), dp(4)); items.forEach { (k, i, t) -> addView(row(c) { tag = k; gravity = Gravity.CENTER; minimumHeight = dp(42); pad(6, 4); if (i.isNotEmpty()) addView(IconView(c, i, 18f)); addView(c.label(t, 14f, look.text, true, 1), lp(WRAP_CONTENT, l = if (i.isEmpty()) 0 else dp(7))); isClickable = true; isFocusable = true; setOnClickListener { tapFeel(); if (now != k) { choose(k); set(k) } } }, lp(0, WRAP_CONTENT, 1f)) }; paint() }
+    init { background = shape(look.low, dp(15).toFloat(), look.line, dp(1)); setPadding(dp(4), dp(4), dp(4), dp(4)); items.forEach { (k, i, t) -> addView(row(c) { tag = k; gravity = Gravity.CENTER; minimumHeight = dp(42); pad(3, 4); if (i.isNotEmpty()) addView(IconView(c, i, 17f)); addView(c.label(t, 14f, look.text, true, 1), lp(WRAP_CONTENT, l = if (i.isEmpty()) 0 else dp(5))); isClickable = true; isFocusable = true; setOnClickListener { tapFeel(); if (now != k) { choose(k); set(k) } } }, lp(0, WRAP_CONTENT, 1f)) }; paint() }
     fun choose(k: String) { now = k; paint() }
     private fun paint() { for (i in 0 until childCount) { val v = getChildAt(i) as LinearLayout; val on = v.tag == now; v.isSelected = on; v.background = context.touch(if (on) look.a else Color.TRANSPARENT, dp(11).toFloat()); for (j in 0 until v.childCount) when (val x = v.getChildAt(j)) { is IconView -> x.color = if (on) look.on else look.dim; is TextView -> x.setTextColor(if (on) look.on else look.text) } } }
 }

@@ -48,11 +48,20 @@ impl Desk for Fake {
     fn landed(&self, p: &[PathBuf], _: &Value) { self.note_(json!({"landed": p.len()})) }
     fn note(&self, k: &str, w: &str) { self.note_(json!({"note": k, "who": w})) }
     fn act(&self, v: &Value) -> Result<Value> { self.note_(json!({"act": v["what"]})); Ok(json!({})) }
-    fn aim(&self, on: bool) -> Result<Value> { self.note_(json!({"aim": on})); Ok(json!({"monitors": [{"n": 0, "w": 1920, "h": 1080, "scale": 1.0, "marks": []}], "windows": self.windows()?})) }
+    fn aim(&self, on: bool) -> Result<Value> { self.note_(json!({"aim": on})); Ok(json!({"monitors": [{"n": 0, "w": 1920, "h": 1080, "scale": 1.0, "marks": crate::marks::place(0, 1920, 1080).iter().map(|m| json!({"id": m.id, "x": m.x + m.unit, "y": m.y + m.unit, "s": m.unit * 6})).collect::<Vec<_>>()}], "windows": self.windows()?})) }
     fn windows(&self) -> Result<Value> { Ok(json!([{"id": 1, "m": 0, "x": 100, "y": 80, "w": 900, "h": 700, "title": "Report.pdf - Reader", "app": "Reader"}, {"id": 2, "m": 0, "x": 1040, "y": 60, "w": 800, "h": 900, "title": "Example Domain", "app": "Browser"}])) }
     fn grab(&self, v: &Value) -> Result<Value> { self.note_(json!({"grab": v})); if v["x"].as_f64().unwrap_or(0.0) < 0.5 { Ok(json!({"title": "Report.pdf - Reader", "app": "Reader", "items": [{"kind": "file", "path": self.home.join("Documents/Report.pdf"), "name": "Report.pdf"}]})) } else { Ok(json!({"title": "Example Domain", "app": "Browser", "items": [{"kind": "page", "url": "https://example.com/", "name": "Example Domain"}]})) } }
     fn folder_at(&self, _: &Value) -> Option<PathBuf> { Some(self.home.join("Desktop")) }
-    fn shot(&self, _: &Value) -> Result<(Value, Vec<u8>)> { let i = image::RgbImage::from_fn(1280, 720, |x, y| image::Rgb([(x / 5) as u8, (y / 3) as u8, 90])); let mut o = std::io::Cursor::new(vec![]); i.write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, 70))?; Ok((json!({"m": 0, "w": 1920, "h": 1080}), o.into_inner())) }
+    fn shot(&self, _: &Value) -> Result<(Value, Vec<u8>)> { let i = image::RgbImage::from_fn(1280, 720, |x, y| image::Rgb([(x / 5) as u8, (y / 3) as u8, 90])); let mut o = std::io::Cursor::new(vec![]); i.write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, 70))?; Ok((json!({"m": 0, "count": 1, "w": 1920, "h": 1080, "windows": self.windows()?}), o.into_inner())) }
+}
+
+/// The pretend monitor as a picture, markers and all, to hang on the wall in front of a pretend phone. With a code, the pairing window.
+fn poster(p: &Path, code: Option<&str>) -> Result<()> {
+    let mut i = image::RgbImage::from_fn(1920, 1080, |x, y| image::Rgb([40 + (x / 30) as u8, 60 + (y / 20) as u8, 120])); let mut fill = |x0: i32, y0: i32, w: i32, h: i32, c: [u8; 3]| for y in y0..y0 + h { for x in x0..x0 + w { if x >= 0 && y >= 0 && x < 1920 && y < 1080 { i.put_pixel(x as u32, y as u32, image::Rgb(c)) } } };
+    fill(100, 80, 900, 700, [235, 235, 240]); fill(1040, 60, 800, 900, [250, 250, 250]); for n in 0..18 { fill(150, 160 + n * 32, 500 + (n * 97) % 300, 10, [90, 90, 100]); fill(1090, 200 + n * 36, 400 + (n * 71) % 280, 12, [70, 80, 120]) }
+    if let Some(c) = code { let (n, q) = crate::pair::picture(c)?; let u = 760 / n as i32; let s = u * n as i32; let (x, y) = ((1920 - s) / 2, (1080 - s) / 2); fill(x - 60, y - 60, s + 120, s + 120, [255; 3]); for (k, dark) in q.iter().enumerate() { if *dark { fill(x + (k % n) as i32 * u, y + (k / n) as i32 * u, u, u, [0; 3]) } } }
+    else { for m in crate::marks::place(0, 1920, 1080) { for y in 0..8 { for x in 0..8 { fill(m.x + x * m.unit, m.y + y * m.unit, m.unit, m.unit, if crate::marks::light(m.id, x as usize, y as usize) { [255; 3] } else { [0; 3] }) } } } }
+    i.save(p)?; Ok(())
 }
 
 /// The whole PC side without Windows.
@@ -60,5 +69,5 @@ pub async fn fake(dir: &Path, port: u16, page: fn(&str) -> Option<(Vec<u8>, &'st
     let home = dir.join("home"); for d in ["Desktop", "Downloads", "Pictures", "Documents"] { std::fs::create_dir_all(home.join(d))?; }
     let f = Arc::new(Fake { home, log: Default::default() }); let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
     let e = Engine::start(&dir.join("state"), f.clone(), rx)?;
-    serve(port, e, tx, page, Arc::new(move |v| { let mut l = f.log.lock().unwrap(); let r = Value::Array(l.clone()); if v["clear"] == true { l.clear() } r })).await
+    serve(port, e, tx, page, Arc::new(move |v| { if let Some(p) = v["poster"].as_str() { return json!(poster(Path::new(p), v["code"].as_str()).is_ok()) } if let Some(p) = v["hash"].as_str() { return std::fs::read(p).map(|b| json!(crate::id::sha256(&b).iter().map(|x| format!("{x:02x}")).collect::<String>())).unwrap_or(Value::Null) } let mut l = f.log.lock().unwrap(); let r = Value::Array(l.clone()); if v["clear"] == true { l.clear() } r })).await
 }
