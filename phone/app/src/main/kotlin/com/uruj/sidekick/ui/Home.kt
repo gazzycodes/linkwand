@@ -41,6 +41,9 @@ class HomePage(a: MainActivity) : Page(a) {
         val wide = a.resources.configuration.screenWidthDp > 560; val per = if (wide) 4 else 2
         big.chunked(per).forEachIndexed { i, r -> body.addView(row(a) { r.forEachIndexed { j, t -> addView(t, lp(0, a.dp((if (wide) 118 else 124) + ((a.resources.configuration.fontScale - 1).coerceAtLeast(0f) * 60).toInt()), 1f, l = if (j > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = if (i > 0) a.dp(10) else a.dp(4))) }
         body.addView(row(a) { listOf(send, copy).forEachIndexed { i, b -> (b.parent as? LinearLayout)?.removeView(b); addView(b, lp(0, a.dp(52), 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10)))
+        // The first time, three things worth trying. One tap and they are gone for good; the guide keeps them.
+        if (!s.store.on("seen")) { val box = col(a); box.addView(row(a) { addView(a.section("Try these first"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Got it", tall = 40) { s.store.set("seen", true); body.removeView(box) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) })
+            box.addView(a.group(Line(a, "clipboard-copy", "Copy something on the PC", "Then paste it here. It's already on this phone.").apply { more.maxLines = 3 }, Line(a, "send", "Share a photo to Sidekick", "From your gallery. It lands in the PC's Downloads.").apply { more.maxLines = 3 }, Line(a, "scan-line", "Point at a window", "Open Point to grab, aim at the monitor, tap.").apply { more.maxLines = 3 })); body.addView(box, lp(MATCH_PARENT)) }
         body.addView(offer, lp(MATCH_PARENT)); body.addView(row(a) { addView(a.section("Lately"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "All", "", tall = 40) { a.open(MovesPage(a)) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) }); body.addView(lately, lp(MATCH_PARENT))
     }
 

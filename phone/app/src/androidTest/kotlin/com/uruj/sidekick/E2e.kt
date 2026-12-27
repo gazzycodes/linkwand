@@ -77,7 +77,7 @@ class E2e : Instrumentation() {
             open(); check("a new phone is told what to do", sees("Scan the code on your PC")); shot("01-first")
             pc("addrs", "list" to JSONArray(listOf("127.0.0.1:47111"))); pc("pair", "on" to true); val code = state().getJSONObject("pairing").getString("link")
             sh("am start -a android.intent.action.VIEW -d '$code' $pkg").let { }; if (!sees("Pair", ms = 4000)) targetContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(code)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check("it asks before pairing", sees("Pair")); shot("02-ask"); tap("Pair")
-            check("the PC asks too", until(15000) { !state().getJSONObject("pairing").isNull("asking") }); shot("03-waiting"); pc("answer", "yes" to true); check("connected", until(15000) { linked() }); if (sees("Allow", ms = 3500)) tap("Allow"); check("the phone says so", has("Connected")); shot("04-home")
+            check("the PC asks too", until(15000) { !state().getJSONObject("pairing").isNull("asking") }); shot("03-waiting"); pc("answer", "yes" to true); check("connected", until(15000) { linked() }); if (sees("Allow", ms = 3500)) tap("Allow"); check("the phone says so", has("Connected")); shot("04-home"); if (sees("Got it", ms = 1500)) tap("Got it"); check("the first tips go away with one tap", find("Got it") == null)
         }
         step("Clipboard") {
             fake("text", "text" to "from the PC 🌊"); check("PC to phone", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "from the PC 🌊" })

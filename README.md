@@ -4,11 +4,11 @@ Your phone and your Windows PC working as one: a shared clipboard, files and pho
 
 ## Get it
 
-1. **PC:** [Sidekick.exe](https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.exe) for Windows 11, and for Windows 10 where it can. It isn't signed yet, so Windows may show "Windows protected your PC" the first time and names no publisher.
+1. **PC:** [Sidekick.exe](https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.exe) for Windows 11, and for Windows 10 where it can. It isn't signed yet, so Windows may show "Windows protected your PC" the first time and names no publisher. Where Smart App Control is on, Windows may refuse unsigned apps altogether.
 2. **Phone:** [Sidekick.apk](https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.apk) for Android 10 and newer.
 3. Open both, scan the code on the PC with the phone, and say yes on the PC.
 
-Both have to be on the same network. New versions install over the old ones.
+Both have to be on the same network. New versions install over the old ones. If they don't find each other, guest networks often keep devices apart, and the PC's Settings take the phone's address by hand, which the phone shows under its own Settings.
 
 ## What it does
 
