@@ -1,0 +1,12 @@
+target/
+build/
+.gradle/
+.kotlin/
+local.properties
+*.keystore
+*.jks
+*.p12
+/out/
+node_modules/
+.idea/
+*.iml

@@ -1,0 +1,19 @@
+name: build
+on:
+  push: { branches: [main, "try-*"] }
+  workflow_dispatch:
+permissions: { contents: write }
+concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: "~/.cargo/registry\npc/target", key: "win-${{ hashFiles('pc/Cargo.lock') }}", restore-keys: win- }
+      - run: cargo test --manifest-path pc/Cargo.toml
+      - run: cargo build --release --manifest-path pc/Cargo.toml -p sidekick
+        env: { RUSTFLAGS: "-C target-feature=+crt-static" }
+      - uses: actions/upload-artifact@v4
+        with: { name: windows, path: pc/target/release/sidekick.exe, retention-days: 7 }

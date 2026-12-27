@@ -1,0 +1,7 @@
+[package]
+name = "sidekick"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+sidekick-core = { path = "../core" }
