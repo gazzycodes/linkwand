@@ -26,6 +26,7 @@ impl ClientCertVerifier for Known {
 }
 
 pub fn config(me: &Identity, allowed: Allowed) -> Result<Arc<ServerConfig>> {
+    #[allow(deprecated)]
     let provider = Arc::new(ring::default_provider());
     let mut c = ServerConfig::builder_with_provider(provider.clone()).with_protocol_versions(&[&rustls::version::TLS13])?
         .with_client_cert_verifier(Arc::new(Known { allowed, provider }))

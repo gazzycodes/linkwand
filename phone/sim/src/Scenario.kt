@@ -1,0 +1,106 @@
+package com.uruj.sidekick.sim
+
+import com.uruj.sidekick.link.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.InetSocketAddress
+import java.net.Socket
+import kotlin.random.Random
+
+fun phoneOn(s: JSONObject = state()) = s.getJSONArray("phones").let { a -> (0 until a.length()).count { a.getJSONObject(it).getBoolean("on") } }
+
+/** The phone and the PC together, over real sockets and real encryption. */
+fun scenario(dir: File, real: Boolean) {
+    val phone = Folder(File(dir, "a"), "Test Phone"); val link = Link(phone, 47111); link.start()
+    val stranger = Folder(File(dir, "b"), "Stranger")
+
+    step("Pairing") {
+        ui("pair", "on" to true); val p = state().getJSONObject("pairing"); val o = Offer.parse(p.getString("link"))!!
+        check("the code can be read", o.name.isNotEmpty(), o.name); check("nonsense is not a code", Offer.parse("https://example.com") == null && Offer.parse("sidekick://pair?v=1") == null)
+        val wrong = Offer(ByteArray(16), o.print, o.name); link.pair(wrong); Thread.sleep(1500); check("a wrong secret isn't even found", phone.pcs().isEmpty() && state().getJSONObject("pairing").isNull("asking"))
+        val t = System.nanoTime(); link.pair(o)
+        check("the PC asks who it is", until { !state().getJSONObject("pairing").isNull("asking") }, state().getJSONObject("pairing").opt("asking"))
+        ui("answer", "yes" to false); check("no means no", phone.next<Event.PairFailed>()?.why == "The PC said no." && phone.pcs().isEmpty())
+        link.pair(o); Thread.sleep(1500); check("a used code is dead", phone.pcs().isEmpty() && state().getJSONObject("pairing").isNull("asking")); link.stopPairing()
+        val o2 = Offer.parse(state().getJSONObject("pairing").getString("link"))!!; check("a new code came", !o2.secret.contentEquals(o.secret))
+        link.pair(o2); until { !state().getJSONObject("pairing").isNull("asking") }; ui("answer", "yes" to true)
+        check("paired", phone.next<Event.Paired>() != null); check("connected", until { link.now != null && phoneOn() == 1 }, "${(System.nanoTime() - t) / 1_000_000} ms in all"); check("the code is gone from the PC", state().isNull("pairing"))
+    }
+    val s = { link.now!! }; val pc = phone.pcs().first()
+
+    step("Clipboard") {
+        log(true); val t = "Copied on the phone 🌊\nline two \"quotes\""; s().send("clip", "kind" to "text", "text" to t)
+        if (!real) { check("phone to PC", until { log().any { it.optString("clip") == t } }); fake("text", "text" to t); Thread.sleep(200); check("it doesn't echo back", phone.next<Event.Clip>(300) == null)
+            val n = System.nanoTime(); fake("text", "text" to "from the PC"); val c = phone.next<Event.Clip>(); check("PC to phone", c?.msg?.json?.optString("text") == "from the PC", "${(System.nanoTime() - n) / 1_000_000} ms")
+            s().send(Frame.Msg(obj("t" to "clip", "kind" to "image", "mime" to "image/png"), ByteArray(3_000_000) { it.toByte() })); check("a picture", until { log().any { it.optInt("image") == 3_000_000 } })
+            fake("text", "text" to "x".repeat(2 shl 20)); check("two million letters are left alone", phone.next<Event.Clip>(400) == null) }
+        check("the PC keeps a short history", until { state().getJSONArray("clips").length() >= 1 })
+    }
+
+    step("Files to the PC") {
+        val big = File(phone.photos, "big.bin").apply { writeBytes(Random(1).nextBytes(60_000_000)) }; File(phone.photos, "pic.jpg").writeBytes(Random(2).nextBytes(300_000))
+        fun item(f: File, n: String = f.name) = Item(n, f.length(), f.lastModified()) { f.inputStream() }
+        val t = System.nanoTime(); val m = link.put(pc.id, listOf(item(big), item(File(phone.photos, "pic.jpg"), "../../evil/..\\pic.jpg"))); check("sent", until(30000) { m.state == "done" }, "${60_300_000L * 1000 / ((System.nanoTime() - t) / 1000) / 1000} MB/s")
+        val inbox = File(state().getString("inbox")); check("arrived whole", File(inbox, "big.bin").readBytes().contentEquals(big.readBytes())); check("a name with a path in it stays inside", until { File(inbox, "evil/pic.jpg").exists() || File(inbox, "pic.jpg").exists() } && !File(inbox.parentFile.parentFile, "evil").exists())
+        val n = link.put(pc.id, listOf(item(big))); until(30000) { n.state == "done" }; check("the same file twice keeps both", File(inbox, "big (2).bin").exists())
+        val slow = link.put(pc.id, (1..40).map { item(big, "many/$it.bin") }); until { slow.p.done > 100_000_000 }; link.cancel(slow); check("cancel", until { slow.state == "stopped" }, "${slow.p.files} files were through")
+        link.lost(); check("back after the link broke", until { link.now != null })
+        val x = link.put(pc.id, (1..12).map { item(big, "trip/$it.bin") }); until(20000) { x.p.done > 200_000_000 }; val before = x.p.files; link.stop(); check("waits while there's no network", until { x.state == "wait" }); Thread.sleep(500); link.start()
+        check("goes on by itself", until(60000) { x.state == "done" }, "after $before of 12 files"); check("one folder, nothing doubled", File(inbox, "trip").list()!!.size == 12 && !File(inbox, "trip (2)").exists(), File(inbox, "trip").list()!!.size)
+        check("no leftovers", inbox.walk().none { it.name.endsWith(".sidekick-part") && it.path.contains("trip") })
+    }
+
+    step("Files to the phone") {
+        val src = File(dir, "pcfiles/Trip").apply { mkdirs() }; val f = File(src, "a.bin").apply { writeBytes(Random(3).nextBytes(50_000_000)) }; File(src, "sub").mkdirs(); File(src, "sub/b é.txt").writeText("b")
+        ui("send", "paths" to JSONArray(listOf(src.path))); val e = phone.next<Event.Arrived>(20000); check("a folder with a folder in it", e?.move?.got?.size == 2 && File(phone.inbox, "Trip/a.bin").readBytes().contentEquals(f.readBytes()) && File(phone.inbox, "Trip/sub/b é.txt").readText() == "b", e?.move?.let { "${it.p.total / 1_000_000} MB" })
+        if (!real) { fake("files", "paths" to JSONArray(listOf(f.path))); val c = phone.next<Event.Clip>(); check("copied files are offered", c?.msg?.json?.optString("kind") == "files"); val g = link.get(pc.id, obj("offer" to c!!.msg.json.getString("offer")), "a.bin"); check("and taken", until(20000) { g.state == "done" } && File(phone.inbox, "a.bin").length() == 50_000_000L) }
+        val g = link.get(pc.id, obj("paths" to JSONArray(listOf(File(dir, "nope").path))), "nope"); check("a file that's gone says so", until { g.state == "failed" }, g.err)
+        ui("fetch", "items" to JSONArray(listOf("pic.jpg")), "title" to "pic.jpg"); check("the PC takes a photo", until { state().getJSONArray("moves").getJSONObject(0).let { it.getString("title") == "pic.jpg" && it.getString("state") == "done" } })
+        phone.events.clear(); link.stop(); ui("send", "paths" to JSONArray(listOf(f.path))); check("without the phone it waits", until { state().getJSONArray("moves").getJSONObject(0).getString("state") == "wait" }); Thread.sleep(1000); link.start(); check("and goes when the phone is back", phone.next<Event.Arrived>(20000) != null)
+        check("a dead phone question fails cleanly", runCatching { ui("ask", "q" to obj("t" to "nonsense")) }.exceptionOrNull()?.message?.contains("doesn't know") == true)
+        val r = ui("ask", "q" to obj("t" to "photos")) as JSONObject; check("the PC sees the photos", r.getJSONArray("items").length() == 2)
+    }
+
+    step("Looking around the PC") {
+        until { link.now != null }
+        val p = link.ask(s(), "places").json; check("places", p.getJSONArray("places").length() >= 5); val inbox = p.getString("inbox")
+        val l = link.ask(s(), "ls", "path" to inbox).json.getJSONArray("items"); check("a folder", l.length() > 2 && l.getJSONObject(0).getBoolean("d"))
+        val d = link.ask(s(), "mkdir", "path" to inbox, "name" to "made by phone").json.getString("path"); val q = link.ask(s(), "rename", "path" to d, "name" to "..\\renamed").json.getString("path"); check("make and rename stay in place", File(q).parentFile == File(inbox) && File(q).isDirectory, q)
+        check("no overwriting by renaming", refused { link.ask(s(), "rename", "path" to q, "name" to "big.bin") } != null)
+        link.ask(s(), "trash", "path" to q); check("to the bin", !File(q).exists()); check("a missing folder says so", refused { link.ask(s(), "ls", "path" to q) } != null)
+        check("search", link.ask(s(), "search", "text" to "big", "path" to inbox).json.getJSONArray("items").length() >= 2)
+        val n = 60; val t = System.nanoTime(); val th = (1..n).map { Thread { link.ask(s(), "ls", "path" to inbox) }.apply { start() } }; th.forEach { it.join() }; check("$n questions at once", true, "${(System.nanoTime() - t) / 1_000_000} ms")
+    }
+
+    if (!real) step("Mouse, keys and stopping them") {
+        log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().size >= 2 }; link.lost()
+        check("nothing stays held when the phone vanishes", until { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }); until { link.now != null }
+        log(true); s().send(Frame.Input(byteArrayOf(4, 0, 16, 1))); until { log().any { it.has("steering") } }; fake("stop"); check("the stop key pauses", until { state().getBoolean("paused") }); check("the phone knows", until { s().paused })
+        log(true); s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); s().send("clip", "kind" to "text", "text" to "while paused"); Thread.sleep(300); check("nothing gets through while paused", log().none { it.optString("input").startsWith("Move") || it.has("clip") }); check("held keys were let go", log().any { it.optString("input") == "Key(16, false)" })
+        check("no looking around either", refused { link.ask(s(), "ls", "path" to "/") } == "Paused on the PC"); val f = File(phone.photos, "pic.jpg"); val m = link.put(pc.id, listOf(Item("x.jpg", f.length(), 1) { f.inputStream() })); check("no files either", until { m.state == "failed" }, m.err)
+        fake("stop"); until { !s().paused }; ui("set", "key" to "control", "value" to false); until { !s().allows("control") }; log(true); s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); Thread.sleep(300); check("control switched off holds", log().none { it.has("input") }); ui("set", "key" to "control", "value" to true)
+        until { s().allows("control") }; log(true); val t = System.nanoTime(); repeat(2000) { s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))) }; check("2000 moves", until { log().count { it.optString("input").startsWith("Move") } == 2000 }, "${(System.nanoTime() - t) / 1_000_000} ms")
+        val bad = s(); bad.send(Frame.Input(byteArrayOf(99))); check("rubbish ends the link, and it comes back", until { link.now != null && link.now !== bad })
+        s().send("open", "url" to "file:///C:/Windows/System32/calc.exe"); s().send("open", "url" to "https://example.com/"); check("only web pages open", until { log().any { it.optString("open") == "https://example.com/" } } && log().none { it.optString("open").startsWith("file") })
+    }
+
+    step("Strangers") {
+        // A phone that was never paired, on the right port.
+        link.stop(); until { phoneOn() == 0 }; stranger.save(phone.pcs()); val evil = Link(stranger, 47111); evil.start(); Thread.sleep(4000)
+        check("an unpaired phone is turned away, even with the key to be found", phoneOn() == 0 && evil.now == null); evil.stop(); link.start(); check("the real one still gets in", until { link.now != null })
+        // Someone on the network calls the phone.
+        val c = Socket(); c.connect(InetSocketAddress("127.0.0.1", link.at)); c.soTimeout = 3000; c.getOutputStream().write("GET / HTTP/1.1\r\n\r\n".toByteArray()); val b = ByteArray(4000); var got = ""; try { while (true) { val n = c.getInputStream().read(b); if (n < 0) break; got += String(b, 0, n, Charsets.ISO_8859_1) } } catch (_: Exception) { }
+        check("a stranger calling the phone learns nothing", !got.contains("Test Phone") && !got.contains("Simulated")); c.close()
+        val u = java.net.DatagramSocket(); u.soTimeout = 500; u.send(java.net.DatagramPacket(ByteArray(37), 37, InetSocketAddress("127.0.0.1", Find.PORT))); check("nor by asking who is there", runCatching { u.receive(java.net.DatagramPacket(b, 100)) }.isFailure)
+        val many = (1..40).map { Socket().apply { connect(InetSocketAddress("127.0.0.1", link.at)) } }; Thread.sleep(300); check("40 idle callers don't break the link", link.ask(s(), "places").json.has("places")); many.forEach { it.close() }
+    }
+
+    step("Unpairing") {
+        ui("unpair", "id" to state().getJSONArray("phones").getJSONObject(0).getString("id")); check("the phone forgets too", phone.next<Event.Unpaired>() != null && phone.pcs().isEmpty()); check("the PC has no phones", state().getJSONArray("phones").length() == 0)
+        phone.save(listOf(pc)); Thread.sleep(3000); check("an unpaired phone can't come back", link.now == null)
+        phone.save(emptyList()); ui("pair", "on" to true); link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); until { !state().getJSONObject("pairing").isNull("asking") }; ui("answer", "yes" to true); check("pairing again works", until { link.now != null })
+        link.unpair(phone.pcs().first().id); check("unpairing on the phone reaches the PC", until { state().getJSONArray("phones").length() == 0 })
+    }
+    link.stop()
+}

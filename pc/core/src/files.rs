@@ -6,7 +6,7 @@ use ring::digest;
 use serde_json::{json, Value};
 use std::io::{Read, Seek, SeekFrom, Write};
 use std::path::{Path, PathBuf};
-use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering::Relaxed}, Arc};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::io::{AsyncRead, AsyncWrite};
 
@@ -85,13 +85,16 @@ pub fn gather(paths: &[PathBuf]) -> Result<Vec<Item>> {
 }
 
 pub async fn send<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, items: &[Item], p: &Progress) -> Result<()> {
-    p.total.store(items.iter().map(|i| i.size).sum(), Relaxed);
+    p.total.store(items.iter().map(|i| i.size).sum(), Relaxed); p.done.store(0, Relaxed); p.files.store(0, Relaxed);
     frame::write(s, &Frame::msg(json!({"t": "batch", "n": items.len(), "size": p.total.load(Relaxed)}))).await?;
+    reply(s).await?;
     for i in items {
         p.go()?; *p.file.lock().unwrap() = i.name.clone();
         let mut f = std::fs::File::open(&i.path).with_context(|| format!("can't open {}", i.name))?;
         frame::write(s, &Frame::msg(json!({"t": "file", "name": i.name, "size": i.size, "mtime": i.mtime}))).await?;
-        let have = reply(s).await?["have"].as_u64().unwrap_or(0).min(i.size);
+        let r = reply(s).await?;
+        if r["skip"] == true { p.done.fetch_add(i.size, Relaxed); p.files.fetch_add(1, Relaxed); continue }
+        let have = r["have"].as_u64().unwrap_or(0).min(i.size);
         // The digest covers the whole file, also the part the other side kept from an earlier try.
         let mut d = digest::Context::new(&digest::SHA256); let mut buf = vec![0u8; CHUNK]; let mut at = 0u64;
         while at < i.size {
@@ -109,14 +112,21 @@ pub async fn send<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, items: &[Item], 
     Ok(())
 }
 
-pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, dir: &Path, p: &Progress) -> Result<Vec<PathBuf>> {
+/// What a batch already finished, kept between tries so a broken link never starts it over.
+#[derive(Default)]
+pub struct Memo { roots: Vec<(String, PathBuf)>, got: std::collections::BTreeMap<u64, PathBuf> }
+
+pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, dir: &Path, p: &Progress, memo: &mut Memo) -> Result<Vec<PathBuf>> {
     let head = message(s).await?;
     if head["t"] != "batch" { bail!("expected a batch") }
-    let n = head["n"].as_u64().unwrap_or(0); p.total.store(head["size"].as_u64().unwrap_or(0), Relaxed);
-    let mut got = Vec::new(); let mut roots: Vec<(String, PathBuf)> = Vec::new();
-    for _ in 0..n {
+    let n = head["n"].as_u64().unwrap_or(0); p.total.store(head["size"].as_u64().unwrap_or(0), Relaxed); p.done.store(0, Relaxed); p.files.store(0, Relaxed);
+    if room(dir).is_some_and(|r| r < p.total.load(Relaxed) + (50 << 20)) { let e = "Not enough space on the PC"; frame::write(s, &Frame::msg(json!({"err": e}))).await?; bail!(e) }
+    frame::write(s, &Frame::msg(json!({"ok": true}))).await?;
+    let roots = &mut memo.roots;
+    for k in 0..n {
         let h = message(s).await?; p.go()?;
         let size = h["size"].as_u64().context("no size")?; let mtime = h["mtime"].as_i64().unwrap_or(0);
+        if memo.got.contains_key(&k) { frame::write(s, &Frame::msg(json!({"skip": true}))).await?; p.done.fetch_add(size, Relaxed); p.files.fetch_add(1, Relaxed); continue }
         let rel = clean_path(h["name"].as_str().unwrap_or("")); if rel.as_os_str().is_empty() { bail!("a file without a name") }
         *p.file.lock().unwrap() = rel.to_string_lossy().into_owned();
         // A folder that already exists gets a new name once per batch, so two folders never get mixed.
@@ -145,15 +155,33 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, dir: &Path, p
         if mtime > 0 { let _ = f.set_modified(UNIX_EPOCH + Duration::from_millis(mtime as u64)); }
         drop(f);
         let to = free_name(&to); std::fs::rename(&part, &to)?;
-        frame::write(s, &Frame::msg(json!({"ok": true}))).await?; p.files.fetch_add(1, Relaxed); got.push(to);
+        // On record before the answer: if the answer gets lost, the next try skips it instead of making a second copy.
+        memo.got.insert(k, to); p.files.fetch_add(1, Relaxed);
+        frame::write(s, &Frame::msg(json!({"ok": true}))).await?;
     }
-    Ok(got)
+    Ok(memo.got.values().cloned().collect())
 }
 
 pub async fn message<S: AsyncRead + Unpin>(s: &mut S) -> Result<Value> { match frame::read(s).await? { Frame::Msg(v, _) => Ok(v), _ => bail!("expected a message") } }
 async fn reply<S: AsyncRead + Unpin>(s: &mut S) -> Result<Value> { let v = message(s).await?; if let Some(e) = v["err"].as_str() { bail!("{e}") } Ok(v) }
 
-pub type Shared = Arc<Progress>;
+/// Free bytes where this folder lives, if the system says.
+#[cfg(windows)]
+fn room(dir: &Path) -> Option<u64> {
+    use std::os::windows::ffi::OsStrExt;
+    #[link(name = "kernel32")] extern "system" { fn GetDiskFreeSpaceExW(p: *const u16, free: *mut u64, total: *mut u64, all: *mut u64) -> i32; }
+    let w: Vec<u16> = dir.as_os_str().encode_wide().chain([0]).collect(); let mut f = 0u64;
+    (unsafe { GetDiskFreeSpaceExW(w.as_ptr(), &mut f, std::ptr::null_mut(), std::ptr::null_mut()) } != 0).then_some(f)
+}
+#[cfg(not(windows))]
+fn room(_: &Path) -> Option<u64> { None }
+
+/// Was it the link that failed, so that trying again makes sense?
+pub fn link_broke(e: &anyhow::Error) -> bool {
+    use std::io::ErrorKind::*;
+    e.chain().any(|c| c.downcast_ref::<std::io::Error>().is_some_and(|i| matches!(i.kind(), UnexpectedEof | ConnectionReset | ConnectionAborted | BrokenPipe | TimedOut | NotConnected | ConnectionRefused | HostUnreachable | NetworkUnreachable | NetworkDown)))
+        || e.to_string().contains("link closed")
+}
 
 #[cfg(test)]
 mod tests {
@@ -173,25 +201,26 @@ mod tests {
         std::fs::write(a.path().join("trip/day 1/big.bin"), &big).unwrap(); std::fs::write(a.path().join("trip/none.txt"), b"").unwrap(); std::fs::write(a.path().join("one.txt"), b"one").unwrap();
         std::fs::write(b.path().join("one.txt"), b"mine").unwrap(); std::fs::create_dir(b.path().join("trip")).unwrap();
         let items = gather(&[a.path().join("trip"), a.path().join("one.txt")]).unwrap(); assert_eq!(items.len(), 3);
-        let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p, q) = (Progress::default(), Progress::default());
-        let (s, r) = tokio::join!(send(&mut x, &items, &p), receive(&mut y, b.path(), &q)); s.unwrap(); let r = r.unwrap();
+        let mut m = Memo::default(); let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p, q) = (Progress::default(), Progress::default());
+        let (s, r) = tokio::join!(send(&mut x, &items, &p), receive(&mut y, b.path(), &q, &mut m)); s.unwrap(); let r = r.unwrap();
         assert_eq!(r.len(), 3); assert_eq!(std::fs::read(b.path().join("trip (2)/day 1/big.bin")).unwrap(), big);
         assert_eq!(std::fs::read(b.path().join("one.txt")).unwrap(), b"mine"); assert_eq!(std::fs::read(b.path().join("one (2).txt")).unwrap(), b"one");
         assert_eq!(p.done.load(Relaxed), p.total.load(Relaxed)); assert_eq!(q.done.load(Relaxed), 3_000_003);
 
         // The link breaks half way; the second try sends only the rest.
-        let c = tempfile::tempdir().unwrap(); let one = gather(&[a.path().join("trip/day 1/big.bin")]).unwrap();
+        let mut m = Memo::default(); let c = tempfile::tempdir().unwrap(); let one = gather(&[a.path().join("trip/day 1/big.bin")]).unwrap();
         let (mut x, mut y) = tokio::io::duplex(1 << 16); let (p, q) = (Progress::default(), Progress::default());
-        { let s = send(&mut x, &one, &p); let r = receive(&mut y, c.path(), &q); tokio::pin!(s, r); loop { tokio::select! { biased; _ = &mut s => panic!(), _ = &mut r => panic!(), _ = tokio::time::sleep(Duration::from_micros(10)) => if q.done.load(Relaxed) > 1_000_000 { break } } } }
+        { let s = send(&mut x, &one, &p); let r = receive(&mut y, c.path(), &q, &mut m); tokio::pin!(s, r); loop { tokio::select! { biased; _ = &mut s => panic!(), _ = &mut r => panic!(), _ = tokio::time::sleep(Duration::from_micros(10)) => if q.done.load(Relaxed) > 1_000_000 { break } } } }
         drop((x, y)); assert!(!c.path().join("big.bin").exists());
         let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p2, q2) = (Progress::default(), Progress::default());
-        let (s, r) = tokio::join!(send(&mut x, &one, &p2), receive(&mut y, c.path(), &q2)); s.unwrap(); r.unwrap();
+        let (s, r) = tokio::join!(send(&mut x, &one, &p2), receive(&mut y, c.path(), &q2, &mut m)); s.unwrap(); r.unwrap();
         assert_eq!(std::fs::read(c.path().join("big.bin")).unwrap(), big); assert_eq!(std::fs::read_dir(c.path()).unwrap().count(), 1);
 
         // A spoiled half is noticed and thrown away.
+        let mut m = Memo::default();
         let part = c.path().join(format!("big.bin.{:x}{:x}{PART}", one[0].size, one[0].mtime)); std::fs::write(&part, vec![0u8; 500_000]).unwrap();
         let (mut x, mut y) = tokio::io::duplex(1 << 20);
-        let (s, r) = tokio::join!(async { let r = send(&mut x, &one, &p2).await; drop(x); r }, async { let r = receive(&mut y, c.path(), &q2).await; drop(y); r });
+        let (s, r) = tokio::join!(async { let r = send(&mut x, &one, &p2).await; drop(x); r }, async { let r = receive(&mut y, c.path(), &q2, &mut m).await; drop(y); r });
         assert!(s.is_err() && r.is_err()); assert!(!part.exists());
     }
 }

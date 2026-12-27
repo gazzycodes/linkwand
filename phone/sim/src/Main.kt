@@ -1,0 +1,59 @@
+package com.uruj.sidekick.sim
+
+import com.uruj.sidekick.link.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+import java.net.HttpURLConnection
+import java.net.URI
+import java.security.KeyStore
+import java.security.cert.X509Certificate
+import javax.net.ssl.KeyManager
+import javax.net.ssl.KeyManagerFactory
+import kotlin.random.Random
+import kotlin.system.exitProcess
+
+/** A phone made of folders. */
+class Folder(val dir: File, override val name: String) : Host {
+    override val model = "Simulated"
+    private val ks: KeyStore
+    init {
+        dir.mkdirs(); val f = File(dir, "key.p12")
+        if (!f.exists()) { val p = ProcessBuilder(File(System.getProperty("java.home"), "bin/keytool").path, "-genkeypair", "-alias", "me", "-keyalg", "EC", "-groupname", "secp256r1", "-dname", "CN=sidekick", "-validity", "9999", "-storetype", "PKCS12", "-storepass", "123456", "-keystore", f.path).redirectErrorStream(true).start(); val t = p.inputStream.bufferedReader().readText(); check(p.waitFor() == 0) { t } }
+        ks = KeyStore.getInstance("PKCS12").apply { f.inputStream().use { load(it, "123456".toCharArray()) } }
+    }
+    override val keys: Array<KeyManager> = KeyManagerFactory.getInstance(KeyManagerFactory.getDefaultAlgorithm()).apply { init(ks, "123456".toCharArray()) }.keyManagers
+    override val cert: ByteArray = (ks.getCertificate("me") as X509Certificate).encoded
+    private var list = emptyList<Pc>()
+    override fun pcs() = list
+    override fun save(pcs: List<Pc>) { list = pcs }
+    val inbox = File(dir, "inbox"); val photos = File(dir, "photos").apply { mkdirs() }
+    override fun sink(op: JSONObject): Sink = DirSink(inbox)
+    override fun items(op: JSONObject) = op.getJSONArray("items").let { a -> (0 until a.length()).map { File(photos, a.getString(it)) }.map { Item(it.name, it.length(), it.lastModified()) { it.inputStream() } } }
+    override fun answer(q: JSONObject) = when (q.optString("t")) { "photos" -> Frame.Msg(obj("items" to JSONArray(photos.list()!!.sorted()))); "thumb" -> Frame.Msg(JSONObject(), ByteArray(5000) { 7 }); else -> throw Refused("The phone doesn't know that") }
+    val events = java.util.concurrent.LinkedBlockingQueue<Event>()
+    override fun event(e: Event) { if (e != Event.Changed) events.put(e) }
+}
+
+lateinit var base: String
+fun post(path: String, j: JSONObject): Any? {
+    val c = URI(base + path).toURL().openConnection() as HttpURLConnection; c.requestMethod = "POST"; c.doOutput = true; c.outputStream.use { it.write(j.toString().toByteArray()) }
+    val ok = c.responseCode == 200; val t = (if (ok) c.inputStream else c.errorStream).bufferedReader().readText(); if (!ok) throw RuntimeException(t); return org.json.JSONTokener(t).nextValue()
+}
+fun ui(what: String, vararg kv: Pair<String, Any?>) = post("/do", obj("do" to what, *kv))
+fun state() = ui("state") as JSONObject
+fun fake(t: String, vararg kv: Pair<String, Any?>) = post("/fake", obj("t" to t, *kv))
+fun log(clear: Boolean = false) = (fake("log", "clear" to clear) as JSONArray).let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+
+var fails = 0; var passes = 0
+fun check(what: String, ok: Boolean, more: Any? = null) { if (ok) { passes++; println("  ok    $what${more?.let { "  ($it)" } ?: ""}") } else { fails++; println("  FAIL  $what${more?.let { "  ($it)" } ?: ""}") } }
+fun until(ms: Long = 8000, f: () -> Boolean): Boolean { val end = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < end) { try { if (f()) return true } catch (_: Exception) { }; Thread.sleep(15) }; return false }
+inline fun <reified T : Event> Folder.next(ms: Long = 8000): T? { val end = System.currentTimeMillis() + ms; while (true) { val left = end - System.currentTimeMillis(); if (left <= 0) return null; val e = events.poll(left, java.util.concurrent.TimeUnit.MILLISECONDS) ?: return null; if (e is T) return e } }
+fun step(n: String, f: () -> Unit) { println(n); try { f() } catch (e: Throwable) { fails++; println("  FAIL  $n threw $e"); e.printStackTrace(System.out) } }
+fun refused(f: () -> Unit) = try { f(); null } catch (e: Refused) { e.message }
+
+fun main(a: Array<String>) {
+    base = a[0]; val dir = File(a[1]); dir.deleteRecursively(); val real = a.getOrNull(2) == "windows"
+    scenario(dir, real)
+    println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1)
+}
