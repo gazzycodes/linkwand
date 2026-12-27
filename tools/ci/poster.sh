@@ -4,8 +4,8 @@ f=$(find "$ANDROID_HOME/emulator/resources" -name '*.posters' | head -1); echo "
 cat > "$f" <<P
 poster wall
 size ${SIZE:-1.6 0.9}
-position ${AT:-0 0 -1.4}
-rotation ${TURN:-0 12 0}
+position ${AT:-0 0 -2.1}
+rotation ${TURN:-0 20 0}
 default poster.png
 
 poster table
