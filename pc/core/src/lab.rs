@@ -32,9 +32,12 @@ async fn one(c: TcpStream, e: Arc<Engine>, tx: UnboundedSender<Event>, page: fn(
     c.write_all(format!("HTTP/1.1 {code} x\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes()).await?; c.write_all(&body).await?; c.flush().await?; Ok(())
 }
 
+/// The time on this computer, in millionths of a second.
+fn clock() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0) }
+
 /// A computer made of memory: remembers what the phone did to it.
 pub struct Fake { pub home: PathBuf, pub log: Mutex<Vec<Value>> }
-impl Fake { fn note_(&self, v: Value) { self.log.lock().unwrap().push(v) } }
+impl Fake { fn note_(&self, mut v: Value) { v["us"] = json!(clock()); self.log.lock().unwrap().push(v) } }
 impl Desk for Fake {
     fn name(&self) -> String { "Test PC".into() }
     fn downloads(&self) -> PathBuf { self.home.join("Downloads") }
@@ -69,5 +72,5 @@ pub async fn fake(dir: &Path, port: u16, page: fn(&str) -> Option<(Vec<u8>, &'st
     let home = dir.join("home"); for d in ["Desktop", "Downloads", "Pictures", "Documents"] { std::fs::create_dir_all(home.join(d))?; }
     let f = Arc::new(Fake { home, log: Default::default() }); let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
     let e = Engine::start(&dir.join("state"), f.clone(), rx)?;
-    serve(port, e, tx, page, Arc::new(move |v| { if let Some(p) = v["poster"].as_str() { return json!(poster(Path::new(p), v["code"].as_str()).is_ok()) } if let Some(p) = v["hash"].as_str() { return std::fs::read(p).map(|b| json!(crate::id::sha256(&b).iter().map(|x| format!("{x:02x}")).collect::<String>())).unwrap_or(Value::Null) } let mut l = f.log.lock().unwrap(); let r = Value::Array(l.clone()); if v["clear"] == true { l.clear() } r })).await
+    serve(port, e, tx, page, Arc::new(move |v| { if v["t"] == "now" { return json!(clock()) } if let Some(p) = v["poster"].as_str() { return json!(poster(Path::new(p), v["code"].as_str()).is_ok()) } if let Some(p) = v["hash"].as_str() { return std::fs::read(p).map(|b| json!(crate::id::sha256(&b).iter().map(|x| format!("{x:02x}")).collect::<String>())).unwrap_or(Value::Null) } let mut l = f.log.lock().unwrap(); let r = Value::Array(l.clone()); if v["clear"] == true { l.clear() } r })).await
 }
