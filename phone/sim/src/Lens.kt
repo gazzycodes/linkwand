@@ -41,7 +41,18 @@ object Lens {
 
     class Case(val name: String, val dist: ClosedFloatingPointRange<Double>, val angle: Double, val fov: Double, val blur: Double, val noise: Double, val gain: Double = 1.0, val moire: Double = 0.05, val roll: Double = 8.0, val dark: Boolean = false, val must: Double = 0.95)
 
+    /** The pairing code in the PC's window, about 7 cm wide on the same monitor, read by the same code as in the app. */
+    fun code(count: Int, level: com.google.zxing.qrcode.decoder.ErrorCorrectionLevel = com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.L) {
+        val link = "sidekick://pair?v=1&s=MaqZtJs7nYrW_qwHBmGh8A&f=Ii2y9cX6f_FejMIZKER5QJ6DgUYKCskVwJRzMf4rl2Y&n=DESKTOP-4F7K2QX"; val q = com.google.zxing.qrcode.encoder.Encoder.encode(link, level).matrix; val px = 264.0 / q.width; val x0 = 660; val y0 = 300
+        val d = FloatArray(W * H) { i -> val x = i % W; val y = i / W; if (x in x0 - 18 until x0 + 282 && y in y0 - 18 until y0 + 282) { val a = floor((x - x0) / px).toInt(); val b = floor((y - y0) / px).toInt(); if (a in 0 until q.width && b in 0 until q.width && q.get(a, b).toInt() == 1) 12f else 240f } else 18f }
+        for (c in listOf(Case("20 to 35 cm", 0.2..0.35, 25.0, 66.0, 1.0, 4.0), Case("35 to 60 cm", 0.35..0.6, 25.0, 66.0, 1.0, 4.0, must = 0.8), Case("60 to 90 cm, zoom 1.8x", 0.6..0.9, 25.0, 40.0, 1.0, 5.0, must = 0.8), Case("a shaky hand, 20 to 35 cm", 0.2..0.35, 20.0, 66.0, 2.2, 6.0, must = 0.8), Case("strong stripes", 0.2..0.35, 25.0, 66.0, 1.0, 5.0, moire = 0.25, must = 0.8), Case("steep, up to 45 degrees", 0.2..0.35, 45.0, 66.0, 1.0, 4.0, must = 0.7))) {
+            val hit = (0 until count).map { k -> java.util.concurrent.CompletableFuture.supplyAsync { val rnd = Random(c.name.hashCode() * 31L + k); fun span(a: Double) = (rnd.nextDouble() * 2 - 1) * a
+                val m = camera(1280, 960, c.fov, c.dist.start + rnd.nextDouble() * (c.dist.endInclusive - c.dist.start), span(c.angle), span(c.angle * 0.7), span(20.0), x0 + 132 + span(40.0), y0 + 132 + span(40.0)); val p = photo(d, m, 1280, 960, rnd, c.blur, c.noise, c.gain, c.moire, 60.0); val s = Scan(); (0..1).any { s.look(p, 1280, 960) == link } } }.count { it.get() }
+            check("pairing code, ${c.name}: read in ${hit * 100 / count}% of single pictures", hit >= count * c.must, "${q.width} squares wide") }
+    }
+
     fun run(count: Int): Boolean {
+        code(count)
         val cw = 1280; val ch = 960; var fine = true
         val cases = listOf(
             Case("at the desk, 50 to 90 cm", 0.5..0.9, 25.0, 66.0, 1.0, 4.0), Case("at the desk, dark windows", 0.5..0.9, 25.0, 66.0, 1.0, 6.0, dark = true), Case("steep angle, up to 50 degrees", 0.6..1.0, 50.0, 66.0, 1.0, 4.0, must = 0.9),
