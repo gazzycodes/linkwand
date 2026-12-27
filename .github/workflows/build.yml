@@ -2,13 +2,13 @@ name: build
 on:
   push: { branches: [main, "try-*"] }
   workflow_dispatch:
-    inputs: { only: { description: "Android only, and only the steps with these words in their name", default: "" }, apis: { description: "Android versions, as a list", default: "[29,31,34,35]" } }
+    inputs: { only: { description: "Android only, and only the steps with these words in their name", default: "" }, apis: { description: "Android versions, as a list", default: "[29,31,34,35]" }, win: { description: "Which Windows", default: "windows-latest" } }
 permissions: { contents: write }
 concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   windows:
     if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') }}
-    runs-on: windows-latest
+    runs-on: ${{ inputs.win || 'windows-latest' }}
     timeout-minutes: 40
     steps:
       - uses: actions/checkout@v4
@@ -41,7 +41,7 @@ jobs:
         shell: bash
         run: |
           cp out/Sidekick.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-windows
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }}
   link:
     if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') }}
     runs-on: ubuntu-latest
