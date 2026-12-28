@@ -166,7 +166,7 @@ impl Cable {
         }
         let mean = later.iter().sum::<f64>() / later.len().max(1) as f64;
         let most = later.iter().fold(0.0f64, |m, v| m.max((v - mean).abs()));
-        json!({"claps": later.len(), "later": mean, "apart": most})
+        json!({"claps": later.len(), "later": mean, "apart": most, "each": later})
     }
 }
 

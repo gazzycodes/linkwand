@@ -19,6 +19,8 @@ const QUIET: f32 = 0.01;
 const MOMENT: usize = 240;
 /// A picture may hold the sound back this much, and no more.
 const MOST: f64 = 400.0;
+/// The middle one of so many pictures tells how late they are.
+const PICTURES: usize = 9;
 /// How long sound fades at a gap, in samples. Without that every gap would click.
 const FADE: usize = 240;
 
@@ -31,6 +33,8 @@ pub struct Stream {
     arrives: Option<(f64, f64)>,
     /// How much later a picture is shown than it was taken.
     shown: Option<f64>,
+    /// The same for each of the last pictures. One that took long to draw is no reason to hold back the sound.
+    pictures: VecDeque<f64>,
     /// The part of a sample that was already played.
     part: f64,
     /// 0 when silent, 1 when playing, in between while fading.
@@ -74,9 +78,13 @@ impl Stream {
 
     /// A picture taken then is shown now.
     pub fn picture(&mut self, taken: f64, now: f64) {
-        let late = now - taken;
-        let old = self.shown.unwrap_or(late);
-        self.shown = Some(if (late - old).abs() > 1000.0 { late } else { old + (late - old) * 0.05 })
+        if self.pictures.len() == PICTURES {
+            self.pictures.pop_front();
+        }
+        self.pictures.push_back(now - taken);
+        let mut sorted: Vec<f64> = self.pictures.iter().copied().collect();
+        sorted.sort_by(f64::total_cmp);
+        self.shown = Some(sorted[sorted.len() / 2])
     }
 
     /// How much later than it was taken the sound is to be heard.
@@ -143,7 +151,7 @@ impl Stream {
 
     /// The microphone is off. The next sound starts anew.
     pub fn stop(&mut self) {
-        *self = Stream { shown: self.shown, jumps: self.jumps, dry: self.dry, ..Stream::default() }
+        *self = Stream { shown: self.shown, pictures: std::mem::take(&mut self.pictures), jumps: self.jumps, dry: self.dry, ..Stream::default() }
     }
 }
 

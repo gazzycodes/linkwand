@@ -207,6 +207,8 @@ fun webcam(dir: File, film: Film) {
         check("and the window sees how loud it is", (ui("cam:level") as Number).toDouble() > 0.2)
         // The film's own numbers have to be seen, so no other background now.
         man.line!!.say("look", "id" to "natural")
+        // Another look can be quicker to draw. The sound comes closer within a moment.
+        Thread.sleep(2000)
         man.clapping = true
         Thread.sleep(14_000)
         val claps = lab("claps" to true)
