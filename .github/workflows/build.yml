@@ -25,7 +25,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           ./tools/webcam/lenses.ps1
           if ($LASTEXITCODE) { exit 1 }
-          if ($env:GITHUB_REF_NAME -eq 'try-windows-links') { cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/sidekick.exe out/lab.exe; exit 0 }
+          if ($env:GITHUB_REF_NAME -like 'try-windows-links*') { cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/sidekick.exe out/lab.exe; exit 0 }
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick
           if ($LASTEXITCODE) { exit 1 }
           copy pc/target/release/sidekick.exe out/Sidekick.exe
@@ -40,10 +40,10 @@ jobs:
         with: { name: windows, path: out/Sidekick.exe, retention-days: 7 }
       - name: Use it
         timeout-minutes: 30
-        env: { ONLY: "${{ github.ref_name == 'try-windows-links' && 'Links and words|Cards and boxes' || '' }}" }
+        env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes' || '' }}" }
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Use the webcam
-        if: ${{ always() && github.ref_name != 'try-windows-links' }}
+        if: ${{ always() && !startsWith(github.ref_name, 'try-windows-links') }}
         timeout-minutes: 12
         run: Copy-Item -Recurse phone/sim/build/install/sim out/sim; powershell -NoProfile -ExecutionPolicy Bypass -File tools/webcam/studio.ps1
       - name: Put the pictures and the report on a branch
@@ -51,9 +51,9 @@ jobs:
         shell: bash
         run: |
           rm -rf shots/sent.txt; cp out/Sidekick.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ github.ref_name == 'try-windows-links' && 'links' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ github.ref_name == 'try-windows-links' && 'links' || startsWith(github.ref_name, 'try-windows-links') && 'links-2' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   link:
-    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && github.ref_name != 'try-windows-links' }}
+    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -68,7 +68,7 @@ jobs:
       - run: phone/sim/build/install/sim/bin/sim lens 40
   # Every screen of both apps in many sizes and letter sizes: nothing cut off, nothing out of reach, nothing too small to tap.
   looks:
-    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && github.ref_name != 'try-windows-links' }}
+    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
