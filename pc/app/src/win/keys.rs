@@ -23,6 +23,18 @@ fn press(vk: u16, down: bool) -> INPUT {
     key(KEYBDINPUT { wVk: VIRTUAL_KEY(vk), wScan: (scan & 0xff) as u16, dwFlags: f, time: 0, dwExtraInfo: 0 })
 }
 
+/// Moves the pointer by putting it somewhere. Windows allows that also where it ignores a mouse that isn't real.
+pub fn place(i: &Input) {
+    let mut p = POINT::default(); let mut at = AT.lock().unwrap(); if unsafe { GetCursorPos(&mut p) }.is_err() { return }
+    let n = match i { Input::Move(dx, dy) => step(&mut at, p, *dx, *dy), Input::Place(m, x, y) => match super::shot::monitors().get(*m as usize) { Some(r) => (r.x + (*x as i64 * r.w as i64 / 65536) as i32, r.y + (*y as i64 * r.h as i64 / 65536) as i32), None => return }, _ => return };
+    if super::guard::dragging() && super::guard::at(n.0, n.1) { at.2 = i32::MIN; return } unsafe { let _ = SetCursorPos(n.0, n.1); } at.2 = n.0; at.3 = n.1;
+}
+fn step(at: &mut (f64, f64, i32, i32), p: POINT, dx: i16, dy: i16) -> (i32, i32) {
+    // Someone moved the real mouse, or the pointer hit an edge: go on from where it is.
+    if (p.x, p.y) != (at.2, at.3) { at.0 = p.x as f64; at.1 = p.y as f64 }
+    let (l, t, w, h) = screen(); at.0 = (at.0 + dx as f64 / 8.0).clamp(l as f64, (l + w - 1) as f64); at.1 = (at.1 + dy as f64 / 8.0).clamp(t as f64, (t + h - 1) as f64); (at.0.round() as i32, at.1.round() as i32)
+}
+
 pub fn send(list: &[Input]) {
     let mut o: Vec<INPUT> = Vec::new();
     for i in list {
@@ -32,7 +44,7 @@ pub fn send(list: &[Input]) {
                 // Someone moved the real mouse, or the pointer hit an edge: go on from where it is.
                 if o.is_empty() && (p.x, p.y) != (at.2, at.3) { at.0 = p.x as f64; at.1 = p.y as f64 }
                 let (l, t, w, h) = screen(); at.0 = (at.0 + *dx as f64 / 8.0).clamp(l as f64, (l + w - 1) as f64); at.1 = (at.1 + *dy as f64 / 8.0).clamp(t as f64, (t + h - 1) as f64);
-                let n = (at.0.round() as i32, at.1.round() as i32); if n != (at.2, at.3) || (p.x, p.y) != n { o.push(to(n.0, n.1)) } at.2 = n.0; at.3 = n.1;
+                let n = (at.0.round() as i32, at.1.round() as i32); if super::guard::dragging() && super::guard::at(n.0, n.1) { at.2 = i32::MIN; continue } if n != (at.2, at.3) || (p.x, p.y) != n { o.push(to(n.0, n.1)) } at.2 = n.0; at.3 = n.1;
             }
             Input::Button(b, d) => {
                 let b = if *b < 2 && unsafe { GetSystemMetrics(SM_SWAPBUTTON) } != 0 { 1 - *b } else { *b };

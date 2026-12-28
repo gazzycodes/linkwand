@@ -56,7 +56,9 @@ class LinkView(c: Context) : Alive(c) {
 class PadView(c: Context, val fingers: Fingers) : Alive(c) {
     private class Spot { var x = 0f; var y = 0f; var e = 0f; var down = false }
     private val spots = Array(3) { Spot() }; private class Ring(val x: Float, val y: Float, var t: Float, val c: Int); private val rings = ArrayList<Ring>(); private val p = Paint(Paint.ANTI_ALIAS_FLAG); private val d = c.dp; private var pts = FloatArray(0); private var still: Bitmap? = null
-    var hint = "Slide to move"; private var shader: Any? = null; private var used = false
+    /** The pointer is over a program that Windows protects: the edge turns into a warning. */
+    var shut = false; set(v) { if (v != field) { field = v; still = null; invalidate() } }
+    private var ox = 0f; private var oy = 0f; var hint = "Slide to move"; private var shader: Any? = null; private var used = false
     init { isClickable = true; contentDescription = "Trackpad"; if (Build.VERSION.SDK_INT >= 33) try { shader = RuntimeShader(CODE) } catch (_: Exception) { } }
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { fingers.width = w / d; still = null; val g = 22 * d; val nx = (w / g).toInt() + 1; val ny = (h / g).toInt() + 1; pts = FloatArray(nx * ny * 2); val ox = (w - (nx - 1) * g) / 2; val oy = (h - (ny - 1) * g) / 2; for (i in 0 until nx * ny) { pts[2 * i] = ox + i % nx * g; pts[2 * i + 1] = oy + i / nx * g } }
@@ -64,9 +66,11 @@ class PadView(c: Context, val fingers: Fingers) : Alive(c) {
     private val beat = Runnable { fingers.tick(android.os.SystemClock.uptimeMillis()); plan() }
     private fun plan() { removeCallbacks(beat); if (fingers.wake >= 0) postDelayed(beat, (fingers.wake - android.os.SystemClock.uptimeMillis()).coerceAtLeast(1)) }
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
+        // From the screen's own corner: if the page around the pad moves, the finger didn't.
+        if (e.actionMasked == 0) { ox = e.rawX - e.x; oy = e.rawY - e.y }
         val i = e.actionIndex; when (e.actionMasked) {
-            0, 5 -> { parent.requestDisallowInterceptTouchEvent(true); used = true; fingers.down(e.getPointerId(i), e.getX(i) / d, e.getY(i) / d, e.eventTime); if (e.actionMasked == 0 && Build.VERSION.SDK_INT >= 30) requestUnbufferedDispatch(e) }
-            2 -> fingers.move(IntArray(e.pointerCount) { e.getPointerId(it) }, FloatArray(e.pointerCount) { e.getX(it) / d }, FloatArray(e.pointerCount) { e.getY(it) / d }, e.eventTime)
+            0, 5 -> { parent.requestDisallowInterceptTouchEvent(true); used = true; fingers.down(e.getPointerId(i), (e.getRawX(i) - ox) / d, (e.getRawY(i) - oy) / d, e.eventTime); if (e.actionMasked == 0 && Build.VERSION.SDK_INT >= 30) requestUnbufferedDispatch(e) }
+            2 -> fingers.move(IntArray(e.pointerCount) { e.getPointerId(it) }, FloatArray(e.pointerCount) { (e.getRawX(it) - ox) / d }, FloatArray(e.pointerCount) { (e.getRawY(it) - oy) / d }, e.eventTime)
             1, 6 -> fingers.up(e.getPointerId(i), e.eventTime); 3 -> fingers.cancel()
         }
         val gone = if (e.actionMasked == 6 || e.actionMasked == 1 || e.actionMasked == 3) i else -1
@@ -90,7 +94,7 @@ class PadView(c: Context, val fingers: Fingers) : Alive(c) {
             for (q in spots) if (q.e > 0) { val z = 96 * d * (.7f + .3f * q.e); p.style = Paint.Style.FILL; p.shader = RadialGradient(q.x, q.y, z, intArrayOf(Look.fade(look.a, .55f * q.e), Look.fade(look.b, .22f * q.e), 0), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP); c.drawCircle(q.x, q.y, z, p); p.shader = null }
             for (q in rings) { p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d * (1 - q.t); p.color = Look.fade(q.c, 1 - q.t); c.drawCircle(q.x, q.y, (18 + 92 * q.t) * d, p) }
         }
-        p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d; p.color = look.line; c.drawRoundRect(d * .6f, d * .6f, w - d * .6f, h - d * .6f, r, r, p)
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d; p.color = look.line; if (shut) { p.strokeWidth = 2.6f * d; p.color = WARNED; p.pathEffect = DashPathEffect(floatArrayOf(9 * d, 7 * d), 0f) }; val q = p.strokeWidth / 2; c.drawRoundRect(q, q, w - q, h - q, r, r, p); p.pathEffect = null; p.strokeWidth = 1.2f * d; if (shut) Icons.draw(c, "lock", (w - Fingers.RAIL * d) / 2, h * .3f, 34 * d, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WARNED })
         // The strip for scrolling with one finger, marked so it can be found.
         val x = w - Fingers.RAIL * d; p.color = Look.fade(look.line, .8f); c.drawLine(x, 26 * d, x, h - 26 * d, p); val pc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.dim }; Icons.draw(c, "chevron-up", x + Fingers.RAIL * d / 2, 30 * d, 20 * d, pc); Icons.draw(c, "chevron-down", x + Fingers.RAIL * d / 2, h - 30 * d, 20 * d, pc)
         if (!used) { p.style = Paint.Style.FILL; p.color = look.dim; p.textAlign = Paint.Align.CENTER; p.textSize = 15 * resources.displayMetrics.scaledDensity; hint.split('\n').forEachIndexed { i, t -> c.drawText(t, x / 2, h / 2 + (i * 24 - 8) * d, p) } }

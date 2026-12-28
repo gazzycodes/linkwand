@@ -198,9 +198,11 @@ class Sidekick private constructor(val c: Context) : Host {
 
 /** Keeps the link alive in the background. It holds no locks and does nothing while nothing happens. */
 class LinkService : Service() {
+    companion object { /** Android keeps it going right now. */ @Volatile var up = false; private set }
     override fun onBind(i: Intent?): IBinder? = null
+    override fun onDestroy() { up = false; super.onDestroy() }
     override fun onStartCommand(i: Intent?, f: Int, n: Int): Int {
-        val s = Sidekick.of(this); try { if (Build.VERSION.SDK_INT >= 34) startForeground(1, Notes.steady(s), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) else startForeground(1, Notes.steady(s)) } catch (e: Exception) { android.util.Log.w("sidekick", "not allowed to stay in the background now: $e"); stopSelf(); return START_NOT_STICKY }
+        val s = Sidekick.of(this); try { if (Build.VERSION.SDK_INT >= 34) startForeground(1, Notes.steady(s), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) else startForeground(1, Notes.steady(s)); up = true } catch (e: Exception) { android.util.Log.w("sidekick", "not allowed to stay in the background now: $e"); stopSelf(); return START_NOT_STICKY }
         if (i?.action == "off") { s.store.set("stay", false); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); if (!s.visible) s.link.stop(); return START_NOT_STICKY }
         if (i?.action == "quiet") s.quiet()
         if (i?.action == "toPc") s.turn(toPc = !s.share().toPc) else if (i?.action == "toPhone") s.turn(toPhone = !s.share().toPhone)
@@ -210,6 +212,15 @@ class LinkService : Service() {
 }
 
 class Boot : BroadcastReceiver() { override fun onReceive(c: Context, i: Intent) { if (i.action == Intent.ACTION_BOOT_COMPLETED || i.action == Intent.ACTION_MY_PACKAGE_REPLACED) { val s = Sidekick.of(c); if (s.store.on("boot")) s.start() } } }
+
+/**
+ * Since Android 14 people can swipe away a notification that says something is running, while it goes on running. Then nothing would tell
+ * any more that this phone is connected or its camera on, so it comes back once the shade has settled. Not when that has ended meanwhile.
+ */
+class Swept : BroadcastReceiver() {
+    override fun onReceive(c: Context, i: Intent) { val s = Sidekick.of(c); val cam = i.action == "webcam"; Handler(Looper.getMainLooper()).postDelayed({ if (cam) com.uruj.sidekick.webcam.WebcamService.again(s) else Notes.again(s) }, 1200) }
+    companion object { fun intent(c: Context, what: String): PendingIntent = PendingIntent.getBroadcast(c, what.hashCode(), Intent(c, Swept::class.java).setAction(what), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE) }
+}
 
 /** Everything in the notification shade. */
 object Notes {
@@ -221,12 +232,16 @@ object Notes {
 
     fun steady(s: Sidekick): Notification {
         val c = s.c; channel(c, "link", "Connection", NotificationManager.IMPORTANCE_MIN); val on = s.link.now
-        return Notification.Builder(c, "link").setSmallIcon(R.drawable.ic_note).setContentTitle(if (on != null) "Connected to ${on.name}" else "Looking for ${s.pcs().firstOrNull()?.name ?: "your PC"}").setContentIntent(home(c)).setOngoing(true).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET)
+        return Notification.Builder(c, "link").setSmallIcon(R.drawable.ic_note).setContentTitle(if (on != null) "Connected to ${on.name}" else "Looking for ${s.pcs().firstOrNull()?.name ?: "your PC"}").setContentIntent(home(c)).setOngoing(true).setOnlyAlertOnce(true).setDeleteIntent(Swept.intent(c, "link")).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET)
             .apply { if (on != null) { addAction(Notification.Action.Builder(null, "Send copy", go(c, Intent(c, ClipActivity::class.java), 2)).build()) }
                 if (s.mine != null) { val h = s.share(); setContentText("Clipboard: ${words(h)}"); for ((k, t, v) in listOf(Triple("toPc", "To PC", h.toPc), Triple("toPhone", "From PC", h.toPhone))) addAction(Notification.Action.Builder(null, "$t: ${if (v) "on" else "off"}", PendingIntent.getService(c, k.hashCode(), Intent(c, LinkService::class.java).setAction(k), PendingIntent.FLAG_IMMUTABLE)).build()) } }.build()
     }
     fun words(h: Share) = when { h.off -> "off"; !h.toPhone -> "only to the PC"; !h.toPc -> "only from the PC"; else -> "both ways" }
     fun refresh(s: Sidekick) { val h = s.share(); val k = "${s.link.now?.name} ${s.mine?.id} ${h.toPc} ${h.toPhone}"; if (k == last) return; last = k; Tiles.refresh(s.c); if (s.store.on("stay") && s.pcs().isNotEmpty() && s.link.running) try { man(s.c).notify(1, steady(s)) } catch (_: Exception) { } }
+    /** Android's page for just this one kind of notification. */
+    fun page(c: Context) = Intent(android.provider.Settings.ACTION_CHANNEL_NOTIFICATION_SETTINGS).putExtra(android.provider.Settings.EXTRA_APP_PACKAGE, c.packageName).putExtra(android.provider.Settings.EXTRA_CHANNEL_ID, "link")
+    /** After a swipe: the same one again, only while the link is really kept up in the background. */
+    fun again(s: Sidekick) { if (LinkService.up && s.store.on("stay") && s.pcs().isNotEmpty() && s.link.running) try { man(s.c).notify(1, steady(s)) } catch (_: Exception) { } }
     fun arrived(c: Context, m: Move) {
         channel(c, "files", "Files from the PC", NotificationManager.IMPORTANCE_DEFAULT); val u = Uri.parse(m.got.firstOrNull() ?: return)
         val open = if (m.got.size == 1 && u.scheme == "content") go(c, Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(u, c.contentResolver.getType(u) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null), m.id.hashCode()) else home(c, "moves")

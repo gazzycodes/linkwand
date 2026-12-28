@@ -38,6 +38,7 @@ fun real(dir: File) {
         place(field); Thread.sleep(200); input(2, 0, 1); input(2, 0, 0); check("a click lands in the field", until(4000) { field.isFocusOwner })
         scroll.viewport.viewPosition = java.awt.Point(0, 0); place(scroll); Thread.sleep(150); input(3, 0xFF, 0x88, 0, 0); input(3, 0xFF, 0x88, 0, 0); check("the wheel scrolls", until(3000) { scroll.viewport.viewPosition.y > 20 }, scroll.viewport.viewPosition.y)
     }
+    step("Remote: double click and drag with an unsteady hand") { SwingUtilities.invokeAndWait { f.isVisible = false }; Hands.windows(dir, shots, { input(*it) }, mw to mh); SwingUtilities.invokeAndWait { f.isVisible = true }; Thread.sleep(500) }
     step("Keyboard") {
         place(field); input(2, 0, 1); input(2, 0, 0); until { field.isFocusOwner }; text("Héllo, wörld 你好 🌊 \"q\""); check("types any letters", until(5000) { field.text == "Héllo, wörld 你好 🌊 \"q\"" }, field.text)
         for (k in listOf(17, 65)) input(4, 0, k, 1); for (k in listOf(65, 17)) input(4, 0, k, 0); text("abc"); check("Ctrl A, then typing over it", until(3000) { field.text == "abc" }, field.text)

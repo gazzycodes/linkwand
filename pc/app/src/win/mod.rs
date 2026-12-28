@@ -3,6 +3,7 @@ pub mod aim;
 pub mod cam;
 pub mod clip;
 pub mod front;
+pub mod guard;
 pub mod glow;
 pub mod keys;
 pub mod setup;
@@ -35,7 +36,7 @@ impl Desk for Windows {
     /// Locked with this Windows account, so a copied settings file is useless elsewhere.
     fn seal(&self, b: &[u8]) -> Result<Vec<u8>> { let mut o = CRYPT_INTEGER_BLOB::default(); unsafe { CryptProtectData(&blob(b), None, None, None, None, CRYPTPROTECT_UI_FORBIDDEN, &mut o)?; } Ok(taken(o)) }
     fn unseal(&self, b: &[u8]) -> Result<Vec<u8>> { let mut o = CRYPT_INTEGER_BLOB::default(); unsafe { CryptUnprotectData(&blob(b), None, None, None, None, CRYPTPROTECT_UI_FORBIDDEN, &mut o)?; } Ok(taken(o)) }
-    fn input(&self, i: &[Input]) { keys::send(i) }
+    fn input(&self, i: &[Input]) { guard::send(i) }
     fn set_clip(&self, c: &Clip) -> Result<()> { clip::write(c) }
     fn places(&self) -> Vec<Value> { shell::places() }
     fn downloads(&self) -> PathBuf { shell::known("downloads").unwrap_or_else(std::env::temp_dir).join("From phone") }

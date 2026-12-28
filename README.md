@@ -43,7 +43,7 @@ Both have to be on the same network. New versions install over the old ones. If 
 - **Which programs can use it:** Sidekick adds itself to the camera list that most programs read, for you alone and without an administrator. On Windows 11 a button reaches the rest, like the Camera app; for that Windows asks an administrator once. On Windows 10 the Camera app and some programs from the Microsoft Store can't show it.
 - **The microphone is off until it's tapped on the phone.** A call can always keep the PC's own one. The phone's sound takes the same link and is played into a virtual audio cable, which the call then uses as its microphone. Windows needs such a driver for that. Sidekick has none and installs none, and says so when there is none. Mute really closes the microphone, and the PC can mute it but never switch it on.
 
-What Windows keeps for itself: the lock screen, "allow this app to make changes", and apps that run as administrator can't be steered from the phone.
+What Windows keeps for itself: the lock screen, "allow this app to make changes", and programs that run as administrator, like Task Manager, can't be steered from the phone. The pointer moves across them with a small lock beside it, and the phone says which program it is.
 
 ## Folders
 
