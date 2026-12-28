@@ -8,6 +8,15 @@ api, out = int(sys.argv[1]), sys.argv[2]; PKG = "com.uruj.sidekick"; bad = good 
 def adb(*a, t=60):
     try: return subprocess.run(["adb", *a], capture_output=True, timeout=t).stdout.decode(errors="replace")
     except subprocess.TimeoutExpired: return ""
+def put(*a):
+    """Installs an app and says what the phone answered, also when it refused."""
+    for n in (1, 2):
+        try: r = subprocess.run(["adb", "install", *a], capture_output=True, timeout=150); t = (r.stdout + r.stderr).decode(errors="replace")
+        except subprocess.TimeoutExpired: t = "no answer in 150 seconds"
+        print("        " + " | ".join(l.strip() for l in t.splitlines() if l.strip())[-300:], flush=True)
+        if "Success" in t: return
+        if n == 1: print("        once more, since the phone itself didn't take it", flush=True); time.sleep(5)
+    raise Exception("the phone didn't take the app: " + t.strip()[-300:])
 def sh(c, t=60): return adb("shell", c, t=t)
 def post(path, **m):
     r = urllib.request.Request("http://127.0.0.1:47180" + path, json.dumps(m).encode()); return json.loads(urllib.request.urlopen(r, timeout=20).read())
@@ -158,14 +167,14 @@ def some_photos():
 def update():
     old, new = sys.argv[3], sys.argv[4]
     for p in pc("state")["phones"]: pc("unpair", id=p["id"])
-    adb("uninstall", PKG + ".test"); adb("uninstall", PKG); print("        " + adb("install", old, t=120).strip()[-60:]); adb("forward", "tcp:47111", "tcp:47111"); sh(f"dumpsys deviceidle whitelist -{PKG}"); pair(); time.sleep(2)
+    adb("uninstall", PKG + ".test"); adb("uninstall", PKG); put(old); adb("forward", "tcp:47111", "tcp:47111"); sh(f"dumpsys deviceidle whitelist -{PKG}"); pair(); time.sleep(2)
     if sees(*YES, s=5): tap(*YES)
     # What the user had allowed by hand, the way the old version made them.
     for p in (["READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO"] if api >= 33 else ["READ_EXTERNAL_STORAGE"] + (["WRITE_EXTERNAL_STORAGE"] if api < 30 else [])) + ["CAMERA"]: sh(f"pm grant {PKG} android.permission.{p}")
     # Up to 0.26 it asked for this one at the start, since 0.41 in the setup, which this test doesn't walk through on the old version.
     if api >= 33: sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     if api >= 30: sh(f"appops set {PKG} MANAGE_EXTERNAL_STORAGE allow")
-    start(); shot("10-old"); print("        " + adb("install", "-r", new, t=120).strip()[-60:]); check("still paired after the update", until(lambda: phone().get("on"), 60)); start(); check("only what is missing is offered", has("One thing is still off") and has("Stay awake for your PC", 2)); shot("10-new"); check("and what was allowed still is", may("photos") == "yes" and may("files") in ("yes", None) and may("camera") == "yes", phone().get("may")); tap("Set up"); check("one question", ask_name() == "Stay awake for your PC"); tap("Not now"); tap("Done"); check("after a no it stays quiet", not has("still off", 2)); tap("Settings"); check("and waits in Settings", has("Android may cut the link")); shot("10-settings")
+    start(); shot("10-old"); put("-r", new); check("still paired after the update", until(lambda: phone().get("on"), 60)); start(); check("only what is missing is offered", has("One thing is still off") and has("Stay awake for your PC", 2)); shot("10-new"); check("and what was allowed still is", may("photos") == "yes" and may("files") in ("yes", None) and may("camera") == "yes", phone().get("may")); tap("Set up"); check("one question", ask_name() == "Stay awake for your PC"); tap("Not now"); tap("Done"); check("after a no it stays quiet", not has("still off", 2)); tap("Settings"); check("and waits in Settings", has("Android may cut the link")); shot("10-settings")
 
 sh("settings put secure show_first_crash_dialog 0; svc power stayon true")
 step("A new user says yes to everything", yes_to_all); step("What the PC shows is live", live); step("Taken back later", taken_back); step("Asked from the PC", from_the_pc); step("A new user says no to everything", no_to_all)
