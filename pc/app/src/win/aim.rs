@@ -460,8 +460,8 @@ pub fn portrait(v: &Value) -> Result<(Value, Vec<u8>)> {
 /// For tests: where something with this name is inside a window.
 #[cfg(feature = "lab")] pub fn find(v: &Value) -> Value {
     com(move || unsafe {
-        let a = uia()?; let c = a.CreatePropertyConditionEx(UIA_NamePropertyId, &VARIANT::from(v["name"].as_str().unwrap_or("")), PropertyConditionFlags_IgnoreCase)?; let l = a.ElementFromHandle(HWND(v["id"].as_i64().unwrap_or(0) as _))?.FindAll(TreeScope_Descendants, &c)?;
-        Ok(Value::Array((0..l.Length()?.min(20)).filter_map(|i| { let e = l.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().ok()?; Some(json!({"kind": e.CurrentControlType().ok()?.0, "x": r.left, "y": r.top, "w": r.right - r.left, "h": r.bottom - r.top, "auto": e.CurrentAutomationId().ok()?.to_string()})) }).collect()))
+        let a = uia()?; let c = a.CreatePropertyConditionEx(UIA_NamePropertyId, &VARIANT::from(v["name"].as_str().unwrap_or("")), if v["part"] == true { PropertyConditionFlags(PropertyConditionFlags_IgnoreCase.0 | PropertyConditionFlags_MatchSubstring.0) } else { PropertyConditionFlags_IgnoreCase })?; let l = a.ElementFromHandle(HWND(v["id"].as_i64().unwrap_or(0) as _))?.FindAll(TreeScope_Descendants, &c)?;
+        Ok(Value::Array((0..l.Length()?.min(20)).filter_map(|i| { let e = l.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().ok()?; Some(json!({"name": e.CurrentName().unwrap_or_default().to_string(), "kind": e.CurrentControlType().ok()?.0, "x": r.left, "y": r.top, "w": r.right - r.left, "h": r.bottom - r.top, "auto": e.CurrentAutomationId().ok()?.to_string()})) }).collect()))
     }).unwrap_or_else(|e| json!(e.to_string()))
 }
 /// For tests: puts a window somewhere, in front of the others.
