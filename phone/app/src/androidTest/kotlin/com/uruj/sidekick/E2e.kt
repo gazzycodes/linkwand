@@ -143,6 +143,14 @@ class E2e : Instrumentation() {
             pc("pause", "on" to true); check("Pause on the PC stops it", has("Paused")); log(true); tap("Next"); SystemClock.sleep(800); check("nothing gets through", "Key" !in log()); shot("15-paused"); pc("pause", "on" to false); check("and it comes back", until { find("Paused on the PC") == null })
             ui.setRotation(UiAutomation.ROTATION_UNFREEZE); back()
         }
+        step("Tuning") {
+            open("control"); tap("Tune"); check("the pad and the sliders are both there", sees("Usual") && sees("Pointer speed"), texts().joinToString("|").take(300)); shot("16-tune"); val top = box(find("Reset")!!).top; val y = top * .7f
+            // The same slide each time, with the same times on it, however slow this machine is.
+            fun far(): Int { log(true); val t = SystemClock.uptimeMillis(); ev(t, 0, listOf(PointF(200f, y)), t); for (k in 1..24) { SystemClock.sleep(11); ev(t, 2, listOf(PointF(200f + 14 * k, y)), t + 10L * k) }; ev(t, 1, listOf(PointF(200f + 14 * 24, y)), t + 245); SystemClock.sleep(900); return Regex("Move\\((-?\\d+)").findAll(log()).sumOf { it.groupValues[1].toInt() } / 8 }
+            val usual = far(); tap("Quick"); val quick = far(); check("Quick goes further at once", quick > usual * 1.3, "$usual and $quick px"); tap("Exact"); val exact = far(); check("Exact goes less far", exact < usual * .8 && exact > 0, "$exact px"); tap("Calm"); val calm = far(); check("Calm still arrives", calm > usual * .5 && calm < usual, "$calm px")
+            tap("Usual"); val bar = nodes().first { it.className == "android.widget.SeekBar" && it.contentDescription == "Pointer speed" }.let { box(it) }; touch(bar.left + bar.width() * .97f, bar.exactCenterY()); SystemClock.sleep(400); val own = far(); check("a slider counts at once", own > usual * 1.7, "$own px"); check("it is called a mix of one's own", has("Your own mix")); shot("17-tuned"); tap("Reset"); val again = far(); check("Reset brings the usual back", kotlin.math.abs(again - usual) < usual * .1 + 8, "$again and $usual px"); tap("Done"); check("and the buttons are back", sees("Right click"))
+            tap("Remote"); tap("Tune"); check("tilt has its own", sees("Tilt speed", "Pointer speed")); shot("18-tune-tilt"); back(); check("back closes only the tuning", sees("Click") && find("Reset") == null); back()
+        }
         step("Browsing") {
             for (p in if (Build.VERSION.SDK_INT >= 33) listOf("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO") else listOf("READ_EXTERNAL_STORAGE")) ui.grantRuntimePermission(pkg, "android.permission.$p")
             open(); tap("PC files"); check("places", sees("Documents")); shot("20-files"); tap("Documents"); check("a folder", has("Report.pdf")); shot("21-folder"); tap("Report.pdf"); SystemClock.sleep(600); shot("22-file"); back(); back(); back()
