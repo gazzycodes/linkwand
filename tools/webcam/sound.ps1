@@ -23,7 +23,7 @@ cmdkey /generic:TERMSRV/127.0.0.2 /user:listener /pass:$word | Out-Null
 $remote = Start-Process mstsc '/v:127.0.0.2','/w:1024','/h:700' -PassThru
 if (!(Until 150 { Test-Path C:\sound\in.txt })) { "  not tried here: nobody can sign in over Remote Desktop on this machine"; '0 problems'; Stop-Transcript | Out-Null; exit 0 }
 Say (Until 40 { (Pc @{ do = 'cam:state' }).book }) 'the app runs where there is sound'
-Say (Until 20 { (Mic).outlets.Count -gt 0 }) 'it finds the outputs' (((Mic).outlets | ForEach-Object { "$($_.name), cable: $($_.cable)" }) -join '; ')
+Say (Until 20 { $null = Pc @{ do = 'cam:outlets' }; (Mic).outlets.Count -gt 0 }) 'it finds the outputs' (((Mic).outlets | ForEach-Object { "$($_.name), cable: $($_.cable)" }) -join '; ')
 $out = (Mic).outlets | Select-Object -First 1
 Say (!(Mic).to) 'loudspeakers are never chosen by themselves'
 
@@ -39,7 +39,7 @@ $h = Lab @{ t = 'overhear'; id = $out.id }; $told = $h | ConvertTo-Json -Compres
 Say ($h.waves -gt 490 -and $h.waves -lt 510 -and $h.loud -gt 0.01) 'the tone comes out of Windows as it was sung' $told
 Say ($h.gaps -eq 0 -and $h.rough -lt $h.loud * 0.12) 'without clicks or gaps' $told
 $null = Pc @{ do = 'cam:mute' }; Start-Sleep 1
-$h = Lab @{ t = 'overhear'; id = $out.id }; Say (!(Mic).on -and $h.loud -lt 0.001) 'muted it is silent' ($h | ConvertTo-Json -Compress)
+$h = Lab @{ t = 'overhear'; id = $out.id }; Say (!(Mic).on -and !$h.error -and $h.loud -lt 0.001) 'muted it is silent' ($h | ConvertTo-Json -Compress)
 Stop-Process -Id $sim.Id -Force -ErrorAction SilentlyContinue
 $null = Lab @{ t = 'screen'; path = "$PWD\shots\sound-page.png" }
 if (Test-Path C:\sound\data\last-problem.txt) { Get-Content C:\sound\data\last-problem.txt; $script:bad++ }
