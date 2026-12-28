@@ -216,9 +216,10 @@ impl Studio {
         self.took.draw = began.elapsed().as_secs_f32() * 1000.0 - self.took.find;
         self.count += 1;
         // Leaves the processor some air: with less than a third of the time left, the person is found every other time.
+        // Where drawing alone already takes longer than that, it wouldn't help, and the edge would trail behind.
         let room = 1000.0 / self.settings.rate as f32;
         if drawn.is_none() && self.took.find > 0.05 && self.count % 30 == 0 {
-            self.every = if self.took.find > room * 0.6 { 2 } else { 1 };
+            self.every = if self.took.find > room * 0.6 && self.took.draw < room { 2 } else { 1 };
         }
         Ok(())
     }

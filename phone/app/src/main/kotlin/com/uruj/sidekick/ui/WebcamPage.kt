@@ -373,11 +373,20 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val idle = object : Runnable {
         override fun run() {
             if (!shown) return
+            goOn()
             if (w.on && black == null && now() - touched > REST) sleep(true)
             fill()
             view.postDelayed(this, 1000)
         }
     }
+
+    private fun lit() = a.getSystemService(PowerManager::class.java).isInteractive
+
+    /**
+     * Back at the phone after the screen went dark: that is the person this camera waits for. A page can also come up
+     * just as the screen goes off, so that alone doesn't count.
+     */
+    private fun goOn() { if (w.phase == Webcam.Phase.PAUSED && lit()) w.start() }
 
     override fun show() {
         shown = true
@@ -386,8 +395,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         build()
         w.hear(ear)
         if (a.has(Manifest.permission.CAMERA)) cam.show(true)
-        // Back at the phone after the screen went dark: that is the person this camera waits for.
-        if (w.phase == Webcam.Phase.PAUSED) w.start()
+        goOn()
         if (goLive) { goLive = false; if (!w.on) live() }
         fill()
         view.removeCallbacks(idle)
@@ -399,7 +407,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         shown = false
         peek(false)
         // Android can be slow to say that the screen went off, and nobody is at the phone from then on.
-        if (!a.getSystemService(PowerManager::class.java).isInteractive) w.darkened()
+        if (!lit()) w.darkened()
         w.deaf(ear)
         view.removeCallbacks(idle)
         cam.show(false)
