@@ -3,7 +3,7 @@ use sidekick_studio::frame::{Colours, Frame};
 use sidekick_studio::look::{ready_made, Scene, Settings};
 use sidekick_studio::figure::Figure;
 use sidekick_studio::out::Out;
-use sidekick_studio::studio::Studio;
+use sidekick_studio::studio::{Source, Studio};
 use std::path::Path;
 
 fn main() -> anyhow::Result<()> {
@@ -29,10 +29,10 @@ fn main() -> anyhow::Result<()> {
         studio.set(Settings { look: named.look, lines: 720, ..Default::default() });
         studio.go(Scene::Face);
         for _ in 0..12 {
-            studio.picture(Some(&frame), &mut out)?;
+            studio.picture(Source::Camera(&frame), &mut out)?;
         }
         std::thread::sleep(std::time::Duration::from_millis(620));
-        studio.picture(Some(&frame), &mut out)?;
+        studio.picture(Source::Camera(&frame), &mut out)?;
         println!("{:10} find {:.1} ms, draw {:.1} ms", named.id, studio.took.find, studio.took.draw);
         save(&out, &folder.join(format!("{}.jpg", named.id)))?;
     }
@@ -40,12 +40,12 @@ fn main() -> anyhow::Result<()> {
         for kind in ["hearts", "confetti", "stars", "fireworks"] {
             studio.react(kind);
             std::thread::sleep(std::time::Duration::from_millis(1300));
-            studio.picture(Some(&frame), &mut out)?;
+            studio.picture(Source::Camera(&frame), &mut out)?;
             save(&out, &folder.join(format!("react-{kind}.jpg")))?;
         }
         studio.go(Scene::Away);
         std::thread::sleep(std::time::Duration::from_millis(330));
-        studio.picture(None, &mut out)?;
+        studio.picture(Source::Nothing, &mut out)?;
         save(&out, &folder.join("sweep.jpg"))?;
     }
     Ok(())
@@ -73,7 +73,7 @@ fn figure(folder: &Path) -> anyhow::Result<()> {
     let mut studio = Studio::new(folder, Settings::default(), false)?;
     let mut out = Out::default();
     for named in ready_made() {
-        studio.sample(&named.look, Some((&figure.frame(), &figure.mask, figure.face)), &mut out)?;
+        studio.sample(&named.look, Some(&figure), &mut out)?;
         save(&out, &folder.join(format!("{}.jpg", named.id)))?;
     }
     Ok(())

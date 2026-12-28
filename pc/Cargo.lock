@@ -2568,6 +2568,21 @@ dependencies = [
 ]
 
 [[package]]
+name = "sidekick-cam"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "image",
+ "serde",
+ "serde_json",
+ "sidekick-core",
+ "sidekick-studio",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
 name = "sidekick-core"
 version = "0.1.0"
 dependencies = [

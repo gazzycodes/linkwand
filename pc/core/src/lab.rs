@@ -1,5 +1,5 @@
 //! Only in test builds: a small local web server that shows the window's page and lets tests drive the engine.
-use crate::{desk::{Clip, Desk, Event}, engine::Engine, input::Input};
+use crate::{cam::Cam, desk::{Clip, Desk, Event}, engine::Engine, input::Input};
 use anyhow::Result;
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
@@ -36,10 +36,11 @@ async fn one(c: TcpStream, e: Arc<Engine>, tx: UnboundedSender<Event>, page: fn(
 fn clock() -> u64 { std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|d| d.as_micros() as u64).unwrap_or(0) }
 
 /// A computer made of memory: remembers what the phone did to it.
-pub struct Fake { pub home: PathBuf, pub log: Mutex<Vec<Value>> }
+pub struct Fake { pub home: PathBuf, pub log: Mutex<Vec<Value>>, pub cam: Option<Arc<dyn Cam>> }
 impl Fake { fn note_(&self, mut v: Value) { v["us"] = json!(clock()); self.log.lock().unwrap().push(v) } }
 impl Desk for Fake {
     fn name(&self) -> String { "Test PC".into() }
+    fn cam(&self) -> Option<Arc<dyn Cam>> { self.cam.clone() }
     fn downloads(&self) -> PathBuf { self.home.join("Downloads") }
     fn input(&self, v: &[Input]) { for i in v { self.note_(json!({"input": format!("{i:?}")})) } }
     fn set_clip(&self, c: &Clip) -> Result<()> { self.note_(match c { Clip::Text(t) => json!({"clip": t}), Clip::Image(b) => json!({"image": b.len()}), Clip::Files(f) => json!({"files": f}) }); Ok(()) }
@@ -68,9 +69,10 @@ fn poster(p: &Path, code: Option<&str>) -> Result<()> {
 }
 
 /// The whole PC side without Windows.
-pub async fn fake(dir: &Path, port: u16, page: fn(&str) -> Option<(Vec<u8>, &'static str)>) -> Result<()> {
+pub async fn fake(dir: &Path, port: u16, page: fn(&str) -> Option<(Vec<u8>, &'static str)>, cam: impl FnOnce(UnboundedSender<Event>) -> Option<Arc<dyn Cam>>) -> Result<()> {
     let home = dir.join("home"); for d in ["Desktop", "Downloads", "Pictures", "Documents"] { std::fs::create_dir_all(home.join(d))?; }
-    let f = Arc::new(Fake { home, log: Default::default() }); let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    let (tx, rx) = tokio::sync::mpsc::unbounded_channel();
+    let f = Arc::new(Fake { home, log: Default::default(), cam: cam(tx.clone()) });
     let e = Engine::start(&dir.join("state"), f.clone(), rx)?;
     serve(port, e, tx, page, Arc::new(move |v| { if v["t"] == "now" { return json!(clock()) } if let Some(p) = v["poster"].as_str() { return json!(poster(Path::new(p), v["code"].as_str()).is_ok()) } if let Some(p) = v["hash"].as_str() { return std::fs::read(p).map(|b| json!(crate::id::sha256(&b).iter().map(|x| format!("{x:02x}")).collect::<String>())).unwrap_or(Value::Null) } let mut l = f.log.lock().unwrap(); let r = Value::Array(l.clone()); if v["clear"] == true { l.clear() } r })).await
 }

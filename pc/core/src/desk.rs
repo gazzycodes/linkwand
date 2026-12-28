@@ -1,8 +1,10 @@
 //! What the engine needs from the computer it runs on. Windows is one implementation, the tests bring their own.
+use crate::cam::Cam;
 use crate::input::Input;
 use anyhow::{bail, Result};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 
 #[derive(Debug, Clone, PartialEq)]
 pub enum Clip { Text(String), Image(Vec<u8>), Files(Vec<PathBuf>) }
@@ -21,6 +23,10 @@ pub enum Event {
     StopKey,
     /// Back from sleep, or the network changed.
     Woke,
+    /// The webcam has something to say to the window.
+    CamWindow(Value),
+    /// The webcam has something to say to the phones, live or not.
+    CamPhones(Value),
 }
 
 pub trait Desk: Send + Sync + 'static {
@@ -45,6 +51,8 @@ pub trait Desk: Send + Sync + 'static {
     fn folder_at(&self, _: &Value) -> Option<PathBuf> { None }
     /// lock, sleep, volume and so on.
     fn act(&self, _: &Value) -> Result<Value> { bail!("not here") }
+    /// What takes the phone's camera, if this computer can.
+    fn cam(&self) -> Option<Arc<dyn Cam>> { None }
     /// The phone started or stopped steering.
     fn steering(&self, _: bool) {}
     /// The phone's screen is on with the app in view, so it's worth telling it what happens here.

@@ -1,4 +1,5 @@
 //! Puts it all together: a picture from the phone goes in, the finished one comes out.
+use crate::figure::Figure;
 use crate::flight::Flight;
 use crate::frame::{Colours, Frame};
 use crate::gpu::{For, Gpu, Needs, Told};
@@ -56,6 +57,16 @@ impl Kind {
 pub struct Took {
     pub find: f32,
     pub draw: f32,
+}
+
+/// What the next picture is made of.
+#[derive(Clone, Copy)]
+pub enum Source<'a> {
+    Camera(&'a Frame<'a>),
+    /// The drawn person, while there is no camera.
+    Drawn(&'a Figure),
+    /// Nobody. It becomes the away card.
+    Nothing,
 }
 
 impl Studio {
@@ -144,27 +155,44 @@ impl Studio {
         self.latest.is_some()
     }
 
-    /// Draws the next picture. Without a frame it's the away card.
-    pub fn picture(&mut self, frame: Option<&Frame>, out: &mut Out) -> Result<()> {
+    /// Draws the next picture.
+    pub fn picture(&mut self, source: Source, out: &mut Out) -> Result<()> {
         let size = self.settings.canvas();
         let began = Instant::now();
         let look = self.settings.look.clone();
+        let drawn = match source {
+            Source::Drawn(figure) => Some(figure),
+            _ => None,
+        };
+        let still = drawn.map(|d| d.frame());
+        let frame = match source {
+            Source::Camera(frame) => Some(frame),
+            _ => still.as_ref(),
+        };
         let live = frame.filter(|_| self.scene != Scene::Away);
         let cut = self.scene == Scene::Face && look.cuts();
         let mut mask = None;
         if let Some(f) = live {
             let wanted = cut || self.choosing || self.settings.framing.follow && self.scene == Scene::Face;
-            if wanted && self.count % self.every == 0 {
+            if let Some(d) = drawn {
+                self.face = d.face;
+                mask = Some(&d.mask)
+            } else if wanted && self.count % self.every == 0 {
                 let (m, face) = self.finder.find(f);
                 self.face = face;
                 mask = Some(m)
             }
             self.gpu.take(f, mask);
-            self.latest = Some(Kind { width: f.width, height: f.height, turn: f.turn, colours: f.colours })
+            // The drawn person isn't worth choosing looks by a second time: `sample` brings its own.
+            let kind = Kind { width: f.width, height: f.height, turn: f.turn, colours: f.colours };
+            self.latest = drawn.is_none().then_some(kind)
         }
         self.took.find = began.elapsed().as_secs_f32() * 1000.0;
         let view = self.view(live, size);
-        let told = self.told(live, &look, size, cut, view);
+        let mut told = self.told(live, &look, size, cut, view);
+        if let Some(d) = drawn {
+            told.mask = place(&d.mask)
+        }
         let needs = Needs { cut, blur: cut && look.backdrop == Backdrop::Blur };
         let flying = self.flight.now(size.0 as f32 / size.1 as f32);
         self.gpu.draw(For::Out, &told, needs, &flying);
@@ -174,7 +202,7 @@ impl Studio {
         self.count += 1;
         // Leaves the processor some air: with less than a third of the time left, the person is found every other time.
         let room = 1000.0 / self.settings.rate as f32;
-        if self.took.find > 0.05 && self.count % 30 == 0 {
+        if drawn.is_none() && self.took.find > 0.05 && self.count % 30 == 0 {
             self.every = if self.took.find > room * 0.6 { 2 } else { 1 };
         }
         Ok(())
@@ -182,16 +210,17 @@ impl Studio {
 
     /// Draws a small picture of the latest frame in another look, to choose from. With `figure` it's drawn from that
     /// instead, for when there is no camera yet.
-    pub fn sample(&mut self, look: &Look, figure: Option<(&Frame, &Mask, Face)>, out: &mut Out) -> Result<()> {
+    pub fn sample(&mut self, look: &Look, figure: Option<&Figure>, out: &mut Out) -> Result<()> {
         let size = (320, 180);
         let (scene, face, view) = (self.scene, self.face, self.view);
         let changed = self.changed.take();
         self.scene = Scene::Face;
-        if let Some((frame, mask, face)) = figure {
-            self.gpu.take(frame, Some(mask));
-            self.face = face;
+        if let Some(figure) = figure {
+            self.gpu.take(&figure.frame(), Some(&figure.mask));
+            self.face = figure.face;
+            self.latest = None
         }
-        let frame = figure.map(|f| *f.0).or(self.latest.map(|l| l.frame()));
+        let frame = figure.map(|f| f.frame()).or(self.latest.map(|l| l.frame()));
         let shown = match (figure, view) {
             (None, Some(v)) => v,
             _ => [0.5, 0.5, 0.5],
@@ -201,8 +230,8 @@ impl Studio {
         let view_now = [shown[0], shown[1], shown[2] * across, shown[2]];
         let cut = look.cuts();
         let mut told = self.told(frame.as_ref(), look, size, cut, view_now);
-        if let Some((_, mask, _)) = figure {
-            told.mask = place(mask);
+        if let Some(figure) = figure {
+            told.mask = place(&figure.mask);
         }
         let needs = Needs { cut, blur: cut && look.backdrop == Backdrop::Blur };
         // The words on top would only be in the way.
