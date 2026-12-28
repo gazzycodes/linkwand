@@ -14,6 +14,8 @@ static SAYS: Mutex<String> = Mutex::new(String::new());
 #[cfg(feature = "lab")] pub fn says() -> String { SAYS.lock().unwrap().clone() }
 
 fn down(k: VIRTUAL_KEY) -> bool { unsafe { GetAsyncKeyState(k.0 as i32) as u16 & 0x8000 != 0 } }
+/// Down now, or pressed since the last look: a key typed on the phone comes and goes within a moment.
+fn hit(k: VIRTUAL_KEY) -> bool { unsafe { GetAsyncKeyState(k.0 as i32) != 0 } }
 fn at() -> (i32, i32) { let mut p = POINT::default(); unsafe { let _ = GetCursorPos(&mut p); } (p.x, p.y) }
 fn name(p: &Path) -> String { p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string()) }
 
@@ -27,8 +29,9 @@ pub fn start(title: String, own: isize, end: impl FnOnce(End) + Send + 'static) 
         std::thread::spawn(move || while let Ok(mut p) = asked.recv() { while let Ok(q) = asked.try_recv() { p = q } if say.send(look(p, own)).is_err() { break } });
         let (x, y) = at(); let s = shot::monitors().iter().find(|m| m.has(x, y)).map(shot::dpi).unwrap_or(1.0) as f32; let mut to: Option<PathBuf> = None; let mut was = (i32::MIN, 0); let (mut wait, mut seen) = (false, (i32::MIN, 0));
         let mut card = draw(&title, None, s); let w = Sprite::new(x, y, card.0, card.1).ok(); let mut back = !down(button); let mut fresh = true; let off = ((14.0 * s) as i32, (16.0 * s) as i32); // below and right of the pointer
+        hit(VK_ESCAPE); hit(other); // what was pressed before counts for nothing
         while !back && down(button) {
-            if down(VK_ESCAPE) || down(other) { back = true; break }
+            if hit(VK_ESCAPE) || hit(other) { back = true; break }
             let p = at(); if !wait && p != seen { seen = p; wait = ask.send(p).is_ok() }
             if let Ok(t) = said.try_recv() { wait = false; if t != to { to = t; card = draw(&title, to.as_deref(), s); fresh = true } }
             if p != was || fresh { if let Some(w) = &w { let _ = w.draw(p.0 + off.0, p.1 + off.1, card.0, card.1, &card.2); if was.0 == i32::MIN { w.show() } } was = p; fresh = false }
