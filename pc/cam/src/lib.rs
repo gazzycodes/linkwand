@@ -13,6 +13,7 @@ mod chooser;
 mod ends;
 #[cfg(feature = "lab")]
 pub mod lab;
+mod mic;
 mod room;
 mod scene;
 pub mod sps;

@@ -1,0 +1,242 @@
+//! The phone's sound on its way to other programs: kept in step with the picture, steady in spite of a restless
+//! network, and never later than it has to be.
+//!
+//! Both clocks count milliseconds, but from different beginnings. What matters is the distance between them, which is
+//! how much later something is heard here than it happened at the phone.
+use std::collections::VecDeque;
+
+/// Samples a second, one channel.
+pub const RATE: usize = 48_000;
+const PER_MS: f64 = RATE as f64 / 1000.0;
+/// So much sound waits at least, for the pieces that come late.
+const SPARE: f64 = 35.0;
+/// Further off than this it jumps. Below, it plays a little faster or slower, and nobody hears that.
+const JUMP: f64 = 140.0;
+/// A picture may hold the sound back this much, and no more.
+const MOST: f64 = 400.0;
+/// How long sound fades at a gap, in samples. Without that every gap would click.
+const FADE: usize = 240;
+
+#[derive(Default)]
+pub struct Stream {
+    waiting: VecDeque<f32>,
+    /// When the first of the waiting samples was taken, by the phone's clock.
+    first: f64,
+    /// How much later the pieces arrive than they were taken: the usual, and the worst of late.
+    arrives: Option<(f64, f64)>,
+    /// How much later a picture is shown than it was taken.
+    shown: Option<f64>,
+    /// The part of a sample that was already played.
+    part: f64,
+    /// 0 when silent, 1 when playing, in between while fading.
+    loud: f32,
+    last: f32,
+    level: f32,
+}
+
+impl Stream {
+    /// A piece of sound. `taken` is when its first sample was taken, `now` is this computer's clock.
+    pub fn push(&mut self, samples: &[u8], taken: f64, now: f64) {
+        let count = samples.len() / 2;
+        if count == 0 {
+            return;
+        }
+        let end = self.first + self.waiting.len() as f64 / PER_MS;
+        if self.waiting.is_empty() || (taken - end).abs() > 60.0 {
+            // The beginning, or something went missing on the way.
+            self.waiting.clear();
+            self.first = taken
+        }
+        let values = samples.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0);
+        let mut most = 0.0f32;
+        self.waiting.extend(values.inspect(|v| most = most.max(v.abs())));
+        self.level = most.max(self.level * 0.8);
+        let late = now - (taken + count as f64 / PER_MS);
+        let (usual, worst) = self.arrives.unwrap_or((late, late));
+        self.arrives = Some((usual + (late - usual) * 0.02, late.max(worst - (worst - usual) * 0.01)));
+        // Nobody plays it. Then only the newest is worth keeping.
+        while self.waiting.len() > RATE {
+            self.waiting.pop_front();
+            self.first += 1.0 / PER_MS
+        }
+    }
+
+    /// A picture taken then is shown now.
+    pub fn picture(&mut self, taken: f64, now: f64) {
+        let late = now - taken;
+        let old = self.shown.unwrap_or(late);
+        self.shown = Some(if (late - old).abs() > 1000.0 { late } else { old + (late - old) * 0.05 })
+    }
+
+    /// How much later than it was taken the sound is to be heard.
+    fn late(&self) -> Option<f64> {
+        let (usual, worst) = self.arrives?;
+        let least = worst.max(usual) + SPARE;
+        Some(self.shown.map_or(least, |s| s.clamp(least, least + MOST)))
+    }
+
+    /// Fills the next piece that is heard at `now`.
+    pub fn pull(&mut self, out: &mut [f32], now: f64) {
+        let Some(late) = self.late() else { return out.fill(0.0) };
+        // Where the sound should be, and how far it is from there.
+        let behind = now - late - self.first;
+        if behind > JUMP {
+            let skip = ((behind * PER_MS) as usize).min(self.waiting.len());
+            self.waiting.drain(..skip);
+            self.first += skip as f64 / PER_MS;
+            self.loud = 0.0
+        }
+        let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0;
+        let pace = 1.0 + (behind / 1000.0 * 0.4).clamp(-0.008, 0.008);
+        for v in out {
+            let there = !early && self.waiting.len() > 1;
+            self.loud = (self.loud + if there { 1.0 } else { -1.0 } / FADE as f32).clamp(0.0, 1.0);
+            if there {
+                let part = self.part as f32;
+                self.last = self.waiting[0] * (1.0 - part) + self.waiting[1] * part;
+                self.part += pace;
+                while self.part >= 1.0 && !self.waiting.is_empty() {
+                    self.waiting.pop_front();
+                    self.first += 1.0 / PER_MS;
+                    self.part -= 1.0
+                }
+            }
+            *v = self.last * self.loud
+        }
+    }
+
+    /// The loudest moment of late, from 0 to 1, for a meter.
+    pub fn level(&self) -> f32 {
+        self.level
+    }
+
+    /// The microphone is off. The next sound starts anew.
+    pub fn stop(&mut self) {
+        *self = Stream { shown: self.shown, ..Stream::default() }
+    }
+}
+
+/// Something that sound can be played into.
+#[derive(Clone, Debug, PartialEq)]
+pub struct Outlet {
+    pub id: String,
+    pub name: String,
+    /// What is played into it comes out as a microphone for other programs.
+    pub cable: bool,
+}
+
+/// The names of cables that people use, in small letters.
+const CABLES: [&str; 6] = ["cable input", "cable in ", "voicemeeter", "virtual audio cable", "line 1 (virtual", "vac "];
+
+impl Outlet {
+    pub fn new(id: String, name: String) -> Outlet {
+        let small = name.to_lowercase();
+        Outlet { cable: CABLES.iter().any(|c| small.contains(c)), id, name }
+    }
+
+    /// The microphone a call has to use, as far as the name tells.
+    pub fn microphone(&self) -> String {
+        if self.name.contains("CABLE") {
+            self.name.replacen("Input", "Output", 1).replacen("CABLE In ", "CABLE Output ", 1)
+        } else if self.name.to_lowercase().contains("voicemeeter") {
+            self.name.replacen("Input", "Output", 1)
+        } else {
+            self.name.clone()
+        }
+    }
+}
+
+/// The one to use: what somebody chose, or else the first cable. Loudspeakers are never chosen by themselves, because
+/// a call would hear itself.
+pub fn best<'a>(all: &'a [Outlet], chosen: &str) -> Option<&'a Outlet> {
+    all.iter().find(|o| o.id == chosen).or(all.iter().find(|o| o.cable))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const PIECE: usize = 960;
+
+    /// A tone, as the phone would send it. Its clock began a while ago.
+    fn piece(n: usize) -> (Vec<u8>, f64) {
+        let tone = |i: usize| ((i as f64 / 48.0 * std::f64::consts::TAU / 2.0).sin() * 12000.0) as i16;
+        let bytes = (0..PIECE).flat_map(|i| tone(n * PIECE + i).to_le_bytes()).collect();
+        (bytes, 5_000_000.0 + n as f64 * 20.0)
+    }
+
+    /// Plays so many seconds with this much delay for each piece, and gives back everything that was heard.
+    fn play(seconds: usize, drift: f64, delay: impl Fn(usize) -> f64, pictures: Option<f64>) -> (Stream, Vec<f32>) {
+        let mut s = Stream::default();
+        let mut heard = vec![];
+        let mut next = 0;
+        for tick in 0..seconds * 100 {
+            let now = tick as f64 * 10.0;
+            // The end of a piece is when it leaves.
+            while (next + 1) as f64 * 20.0 * drift + delay(next) <= now {
+                let (bytes, taken) = piece(next);
+                s.push(&bytes, taken, now);
+                next += 1
+            }
+            if let Some(late) = pictures {
+                s.picture(5_000_000.0 + now / drift - late, now)
+            }
+            let mut out = [0.0; 480];
+            s.pull(&mut out, now);
+            heard.extend(out)
+        }
+        (s, heard)
+    }
+
+    /// The largest step from one sample to the next. A tone of 500 Hz has small ones only, a click a large one.
+    fn roughest(heard: &[f32]) -> f32 {
+        heard.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max)
+    }
+
+    #[test]
+    fn a_restless_network_is_not_heard() {
+        let (_, heard) = play(6, 1.0, |n| 5.0 + (n * 7 % 5) as f64 * 5.0, None);
+        assert!(roughest(&heard) < 0.03, "{}", roughest(&heard));
+        let quiet = heard[RATE..].chunks(480).filter(|c| c.iter().all(|v| v.abs() < 0.05)).count();
+        assert_eq!(quiet, 0);
+    }
+
+    #[test]
+    fn clocks_that_run_apart_are_not_heard() {
+        for drift in [0.9997, 1.0003] {
+            let (s, heard) = play(60, drift, |_| 8.0, None);
+            assert!(roughest(&heard) < 0.03, "{drift}: {}", roughest(&heard));
+            assert!((s.waiting.len() as f64 / PER_MS) < 90.0, "{drift}: {} waiting", s.waiting.len());
+        }
+    }
+
+    #[test]
+    fn sound_waits_for_the_picture() {
+        let (s, _) = play(12, 1.0, |_| 5.0, Some(160.0));
+        let heard = 12_000.0 - (s.first - 5_000_000.0);
+        assert!((heard - 160.0).abs() < 25.0, "heard {heard} ms late");
+        let (s, _) = play(6, 1.0, |_| 5.0, None);
+        let heard = 6_000.0 - (s.first - 5_000_000.0);
+        assert!(heard < 75.0, "without a picture it is quick: {heard}");
+    }
+
+    #[test]
+    fn a_gap_fades_and_it_goes_on() {
+        let (_, heard) = play(6, 1.0, |n| if n >= 100 { 700.0 } else { 5.0 }, None);
+        assert!(roughest(&heard) < 0.05, "{}", roughest(&heard));
+        assert!(heard[RATE * 5..].iter().any(|v| v.abs() > 0.3));
+    }
+
+    #[test]
+    fn cables_are_known_by_name() {
+        let all = [
+            Outlet::new("a".into(), "Speakers (Realtek(R) Audio)".into()),
+            Outlet::new("b".into(), "CABLE Input (VB-Audio Virtual Cable)".into()),
+            Outlet::new("c".into(), "VoiceMeeter Input (VB-Audio VoiceMeeter VAIO)".into()),
+        ];
+        assert_eq!(best(&all, "").map(|o| o.id.as_str()), Some("b"));
+        assert_eq!(best(&all, "c").map(|o| o.id.as_str()), Some("c"));
+        assert_eq!(best(&all[..1], ""), None);
+        assert_eq!(all[1].microphone(), "CABLE Output (VB-Audio Virtual Cable)");
+    }
+}
