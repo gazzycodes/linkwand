@@ -20,7 +20,7 @@ pub fn exe(h: HWND) -> String {
 }
 
 /// The name a program gives itself, like "Google Chrome" for chrome.exe.
-fn called(path: &str) -> String {
+pub fn called(path: &str) -> String {
     static KNOWN: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new(); let k = KNOWN.get_or_init(Default::default); if let Some(n) = k.lock().unwrap().get(path) { return n.clone() }
     let stem = path.rsplit('\\').next().unwrap_or("").trim_end_matches(".exe").trim_end_matches(".EXE").to_string();
     let n = (|| unsafe {

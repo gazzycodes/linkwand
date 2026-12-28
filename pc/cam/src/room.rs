@@ -533,6 +533,8 @@ struct Drawing {
     /// A picture went missing, so nothing can be read until one comes that stands for itself.
     wants_key: bool,
     turn: u8,
+    /// More turns, for the desk.
+    over: u8,
     /// Has the graphics card failed before? Then the slow stand-in is used.
     pretend: bool,
 }
@@ -553,6 +555,7 @@ impl Drawing {
             idle: None,
             wants_key: true,
             turn: 0,
+            over: 0,
             pretend: false,
         }
     }
@@ -598,6 +601,7 @@ impl Drawing {
         if let Some(id) = &work.sample {
             self.sample(id, work)?
         }
+        self.count(work);
         Ok(())
     }
 
@@ -680,6 +684,9 @@ impl Drawing {
                 i.news |= i.scene() != before
             }
             let peeks = i.live.as_ref().is_some_and(|l| l.peeks);
+            // Standing across the desk and leaning over it, the phone sees everything upside down.
+            let over = i.scene() == Scene::Desk && i.director.looks_down();
+            self.over = if over { i.book.studio.desk.turn } else { 0 };
             (i.scene(), i.flows(), !i.watching.is_empty(), i.page_is_open(), peeks)
         };
         if watched || page || peeks {
@@ -687,7 +694,7 @@ impl Drawing {
             if stand_in && self.figure.is_none() {
                 self.figure = Some(Figure::new(1280, 720))
             }
-            let (picture, turn) = (std::mem::take(&mut self.picture), self.turn);
+            let (picture, turn) = (std::mem::take(&mut self.picture), (self.turn + self.over) % 4);
             let figure = self.figure.take();
             let mut out = std::mem::take(&mut self.out);
             let studio = self.studio(work)?;
@@ -710,7 +717,6 @@ impl Drawing {
             self.room.lock().problem = None
         }
         self.last_drawn = Some(Instant::now());
-        self.count(work);
         Ok(())
     }
 
@@ -746,14 +752,14 @@ impl Drawing {
     }
 
     fn sample(&mut self, id: &str, work: &Work) -> Result<()> {
-        let Some(named) = work.book.looks().into_iter().find(|n| n.id == id) else { return Ok(()) };
+        let Some(look) = work.book.look_for_sample(id) else { return Ok(()) };
         let camera = self.room.lock().flows() && self.studio.as_ref().is_some_and(|s| s.has_picture());
         if !camera && self.figure.is_none() {
             self.figure = Some(Figure::new(1280, 720))
         }
         let figure = self.figure.take();
         let mut small = std::mem::take(&mut self.small);
-        let drawn = self.studio(work)?.sample(&named.look, figure.as_ref().filter(|_| !camera), &mut small);
+        let drawn = self.studio(work)?.sample(&look, figure.as_ref().filter(|_| !camera), &mut small);
         (self.figure, self.small) = (figure, small);
         drawn?;
         self.idle = Some(Instant::now());

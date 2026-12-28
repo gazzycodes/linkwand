@@ -53,6 +53,8 @@ sealed class Event {
     class Media(val from: Session, val media: JSONObject) : Event()
     class Arrived(val move: Move) : Event()
     class Ring(val on: Boolean) : Event()
+    /** A program on the PC wants the webcam. Empty when it no longer does. */
+    class WantsCam(val who: String?) : Event()
     class Paired(val pc: Pc) : Event()
     class PairFailed(val why: String) : Event()
     class Unpaired(val pc: Pc) : Event()
@@ -105,6 +107,7 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
             "clip" -> link.host.event(Event.Clip(this, f))
             "front" -> link.host.event(Event.Front(this, f.json))
             "media" -> link.host.event(Event.Media(this, f.json))
+            "cam" -> link.host.event(Event.WantsCam(if (f.json.isNull("want")) null else f.json.optString("want")))
             "ring" -> link.host.event(Event.Ring(f.json.optBoolean("on")))
             "bye" -> { link.dropped(pc); close() }
             "re" -> link.answered(f)
@@ -304,6 +307,17 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
     }
     fun cancel(m: Move) { m.p.stop = true; if (m.state == "wait") m.state = "stopped"; host.event(Event.Changed) }
     fun tidy() { moves.removeAll { it.state != "go" && it.state != "wait" }; host.event(Event.Changed) }
+
+    /** Opens the webcam's line. Call it away from the main thread. Throws [Refused] when the PC doesn't want it. */
+    fun cam(s: Session, about: JSONObject, bits: Int, ears: CamEars): Pair<CamLine, JSONObject> {
+        val (pipe, socket) = open(s)
+        try {
+            return CamLine.open(pipe, socket, about, bits, ears).also { it.first.run() }
+        } catch (e: Exception) {
+            socket.close()
+            throw e
+        }
+    }
 
     // ---- pairing ----
 

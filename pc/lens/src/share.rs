@@ -166,7 +166,7 @@ pub struct Writer {
     /// Two bells that take turns, so everyone who waits hears each picture exactly once.
     bells: [Shut; 2],
     knock: Shut,
-    number: u64,
+    number: AtomicU64,
 }
 
 impl Writer {
@@ -193,14 +193,14 @@ impl Writer {
         let knock = bell(&ring, "knock", false)?;
         // Someone may still hold the memory of an earlier start. Go on counting from there.
         let number = unsafe { pictures.part::<Head>(0) }.newest.load(Acquire);
-        Ok(Writer { pictures, watchers, bells, knock, number })
+        Ok(Writer { pictures, watchers, bells, knock, number: AtomicU64::new(number) })
     }
 
-    /// Shows a new picture. `fill` gets the place for `width * height * 3 / 2` bytes of NV12.
-    pub fn write(&mut self, width: u32, height: u32, fill: impl FnOnce(&mut [u8])) {
+    /// Shows a new picture. `fill` gets the place for `width * height * 3 / 2` bytes of NV12. Only one thread may write.
+    pub fn write(&self, width: u32, height: u32, fill: impl FnOnce(&mut [u8])) {
         let bytes = picture::size(width, height);
         assert!(width % 2 == 0 && height % 2 == 0 && bytes <= SLOT - 4096, "a picture that doesn't fit");
-        let number = self.number + 1;
+        let number = self.number.load(Relaxed) + 1;
         let (slot, at) = self.pictures.slot(number);
         let turn = slot.turn.load(Relaxed) | 1;
         slot.turn.store(turn, Relaxed);
@@ -212,7 +212,7 @@ impl Writer {
         slot.time.store(clock(), Relaxed);
         slot.turn.store(turn + 1, Release);
         unsafe { self.pictures.part::<Head>(0) }.newest.store(number, Release);
-        self.number = number;
+        self.number.store(number, Relaxed);
         unsafe {
             let _ = ResetEvent(self.bells[(number as usize + 1) % 2].0);
             let _ = SetEvent(self.bells[number as usize % 2].0);

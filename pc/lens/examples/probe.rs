@@ -57,7 +57,7 @@ mod windows_only {
 
     /// Draws a moving bar, and writes the time into the top of the picture as 40 black and white blocks.
     fn feed(seconds: u32, width: u32, height: u32, fps: u32) -> Result<()> {
-        let mut writer = share::Writer::new()?;
+        let writer = share::Writer::new()?;
         let started = Instant::now();
         let mut count = 0u32;
         let mut said = vec![];

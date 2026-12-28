@@ -73,6 +73,11 @@ impl Director {
         }
     }
 
+    /// Whether the phone itself says that it looks at the desk.
+    pub fn looks_down(&self) -> bool {
+        self.looks == Scene::Desk
+    }
+
     pub fn is_chosen(&self) -> bool {
         self.chosen.is_some()
     }

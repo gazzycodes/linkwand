@@ -1,6 +1,6 @@
 //! `cargo run -p sidekick-cam --features lab --example fake_studio -- <folder> <port>`: the whole PC side without
 //! Windows, webcam included. Its window is at `http://127.0.0.1:<port>`.
-use sidekick_cam::lab::{FfmpegEyes, Memory};
+use sidekick_cam::lab::{SoftEyes, Memory};
 use sidekick_cam::{Eyes, Parts, Room};
 use sidekick_core::cam::Cam;
 use sidekick_core::desk::Event;
@@ -31,7 +31,7 @@ fn page(address: &str) -> Option<(Vec<u8>, &'static str)> {
 
 fn eyes() -> anyhow::Result<Box<dyn Eyes>> {
     let record = std::env::var_os("SIDEKICK_RECORD").map(PathBuf::from);
-    Ok(Box::new(FfmpegEyes::new(record)))
+    Ok(Box::new(SoftEyes::new(record)?))
 }
 
 #[tokio::main]

@@ -48,7 +48,7 @@ class MainActivity : Activity() {
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); intent = i; arrive(i) }
     private fun arrive(i: Intent) {
         val u = i.data; if (i.action == Intent.ACTION_VIEW && u?.scheme == "sidekick") { val o = Offer.parse(u.toString()); i.data = null; if (o == null) toast("That code is broken. Scan the one on your PC.") else ask("Pair with ${o.name.ifEmpty { "this PC" }}?", "It will be able to see the photos and files you allow, and share its clipboard with you. Only go on if this is your own PC and its screen shows the code.", "Pair") { open(PairPage(this, o)) }; return }
-        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "offer" -> { takeOffer(); go(MovesPage(this)) } }; i.removeExtra("page")
+        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "webcam" -> go(WebcamPage(this)); "webcam.live" -> go(WebcamPage(this, true)); "offer" -> { takeOffer(); go(MovesPage(this)) } }; i.removeExtra("page")
     }
     private fun go(p: Page) { if (s.pcs().isEmpty()) return; while (stack.size > 1) stack.removeAt(stack.size - 1).hide(); open(p) }
     fun takeOffer() { val o = s.offer ?: return; s.offer = null; val pc = s.link.now?.pc?.id ?: return toast("Your PC isn't here right now"); val n = o.optInt("count"); val f = o.optJSONArray("files")?.optJSONObject(0)?.optString("n") ?: "Files"; s.link.get(pc, obj("offer" to o.optString("offer")), if (n > 1) "$f and ${n - 1} more" else f) }
@@ -73,7 +73,8 @@ class MainActivity : Activity() {
     override fun onStart() { super.onStart(); s.shown(true); now?.show() }
     override fun onStop() { super.onStop(); now?.hide(); s.hidden() }
     override fun onDestroy() { s.deaf(ear); super.onDestroy() }
-    override fun onConfigurationChanged(n: android.content.res.Configuration) { super.onConfigurationChanged(n); (now as? ControlPage)?.turned() }
+    override fun onConfigurationChanged(n: android.content.res.Configuration) { super.onConfigurationChanged(n); (now as? ControlPage)?.turned(); (now as? WebcamPage)?.turned() }
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean { (now as? WebcamPage)?.touch(e); return super.dispatchTouchEvent(e) }
     override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f && s.store.on("clip.open") && s.link.now != null) frame.postDelayed({ if (hasWindowFocus() && s.sendClip(false) == Sidekick.Copied.SENT) toast("What you copied is on ${s.link.now?.name}") }, 250) }
 
     // ---- asking Android ----

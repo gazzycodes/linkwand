@@ -1,0 +1,137 @@
+.cam {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  gap: 18px;
+  align-items: start;
+}
+.cam > .stage { position: sticky; top: 0; display: flex; flex-direction: column; gap: 12px; }
+.cam .screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border-radius: 20px;
+  overflow: hidden;
+  background: var(--bg2);
+  border: 1px solid var(--line);
+}
+.cam .screen > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam .screen.live { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad), 0 0 44px color-mix(in srgb, var(--bad) 22%, transparent); }
+.cam .pill {
+  position: absolute;
+  top: 12px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 62%;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: #000a;
+  color: #fff;
+  font-weight: 600;
+  font-size: 13px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cam .pill.l { left: 12px; }
+.cam .pill.r { right: 12px; max-width: 34%; }
+.cam .pill i { width: 9px; height: 9px; border-radius: 50%; background: #9aa; flex: none; }
+.cam .live .pill.l i { background: #ff4a5e; box-shadow: 0 0 10px #ff4a5e; }
+.cam .bar2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.cam .bar2 .tabs button { min-height: 36px; }
+.cam .hint { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; }
+.cam .hint .t { flex: 1; min-width: 0; }
+.cam .hint small { display: block; color: var(--dim); font-size: 13px; }
+.cam .hint .b { flex: none; }
+.cam .first { border-color: color-mix(in srgb, var(--a) 55%, var(--line)); }
+.cam .first ol { margin: 8px 0 12px 18px; padding: 0; color: var(--dim); display: flex; flex-direction: column; gap: 4px; }
+.cam .kinds { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
+.cam .kinds button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--dim);
+  font-weight: 600;
+}
+.cam .kinds button:hover { border-color: var(--a); color: var(--text); }
+.cam .kinds button[aria-pressed=true] { background: var(--card2); color: var(--text); border-color: var(--a); }
+.cam .kinds button[aria-pressed=true] svg { color: var(--a); }
+.cam .kinds svg.i { width: 17px; height: 17px; }
+.cam .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
+.cam .shot {
+  position: relative;
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 13px;
+  overflow: hidden;
+  background: var(--card2);
+  text-align: left;
+  transition: border-color .15s, transform .1s;
+}
+.cam .shot:hover { border-color: var(--a); }
+.cam .shot:active { transform: scale(.98); }
+.cam .shot[aria-pressed=true] { border-color: var(--a); box-shadow: 0 0 0 2px var(--a); }
+.cam .shot .im { display: block; aspect-ratio: 16 / 9; background: var(--bg2); }
+.cam .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam .shot b { display: block; padding: 6px 10px 7px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cam .shot.add { display: grid; place-items: center; min-height: 92px; border-style: dashed; color: var(--a); font-weight: 600; gap: 4px; padding: 10px; text-align: center; font-size: 13px; }
+.cam .cell { position: relative; }
+.cam .cell .rm {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 9px;
+  background: #000a;
+  color: #fff;
+  display: grid;
+  place-items: center;
+}
+.cam .cell .rm:hover { background: var(--bad); }
+.cam .cell .rm svg { width: 15px; height: 15px; }
+.cam .chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.cam .chips button {
+  min-height: 36px;
+  padding: 0 13px;
+  border-radius: 999px;
+  border: 1px solid var(--line);
+  background: var(--card2);
+  color: var(--text);
+  font-weight: 600;
+  font-size: 13px;
+}
+.cam .chips button:hover { border-color: var(--a); }
+.cam .chips button[aria-pressed=true] { background: var(--a); border-color: var(--a); color: var(--on); }
+.cam .part { display: flex; flex-direction: column; gap: 12px; padding: 16px; }
+.cam .part + .part { margin-top: 12px; }
+.cam .part h3 { color: var(--dim); }
+.cam .line { display: grid; grid-template-columns: 96px 1fr 44px; gap: 12px; align-items: center; min-height: 30px; }
+.cam .line output { color: var(--dim); font-size: 13px; text-align: right; font-variant-numeric: tabular-nums; }
+.cam input[type=range] { width: 100%; accent-color: var(--a); height: 24px; cursor: pointer; }
+.cam input[type=color] { width: 46px; height: 34px; padding: 2px; border-radius: 10px; border: 1px solid var(--line); background: var(--bg2); cursor: pointer; }
+.cam .two { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+.cam .two label { display: flex; align-items: center; gap: 8px; color: var(--dim); font-size: 13px; }
+.cam .tog { display: flex; align-items: center; gap: 14px; min-height: 40px; }
+.cam .tog .t { flex: 1; }
+.cam .tog small { display: block; color: var(--dim); font-size: 13px; }
+.cam .field { width: 100%; }
+.cam .nums { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--dim); font-size: 13px; }
+.cam .nums b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
+.cam .row.end { justify-content: flex-end; }
+@media (max-width: 1040px) {
+  .cam { grid-template-columns: minmax(0, 1fr); }
+  .cam > .stage { position: static; }
+}
+@media (max-width: 1040px) and (min-height: 700px) {
+  .cam .screen { position: sticky; top: 0; z-index: 2; max-height: 46vh; margin-inline: auto; width: min(100%, 82vh); }
+}
+@media (max-width: 560px) {
+  .cam .pill.r { display: none; }
+  .cam .line { grid-template-columns: 80px 1fr 40px; }
+}

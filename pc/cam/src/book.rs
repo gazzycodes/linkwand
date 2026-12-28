@@ -2,7 +2,7 @@
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sidekick_studio::look::{ready_made, Named, Settings};
+use sidekick_studio::look::{ready_made, Backdrop, Look, Named, Settings, MADE};
 use std::path::{Path, PathBuf};
 
 /// Enough for anybody, and it keeps the list and the file small.
@@ -19,11 +19,13 @@ pub struct Book {
     pub cover: bool,
     /// The phone tells its owner when a program opens the camera.
     pub invite: bool,
+    /// The first steps in the window have been read.
+    pub met: bool,
 }
 
 impl Default for Book {
     fn default() -> Book {
-        Book { studio: Settings::default(), tilt: true, cover: true, invite: true }
+        Book { studio: Settings::default(), tilt: true, cover: true, invite: true, met: false }
     }
 }
 
@@ -55,6 +57,14 @@ impl Book {
         let mut all = ready_made();
         all.extend(self.studio.saved.iter().cloned());
         all
+    }
+
+    /// The look behind a sample. `made-aurora` is the look of the moment with that scene behind it.
+    pub fn look_for_sample(&self, id: &str) -> Option<Look> {
+        if let Some(made) = id.strip_prefix("made-").filter(|m| MADE.contains(m)) {
+            return Some(Look { backdrop: Backdrop::Made, made: made.into(), ..self.studio.look.clone() });
+        }
+        self.looks().into_iter().find(|n| n.id == id).map(|n| n.look)
     }
 
     pub fn use_look(&mut self, id: &str) -> Result<()> {

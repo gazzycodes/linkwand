@@ -17,3 +17,4 @@ pub mod sps;
 
 pub use ends::{Eyes, Picture, Show, Watcher};
 pub use room::{Parts, Room};
+pub use sidekick_studio::out::Out;

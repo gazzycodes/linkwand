@@ -23,6 +23,7 @@ const phone = () => S && (S.phones.find((p) => p.on) || S.phones[0]);
 window.__ev = (v) => {
   if (v.t === 'changed') refresh();
   else if (v.t === 'moves') { if (S) { S.moves = v.moves; nav(); if (page === 'moves' || page === 'home') drawMoves(); pulse(); } }
+  else if (v.t === 'cam') { camNews(v.cam); }
   else if (v.t === 'landed') { burst(); }
   else if (v.t === 'toast') toast(v.text);
   else if (v.t === 'drag') { $('#drop').classList.toggle('on', !!v.on); $('#drop span').textContent = phone() ? `to ${phone().name}` : 'after you pair a phone'; }
@@ -30,7 +31,7 @@ window.__ev = (v) => {
 };
 if (!native) { const s = new EventSource('/events'); s.onmessage = (e) => window.__ev(JSON.parse(e.data)); }
 let busy = false, again = false;
-async function refresh() { if (busy) { again = true; return; } busy = true; try { S = await call('state'); look(); paint(); } catch (e) { } busy = false; if (again) { again = false; refresh(); } }
+async function refresh() { if (busy) { again = true; return; } busy = true; try { S = await call('state'); if (S.cam && !Cam.state) camNews(S.cam); look(); paint(); } catch (e) { } busy = false; if (again) { again = false; refresh(); } }
 function look() { const d = document.documentElement; d.dataset.theme = S.settings.theme; d.dataset.motion = S.settings.motion; }
 
 function toast(t, bad) { const e = E(`<div class="toast${bad ? ' bad' : ''}">${esc(t)}</div>`); $('#toasts').append(e); setTimeout(() => e.remove(), bad ? 6000 : 3500); }
@@ -38,7 +39,7 @@ function sheet(html, wire) { const s = $('#sheet'); s.innerHTML = `<div class="b
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden && !S?.pairing?.asking) { $('#sheet').hidden = true; } });
 
 // ---- frame ----
-const PAGES = [['home', 'house', 'Home'], ['phone', 'images', 'Browse phone'], ['moves', 'download', 'Transfers'], ['copies', 'clipboard', 'Copies'], ['settings', 'settings', 'Settings'], ['guide', 'circle-help', 'Guide']];
+const PAGES = [['home', 'house', 'Home'], ['cam', 'video', 'Webcam'], ['phone', 'images', 'Browse phone'], ['moves', 'download', 'Transfers'], ['copies', 'clipboard', 'Copies'], ['settings', 'settings', 'Settings'], ['guide', 'circle-help', 'Guide']];
 function nav() {
   const live = S.moves.filter((m) => m.state === 'go' || m.state === 'wait').length;
   const h = `<div class="me"><i>${I('smartphone')}</i><b>Sidekick</b></div>` + PAGES.map(([k, i, n]) => `${k === 'settings' ? '<div class="gap"></div>' : ''}<button data-go="${k}" title="${n}" ${page === k ? 'aria-current="page"' : ''}>${I(i)}<span>${n}</span>${k === 'moves' && live ? `<b class="n">${live}</b>` : ''}</button>`).join('');
@@ -60,8 +61,8 @@ function head() {
 }
 
 function paint() {
-  if (!S) return; nav(); head(); asking(); const m = $('#page'); m.classList.toggle('wide', page === 'phone');
-  ({ home, phone: browse, moves, copies, settings, guide })[page](m);
+  if (!S) return; nav(); head(); asking(); const m = $('#page'); m.classList.toggle('wide', page === 'phone' || page === 'cam');
+  ({ home, cam: camPage, phone: browse, moves, copies, settings, guide })[page](m);
 }
 /** Redraws only when something visible changed, so lists don't jump and focus stays. */
 function put(m, key, html, wire) { if (m.dataset.p === key && m.dataset.h === html) return false; const y = m.scrollTop; const f = document.activeElement?.id; m.innerHTML = html; m.dataset.p = key; m.dataset.h = html; m.scrollTop = y; if (f) document.getElementById(f)?.focus(); wire && wire(m); return true; }
@@ -181,7 +182,7 @@ function settings(m) {
   const s = S.settings; const sw = (k, n, d) => `<div class="set"><div class="t">${n}${d ? `<small>${d}</small>` : ''}</div><button class="sw" role="switch" aria-checked="${!!s[k]}" aria-label="${n}" data-k="${k}" id="s-${k}"></button></div>`;
   put(m, 'settings', `<div><h1 style="margin-bottom:16px">Settings</h1>
   <h2 class="sec">Phones</h2><div class="list">${S.phones.map((p) => `<div class="it"><span class="ic">${I('smartphone')}</span><div class="t"><div>${esc(p.name)}</div><small>${p.on ? 'Connected' : 'Not here right now'}</small></div><button class="b bad" data-unpair="${p.id}">Unpair</button></div>`).join('')}<div class="it"><div class="t dim">${S.phones.length ? 'Pair another phone with this PC' : 'No phone is paired'}</div><button class="b" id="addp">${I('qr-code')}Show code</button></div></div>
-  <h2 class="sec">What the phone may do</h2><div class="list">${sw('control', 'Mouse and keyboard', 'Also volume, lock and sleep')}${sw('browse', 'See files on this PC')}${sw('change', 'Make folders, rename, and move to the Recycle Bin')}${sw('grab', 'Point to grab', 'Aim the phone at the screen and take what is there')}${sw('shots', 'See pictures of the screen')}${sw('links', 'Open web pages here')}${sw('stop_key', 'Stop shortcut', '<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> pauses the phone at once, and lets it in again')}</div>
+  <h2 class="sec">What the phone may do</h2><div class="list">${sw('control', 'Mouse and keyboard', 'Also volume, lock and sleep')}${sw('browse', 'See files on this PC')}${sw('change', 'Make folders, rename, and move to the Recycle Bin')}${sw('grab', 'Point to grab', 'Aim the phone at the screen and take what is there')}${sw('shots', 'See pictures of the screen')}${sw('links', 'Open web pages here')}${sw('webcam', 'Be the webcam', 'Only a tap on the phone turns its camera on')}${sw('stop_key', 'Stop shortcut', '<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> pauses the phone at once, and lets it in again')}</div>
   <h2 class="sec">Clipboard</h2><div class="list">${sw('clip_out', 'Copies here go to the phone')}${sw('clip_in', 'Copies on the phone come here')}${sw('clip_pictures', 'Pictures too')}</div>
   <h2 class="sec">Files</h2><div class="list"><div class="set"><div class="t">Save what arrives in<small>${esc(S.inbox)}</small></div><button class="b" id="where">Change</button></div>${sw('hidden', 'Show hidden files on the phone')}</div>
   <h2 class="sec">Look</h2><div class="card col"><div class="themes">${THEMES.map(([k, n, g, b]) => `<button class="th" aria-pressed="${s.theme === k}" data-theme-to="${k}"><i style="background:linear-gradient(135deg,${g}) padding-box,${b};background:radial-gradient(circle at 70% 35%,${g.split(',')[0]},${g.split(',')[1]} 38%,${b} 80%)"></i>${n}</button>`).join('')}</div><div class="row"><span class="sp">Movement</span><div class="tabs" role="group">${[['full', 'Full'], ['off', 'Still']].map(([k, n]) => `<button aria-pressed="${s.motion === k}" data-motion-to="${k}">${n}</button>`).join('')}</div></div></div><div class="list" style="margin-top:12px">${sw('glow', 'Light on the desktop', 'A short glow at the pointer when something arrives')}${sw('notes', 'Windows notifications')}</div>
@@ -193,7 +194,7 @@ function settings(m) {
   });
 }
 
-const TIPS = [['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops.'], ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'], ['scan-line', 'Point to grab', 'Hold the phone up at this screen, tap a window, and its file or page is on your phone. Swipe up to throw something back.'], ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'], ['arrow-down-left', 'Clipboard on and off', 'Two switches at the top: copies to the phone, and copies from it. The phone has the same two. They are in the menu beside the clock too. While a way is off nothing is kept for later, and To phone still sends just that one.'], ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'], ['images', 'Phone photos', 'Browse the phone here and save what you want, without a cable.'], ['pause', 'Stop it', 'The Pause button at the top, or Ctrl Alt . on this keyboard, stops the phone at once.'], ['shield-check', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'], ['lock', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.']];
+const TIPS = [['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops.'], ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'], ['scan-line', 'Point to grab', 'Hold the phone up at this screen, tap a window, and its file or page is on your phone. Swipe up to throw something back.'], ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'], ['arrow-down-left', 'Clipboard on and off', 'Two switches at the top: copies to the phone, and copies from it. The phone has the same two. They are in the menu beside the clock too. While a way is off nothing is kept for later, and To phone still sends just that one.'], ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'], ['video', 'Phone as webcam', 'Tap Webcam on the phone, then Go live, and pick Sidekick Webcam in your call. Looks, backgrounds, light and your name are on the Webcam page here.'], ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face. The Face, Desk and Away buttons do the same.'], ['coffee', 'Short break', 'Put a hand over the lens, or press Away: others see your away card instead of you.'], ['images', 'Phone photos', 'Browse the phone here and save what you want, without a cable.'], ['pause', 'Stop it', 'The Pause button at the top, or Ctrl Alt . on this keyboard, stops the phone at once.'], ['shield-check', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'], ['lock', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.']];
 function guide(m) { put(m, 'guide', `<div><h1 style="margin-bottom:16px">What you can do</h1><div class="guide">${TIPS.map(([i, t, d]) => `<div class="card"><span class="ic">${I(i)}</span><h2>${t}</h2><p class="dim">${d}</p></div>`).join('')}</div></div>`); }
 
 // Files dropped in a normal browser have no path; the app's own window handles drops itself.

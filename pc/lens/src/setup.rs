@@ -124,13 +124,23 @@ pub fn has_source() -> bool {
 }
 
 pub fn source_file() -> Option<String> {
-    let path = HSTRING::from(format!("Software\\Classes\\CLSID\\{}\\InprocServer32", braced(&ids::SOURCE)));
+    file_of(HKEY_LOCAL_MACHINE, &ids::SOURCE, Bits::B64)
+}
+
+/// The library behind the DirectShow camera, if it's on this person's list.
+pub fn show_file(bits: Bits) -> Option<String> {
+    file_of(HKEY_CURRENT_USER, &ids::SHOW, bits)
+}
+
+fn file_of(root: HKEY, id: &GUID, bits: Bits) -> Option<String> {
+    let path = HSTRING::from(format!("Software\\Classes\\CLSID\\{}\\InprocServer32", braced(id)));
     let mut text = [0u16; 512];
     let mut length = std::mem::size_of_val(&text) as u32;
-    let flags = RRF_RT_REG_SZ | RRF_SUBKEY_WOW6464KEY;
+    let view = if bits == Bits::B64 { RRF_SUBKEY_WOW6464KEY } else { RRF_SUBKEY_WOW6432KEY };
+    let flags = RRF_RT_REG_SZ | view;
     let place = Some(text.as_mut_ptr() as *mut _);
     let found =
-        unsafe { RegGetValueW(HKEY_LOCAL_MACHINE, &path, PCWSTR::null(), flags, None, place, Some(&mut length)) };
+        unsafe { RegGetValueW(root, &path, PCWSTR::null(), flags, None, place, Some(&mut length)) };
     found.ok().ok()?;
     let end = text.iter().position(|u| *u == 0).unwrap_or(text.len());
     Some(String::from_utf16_lossy(&text[..end]))
@@ -160,6 +170,16 @@ fn create() -> Result<Create> {
     }
 }
 
+/// Starts Windows' media system. Some editions come without it, so it's looked up only when it's needed.
+fn wake() -> Result<()> {
+    type Startup = unsafe extern "system" fn(u32, u32) -> HRESULT;
+    unsafe {
+        let library = LoadLibraryW(w!("mfplat.dll"))?;
+        let start = GetProcAddress(library, s!("MFStartup")).ok_or(E_NOTIMPL)?;
+        std::mem::transmute::<unsafe extern "system" fn() -> isize, Startup>(start)(MF_VERSION, MFSTARTUP_FULL).ok()
+    }
+}
+
 /// The camera as Windows 11 lists it, for this person, until it's taken out again.
 fn camera() -> Result<IMFVirtualCamera> {
     let (name, id) = (HSTRING::from(NAME), HSTRING::from(braced(&ids::SOURCE)));
@@ -186,7 +206,7 @@ fn camera() -> Result<IMFVirtualCamera> {
 /// Shows the camera to every program on Windows 11. Do this after `add_source`, as the person who wants it.
 pub fn show_source() -> Result<()> {
     unsafe {
-        MFStartup(MF_VERSION, MFSTARTUP_FULL)?;
+        wake()?;
         let camera = camera()?;
         camera.Start(None)
     }
@@ -194,7 +214,7 @@ pub fn show_source() -> Result<()> {
 
 pub fn hide_source() -> Result<()> {
     unsafe {
-        MFStartup(MF_VERSION, MFSTARTUP_FULL)?;
+        wake()?;
         let camera = camera()?;
         camera.Remove()
     }

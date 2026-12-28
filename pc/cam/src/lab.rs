@@ -3,82 +3,51 @@
 use crate::ends::{Eyes, Picture, Show, Watcher};
 use crate::sps;
 use anyhow::{Context, Result};
+use openh264::decoder::{Decoder, DecoderConfig, Flush};
+use openh264::formats::YUVSource;
+use openh264::OpenH264API;
 use serde_json::{json, Value};
 use sidekick_studio::out::Out;
-use std::io::{Read, Write};
+use std::io::Write;
 use std::path::PathBuf;
-use std::process::{Child, ChildStdin, Command, Stdio};
-use std::sync::mpsc::{channel, Receiver};
 use std::sync::{Condvar, Mutex};
 use std::time::{Duration, Instant};
 
-/// Has ffmpeg read the pictures.
-pub struct Ffmpeg {
-    child: Child,
-    to: ChildStdin,
-    from: Receiver<Vec<u8>>,
-    about: sps::About,
-}
-
-impl Ffmpeg {
-    fn start(about: sps::About) -> Result<Ffmpeg> {
-        let mut command = Command::new("ffmpeg");
-        command.args(["-loglevel", "error", "-fflags", "nobuffer", "-flags", "low_delay", "-probesize", "32"]);
-        command.args(["-analyzeduration", "0", "-f", "h264", "-i", "pipe:0", "-f", "rawvideo", "-pix_fmt"]);
-        command.args([if about.colours.full { "yuvj420p" } else { "yuv420p" }, "-fps_mode", "passthrough", "pipe:1"]);
-        let mut child = command.stdin(Stdio::piped()).stdout(Stdio::piped()).spawn().context("no ffmpeg here")?;
-        let to = child.stdin.take().context("no way in")?;
-        let mut out = child.stdout.take().context("no way out")?;
-        let (tx, from) = channel();
-        std::thread::spawn(move || {
-            let mut picture = vec![0; about.width * about.height * 3 / 2];
-            while out.read_exact(&mut picture).is_ok() && tx.send(picture.clone()).is_ok() {}
-        });
-        Ok(Ffmpeg { child, to, from, about })
-    }
-}
-
-impl Drop for Ffmpeg {
-    fn drop(&mut self) {
-        let _ = self.child.kill();
-        let _ = self.child.wait();
-    }
-}
-
-pub struct FfmpegEyes {
-    ffmpeg: Option<Ffmpeg>,
+/// Reads the phone's video with a decoder that runs anywhere.
+pub struct SoftEyes {
+    decoder: Decoder,
+    about: Option<sps::About>,
     /// Keeps everything the phone sent, for a look afterwards.
     record: Option<PathBuf>,
 }
 
-impl FfmpegEyes {
-    pub fn new(record: Option<PathBuf>) -> FfmpegEyes {
-        FfmpegEyes { ffmpeg: None, record }
+impl SoftEyes {
+    pub fn new(record: Option<PathBuf>) -> Result<SoftEyes> {
+        let options = DecoderConfig::new().flush_after_decode(Flush::NoFlush);
+        Ok(SoftEyes { decoder: Decoder::with_api_config(OpenH264API::from_source(), options)?, about: None, record })
     }
 }
 
-impl Eyes for FfmpegEyes {
+impl Eyes for SoftEyes {
     fn read(&mut self, coded: &[u8], into: &mut Picture) -> Result<bool> {
         if let Some(file) = &self.record {
             let mut f = std::fs::OpenOptions::new().create(true).append(true).open(file)?;
             f.write_all(coded)?
         }
-        if let Some(about) = sps::about(coded) {
-            if self.ffmpeg.as_ref().is_none_or(|f| f.about != about) {
-                self.ffmpeg = Some(Ffmpeg::start(about)?)
-            }
+        self.about = sps::about(coded).or(self.about);
+        let about = self.about.context("the stream doesn't begin at its beginning")?;
+        let Some(picture) = self.decoder.decode(coded)? else { return Ok(false) };
+        let ((w, h), (light, colour, _)) = (picture.dimensions(), picture.strides());
+        (into.width, into.height, into.stride, into.colours) = (w, h, w, about.colours);
+        into.light.clear();
+        into.tint.clear();
+        for y in 0..h {
+            into.light.extend_from_slice(&picture.y()[y * light..][..w])
         }
-        let ffmpeg = self.ffmpeg.as_mut().context("the stream doesn't begin at its beginning")?;
-        ffmpeg.to.write_all(coded)?;
-        ffmpeg.to.flush()?;
-        let mut newest = ffmpeg.from.recv_timeout(Duration::from_millis(12)).ok();
-        newest = ffmpeg.from.try_iter().last().or(newest);
-        let Some(planes) = newest else { return Ok(false) };
-        let (w, h) = (ffmpeg.about.width, ffmpeg.about.height);
-        (into.width, into.height, into.stride, into.colours) = (w, h, w, ffmpeg.about.colours);
-        into.light = planes[..w * h].to_vec();
-        let (blue, red) = planes[w * h..].split_at(w * h / 4);
-        into.tint = blue.iter().zip(red).flat_map(|(b, r)| [*b, *r]).collect();
+        for y in 0..h / 2 {
+            let (blue, red) = (&picture.u()[y * colour..][..w / 2], &picture.v()[y * colour..][..w / 2]);
+            into.tint.extend(blue.iter().zip(red).flat_map(|(b, r)| [*b, *r]))
+        }
         Ok(true)
     }
 }
