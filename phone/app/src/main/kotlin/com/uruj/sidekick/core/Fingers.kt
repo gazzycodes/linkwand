@@ -26,10 +26,12 @@ class Fingers(private val out: Out) {
 
     private class F(val id: Int, var x: Float, var y: Float) { val x0 = x; val y0 = y; var lx = x; var ly = y }
     private val f = ArrayList<F>(); private var most = 0; private var start = 0L; private var last = 0L; private var moved = false; private var mode = ' '; private var held = false; private var upAt = -1L; private var again = false; private var vx = 0f; private var vy = 0f; private var gap = 0f; private var gap0 = 0f; private var done = false; private var rail = false
+    /** When the pointer set off, and where the finger was once this could no longer be a tap. */
+    private var off = 0L; private var ax = Float.NaN; private var ay = 0f
 
     fun down(id: Int, x: Float, y: Float, t: Long) {
         if (f.isEmpty()) {
-            most = 0; start = t; moved = false; mode = ' '; done = false; vx = 0f; vy = 0f; rail = x > width - RAIL
+            most = 0; start = t; moved = false; mode = ' '; done = false; vx = 0f; vy = 0f; rail = x > width - RAIL; ax = Float.NaN
             // The button of a tap is still down: this is a second tap, or the start of a drag.
             again = upAt >= 0; if (again) upAt = -1
             wake = if (rail) -1 else t + HOLD
@@ -41,11 +43,12 @@ class Fingers(private val out: Out) {
     /** All fingers at once. */
     fun move(ids: IntArray, xs: FloatArray, ys: FloatArray, t: Long) {
         if (f.isEmpty()) return; var dx = 0f; var dy = 0f; for (i in ids.indices) f.firstOrNull { it.id == ids[i] }?.let { it.x = xs[i]; it.y = ys[i] }; for (k in f) { dx += k.x - k.lx; dy += k.y - k.ly }; dx /= f.size; dy /= f.size; val ms = (t - last).coerceAtLeast(1).toFloat()
-        if (!moved && f.any { hypot(it.x - it.x0, it.y - it.y0) > SLOP }) { moved = true; wake = -1; if (again && f.size == 1) { held = true; again = false }; for (k in f) { k.lx = k.x; k.ly = k.y }; last = t; return }
+        if (!moved && (f.any { hypot(it.x - it.x0, it.y - it.y0) > SLOP } || soft(t))) { moved = true; off = t; wake = -1; if (again && f.size == 1) { held = true; again = false }; for (k in f) { k.lx = k.x; k.ly = k.y }; last = t; return }
         if (!moved) return
         when {
             f.size == 1 && most == 1 && rail -> { out.scroll(0f, dy * 1.6f); vy = vy * 0.6f + dy * 1.6f / ms * 0.4f }
-            f.size == 1 && most == 1 -> out.move(dx, dy, ms)
+            // From standing still to the finger's own speed within a few moments. Without this the first step would be as long as all that follow, which looks like a skip.
+            f.size == 1 && most == 1 -> { val u = ((t - off) / RAMP).coerceAtMost(1f); val k = u * (1.25f - .25f * u) /* evens out that quicker moves also reach further */; out.move(dx * k, dy * k, ms) }
             f.size == 2 && most == 2 -> { val g = dist()
                 if (mode == ' ') { val c = hypot(f[0].x + f[1].x - f[0].x0 - f[1].x0, f[0].y + f[1].y - f[0].y0 - f[1].y0) / 2; if (pinch && abs(g - gap0) > 22 && abs(g - gap0) > c * 1.3f) { mode = 'z'; gap = g } else if (c > 7) mode = 's' }
                 if (mode == 's') { out.scroll(dx, dy); vx = vx * 0.6f + dx / ms * 0.4f; vy = vy * 0.6f + dy / ms * 0.4f } else if (mode == 'z') { val n = ((g - gap) / 26).toInt(); if (n != 0) { out.zoom(n); gap += n * 26 } } }
@@ -53,6 +56,10 @@ class Fingers(private val out: Out) {
         }
         for (k in f) { k.lx = k.x; k.ly = k.y }; last = t
     }
+
+    /** Too long for a tap already: then the pointer may set off after very little, so that a pixel or two can be reached. Where something is held or about to be dragged, it takes the whole way as ever. */
+    private fun soft(t: Long): Boolean { if (f.size != 1 || most != 1 || rail || again || held || t - start < tap) return false; val a = f[0]
+        if (ax.isNaN()) { ax = a.x; ay = a.y; return hypot(a.x - a.x0, a.y - a.y0) > SLOP / 2 }; return hypot(a.x - ax, a.y - ay) > SOFT }
 
     fun up(id: Int, t: Long) {
         f.removeAll { it.id == id }; for (k in f) { k.lx = k.x; k.ly = k.y }
@@ -74,5 +81,5 @@ class Fingers(private val out: Out) {
         // Resting a finger picks things up.
         else if (f.size == 1 && !moved && !held) { if (again) again = false else out.button(0, true); held = true; out.feel() }
     }
-    companion object { const val SLOP = 5f; const val TAP = 220L; const val AGAIN = 190L; const val HOLD = 420L; const val RAIL = 44f }
+    companion object { const val SLOP = 5f; const val TAP = 220L; const val AGAIN = 190L; const val HOLD = 420L; const val RAIL = 44f; const val SOFT = .8f; const val RAMP = 88f }
 }

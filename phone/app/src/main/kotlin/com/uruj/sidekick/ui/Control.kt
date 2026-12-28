@@ -154,7 +154,7 @@ class PadBody(p: ControlPage) : ControlPage.Body(p) {
         override fun feel() = p.feel(pad)
     }
     private val fingers = Fingers(hand)
-    val pad: PadView = PadView(a, fingers).apply { hint = "Slide to move, tap to click\nTwo fingers scroll" }
+    val pad: PadView = PadView(a, fingers).apply { hint = "Slide to move, tap to click\nTwo fingers scroll"; /* What steadying still held back from the last touch must not come out in this one. */ begin = { removeCallbacks(rest); pointer.reset() } }
     private val roll = object : Runnable { override fun run() { val n = SystemClock.uptimeMillis(); val v = glide.step((n - glideAt).toFloat()); glideAt = n; if (v != 0) p.send { wheel(v) }; if (glide.moving) pad.postDelayed(this, 16) } }
     /** What steadying held back arrives also when the finger stops. */
     private val rest = Runnable { hand.move(0f, 0f, 16f) }
