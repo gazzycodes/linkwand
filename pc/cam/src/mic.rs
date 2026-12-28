@@ -136,11 +136,20 @@ pub fn measure(sound: &[f32]) -> serde_json::Value {
     serde_json::json!({"loud": loud, "rough": rough, "gaps": gaps, "waves": waves / seconds.max(0.01), "seconds": seconds})
 }
 
-/// How much what was heard is like a recording that went round and round, in pieces of 60 ms: 1 is the same, 0
-/// nothing like it. Longer ones would mind that it plays a little faster or slower to keep in step, which nobody hears.
-/// Silent pieces don't count. Gives how alike 19 of 20 pieces are at least, how alike half of them are, and how many
-/// there were.
-pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, f32, usize) {
+/// How much something is like a recording, piece by piece.
+pub struct Likeness {
+    pub pieces: usize,
+    /// 19 of 20 pieces are at least this much like it: 1 is the same, 0 nothing like it.
+    pub least: f32,
+    /// Half of the pieces are at least this much like it.
+    pub half: f32,
+    /// The worst piece: how much like it, how loud it is, and where in the sound, in seconds.
+    pub worst: (f32, f32, f32),
+}
+
+/// Compares what was heard with a recording that went round and round, in pieces of 62.5 ms. Silent ones don't count.
+/// To stay in step with the picture the sound may play a little faster or slower, so each piece is tried that way too.
+pub fn alike(heard: &[f32], recording: &[f32]) -> Likeness {
     // Every sixth sample is enough to go through, once everything above some 900 Hz is gone. Higher sounds would seem
     // different when they come only a tenth of a millisecond later.
     let duller = |all: &[f32]| all.windows(26).map(|w| w.iter().sum::<f32>() / 26.0).collect::<Vec<_>>();
@@ -148,17 +157,24 @@ pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, f32, usize) {
     let (heard, mut source) = (fewer(heard), fewer(recording));
     let piece = RATE / 6 / 16;
     source.extend_from_within(..piece.min(source.len()));
+    let at_pace = |pace: f32| {
+        let place = |i: usize| (i as f32 * pace, (i as f32 * pace) as usize);
+        let between = |(at, i): (f32, usize)| source[i] + (source[i + 1] - source[i]) * (at - i as f32);
+        (0..).map(place).take_while(|p| p.1 + 1 < source.len()).map(between).collect::<Vec<f32>>()
+    };
+    let sources = [at_pace(0.994), at_pace(1.0), at_pace(1.006)];
     let energy = |all: &[f32]| all.iter().map(|v| v * v).sum::<f32>();
-    let pieces: Vec<&[f32]> = heard.chunks_exact(piece).filter(|p| energy(p) > piece as f32 * 1e-4).collect();
-    let best = |p: &&[f32]| {
+    let best = |p: &[f32]| {
         let own = energy(p);
         let match_at = |s: &[f32]| p.iter().zip(s).map(|(a, b)| a * b).sum::<f32>() / (own * energy(s)).sqrt().max(1e-6);
-        source.windows(piece).map(match_at).fold(0.0, f32::max)
+        sources.iter().flat_map(|s| s.windows(piece)).map(match_at).fold(0.0, f32::max)
     };
-    let mut all: Vec<f32> = pieces.iter().map(best).collect();
-    all.sort_by(f32::total_cmp);
-    let at = |i: usize| all.get(i).copied().unwrap_or(0.0);
-    (at(all.len() / 20), at(all.len() / 2), all.len())
+    let loud_enough = |p: &(usize, &[f32])| energy(p.1) > piece as f32 * 1e-4;
+    let told = |(n, p): (usize, &[f32])| (best(p), (energy(p) / piece as f32).sqrt(), n as f32 * 0.0625);
+    let mut all: Vec<_> = heard.chunks_exact(piece).enumerate().filter(loud_enough).map(told).collect();
+    all.sort_by(|a, b| a.0.total_cmp(&b.0));
+    let at = |i: usize| all.get(i).copied().unwrap_or_default();
+    Likeness { pieces: all.len(), least: at(all.len() / 20).0, half: at(all.len() / 2).0, worst: at(0) }
 }
 
 /// Something that sound can be played into.
@@ -250,9 +266,9 @@ mod tests {
             })
             .collect();
         let heard: Vec<f32> = recording[30_000..].iter().map(|v| v * 0.5).collect();
-        assert!(alike(&heard, &recording).0 > 0.98);
+        assert!(alike(&heard, &recording).least > 0.98);
         let other: Vec<f32> = heard.iter().rev().copied().collect();
-        assert!(alike(&other, &recording).0 < 0.5)
+        assert!(alike(&other, &recording).least < 0.5)
     }
 
     #[test]
@@ -286,7 +302,7 @@ mod tests {
             s.pull(&mut out, now + (tick % 3) as f64 * 4.0);
             heard.extend(out)
         }
-        let (least, _, pieces) = alike(&heard[RATE * 2..], &recording);
+        let Likeness { least, pieces, .. } = alike(&heard[RATE * 2..], &recording);
         assert!(pieces > 50 && least > 0.9, "{least} of {pieces}")
     }
 

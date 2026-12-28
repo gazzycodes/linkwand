@@ -182,10 +182,8 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
                 // The recording is a plain sound file: 48000 samples a second, one channel, after 44 bytes about it.
                 if let Some(file) = v["like"].as_str().and_then(|p| std::fs::read(p).ok()) {
                     let recording: Vec<f32> = file[44..].chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect();
-                    let (least, half, pieces) = sidekick_cam::mic::alike(&all, &recording);
-                    told["alike"] = json!(least);
-                    told["half"] = json!(half);
-                    told["pieces"] = json!(pieces)
+                    let l = sidekick_cam::mic::alike(&all, &recording);
+                    told["alike"] = json!({"least": l.least, "half": l.half, "worst": l.worst, "pieces": l.pieces})
                 }
                 told
             }
