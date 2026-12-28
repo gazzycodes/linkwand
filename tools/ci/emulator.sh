@@ -19,11 +19,11 @@ adb install -r out/app.apk && adb install -r out/test.apk || exit 1
 # The PC side calls the phone, and this is the way in.
 adb forward tcp:47111 tcp:47111; adb logcat -c || true; adb logcat -G 8M || true
 [ "${PART:-}" = webcam ] && ONLY=Webcam && export ONLY
-# The older test phones' own back camera gives its pictures times from before the start for its first five minutes, and
+# The older test phones' own back camera gives its pictures times from before the start for its first five to eight minutes, and
 # a video chip rightly leaves those out. So their camera runs through that time first. Real phones don't do this.
 if [ "${PART:-}" = webcam ] && [ "$api" -lt 33 ]; then
   adb shell am start -a android.media.action.STILL_IMAGE_CAMERA >/dev/null; sleep 20; adb shell dumpsys media.camera | grep -A1 "Active Camera Clients" | head -2
-  adb shell input keyevent 3; sleep 290
+  adb shell input keyevent 3; sleep $([ "$api" -lt 30 ] && echo 500 || echo 290)
 fi
 timeout 1500 adb shell am instrument -w ${ONLY:+-e only "'$ONLY'"} com.uruj.sidekick.test/com.uruj.sidekick.E2e | tee $out/run.txt
 [ "${PART:-}" = webcam ] && tools/ci/tilt.sh | tee -a $out/run.txt
