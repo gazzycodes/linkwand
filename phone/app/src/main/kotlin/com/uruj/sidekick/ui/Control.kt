@@ -171,7 +171,7 @@ class PadBody(p: ControlPage) : ControlPage.Body(p) {
     private val dots = a.square("ellipsis", "More buttons", 58) { all() }; private val beside = col(a); private val under = row(a)
     /** The pad always keeps room for a finger to travel. What doesn't fit beside it any more goes behind the three dots. */
     override val view = Room(a) { _, h -> if (!p.bare) { val k = max(1f, a.resources.configuration.fontScale); val least = a.dp(112); val tile = a.dp((48 + 18 * k).toInt() + 9)
-        if (a.wide) { val b = a.dp(58); shelf.see(h >= b * 3 + a.dp(26) + tile); dots.see(shelf.visibility != View.VISIBLE && h >= b * 4 - a.dp(10)); keys.see(!p.typing || h > a.dp(185)); beside.see(h > a.dp(118)) } else { val row = a.dp(70); under.see(!p.typing || h >= least + row); shelf.see(h >= least + row + tile); dots.see(shelf.visibility != View.VISIBLE) } } }.apply { orientation = LinearLayout.VERTICAL }
+        if (a.wide) { val b = a.dp(58); shelf.see(h >= b * 3 + a.dp(26) + tile); dots.see(shelf.visibility != View.VISIBLE && h >= b * 4 + a.dp(14)); keys.see(!p.typing || h > a.dp(185)); beside.see(h > a.dp(118)) } else { val row = a.dp(70); under.see(!p.typing || h >= least + row); shelf.see(h >= least + row + tile); dots.see(shelf.visibility != View.VISIBLE) } } }.apply { orientation = LinearLayout.VERTICAL }
     init { lay() }
 
     /** Press and hold works too: the PC's button stays down as long as this one. */

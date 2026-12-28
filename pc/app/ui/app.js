@@ -167,7 +167,8 @@ function drawMoves(max = page === 'home' ? 4 : 99) {
   // While files move only the numbers change, so buttons keep their place under the pointer.
   const ids = v.map((m) => m.id + m.state + !!m.again).join(); if (l.dataset.ids === ids && v.length) { v.forEach((m, i) => { const n = E(move(m)), o = l.children[i]; o.querySelector('small').textContent = n.querySelector('small').textContent; const b = o.querySelector('.bar i'); if (b) b.style.transform = n.querySelector('.bar i').style.transform; }); } else l.innerHTML = h; l.dataset.h = h; l.dataset.ids = ids;
 }
-document.addEventListener('click', (e) => { const b = e.target.closest('[data-stop],[data-open],[data-show],[data-again]'); if (!b) return; if (b.dataset.again) run(call('again', { id: b.dataset.again })); if (b.dataset.stop) run(call('stop', { id: b.dataset.stop })); if (b.dataset.open) run(call('open', { path: b.dataset.open })); if (b.dataset.show) run(call('reveal', { path: b.dataset.show })); });
+document.addEventListener('click', (e) => { const l = e.target.closest('.set'); if (l && !e.target.closest('button,input,select,a') && !getSelection().toString()) { const w = l.querySelector(':scope > .sw'); if (w) { w.click(); return; } }
+  const b = e.target.closest('[data-stop],[data-open],[data-show],[data-again]'); if (!b) return; if (b.dataset.again) run(call('again', { id: b.dataset.again })); if (b.dataset.stop) run(call('stop', { id: b.dataset.stop })); if (b.dataset.open) run(call('open', { path: b.dataset.open })); if (b.dataset.show) run(call('reveal', { path: b.dataset.show })); });
 function moves(m) { put(m, 'moves', `<div><div class="head"><h1>Transfers</h1><button class="b go" id="send">${I('send')}Send files</button><button class="b" id="tidy">Clear finished</button></div><div class="list" id="moves"></div></div>`, () => { $('#send').onclick = pick; $('#tidy').onclick = () => run(call('tidy')); }); drawMoves(); }
 
 function copies(m) {
@@ -239,7 +240,7 @@ function dock() {
   const d = $('#dock'), n = B.sel.size, on = page === 'phone' && n > 0 && !!phone()?.on; d.classList.toggle('on', on); d.inert = !on; $('#page').classList.toggle('docked', on); if (!on) return;
   const w = [...B.sel.values()].reduce((a, b) => a + b, 0); $('b', d).textContent = `${n.toLocaleString()} chosen`; $('small', d).textContent = w ? size(w) : '';
 }
-$('#dock').innerHTML = `<div><span class="ic">${I('check')}</span><div class="t" aria-live="polite"><b></b><small></small></div><button class="b" id="none" title="Esc">${I('x')}None</button><button class="b" id="getto" aria-label="Save to a folder" title="Choose a folder for these, only this time">${I('folder')}<span class="wide">Save to…</span></button><button class="b go" id="get">${I('download')}<span>Save<span class="wide"> to this PC</span></span></button></div>`;
+$('#dock').innerHTML = `<div><span class="ic">${I('check')}</span><div class="t" aria-live="polite"><b></b><small></small></div><button class="b" id="none" title="Esc" aria-label="Choose none">${I('x')}<span class="wide">None</span></button><button class="b" id="getto" aria-label="Save to a folder" title="Choose a folder for these, only this time">${I('folder')}<span class="wide">Save to…</span></button><button class="b go" id="get">${I('download')}<span>Save<span class="wide"> to this PC</span></span></button></div>`;
 $('#none').onclick = none;
 /** Saves things from the phone here: where Settings say, or in the folder asked for this once. True when it started. */
 const isPhoto = (n) => /\.(jpe?g|png|gif|webp|hei[cf]|avif|bmp|tiff?|dng|raw|mp4|m4v|mov|mkv|webm|avi|3gpp?)$/i.test(n);

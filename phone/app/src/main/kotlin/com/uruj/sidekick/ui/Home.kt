@@ -82,7 +82,7 @@ class Tile(c: MainActivity, icon: String, title: String, sub: String, click: () 
     init { background = c.touch(look.card, c.dp(22).toFloat(), look.line); clipToOutline = true; isClickable = true; isFocusable = true; contentDescription = "$title. $sub"; setOnClickListener { tapFeel(); click() }; setWillNotDraw(false); setPadding(c.dp(16), c.dp(16), c.dp(12), c.dp(14))
         addView(IconView(c, icon, 28f, look.a), LayoutParams(c.dp(28), c.dp(28))); minimumHeight = c.dp(122); addView(col(c) { addView(c.label(title, 17f, look.text, true, 3).whole()); addView(c.label(sub, 13f, look.dim, false, 3).whole(), lp(MATCH_PARENT, t = c.dp(3))) }, LayoutParams(MATCH_PARENT, WRAP_CONTENT, Gravity.BOTTOM).apply { topMargin = c.dp(40) }); addView(IconView(c, "chevron-right", 18f, look.dim), LayoutParams(c.dp(18), c.dp(18), Gravity.END or Gravity.TOP)) }
     /** The icon again, large and faint, like a watermark of light. */
-    override fun onDraw(c: Canvas) { val d = context.dp; p.shader = RadialGradient(width.toFloat(), 0f, width * .9f, Look.fade(look.b, if (look.light) .12f else .26f), 0, Shader.TileMode.CLAMP); p.style = Paint.Style.FILL; c.drawRect(0f, 0f, width.toFloat(), height.toFloat(), p); p.shader = null; p.color = Look.fade(look.a, .09f); Icons.draw(c, i, width - 30 * d, height * .44f, 96 * d, p, 1.4f) }
+    override fun onDraw(c: Canvas) { val d = context.dp; p.shader = RadialGradient(width.toFloat(), 0f, width * .9f, Look.fade(look.b, if (look.light) .12f else .26f), 0, Shader.TileMode.CLAMP); p.style = Paint.Style.FILL; c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), 22 * d, 22 * d, p); p.shader = null; p.color = Look.fade(look.a, .09f); Icons.draw(c, i, width - 30 * d, height * .44f, 96 * d, p, 1.4f) }
 }
 
 object Moves {

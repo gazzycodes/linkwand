@@ -90,6 +90,20 @@ fn mark() {
         SHOWN.store(false, Relaxed); front::again();
     });
 }
+/// Tries one way of moving the pointer, whatever is below it or in front, and tells where it was, where it is, and what Windows said.
+#[cfg(feature = "lab")] pub fn attempt(how: &str, dx: i32, dy: i32) -> serde_json::Value {
+    use windows::Win32::{Graphics::Gdi::*, UI::{HiDpi::*, Input::KeyboardAndMouse::*}}; let at = || { let mut p = POINT::default(); let ok = unsafe { GetCursorPos(&mut p) }.is_ok(); (p.x, p.y, ok) }; let a = at();
+    let rel = || unsafe { SendInput(&[INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: MOUSEINPUT { dx, dy, dwFlags: MOUSEEVENTF_MOVE, ..Default::default() } } }], size_of::<INPUT>() as i32) }; let said = |r: windows::core::Result<()>| r.map(|_| "ok".to_string()).unwrap_or_else(|e| format!("{:x}", e.code().0));
+    let r = unsafe { match how {
+        "send" => format!("{} sent", rel()),
+        "abs" => { let (w, h) = (GetSystemMetrics(SM_CXSCREEN), GetSystemMetrics(SM_CYSCREEN)); format!("{} sent", SendInput(&[INPUT { r#type: INPUT_MOUSE, Anonymous: INPUT_0 { mi: MOUSEINPUT { dx: (a.0 + dx) * 65536 / w + 32, dy: (a.1 + dy) * 65536 / h + 32, dwFlags: MOUSEEVENTF_MOVE | MOUSEEVENTF_ABSOLUTE, ..Default::default() } } }], size_of::<INPUT>() as i32)) }
+        "set" => said(SetCursorPos(a.0 + dx, a.1 + dy)), "phys" => said(SetPhysicalCursorPos(a.0 + dx, a.1 + dy)),
+        "clip" => { let r = said(ClipCursor(Some(&RECT { left: a.0 + dx, top: a.1 + dy, right: a.0 + dx + 1, bottom: a.1 + dy + 1 }))); let _ = ClipCursor(None); r }
+        // A window of our own right below the pointer: then the pointer isn't over the shielded one any more.
+        "carpet" => { let n = 160; let Ok(w) = Sprite::new(a.0 - n / 2, a.1 - n / 2, n, n) else { return serde_json::json!("no window") }; let s = GetWindowLongPtrW(w.h, GWL_EXSTYLE); SetWindowLongPtrW(w.h, GWL_EXSTYLE, s & !(WS_EX_TRANSPARENT.0 as isize)); let mut px = vec![0u8; (n * n * 4) as usize]; px.chunks_mut(4).for_each(|c| c[3] = 1); let d = w.draw(a.0 - n / 2, a.1 - n / 2, n, n, &px); w.show(); let pump = || { let end = Instant::now() + Duration::from_millis(60); let mut m = MSG::default(); while Instant::now() < end { while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { DispatchMessageW(&m); } std::thread::sleep(Duration::from_millis(4)) } }; pump(); let own = WindowFromPoint(POINT { x: a.0, y: a.1 }) == w.h; let k = rel(); pump(); let b = at(); let s = SetCursorPos(b.0 + dx, b.1 + dy); pump(); format!("drawn {}, ours below: {own}, {k} sent, after sending {:?}, then set {}", d.is_ok(), (b.0, b.1), said(s)) }
+        _ => String::new() } }; let _ = GetThreadDpiAwarenessContext; let _ = GetDC;
+    std::thread::sleep(Duration::from_millis(40)); let b = at(); serde_json::json!({"from": [a.0, a.1], "to": [b.0, b.1], "moved": a != b, "said": r})
+}
 #[cfg(feature = "lab")] pub fn marked() -> bool { SHOWN.load(Relaxed) }
 
 #[cfg(test)] mod tests { use super::*;

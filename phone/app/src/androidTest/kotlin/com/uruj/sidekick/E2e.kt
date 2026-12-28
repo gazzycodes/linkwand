@@ -58,6 +58,8 @@ class E2e : Instrumentation() {
     /** Scrolls down until something is on the screen. */
     private fun reach(t: String) { val d = targetContext.resources.displayMetrics; repeat(6) { if (find(t) != null) return; slide(1, d.widthPixels * .5f, d.heightPixels * .75f, 0f, -d.heightPixels * .3f, hold = 0); SystemClock.sleep(700) } }
     private fun back() { sh("input keyevent 4"); SystemClock.sleep(500) }
+    /** Pushes a notification aside, as far as Android lets go of it. */
+    private fun away(words: String): Boolean { sh("cmd statusbar expand-notifications"); SystemClock.sleep(1500); for (k in 0..4) { val n = nodes().firstOrNull { it.isVisibleToUser && it.text?.toString()?.startsWith(words) == true }; if (n != null) { val b = box(n); shot("60-shade-$k"); slide(1, b.left + 30f, b.exactCenterY(), targetContext.resources.displayMetrics.widthPixels * .75f, 0f, steps = 12, gap = 0f); SystemClock.sleep(350); return true }; slide(1, 500f, targetContext.resources.displayMetrics.heightPixels * .75f, 0f, -500f); SystemClock.sleep(600) }; return false }
     private fun open(page: String = "") { targetContext.startActivity(Intent().setClassName(pkg, "$pkg.ui.MainActivity").setAction("open.$page").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("page", page)); SystemClock.sleep(900) }
     private val board get() = targetContext.getSystemService(ClipboardManager::class.java)
     private fun <T> main(f: () -> T): T { var r: Result<T>? = null; runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
@@ -122,6 +124,8 @@ class E2e : Instrumentation() {
         SystemClock.sleep(3000)
         shot("72-webcam-live")
         check("Android shows that the camera is live", "Your camera is live" in shade())
+        if (Build.VERSION.SDK_INT >= 34) { val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun live() = nm.activeNotifications.any { it.id == 11 }
+            check("its notification is in the shade", away("Your camera is live")); check("swiped away", until(1000) { !live() }); check("and back by itself, because the camera goes on", until(5000) { live() }); sh("cmd statusbar collapse"); SystemClock.sleep(900) }
         check("as a service of the camera kind", "sidekick/.webcam.WebcamService" in sh("dumpsys activity services $pkg"))
         val before = ticks()
         val count = shown()
@@ -387,6 +391,17 @@ class E2e : Instrumentation() {
         }
         step("Webcam") { webcam() }
         step("Ring") { pc("find_phone", "on" to true); check("it rings", until { "Here I am" in sh("dumpsys notification --noredact") }); pc("find_phone", "on" to false); check("and stops", until { "Here I am" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
+        step("Swiping the notification away") {
+            val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun note(id: Int) = nm.activeNotifications.firstOrNull { it.id == id }
+            fun one(k: String) = state().getJSONObject("settings").getBoolean(k)
+            sh("input keyevent 3"); SystemClock.sleep(1500); check("it is there", until { note(1) != null }); val pc = state().getJSONArray("phones").getJSONObject(0); val t = note(1)!!.postTime; val seen = away("Connected to"); check("it is in the shade", seen, texts().joinToString("|").take(300))
+            if (Build.VERSION.SDK_INT >= 34) { check("a swipe takes it away", until(1000) { note(1) == null }); check("and it comes back by itself", until(5000) { note(1) != null }); check("with both buttons for the clipboard", (note(1)?.notification?.actions?.size ?: 0) >= 3, note(1)?.notification?.actions?.size) } else check("this Android doesn't let go of it", note(1)?.postTime == t)
+            check("without a sound", nm.getNotificationChannel("link").let { it.sound == null && it.importance <= android.app.NotificationManager.IMPORTANCE_LOW }); check("the link never stopped", state().getJSONArray("phones").getJSONObject(0).getBoolean("on") && state().getJSONArray("phones").getJSONObject(0).getString("id") == pc.getString("id")); shot("61-back")
+            find("Clear all", "Clear all notifications", "Clear all silent notifications", "Clear")?.let { n -> touch(box(n).exactCenterX(), box(n).exactCenterY()); SystemClock.sleep(3500); check("after Clear all it is there too", until(5000) { note(1) != null }) } ?: say("        no Clear all here"); sh("cmd statusbar collapse"); SystemClock.sleep(600)
+            log(true); val was = one("clip_in"); note(1)!!.notification.actions.first { it.title.toString().startsWith("To PC") }.actionIntent.send(); check("its buttons work", until { one("clip_in") != was }); note(1)!!.notification.actions.first { it.title.toString().startsWith("To PC") }.actionIntent.send(); until { one("clip_in") == was }
+            // Someone who switched Stay connected off doesn't want it back.
+            if (Build.VERSION.SDK_INT >= 34) { val kept = targetContext.getSharedPreferences("sidekick", 0); away("Connected to"); kept.edit().putBoolean("stay", false).commit(); SystemClock.sleep(3500); check("with Stay connected off it stays away", note(1) == null); kept.edit().putBoolean("stay", true).commit() }; sh("cmd statusbar collapse"); open(); check("opening the app brings it again", until { note(1) != null })
+        }
         step("Asleep") {
             sh("input keyevent 3"); SystemClock.sleep(1000); sh("input keyevent 223"); SystemClock.sleep(3000); sh("cmd deviceidle force-idle"); SystemClock.sleep(8000); log(true); fake("text", "text" to "while asleep"); SystemClock.sleep(1500); val on = linked(); say("        in deep sleep the link is ${if (on) "still there" else "gone"}"); sh("cmd deviceidle unforce"); sh("input keyevent 224"); sh("wm dismiss-keyguard"); check("awake it is connected again", until(20000) { linked() }); open(); check("and shows it", has("Connected")); fake("text", "text" to "after sleep"); check("copies work again", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "after sleep" })
         }
