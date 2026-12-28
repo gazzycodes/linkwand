@@ -96,7 +96,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val stop = Btn(a, "Stop the camera", "circle-stop", Kind.BAD, 58) { w.stop() }
     private val status = a.label("", 14f, look.dim).apply { gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
     private val scenes = Pick(a, listOf(Triple("face", "user", "Face"), Triple("desk", "square", "Desk"), Triple("away", "coffee", "Away")), "face") { w.scene(it) }
-    private val meaning = a.label("", 14f, look.dim)
+    private val meaning = a.label("", 14f, look.dim).apply { minLines = 2 }
     private val torch = a.square("flashlight", "Light", 52) { w.torch(!w.torch) }
     private val lock = a.square("lock", "Lock focus and light", 52) { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
     private val mine = a.square("monitor", "Show what others see", 52) { peek(!peeking) }

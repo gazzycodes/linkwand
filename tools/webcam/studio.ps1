@@ -7,6 +7,33 @@ function Pc($body) { Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47180/
 function Lab($body) { Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47180/fake -Body ($body | ConvertTo-Json -Depth 9 -Compress) }
 function Until($seconds, $f) { $end = (Get-Date).AddSeconds($seconds); while ((Get-Date) -lt $end) { try { if (& $f) { return $true } } catch { }; Start-Sleep -Milliseconds 200 }; return $false }
 function Picture($name) { $null = Lab @{ t = 'screen'; path = "$PWD\shots\$name.png" } }
+function Js($code) { $null = Lab @{ t = 'js'; js = $code } }
+Add-Type -ReferencedAssemblies System.Drawing, System.Core -TypeDefinition @'
+using System.Collections.Generic; using System.Drawing;
+/// Looks at a picture of the screen, inside of a frame in a colour that nothing else has.
+public static class Eye {
+  static bool Marked(Color c) { return c.R > 240 && c.G < 15 && c.B > 240; }
+  static Rectangle Frame(Bitmap b) {
+    int l = b.Width, t = b.Height, r = -1, d = -1;
+    for (int y = 0; y < b.Height; y++) for (int x = 0; x < b.Width; x++) if (Marked(b.GetPixel(x, y))) { if (x < l) l = x; if (x > r) r = x; if (y < t) t = y; if (y > d) d = y; }
+    return r < 0 ? Rectangle.Empty : Rectangle.FromLTRB(l + (r - l) * 3 / 10, t + (d - t) * 3 / 10, l + (r - l) * 7 / 10, t + (d - t) * 7 / 10);
+  }
+  /// How many colours are in the middle of the frame. Something black or hidden has one or two.
+  public static int Colours(string path) {
+    using (var b = new Bitmap(path)) { var f = Frame(b); var all = new HashSet<int>();
+      for (int y = f.Top; y < f.Bottom; y++) for (int x = f.Left; x < f.Right; x++) { var c = b.GetPixel(x, y); all.Add((c.R >> 4) << 8 | (c.G >> 4) << 4 | c.B >> 4); }
+      return all.Count; }
+  }
+  /// How much of it is different in a second picture, in percent.
+  public static double Changed(string one, string two) {
+    using (var a = new Bitmap(one)) using (var b = new Bitmap(two)) { var f = Frame(a); int n = 0, all = 0;
+      for (int y = f.Top; y < f.Bottom; y++) for (int x = f.Left; x < f.Right; x++) { var p = a.GetPixel(x, y); var q = b.GetPixel(x, y); all++; if (System.Math.Abs(p.R - q.R) + System.Math.Abs(p.G - q.G) + System.Math.Abs(p.B - q.B) > 12) n++; }
+      return all == 0 ? 0 : 100.0 * n / all; }
+  }
+}
+'@
+# Marks something on the page and takes a picture of the whole screen, just as a person sees it.
+function Marked($which, $name) { Js "document.querySelectorAll('[data-eye]').forEach((x) => { x.style.outline = ''; delete x.dataset.eye; }); { const x = document.querySelector('$which'); x.dataset.eye = 1; x.style.outline = '4px solid #ff00ff'; }"; Start-Sleep -Milliseconds 700; Picture $name; return "$PWD\shots\$name.png" }
 "Windows $([Environment]::OSVersion.Version), $((Get-CimInstance Win32_OperatingSystem).Caption), $env:PROCESSOR_ARCHITECTURE, $env:NUMBER_OF_PROCESSORS processors"
 "graphics: $((Get-CimInstance Win32_VideoController).Name -join ', ')"
 foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged') { New-Item -Force -Path $k | Out-Null; Set-ItemProperty $k Value Allow }
@@ -23,13 +50,22 @@ $s = Pc @{ do = 'cam:state' }; Say ($s.show.older -and !$s.show.problem) 'one bu
 $null = Lab @{ t = 'show' }; Start-Sleep 5; $t = Get-Date
 Say (Until 40 { $null = Lab @{ t = 'js'; js = "go('cam')" }; Start-Sleep -Milliseconds 300; (Pc @{ do = 'cam:state' }).card }) 'it draws' "$((Pc @{ do = 'cam:state' }).card), after $([math]::Round(((Get-Date) - $t).TotalSeconds, 1)) s"
 Start-Sleep 8; Picture 'page-looks'
+$n = [Eye]::Colours((Marked '#screen' 'seen-large')); Say ($n -gt 20) 'the large picture can be seen in the window' "$n colours"
+$n = [Eye]::Colours((Marked '#group .shot' 'seen-small')); Say ($n -gt 20) 'and so can a small one' "$n colours"
+Js "document.querySelector('#camview').style.display = 'none'"; $n = [Eye]::Colours((Marked '#screen' 'seen-not')); Say ($n -lt 4) 'and this check notices when it is hidden' "$n colours"
+Js "document.querySelector('#camview').style.display = ''"
 foreach ($k in 'back', 'style', 'phone') { $null = Lab @{ t = 'js'; js = "document.querySelector('[data-kind=$k]').click()" }; Start-Sleep 3; Picture "page-$k" }
 Say (!(Pc @{ do = 'cam:state' }).problem) 'without a problem' (Pc @{ do = 'cam:state' }).problem
 
 "- A phone that films, and calls that look"
 $sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47180',"$env:RUNNER_TEMP\phone",'stream','tools/webcam/figure.h264','100','shots/sent.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/phone.txt
 Say (Until 30 { (Pc @{ do = 'cam:state' }).flows }) 'its picture reaches the app' (Pc @{ do = 'cam:state' }).problem
-Start-Sleep 5; Picture 'page-live'
+# The window went to its first page when the phone was paired.
+Js "go('cam')"; Start-Sleep 1; Js "document.querySelector('[data-kind=looks]').click()"; Start-Sleep 5; Picture 'page-live'
+$one = Marked '#screen' 'live-1'; $n = [Eye]::Colours($one); Say ($n -gt 20) 'the camera can be seen in the window' "$n colours"
+Start-Sleep -Milliseconds 900; Picture 'live-2'; $n = [Eye]::Changed($one, "$PWD\shots\live-2.png"); Say ($n -gt 1) 'and it moves' "$([math]::Round($n))% changed"
+$n = [Eye]::Colours((Marked '#group .shot' 'live-3')); Say ($n -gt 20) 'and so can the looks' "$n colours"
+$with = (Pc @{ do = 'cam:state' }).numbers; "        with the page open: $($with | ConvertTo-Json -Compress)"
 $slow = (Pc @{ do = 'cam:state' }).slow; if ($slow) { $env:LEAST = '4'; "  (this machine has no graphics card, so fewer pictures are expected)" }
 $null = Lab @{ t = 'js'; js = "go('home')" }; Start-Sleep 1
 $browsers = [ordered]@{ Edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; Chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"; Firefox = "$env:ProgramFiles\Mozilla Firefox\firefox.exe" }

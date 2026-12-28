@@ -34,8 +34,9 @@ const until = async (code, ms = 8000) => { for (const end = Date.now() + ms; Dat
 const size = (width, height, scale = 1) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
 const shot = async (name) => { const { data } = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(folder, `${name}.png`), Buffer.from(data, 'base64')); };
 const click = async (which) => {
-  const at = await js(`(() => { const b = document.querySelector(${JSON.stringify(which)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  const at = await js(`(() => { const b = document.querySelector(${JSON.stringify(which)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); const x = r.x + r.width / 2, y = r.y + r.height / 2; return [x, y, b.contains(document.elementFromPoint(x, y))]; })()`);
   if (!at) return check(`there is ${which}`, false);
+  if (!at[2]) return check(`${which} can be reached`, false);
   for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 });
   await wait(120);
 };
@@ -140,6 +141,11 @@ try {
       await shot(`08-${name}-scrolled`);
     }
   }
+  await size(1100, 560);
+  await wait(400);
+  await click('#notes .card:last-child .t');
+  check('low: the last note can be reached, and the picture stays', await js(`document.querySelector('#screen').getBoundingClientRect().top >= 0`));
+  await shot('08-low');
   await size(1280, 820);
   for (const theme of ['ink', 'paper']) {
     await js(`call('set', { key: 'theme', value: '${theme}' }).then(refresh)`);
