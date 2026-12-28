@@ -323,6 +323,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         before = on
         go.visibility = if (on) View.GONE else View.VISIBLE
         stop.visibility = if (on) View.VISIBLE else View.GONE
+        stop.label(if (w.listens) "Stop camera and microphone" else "Stop the camera")
         status.text = words()
         status.setTextColor(if (w.trouble.isNotEmpty()) (if (look.light) 0xFF8F5A00.toInt() else Look.WARN) else look.dim)
         badge.text = when (w.phase) {
