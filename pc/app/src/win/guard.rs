@@ -106,7 +106,9 @@ fn free(app: bool) -> (bool, u128) {
         let Ok(h) = CreateWindowExW(WS_EX_LAYERED | if app { WS_EX_APPWINDOW } else { WS_EX_TOOLWINDOW }, c, w!("Sidekick"), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, 0, 0, 1, 1, None, None, Some(i.into()), None) else { return false }; let _ = SetLayeredWindowAttributes(h, COLORREF(0), 0, LWA_ALPHA);
         let pump = |ms: u64, done: &dyn Fn() -> bool| { let end = Instant::now() + Duration::from_millis(ms); let mut m = MSG::default(); loop { while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { DispatchMessageW(&m); } if done() { return true } if Instant::now() > end { return false } std::thread::sleep(Duration::from_millis(2)) } };
         let _ = ShowWindow(h, SW_SHOWMINIMIZED); pump(20, &|| false); let _ = ShowWindow(h, SW_RESTORE); let mut ok = pump(300, &|| GetForegroundWindow() == h);
-        if ok { let _ = SetForegroundWindow(GetShellWindow()); ok = pump(300, &|| { let f = GetForegroundWindow(); f != h && shield(f).is_none() }) } let _ = DestroyWindow(h); ok || shield(GetForegroundWindow()).is_none()
+        if ok {
+            // The desktop, as after a click on it. Where that runs as administrator too, the ordinary window that lies on top.
+            let to = Some(GetShellWindow()).filter(|s| !s.is_invalid() && shield(*s).is_none()).or_else(|| shot::windows().into_iter().find(|w| shield(*w).is_none())); if let Some(t) = to { let _ = SetForegroundWindow(t); } ok = pump(300, &|| { let f = GetForegroundWindow(); f != h && shield(f).is_none() }) } let _ = DestroyWindow(h); ok || shield(GetForegroundWindow()).is_none()
     }).join().unwrap_or(false); (ok, t.elapsed().as_millis())
 }
 
