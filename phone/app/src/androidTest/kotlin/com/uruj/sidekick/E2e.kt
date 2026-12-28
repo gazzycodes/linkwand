@@ -152,7 +152,7 @@ class E2e : Instrumentation() {
         tap("Hearts")
         reach("Lighter")
         tap("Lighter")
-        check("720 lines when lighter", until(15000) { look("Meetings").getInt("height") == 720 }, look("Meetings"))
+        check("720 lines when lighter", until(15000) { cam().getJSONObject("book").getJSONObject("studio").getInt("lines") == 720 && cam().getJSONObject("about").getInt("h") == 720 }, cam().opt("about"))
         check("and it goes on", rate(3) > 2)
         open("webcam")
         if (sees("Other camera", ms = 1500)) {

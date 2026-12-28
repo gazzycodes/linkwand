@@ -24,6 +24,7 @@ jobs:
           node tools/scripts-together.mjs
           if ($LASTEXITCODE) { exit 1 }
           ./tools/webcam/lenses.ps1
+          if ($LASTEXITCODE) { exit 1 }
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick
           if ($LASTEXITCODE) { exit 1 }
           copy pc/target/release/sidekick.exe out/Sidekick.exe

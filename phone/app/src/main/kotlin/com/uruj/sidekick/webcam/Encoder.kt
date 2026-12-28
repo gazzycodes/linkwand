@@ -68,7 +68,6 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
             f.setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
         }
         if (level <= Wish.STEADY) {
-            f.setInteger(MediaFormat.KEY_PREPEND_HEADER_TO_SYNC_FRAMES, 1)
             val steady = codec.codecInfo.getCapabilitiesForType(TYPE).encoderCapabilities
             if (steady.isBitrateModeSupported(CBR)) f.setInteger(MediaFormat.KEY_BITRATE_MODE, CBR)
         }

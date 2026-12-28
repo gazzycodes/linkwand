@@ -6,7 +6,7 @@ New-Item -ItemType Directory -Force out | Out-Null
 foreach ($kind in @(@('x86_64', 'x64'), @('i686', 'x86'), @('aarch64', 'arm64'))) {
   $target = "$($kind[0])-pc-windows-msvc"; $made = "pc/target/$target/release"
   rustup target add $target
-  $what = if ($Probes) { '--lib', '--examples' } else { , '--lib' }
+  [string[]]$what = if ($Probes) { '--lib', '--examples' } else { '--lib' }
   cargo build --release --manifest-path pc/Cargo.toml -p sidekick-lens @what --target $target
   if ($LASTEXITCODE) { exit 1 }
   Copy-Item "$made/sidekick_lens.dll" "out/lens-$($kind[1]).dll"
