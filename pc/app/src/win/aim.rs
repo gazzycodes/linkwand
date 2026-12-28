@@ -186,21 +186,43 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
 
 /// Built from Chrome, as a whole or only in the part under this place, like many of today's apps that look like Windows apps.
 fn chromy(h: HWND, x: i32, y: i32) -> bool { shot::class(h).starts_with("Chrome_WidgetWin") || shot::class(unsafe { WindowFromPoint(POINT { x, y }) }).starts_with("Chrome_") }
-/// Chrome, Edge and all apps built from them answer "what is at this place" from memory, and only the second time surely right. So around the aim
-/// their page is walked from the outside in, only through the parts that reach into the circle. That is a handful of questions, never the whole page.
+/// Chrome, Edge and all apps built from them answer "what is at this place" from memory, and only the second time surely right. So what they answer
+/// for a few places is only where the search begins: from there it goes up to the part that holds the whole circle, and at each step sideways to the
+/// neighbours for as long as they reach into the circle. Every place is checked against its own box, so an old answer never leads to a wrong one.
 fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i32, String, String, RECT)> {
-    let start = std::time::Instant::now(); let mut out: Vec<(i32, String, String, RECT)> = vec![]; let far = |b: &RECT| (((b.left - x).max(x - b.right).max(0) as f64).hypot((b.top - y).max(y - b.bottom).max(0) as f64)) as i32;
+    /// A window whose page has a part with so many pieces that listing them takes long: there only the neighbours are asked for a while.
+    static LONG: Mutex<Option<(isize, std::time::Instant)>> = Mutex::new(None);
+    let start = std::time::Instant::now(); let late = || start.elapsed() > Duration::from_millis(ms); let q = r as i32; let mut out: Vec<(i32, String, String, RECT)> = vec![];
+    let far = |b: &RECT| if b.right <= b.left || b.bottom <= b.top { q } else { (((b.left - x).max(x - b.right).max(0) as f64).hypot((b.top - y).max(y - b.bottom).max(0) as f64)) as i32 };
+    let holds = |b: &RECT| b.left <= x - q && b.right >= x + q && b.top <= y - q && b.bottom >= y + q;
     let _ = (|| -> windows::core::Result<()> { unsafe {
-        let c = a.CreateCacheRequest()?; for p in [UIA_ControlTypePropertyId, UIA_BoundingRectanglePropertyId, UIA_NamePropertyId, UIA_ValueValuePropertyId] { c.AddProperty(p)? } let any = a.ControlViewCondition()?; let up = a.ControlViewWalker()?;
-        // From what lies under the aim up to the first part that holds the whole circle.
-        let p = POINT { x, y }; let _ = a.ElementFromPoint(p); let mut e = a.ElementFromPoint(p)?; let q = r as i32; let mut top = e.clone();
-        for _ in 0..40 { let t = e.CurrentControlType()?; let b = e.CurrentBoundingRectangle().unwrap_or_default(); top = e.clone(); if t == UIA_DocumentControlTypeId || t == UIA_WindowControlTypeId { break } if t != UIA_HyperlinkControlTypeId && b.left <= x - q && b.right >= x + q && b.top <= y - q && b.bottom >= y + q { break } let Ok(n) = up.GetParentElement(&e) else { break }; if n.CurrentNativeWindowHandle().is_ok_and(|w| w == h) { break } e = n; if start.elapsed() > Duration::from_millis(ms / 2) { break } }
-        let mut todo = std::collections::VecDeque::from([top.BuildUpdatedCache(&c)?]); let mut first = true;
+        let c = a.CreateCacheRequest()?; for p in [UIA_ControlTypePropertyId, UIA_BoundingRectanglePropertyId, UIA_NamePropertyId, UIA_ValueValuePropertyId, UIA_NativeWindowHandlePropertyId] { c.AddProperty(p)? } let any = a.ControlViewCondition()?; let walk = a.ControlViewWalker()?;
+        let kind = |e: &IUIAutomationElement| e.CachedControlType().unwrap_or_default(); let place = |e: &IUIAutomationElement| e.CachedBoundingRectangle().unwrap_or_default();
+        let top = |e: &IUIAutomationElement| { let t = kind(e); t == UIA_DocumentControlTypeId || t == UIA_WindowControlTypeId || t != UIA_HyperlinkControlTypeId && holds(&place(e)) || e.CachedNativeWindowHandle().is_ok_and(|w| w == h) };
+        let mut seen = std::collections::HashSet::new(); let mut new = |e: &IUIAutomationElement| { let b = place(e); seen.insert((kind(e).0, b.left, b.top, b.right, b.bottom, e.CachedName().map(|n| n.to_string()).unwrap_or_default())) };
+        let mut todo: std::collections::VecDeque<IUIAutomationElement> = Default::default(); let mut whole = None;
+        // The middle first and twice, then around it.
+        let around = [(0.0, 0.0); 2].into_iter().chain([0.45, 0.9].into_iter().flat_map(|k| (0..8).map(move |n| { let t = n as f64 * std::f64::consts::FRAC_PI_4 + k; (k * r * t.cos(), k * r * t.sin()) })));
+        for (dx, dy) in around {
+            if late() { break } let p = POINT { x: x + dx as i32, y: y + dy as i32 }; if GetAncestor(WindowFromPoint(p), GA_ROOT) != h { continue }
+            let Ok(mut e) = a.ElementFromPointBuildCache(p, &c) else { continue };
+            for _ in 0..40 {
+                if top(&e) { if whole.is_none() { whole = Some(e) } break } if !new(&e) || late() { break } if far(&place(&e)) <= q { todo.push_back(e.clone()) }
+                for back in [false, true] { let (mut n, mut off) = (e.clone(), 0); for _ in 0..60 {
+                    let Ok(m) = (if back { walk.GetPreviousSiblingElementBuildCache(&n, &c) } else { walk.GetNextSiblingElementBuildCache(&n, &c) }) else { break }; if late() { break }
+                    if far(&place(&m)) <= q { off = 0; if new(&m) { todo.push_back(m.clone()) } else { break } } else { off += 1; if off > 3 { break } } n = m;
+                } }
+                let Ok(n) = walk.GetParentElementBuildCache(&e, &c) else { break }; e = n;
+            }
+        }
+        // Then into everything found that way, and from the part that holds the circle into all its pieces, unless those are too many.
+        if let Some(e) = whole { todo.push_back(e) }
         while let Some(e) = todo.pop_front() {
-            if start.elapsed() > Duration::from_millis(ms) || out.len() >= 60 { break }
-            if !first || e.CachedControlType()? == UIA_HyperlinkControlTypeId { let b = e.CachedBoundingRectangle().unwrap_or_default(); let none = b.right <= b.left || b.bottom <= b.top; if !none && far(&b) > q { continue }
-                if e.CachedControlType()? == UIA_HyperlinkControlTypeId { let u = BSTR::try_from(&e.GetCachedPropertyValue(UIA_ValueValuePropertyId)?).map(|v| v.to_string()).unwrap_or_default(); if !none && sidekick_core::engine::web(&u) && !out.iter().any(|o| o.1 == u && o.3 == b) { out.push((far(&b), u, e.CachedName().map(|n| n.to_string()).unwrap_or_default(), b)) } continue } }
-            first = false; if let Ok(l) = e.FindAllBuildCache(TreeScope_Children, &any, &c) { let n = l.Length().unwrap_or(0).min(4000); let mut v: Vec<(i32, IUIAutomationElement)> = (0..n).filter_map(|i| l.GetElement(i).ok()).filter_map(|k| { let b = k.CachedBoundingRectangle().unwrap_or_default(); let d = if b.right <= b.left || b.bottom <= b.top { q } else { far(&b) }; (d <= q).then_some((d, k)) }).collect(); v.sort_by_key(|k| k.0); todo.extend(v.into_iter().map(|k| k.1)) }
+            if late() || out.len() >= 60 { break } let b = place(&e);
+            if kind(&e) == UIA_HyperlinkControlTypeId { let u = BSTR::try_from(&e.GetCachedPropertyValue(UIA_ValueValuePropertyId)?).map(|v| v.to_string()).unwrap_or_default(); if b.right > b.left && b.bottom > b.top && sidekick_core::engine::web(&u) && !out.iter().any(|o| o.1 == u && o.3 == b) { out.push((far(&b), u, e.CachedName().map(|n| n.to_string()).unwrap_or_default(), b)) } continue }
+            let big = b.bottom - b.top > 1200; if big && LONG.lock().unwrap().is_some_and(|(w, t)| w == h.0 as isize && t.elapsed() < Duration::from_secs(20)) { continue }
+            let t = std::time::Instant::now(); if let Ok(l) = e.FindAllBuildCache(TreeScope_Children, &any, &c) { let mut v: Vec<(i32, IUIAutomationElement)> = (0..l.Length().unwrap_or(0).min(4000)).filter_map(|i| l.GetElement(i).ok()).map(|k| (far(&place(&k)), k)).filter(|(d, k)| *d <= q && new(k)).collect(); v.sort_by_key(|k| k.0); todo.extend(v.into_iter().map(|k| k.1)) }
+            if big && t.elapsed() > Duration::from_millis(60) { *LONG.lock().unwrap() = Some((h.0 as isize, std::time::Instant::now())) }
         }
         Ok(()) } })();
     out.sort_by_key(|o| o.0); out
@@ -375,7 +397,7 @@ pub fn near(v: &Value) -> Result<Value> {
                 let tall = b.bottom - b.top > (30.0 * k) as i32; let (ax, ay) = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
                 if GetAncestor(WindowFromPoint(POINT { x: ax, y: ay }), GA_ROOT) != h { return None } // something lies over it
                 Some(json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect::<String>(), "box": [b.left - area.x, b.top - area.y, b.right - b.left, b.bottom - b.top], "at": [ax - area.x, ay - area.y]})) }).collect();
-            return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64}))
+            return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "asked": 18}))
         }
         let mut at: Vec<(f64, i32, i32)> = vec![]; for i in -9..=9 { for j in -3..=3 { let (dx, dy) = (j as f64 * sx, i as f64 * sy); let d = dx.hypot(dy); if d <= r * 1.05 { at.push((d, x + dx as i32, y + dy as i32)) } } } at.sort_by(|a, b| a.0.total_cmp(&b.0));
         let (mut out, mut boxes, mut asked): (Vec<Value>, Vec<RECT>, i32) = (vec![], vec![], 0);
