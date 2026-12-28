@@ -89,12 +89,15 @@ impl Sound {
 
     pub fn state(&self, chosen: &str) -> Value {
         let to = best(&self.outlets, chosen);
+        let stream = self.stream.lock().unwrap();
         json!({
             "on": self.on,
             "to": to.map(|o| o.id.clone()),
             "microphone": to.map(|o| o.microphone()),
             "outlets": self.outlets.iter().map(|o| json!({"id": o.id, "name": o.name, "cable": o.cable})).collect::<Vec<_>>(),
             "problem": self.problem,
+            "jumps": stream.jumps,
+            "dry": stream.dry,
         })
     }
 }

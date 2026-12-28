@@ -12,6 +12,11 @@ const PER_MS: f64 = RATE as f64 / 1000.0;
 const SPARE: f64 = 35.0;
 /// Further off than this it jumps. Below, it plays a little faster or slower, and nobody hears that.
 const JUMP: f64 = 140.0;
+/// Off by more than this it uses the next quiet moment, between two words, to come closer. Nobody hears that either.
+const NEAR: f64 = 15.0;
+/// So little is quiet, and so many samples of it are worth using: 5 ms.
+const QUIET: f32 = 0.01;
+const MOMENT: usize = 240;
 /// A picture may hold the sound back this much, and no more.
 const MOST: f64 = 400.0;
 /// How long sound fades at a gap, in samples. Without that every gap would click.
@@ -34,6 +39,9 @@ pub struct Stream {
     /// What is left of the sound before a jump. It dies away under the new one, because a sudden end would click.
     left: f32,
     level: f32,
+    /// How often it had to leave out sound that could be heard, and how often there was none left to play.
+    pub jumps: u32,
+    pub dry: u32,
 }
 
 impl Stream {
@@ -82,15 +90,24 @@ impl Stream {
     pub fn pull(&mut self, out: &mut [f32], now: f64) {
         let Some(late) = self.late() else { return out.fill(0.0) };
         // Where the sound should be, and how far it is from there.
-        let behind = now - late - self.first;
+        let mut behind = now - late - self.first;
+        while behind > NEAR && self.is_quiet_for(MOMENT) {
+            self.waiting.drain(..MOMENT);
+            self.first += MOMENT as f64 / PER_MS;
+            behind -= MOMENT as f64 / PER_MS
+        }
         if behind > JUMP {
+            self.jumps += (self.loud > 0.0) as u32;
             let skip = ((behind * PER_MS) as usize).min(self.waiting.len());
             self.waiting.drain(..skip);
             self.first += skip as f64 / PER_MS;
             self.begin_anew()
         }
-        let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0;
+        let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0 || behind < -NEAR && self.is_quiet_for(out.len());
         let pace = 1.0 + (behind / 1000.0 * 0.4).clamp(-0.008, 0.008);
+        if self.waiting.len() < 2 && self.loud == 1.0 {
+            self.dry += 1
+        }
         for v in out {
             let there = !early && self.waiting.len() > 1;
             self.loud = (self.loud + if there { 1.0 } else { -1.0 } / FADE as f32).clamp(0.0, 1.0);
@@ -109,6 +126,10 @@ impl Stream {
         }
     }
 
+    fn is_quiet_for(&self, samples: usize) -> bool {
+        self.waiting.len() > samples && self.waiting.iter().take(samples).all(|v| v.abs() < QUIET)
+    }
+
     /// The next sample has nothing to do with the last one.
     fn begin_anew(&mut self) {
         self.left += self.last * self.loud;
@@ -122,7 +143,7 @@ impl Stream {
 
     /// The microphone is off. The next sound starts anew.
     pub fn stop(&mut self) {
-        *self = Stream { shown: self.shown, ..Stream::default() }
+        *self = Stream { shown: self.shown, jumps: self.jumps, dry: self.dry, ..Stream::default() }
     }
 }
 
@@ -324,6 +345,25 @@ mod tests {
         }
         assert!(roughest(&heard) < 0.05, "{}", roughest(&heard));
         assert!(6_000.0 - (s.first - 5_000_000.0) < 120.0, "it caught up")
+    }
+
+    /// Words with short pauses, over a network that holds everything back for 0.3 seconds every eight seconds.
+    #[test]
+    fn a_stumbling_network_costs_little() {
+        let word = |i: usize| if i % 24_000 < 19_000 { (i as f64 / 48.0 * std::f64::consts::TAU / 5.0).sin() * 9000.0 } else { 0.0 };
+        let (mut s, mut next) = (Stream::default(), 0);
+        for tick in 0..6400 {
+            let now = tick as f64 * 10.0;
+            let held = |n: usize| if n % 400 > 384 { (400 - n % 400) as f64 * 20.0 } else { 0.0 };
+            while (next + 1) as f64 * 20.0 + held(next) <= now {
+                let bytes: Vec<u8> = (0..PIECE).flat_map(|i| (word(next * PIECE + i) as i16).to_le_bytes()).collect();
+                s.push(&bytes, 5_000.0 + next as f64 * 20.0, now);
+                next += 1
+            }
+            s.pull(&mut [0.0; 480], now)
+        }
+        assert_eq!(s.jumps, 0, "it only leaves out silence");
+        assert!(s.dry <= 8, "{} times without sound in 8 stumbles", s.dry)
     }
 
     #[test]
