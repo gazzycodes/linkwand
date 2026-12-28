@@ -23,8 +23,8 @@ class Tuning(private val a: MainActivity, private val knobs: List<Knob>, private
     fun fill() { list.removeAllViews()
         list.addView(a.group(*(knobs.map { k -> a.knob(k, s.store.num(k.key)) { v -> s.store.set(k.key, v); changed(); paint() } } + if (Knob.SCROLL in knobs) listOf(a.toggle("Scroll like a phone", "The page follows your fingers. Off: like a mouse wheel.", s.store.on("natural")) { s.store.set("natural", it); changed(); paint() }) else emptyList()).toTypedArray())); paint() }
     private fun paint() { val now = Feel.now(knobs) { s.store.num(it.key) }; names.removeAllViews()
-        for (f in Feel.entries) names.addView(Btn(a, f.title, tall = 44) { a.window.decorView.tapFeel(); use(f); fill() }.apply { val on = f == now; background = a.touch(if (on) look.a else look.high, a.dp(14).toFloat(), if (on) 0 else look.line); text.setTextColor(if (on) look.on else look.text); isSelected = on; contentDescription = "${f.title}: ${f.why}" })
-        about.text = now?.why ?: "Your own mix"
+        for (f in Feel.entries) names.addView(Btn(a, f.title, tall = 44) { a.window.decorView.tapFeel(); use(f); fill() }.apply { val on = f == now; background = a.touch(if (on) look.a else look.high, a.dp(14).toFloat(), if (on) 0 else look.line); text.setTextColor(if (on) look.on else look.text); isSelected = on; contentDescription = "${f.title}: ${f.why(knobs)}" })
+        about.text = now?.why(knobs) ?: "Your own mix"
         back.isEnabled = now != Feel.USUAL || (Knob.SCROLL in knobs && !s.store.on("natural")); back.alpha = if (back.isEnabled) 1f else .45f }
 }
 

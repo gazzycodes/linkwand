@@ -15,6 +15,8 @@ object Curve {
     }
     fun marks(w: Int, h: Int): List<Mark> { val unit = min(w, h) / 72; val e = min(w, h) / 45; val s = unit * 8; val r = w - e - s; val b = h - e - s; val cx = (w - s) / 2; val cy = (h - s) / 2; return listOf(e to e, r to e, r to b, e to b, cx to e, cx to b, e to cy, r to cy).mapIndexed { i, p -> Mark(i, 0, p.first + unit.toDouble(), p.second + unit.toDouble(), unit * 6.0) } }
 
+    /** The markers this picture shows, each corner a little off like in a real one. */
+    fun seen(m: List<Mark>, c: Shot, rnd: Random) = m.mapNotNull { k -> val p = listOf(k.x to k.y, k.x + k.side to k.y, k.x + k.side to k.y + k.side, k.x to k.y + k.side).map { (a, b) -> c.see(a, b) }; if (p.all { it.first in 2.0..1278.0 && it.second in 2.0..958.0 }) Seen(k.id, DoubleArray(8) { val q = p[it / 2]; (if (it % 2 == 0) q.first else q.second) + rnd.nextGaussian() * .15 }) else null }
     fun run() {
         for ((name, w, h, wide, r) in listOf(Five("a flat 24 inch monitor", 1920, 1080, .531, 0.0), Five("a 34 inch monitor, curve 1800R", 3440, 1440, .8, 1.8), Five("a 27 inch monitor, curve 1500R", 2560, 1440, .597, 1.5), Five("a 49 inch monitor, curve 1000R", 5120, 1440, 1.19, 1.0)))
             for ((from, angle) in listOf("from the front" to 8.0, "from the side" to 35.0)) for (warm in listOf(false, true)) {

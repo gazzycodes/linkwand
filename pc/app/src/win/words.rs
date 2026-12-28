@@ -15,6 +15,8 @@ pub fn read(v: &Value) -> Result<Value> {
     // Some apps need many seconds to say what they show. Windows reads the picture meanwhile, so nobody waits for them.
     let (tx, rx) = std::sync::mpsc::channel(); let seen = { let p = shot::window(h)?; std::thread::spawn(move || see(p)) };
     if v["how"] != "seen" { std::thread::spawn(move || { let _ = tx.send(edit(HWND(w as _), at).or_else(|| com(move || Ok(told(HWND(w as _), at))).ok().flatten())); }); if let Ok(Some(a)) = rx.recv_timeout(Duration::from_millis(1800)) { return Ok(a) } }
+    // An app that was busy at first may be able to answer now, and what it says is exact.
+    if v["how"] != "seen" { if let Some(a) = edit(HWND(w as _), at) { return Ok(a) } }
     let seen = seen.join().unwrap_or_else(|_| bail!("Couldn't read that picture"));
     // The page's own words are exact and in any language, but can hold much that isn't on the screen. What the picture shows decides.
     if v["how"] != "seen" { let n = |t: &str| t.chars().filter(|c| c.is_alphanumeric()).count(); if let Some(t) = com(move || Ok(between(HWND(w as _)))).ok().flatten().filter(|t| match &seen { Ok((s, _)) => n(t) * 2 >= n(s) && n(t) <= n(s) * 5 / 2 + 60, Err(_) => n(t) > 2 }) { return Ok(json!({"text": t, "how": "app"})) } }

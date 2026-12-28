@@ -29,6 +29,9 @@ fun real(dir: File) {
     val f = JFrame("Target window"); SwingUtilities.invokeAndWait { f.contentPane.layout = java.awt.BorderLayout(); f.add(field, java.awt.BorderLayout.NORTH); f.add(scroll); f.setSize(500, 400); f.setLocation(60, 60); f.isAlwaysOnTop = true; f.isVisible = true }; Thread.sleep(1500)
     fun place(c: JComponent) { val p = c.locationOnScreen; val k = f.graphicsConfiguration.defaultTransform.scaleX; val x = ((p.x + c.width / 2) * k * 65536 / mw).toInt(); val y = ((p.y + c.height / 2) * k * 65536 / mh).toInt(); input(6, 0, x shr 8, x, y shr 8, y) }
 
+    // While one thing is being worked on, a run can keep to the steps with these words in their name. It never counts as the full test.
+    val only = System.getenv("ONLY").orEmpty().split("|").filter { it.isNotBlank() }; fun step(n: String, f: () -> Unit) { if (only.isEmpty() || only.any { it in n }) com.uruj.sidekick.sim.step(n, f) else println("LEFT OUT: $n") }
+    if (only.isNotEmpty()) SwingUtilities.invokeAndWait { f.isVisible = false }
     step("Mouse") {
         fake("place", "x" to 300, "y" to 300); Thread.sleep(100); input(1, 80 * 8 shr 8, 80 * 8 and 255, (-40 * 8 shr 8) and 255, -40 * 8 and 255); check("moves exactly", until(2000) { cursor() == 380 to 260 }, cursor())
         repeat(16) { input(1, 0, 1, 0, 0) }; check("slow moves add up", until(2000) { cursor() == 382 to 260 }, cursor()); input(1, 0x80, 0, 0x80, 0); check("stops at the edge", until(2000) { cursor() == 0 to 0 }, cursor())
@@ -95,6 +98,7 @@ fun real(dir: File) {
     step("Point to grab with several documents") { aimed.documents() }
     step("The words of a window") { aimed.otherWords() }
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files\\Mozilla Firefox\\firefox.exe").map(::File).filter { it.exists() }.forEach { b -> step("Links and words in a page, ${b.nameWithoutExtension}") { aimed.words(b) } }
+    listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" to false, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" to false, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" to true).filter { File(it.first).exists() }.forEach { (b, own) -> step("Cards and boxes in ${if (own) "another app" else File(b).nameWithoutExtension}") { aimed.deep(File(b), own) } }
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe").map(::File).filter { it.exists() }.forEach { b -> step("Point to grab with several pages, ${b.nameWithoutExtension}") { aimed.browser(b) } }
     step("The front app and what plays") { phone.events.clear(); s().send("awake", "on" to true); val e = phone.next<Event.Front>(); check("the phone hears which app is in front", e != null, e?.app) }
     step("Sleep and wake") { s().send("awake", "on" to false); val old = s(); fake("woke"); Thread.sleep(500); check("still the same line after waking", link.now === old); link.stop(); Thread.sleep(2500); val t = System.nanoTime(); link.start(); check("the phone is found again", until { link.now != null }, "${(System.nanoTime() - t) / 1_000_000} ms") }
