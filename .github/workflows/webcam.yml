@@ -74,7 +74,7 @@ jobs:
         run: ./tools/webcam/studio.ps1
       - name: The phone's sound
         if: always()
-        timeout-minutes: 7
+        timeout-minutes: 9
         shell: powershell
         run: ./tools/webcam/sound.ps1
       - name: The camera part by itself

@@ -176,7 +176,20 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "attempt" => win::guard::attempt(v["how"].as_str().unwrap_or(""), v["dx"].as_i64().unwrap_or(0) as i32, v["dy"].as_i64().unwrap_or(0) as i32),
         "sees" => { let h = unsafe { GetForegroundWindow() }; let mut c = POINT::default(); let u = unsafe { let _ = GetCursorPos(&mut c); GetAncestor(WindowFromPoint(c), GA_ROOT) }; json!({"front": win::front::app(h).1, "front_above": win::front::above(h), "under": win::front::app(u).1, "under_above": win::front::above(u), "title": win::shot::title(h), "at": [c.x, c.y], "over": win::guard::sight().0, "refused": win::guard::REFUSED.load(std::sync::atomic::Ordering::Relaxed), "marked": win::guard::marked(), "left_down": unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(1) } < 0}) }
         "clipboard" => json!(win::clip::describe()), "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
-        "overhear" => match win::sound::overhear(v["id"].as_str().unwrap_or(""), 2.0) { Ok(all) => sidekick_cam::mic::measure(&all), Err(e) => json!({ "error": format!("{e:#}") }) },
+        "overhear" => match win::sound::overhear(v["id"].as_str().unwrap_or(""), v["seconds"].as_f64().unwrap_or(2.0) as f32) {
+            Ok(all) => {
+                let mut told = sidekick_cam::mic::measure(&all);
+                // The recording is a plain sound file: 48000 samples a second, one channel, after 44 bytes about it.
+                if let Some(file) = v["like"].as_str().and_then(|p| std::fs::read(p).ok()) {
+                    let recording: Vec<f32> = file[44..].chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect();
+                    let (least, pieces) = sidekick_cam::mic::alike(&all, &recording);
+                    told["alike"] = json!(least);
+                    told["pieces"] = json!(pieces)
+                }
+                told
+            }
+            Err(e) => json!({ "error": format!("{e:#}") }),
+        },
         "screen" => { let m = win::shot::monitors(); match win::shot::screen(m[0]).and_then(|i| Ok(i.save(v["path"].as_str().unwrap_or("screen.png"))?)) { Ok(()) => json!(true), Err(e) => json!(e.to_string()) } }
         "tabs" => win::aim::tell(v), "find" => win::aim::find(v), "put" => win::aim::put(v), "shut" => win::shot::close_to_pictures(v), "chain" => win::aim::chain(v),
         "markers" => match win::aim::aim(v["on"] == true) { Ok(v) => v, Err(e) => json!(e.to_string()) },

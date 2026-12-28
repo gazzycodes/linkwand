@@ -42,6 +42,20 @@ $null = Pc @{ do = 'cam:mute' }; Start-Sleep 1
 $h = Lab @{ t = 'overhear'; id = $out.id }; Say (!(Mic).on -and !$h.error -and $h.loud -lt 0.001) 'muted it is silent' ($h | ConvertTo-Json -Compress)
 Stop-Process -Id $sim.Id -Force -ErrorAction SilentlyContinue
 $null = Lab @{ t = 'screen'; path = "$PWD\shots\sound-page.png" }
+
+# Now a voice, one that Windows itself reads out.
+Add-Type -AssemblyName System.Speech
+$form = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo 48000, ([System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen), ([System.Speech.AudioFormat.AudioChannel]::Mono)
+$speak = New-Object System.Speech.Synthesis.SpeechSynthesizer
+$speak.SetOutputToWaveFile('C:\sound\voice.wav', $form); $speak.Speak('Good morning everybody. Can you hear me well? Today we look at the garden plans, the budget, and who brings the cake.'); $speak.Dispose()
+$env:SIDEKICK_SING = 'C:\sound\voice.wav'
+Say (Until 70 { !(Pc @{ do = 'cam:state' }).live }) 'the first phone has left'; Start-Sleep 3
+$sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47190',"$env:RUNNER_TEMP\speaker",'stream','tools/webcam/figure.h264','40','shots/spoke.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/speaker.txt
+Say (Until 40 { (Mic).on }) 'a phone speaks' "$((Mic).problem)"
+Start-Sleep 3
+$h = Lab @{ t = 'overhear'; id = $out.id; seconds = 6; like = 'C:\sound\voice.wav' }
+Say ($h.pieces -ge 5 -and $h.alike -gt 0.9) 'what it says comes out word for word' ($h | ConvertTo-Json -Compress)
+Stop-Process -Id $sim.Id -Force -ErrorAction SilentlyContinue
 if (Test-Path C:\sound\data\last-problem.txt) { Get-Content C:\sound\data\last-problem.txt; $script:bad++ }
 Stop-Process -Id $remote.Id -Force
 "$script:bad problems"; Stop-Transcript | Out-Null

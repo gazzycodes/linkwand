@@ -58,6 +58,7 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
                 // A real encoder makes a fresh start at once. A film has to go back to its beginning.
                 if (again) { again = false; i = 0 }
                 if (!resting) {
+                    if (film.isKey(i)) began = System.nanoTime() / 1_000_000
                     val b = film.pictures[i % film.pictures.size]
                     noted(i % film.pictures.size, System.currentTimeMillis())
                     line?.picture(ByteArray(CamLine.HEAD) + b, film.isKey(i), false, 0, System.nanoTime() / 1_000_000)
@@ -72,19 +73,32 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
     }
     /** A tone of 500 Hz for as long as [singing], sent in pieces of 20 ms with some of them late, as over Wi-Fi. */
     @Volatile var singing = false
-    fun sing() {
+
+    /** It claps once whenever the film begins, in place of the tone. */
+    @Volatile var clapping = false
+    @Volatile private var began = 0L
+    fun sing(recording: File? = null) {
         singing = true
+        // A plain sound file: 48000 samples a second, one channel, after 44 bytes about it.
+        val voice = recording?.readBytes()?.let { it.copyOfRange(44, it.size - (it.size - 44) % 1920) }
         Thread {
-            val began = System.nanoTime() / 1_000_000
+            val start = System.nanoTime() / 1_000_000
             var n = 0L
             while (singing) {
+                val late = if (n % 7 == 6L) 25 else 0
+                Thread.sleep((start + (n + 1) * 20 + late - System.nanoTime() / 1_000_000).coerceAtLeast(0))
+                // A piece is made when it's over, so a clap that happened meanwhile is in it.
                 val bytes = java.nio.ByteBuffer.allocate(CamLine.HEAD + 1920).order(java.nio.ByteOrder.LITTLE_ENDIAN)
                 bytes.position(CamLine.HEAD)
-                for (i in 0 until 960) bytes.putShort((sin((n * 960 + i) / 48000.0 * 500 * 2 * Math.PI) * 12000).toInt().toShort())
+                val clap = began - (start + n * 20)
+                for (i in 0 until 960) {
+                    val tone = sin((n * 960 + i) / 48000.0 * 500 * 2 * Math.PI) * 12000
+                    val loud = !clapping || i / 48.0 >= clap && i / 48.0 < clap + 12
+                    bytes.putShort((if (loud) tone else 0.0).toInt().toShort())
+                }
+                if (voice != null) System.arraycopy(voice, (n * 1920 % voice.size).toInt(), bytes.array(), CamLine.HEAD, 1920)
+                line?.sound(bytes.array(), start + n * 20)
                 n++
-                val late = if (n % 7 == 0L) 25 else 0
-                Thread.sleep((began + n * 20 + late - System.nanoTime() / 1_000_000).coerceAtLeast(0))
-                line?.sound(bytes.array(), began + (n - 1) * 20)
             }
         }.apply { isDaemon = true; start() }
     }
@@ -191,6 +205,14 @@ fun webcam(dir: File, film: Film) {
         check("the tone arrives as it was", s.getDouble("waves") in 495.0..505.0 && s.getDouble("loud") in 0.33..0.4, "$s")
         check("without clicks or gaps, though some came late", s.getDouble("rough") < 0.04 && s.getInt("gaps") == 0, "$s")
         check("and the window sees how loud it is", (ui("cam:level") as Number).toDouble() > 0.2)
+        // The film's own numbers have to be seen, so no other background now.
+        man.line!!.say("look", "id" to "natural")
+        man.clapping = true
+        Thread.sleep(14_000)
+        val claps = lab("claps" to true)
+        // People notice sound that is more than 45 ms early or 125 ms late (ITU-R BT.1359).
+        check("a clap is heard when it's seen", claps.getInt("claps") >= 3 && claps.getDouble("later") in -45.0..125.0 && claps.getDouble("apart") < 60, "$claps")
+        man.clapping = false
         ui("cam:mute")
         check("the PC can mute it, and the phone is told", until { man.last("do")?.has("mic") == true && man.last("do")?.optBoolean("mic") == false } && !mic().getBoolean("on"))
         val end = heard().getDouble("seconds")
@@ -235,8 +257,9 @@ fun film(link: Link, film: Film, seconds: Int, to: File) {
     man.noted = { number, at -> times.write("$number $at\n"); times.flush() }
     man.live()
     man.roll()
-    val sings = System.getenv("SIDEKICK_SING") != null
-    if (sings) man.sing()
+    val song = System.getenv("SIDEKICK_SING")
+    val sings = song != null
+    if (sings) man.sing(File(song).takeIf { it.exists() })
     for (second in 1..seconds) {
         Thread.sleep(1000)
         // The owner of this phone keeps tapping until the microphone has been on once.

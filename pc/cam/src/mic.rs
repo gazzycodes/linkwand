@@ -126,6 +126,24 @@ pub fn measure(sound: &[f32]) -> serde_json::Value {
     serde_json::json!({"loud": loud, "rough": rough, "gaps": gaps, "waves": waves / seconds.max(0.01), "seconds": seconds})
 }
 
+/// How much what was heard is like a recording that went round and round, piece by piece of half a second: 1 is the
+/// same, 0 nothing like it. Silent pieces don't count. Gives the least alike one, and how many there were.
+pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, usize) {
+    // A sixth of the samples is plenty for a voice, and far less to go through.
+    let fewer = |all: &[f32]| all.chunks_exact(6).map(|c| c.iter().sum::<f32>() / 6.0).collect::<Vec<_>>();
+    let (heard, mut source) = (fewer(heard), fewer(recording));
+    let piece = RATE / 6 / 2;
+    source.extend_from_within(..piece.min(source.len()));
+    let energy = |all: &[f32]| all.iter().map(|v| v * v).sum::<f32>();
+    let pieces: Vec<&[f32]> = heard.chunks_exact(piece).filter(|p| energy(p) > piece as f32 * 1e-4).collect();
+    let best = |p: &&[f32]| {
+        let own = energy(p);
+        let match_at = |s: &[f32]| p.iter().zip(s).map(|(a, b)| a * b).sum::<f32>() / (own * energy(s)).sqrt().max(1e-6);
+        source.windows(piece).map(match_at).fold(0.0, f32::max)
+    };
+    (pieces.iter().map(best).fold(1.0, f32::min), pieces.len())
+}
+
 /// Something that sound can be played into.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Outlet {
@@ -201,6 +219,23 @@ mod tests {
     /// The largest step from one sample to the next. A tone of 500 Hz has small ones only, a click a large one.
     fn roughest(heard: &[f32]) -> f32 {
         heard.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0, f32::max)
+    }
+
+    #[test]
+    fn a_recording_is_known_again() {
+        let mut dice = 1u32;
+        let mut wave = 0.0;
+        let recording: Vec<f32> = (0..RATE * 2)
+            .map(|_| {
+                dice = dice.wrapping_mul(1664525).wrapping_add(1013904223);
+                wave += ((dice >> 16) as f32 / 65536.0 - 0.5 - wave) * 0.05;
+                wave
+            })
+            .collect();
+        let heard: Vec<f32> = recording[30_000..].iter().map(|v| v * 0.5).collect();
+        assert!(alike(&heard, &recording).0 > 0.98);
+        let other: Vec<f32> = heard.iter().rev().copied().collect();
+        assert!(alike(&other, &recording).0 < 0.5)
     }
 
     #[test]

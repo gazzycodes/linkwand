@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 use sidekick_studio::out::Out;
 use std::io::Write;
 use std::path::PathBuf;
+use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -62,10 +63,24 @@ pub struct Memory {
     looking: Mutex<Vec<Watcher>>,
     bell: Condvar,
     pub cable: Arc<Cable>,
+    /// Which picture of the test film was shown when, by the cable's clock.
+    seen: Mutex<VecDeque<(u32, f64)>>,
+}
+
+/// The number that each picture of the test film carries in its top edge, as 16 bright or dark fields.
+fn number(picture: &Out) -> u32 {
+    let (w, row) = (picture.width as usize, picture.height as usize / 25);
+    let bit = |i: usize| picture.bytes.get(row * w + (i * 2 + 1) * w / 80).is_some_and(|v| *v > 128);
+    (0..16).filter(|i| bit(*i)).map(|i| 1 << i).sum()
 }
 
 impl Show for Memory {
     fn show(&self, picture: &Out) {
+        let mut seen = self.seen.lock().unwrap();
+        seen.push_back((number(picture), self.cable.now()));
+        if seen.len() > 900 {
+            seen.pop_front();
+        }
         let mut now = self.now.lock().unwrap();
         now.0.clone_from(picture);
         now.1 += 1;
@@ -94,6 +109,9 @@ impl Show for Memory {
         if let Some(there) = v["cable"].as_bool() {
             self.cable.there.store(there, Relaxed)
         }
+        if v["claps"] == true {
+            return Ok(self.cable.claps(&self.seen.lock().unwrap()));
+        }
         if v["heard"] == true {
             return Ok(self.cable.report());
         }
@@ -110,12 +128,14 @@ impl Show for Memory {
 pub struct Cable {
     pub there: AtomicBool,
     pub heard: Arc<Mutex<Vec<f32>>>,
+    /// When the last of it was heard.
+    end: Arc<Mutex<f64>>,
     began: Instant,
 }
 
 impl Default for Cable {
     fn default() -> Cable {
-        Cable { there: AtomicBool::new(true), heard: Arc::default(), began: Instant::now() }
+        Cable { there: AtomicBool::new(true), heard: Arc::default(), end: Arc::default(), began: Instant::now() }
     }
 }
 
@@ -126,6 +146,27 @@ impl Cable {
         let mut told = measure(&all[all.len().saturating_sub(RATE * 2)..]);
         told["seconds"] = json!(all.len() as f32 / RATE as f32);
         told
+    }
+
+    /// The test phone claps each time its film begins. How much later than the picture is that heard, in milliseconds?
+    fn claps(&self, seen: &VecDeque<(u32, f64)>) -> Value {
+        let (all, end) = (self.heard.lock().unwrap(), *self.end.lock().unwrap());
+        let (mut later, mut quiet) = (vec![], 0);
+        for (i, v) in all.iter().enumerate() {
+            if v.abs() > 0.05 && quiet > RATE / 5 {
+                let clap = end - (all.len() - i) as f64 * 1000.0 / RATE as f64;
+                // Slow computers leave pictures out, so each of the first second tells when the film began.
+                let began = seen.iter().filter(|s| s.0 < 30).map(|s| s.1 - s.0 as f64 * 1000.0 / 30.0);
+                let near: Vec<f64> = began.filter(|b| (clap - b).abs() < 800.0).collect();
+                if near.len() > 2 {
+                    later.push(clap - near.iter().sum::<f64>() / near.len() as f64)
+                }
+            }
+            quiet = if v.abs() > 0.05 { 0 } else { quiet + 1 }
+        }
+        let mean = later.iter().sum::<f64>() / later.len().max(1) as f64;
+        let most = later.iter().fold(0.0f64, |m, v| m.max((v - mean).abs()));
+        json!({"claps": later.len(), "later": mean, "apart": most})
     }
 }
 
@@ -154,7 +195,7 @@ impl Speakers for Cable {
 
     fn play(&self, _: &str, stream: Arc<Mutex<Stream>>) -> Result<Box<dyn Player>> {
         let on = Arc::new(AtomicBool::new(true));
-        let (going, heard, began) = (on.clone(), self.heard.clone(), self.began);
+        let (going, heard, end, began) = (on.clone(), self.heard.clone(), self.end.clone(), self.began);
         heard.lock().unwrap().clear();
         std::thread::spawn(move || {
             let mut played = 0;
@@ -162,9 +203,11 @@ impl Speakers for Cable {
             while going.load(Relaxed) {
                 let due = (start.elapsed().as_secs_f64() * RATE as f64) as usize;
                 let mut piece = vec![0.0; due - played];
-                stream.lock().unwrap().pull(&mut piece, began.elapsed().as_secs_f64() * 1000.0);
+                let now = began.elapsed().as_secs_f64() * 1000.0;
+                stream.lock().unwrap().pull(&mut piece, now);
                 played = due;
                 let mut all = heard.lock().unwrap();
+                *end.lock().unwrap() = now + piece.len() as f64 * 1000.0 / RATE as f64;
                 all.extend(piece);
                 let extra = all.len().saturating_sub(RATE * 30);
                 all.drain(..extra);
