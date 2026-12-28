@@ -219,11 +219,14 @@ class E2e : Instrumentation() {
     }
 
     private fun webcamAway() {
+        // How fast these machines draw differs a lot, so the dark is compared with the light just before it.
+        val light = rate(6)
         tap("Rest the screen")
         check("the screen rests", sees("Live. Touch to wake."))
         shot("77-webcam-dark")
         val before = ticks()
-        check("and it goes on filming", rate(8) > 3, "${(ticks() - before) * 10} ms of processor in 8 s")
+        val dark = rate(8)
+        check("and it goes on filming", dark > light * 0.6 && dark > 1, "$dark a second, $light before, ${(ticks() - before) * 10} ms of processor in 8 s")
         touch(400f, 900f)
         check("a touch wakes it", sees("Stop the camera"))
         look()
