@@ -94,9 +94,11 @@ class E2e : Instrumentation() {
     }
 
     private fun webcam() {
+        // The PC side of the other runs has none. The runs that are about the webcam ask for it by name.
+        val there = try { !cam().isNull("book") } catch (_: IllegalStateException) { false }
+        if (!there) return if ("Webcam" in only) check("this PC side has a webcam", false) else say("        not tried here: this PC side has no webcam")
         if (Build.VERSION.SDK_INT >= 33) ui.grantRuntimePermission(pkg, "android.permission.POST_NOTIFICATIONS")
         sh("input keyevent 3")
-        if (cam().isNull("book")) return check("this PC side has a webcam", false)
         look("Meetings")
         check("the phone says who wants a camera", until(15000) { "Meetings wants a camera" in shade() })
         check("and its camera is off", cameraOff(1000))
