@@ -177,7 +177,10 @@ class Sidekick private constructor(val c: Context) : Host {
     private fun picture(u: Uri): ByteArray? = try { val b = c.contentResolver.openInputStream(u)!!.use { BitmapFactory.decodeStream(it) }; ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray().takeIf { it.size < 20 shl 20 } } catch (_: Exception) { null }
 
     /** Sends files, photos or anything shared with the app. */
-    fun send(uris: List<Uri>, at: JSONObject? = null, to: String? = null, done: (Move?) -> Unit = {}) { val id = link.now?.pc?.id ?: list.firstOrNull()?.id ?: return done(null); link.later { val i = uris.mapNotNull { things.item(it) }; val m = if (i.isEmpty()) null else link.put(id, i, JSONObject().apply { at?.let { put("at", it) }; to?.let { put("dir", it) } }); main.post { done(m) } } }
+    fun send(uris: List<Uri>, at: JSONObject? = null, to: String? = null, done: (Move?) -> Unit = {}) = give({ Load(uris.mapNotNull { things.item(it) }) }, at, to, done)
+    /** A whole folder somebody picked, with everything in it. */
+    fun sendFolder(tree: Uri, to: String? = null, done: (Move?) -> Unit = {}) = give({ things.folders.load(tree) }, null, to, done)
+    private fun give(what: () -> Load, at: JSONObject?, to: String?, done: (Move?) -> Unit) { val id = link.now?.pc?.id ?: list.firstOrNull()?.id ?: return done(null); link.later { val i = try { what() } catch (_: Exception) { Load(emptyList()) }; val m = if (i.none) null else link.put(id, i, JSONObject().apply { at?.let { put("at", it) }; to?.let { put("dir", it) } }); main.post { done(m) } } }
 
     // ---- ringing ----
 

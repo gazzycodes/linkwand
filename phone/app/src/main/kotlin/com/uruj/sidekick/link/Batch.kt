@@ -16,6 +16,9 @@ class Refused(why: String) : Exception(why)
 /** Something to send. [open] starts at the beginning. */
 class Item(val name: String, val size: Long, val mtime: Long, val open: () -> InputStream)
 
+/** Everything one batch carries: the files, the folders with nothing in them, and what has to stay behind. */
+class Load(val items: List<Item>, val empty: List<String> = emptyList(), val left: List<String> = emptyList()) { val none get() = items.isEmpty() && empty.isEmpty() }
+
 /** A place incoming files go to. */
 interface Sink {
     /** What the person should know about where things go, when that isn't where they chose. */
@@ -23,6 +26,8 @@ interface Sink {
     fun room(): Long
     /** [key] is the same when the same file is tried again. */
     fun open(path: String, size: Long, mtime: Long, key: String): Slot
+    /** Makes a folder that has nothing in it. Says where it is, or nothing when this place can't have one. */
+    fun folder(path: String, key: String): String? = null
 }
 interface Slot {
     /** How much an earlier try left here. */
@@ -38,16 +43,23 @@ interface Slot {
 class Memo { val got = java.util.TreeMap<Int, String>() }
 
 object Batch {
-    fun send(p: Pipe, items: List<Item>, g: Progress) {
+    /** Said on both sides, so nobody finds out later that something is missing. */
+    fun left(l: List<String>) = when (l.size) { 0 -> ""; 1 -> "${l[0]} stayed behind: it is a link or can't be read"; else -> "${l.size} things stayed behind, because they are links or can't be read: ${l.take(3).joinToString(", ")}${if (l.size > 3) " and ${l.size - 3} more" else ""}" }
+    private fun say(vararg t: String) = t.filter { it.isNotEmpty() }.joinToString(". ")
+
+    fun send(p: Pipe, load: Load, g: Progress) {
+        val items = load.items; val gone = ArrayList<String>()
         g.total = items.sumOf { it.size }; g.done = 0; g.files = 0
-        p.write("batch", "n" to items.size, "size" to g.total); g.note = answer(p).optString("note")
+        p.write("batch", "n" to items.size, "size" to g.total, "dirs" to org.json.JSONArray(load.empty), "left" to left(load.left)); val head = answer(p); g.note = say(head.optString("note"), left(load.left))
         val buf = ByteArray(Frame.CHUNK)
         for (i in items) {
             g.go(); g.file = i.name
+            // An app from before this says nothing about files that vanish on the way, so there the batch stops, as it always did.
+            val from = if (head.optBoolean("gone") && items.size > 1) try { i.open() } catch (_: Exception) { p.write("file", "gone" to true, "name" to i.name, "size" to i.size); answer(p); gone += i.name; g.note = say(head.optString("note"), left(load.left + gone)); g.done += i.size; continue } else null
             p.write("file", "name" to i.name, "size" to i.size, "mtime" to i.mtime)
-            val r = answer(p); if (r.optBoolean("skip")) { g.done += i.size; g.files++; continue }
+            val r = answer(p); if (r.optBoolean("skip")) { from?.close(); g.done += i.size; g.files++; continue }
             val have = r.optLong("have").coerceIn(0, i.size); val d = MessageDigest.getInstance("SHA-256"); var at = 0L
-            i.open().use { s ->
+            (from ?: i.open()).use { s ->
                 while (at < i.size) {
                     g.go(); val want = minOf(buf.size.toLong(), (if (at < have) have else i.size) - at).toInt()
                     val n = s.read(buf, 0, want); if (n <= 0) throw Refused("${i.name} got shorter while it was being sent")
@@ -62,11 +74,13 @@ object Batch {
         val h = p.message(); if (h.has("err")) throw Refused(h.optString("err")); if (h.optString("t") != "batch") throw IOException("expected a batch")
         g.total = h.optLong("size"); g.done = 0; g.files = 0
         if (sink.room() < g.total + (50L shl 20)) { val e = "Not enough space on the phone"; p.write(Frame.Msg(obj("err" to e))); throw Refused(e) }
-        g.note = sink.note; p.write(Frame.Msg(obj("ok" to true, "note" to g.note)))
+        g.note = sink.note; p.write(Frame.Msg(obj("ok" to true, "note" to g.note, "gone" to true)))
+        val missing = ArrayList<String>(); g.note = say(sink.note, h.optString("left").take(400))
         for (k in 0 until h.optInt("n")) {
             val f = p.message(); if (f.has("err")) throw Refused(f.optString("err")); g.go()
             val size = f.getLong("size"); val mtime = f.optLong("mtime")
             if (memo.got.containsKey(k)) { p.write(Frame.Msg(obj("skip" to true))); g.done += size; g.files++; continue }
+            if (f.optBoolean("gone")) { missing += f.optString("name").take(200); g.note = say(sink.note, h.optString("left").take(400), left(missing)); g.done += size; p.write(Frame.Msg(obj("ok" to true))); continue }
             val name = Names.path(f.optString("name")); g.file = name
             val s = sink.open(name, size, mtime, "$key/$k/$size/$mtime"); var fine = false
             try {
@@ -85,7 +99,10 @@ object Batch {
             } finally { if (!fine) s.close() }
             g.files++; p.write(Frame.Msg(obj("ok" to true)))
         }
-        return memo.got.values.toList()
+        // Folders with nothing in them come last, next to what they belong to.
+        val dirs = h.optJSONArray("dirs"); val made = (0 until minOf(dirs?.length() ?: 0, 5000)).map { sink.folder(Names.path(dirs!!.optString(it)), key) }
+        if (null in made) g.note = say(g.note, "Folders with nothing in them couldn't be made there")
+        return memo.got.values.toList().ifEmpty { made.filterNotNull() }
     }
 
     private fun answer(p: Pipe): JSONObject { val v = p.message(); if (v.has("err")) throw Refused(v.optString("err")); return v }
@@ -104,12 +121,15 @@ object Names {
 
 /** Plain files, for tests and for folders the app owns. */
 class DirSink(private val dir: File) : Sink {
-    private val roots = HashMap<String, File>()
+    /** A folder of a batch gets a new name once when there is one like it already, then always the same, also after the link broke. */
+    private fun root(first: String, key: String) = ROOTS.getOrPut("$dir|${key.substringBefore('/')}/$first") { free(File(dir, first)).apply { mkdirs() } }
+    override fun folder(path: String, key: String): String? { val f = File(root(path.substringBefore('/'), key), path.substringAfter('/', "")); return if (f.isDirectory || f.mkdirs()) f.path else null }
+    private companion object { val ROOTS = java.util.concurrent.ConcurrentHashMap<String, File>() }
     override fun room() = dir.apply { mkdirs() }.usableSpace
     private fun free(f: File): File = if (!f.exists()) f else generateSequence(2) { it + 1 }.map { File(f.parentFile, "${f.nameWithoutExtension} ($it)${if (f.extension.isEmpty()) "" else "." + f.extension}") }.first { !it.exists() }
     override fun open(path: String, size: Long, mtime: Long, key: String): Slot {
         val first = path.substringBefore('/'); val rest = path.substringAfter('/', "")
-        val to = if (rest.isEmpty()) File(dir, first) else File(roots.getOrPut(key.substringBefore('/') + "/" + first) { free(File(dir, first)).apply { mkdirs() } }, rest)
+        val to = if (rest.isEmpty()) File(dir, first) else File(root(first, key), rest)
         to.parentFile!!.mkdirs(); val part = File(to.parentFile, to.name + "." + Id.hex(Id.sha(key.toByteArray())).take(12) + ".part")
         if (part.length() > size) part.delete()
         return object : Slot {

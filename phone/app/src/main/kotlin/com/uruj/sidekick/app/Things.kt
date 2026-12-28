@@ -58,8 +58,8 @@ class Things(private val c: Context, val folders: Folders) {
         val f = File(p).canonicalFile; if (roots().none { (_, r) -> f.path == r.canonicalPath || f.path.startsWith(r.canonicalPath + "/") }) throw Refused("That folder isn't shared"); if (!f.exists()) throw Refused("It's no longer there"); return f
     }
 
-    fun items(op: JSONObject): List<Item> {
-        val a = op.getJSONArray("items"); return (0 until a.length()).map { a.getJSONObject(it) }.flatMap { j -> if (j.has("id")) listOfNotNull(item(byId(j.getString("id")))) else { val f = open(j.getString("path")); if (f.isDirectory) f.walkTopDown().filter { it.isFile }.map { file(it, f.name + "/" + it.relativeTo(f).path) }.toList() else listOf(file(f, f.name)) } }
+    fun items(op: JSONObject): Load { val empty = ArrayList<String>(); val left = ArrayList<String>()
+        val a = op.getJSONArray("items"); return Load((0 until a.length()).map { a.getJSONObject(it) }.flatMap { j -> if (j.has("id")) listOfNotNull(item(byId(j.getString("id")))) else { val f = open(j.getString("path")); if (f.isDirectory) { val name = { x: File -> if (x == f) f.name else f.name + "/" + x.relativeTo(f).path }; f.walkTopDown().onFail { x, _ -> left += name(x) }.filter { x -> if (x.isDirectory && x.list()?.isEmpty() == true && empty.size < 5000) empty += name(x); x.isFile }.map { file(it, name(it)) }.toList() } else listOf(file(f, f.name)) } }, empty, left)
     }
     private fun file(f: File, n: String) = Item(n, f.length(), f.lastModified()) { FileInputStream(f) }
 
@@ -69,7 +69,7 @@ class Things(private val c: Context, val folders: Folders) {
         c.contentResolver.query(u, null, null, null, null)?.use { q -> if (q.moveToFirst()) { q.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { n = q.getString(it) }; q.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !q.isNull(it) }?.let { s = q.getLong(it) }; q.getColumnIndex("date_modified").takeIf { it >= 0 }?.let { m = q.getLong(it) * 1000 } } }
         // The size has to be exact. Some apps don't say or guess, so look at the file itself.
         val real = c.contentResolver.openFileDescriptor(u, "r")?.use { it.statSize } ?: -1; if (real >= 0) s = real
-        var name = n ?: u.lastPathSegment?.substringAfterLast('/') ?: "file"; if ('.' !in name) c.contentResolver.getType(u)?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }?.let { name += ".$it" }
+        var name = n ?: u.lastPathSegment?.substringAfterLast('/') ?: "file"; if ('.' !in name) c.contentResolver.getType(u)?.takeIf { it != "application/octet-stream" }?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }?.let { name += ".$it" }
         if (s >= 0) Item(name, s, m) { c.contentResolver.openInputStream(u) ?: throw Refused("$name can't be read") } else { val b = c.contentResolver.openInputStream(u)!!.use { it.readBytes() }; Item(name, b.size.toLong(), m) { b.inputStream() } }
     } catch (_: Exception) { null }
 
@@ -81,6 +81,8 @@ class Things(private val c: Context, val folders: Folders) {
         private val one = see(once); private val files = one ?: see(folders.chosen(Folders.FILES)); private val pics = one ?: see(folders.chosen(Folders.PHOTOS))
         override val note = if (lost.isEmpty()) "" else "The folder ${lost.joinToString(" and ")} couldn't be used, so this went to ${if (files != null) folders.name(files) else "the usual place"}"
         override fun room() = minOf(StatFs(Environment.getExternalStorageDirectory().path).availableBytes, listOfNotNull(files, pics).minOfOrNull { folders.room(it) } ?: Long.MAX_VALUE)
+        /** In a chosen folder always. On Android's own shelf an app may do it too, except on Android 10. */
+        override fun folder(path: String, key: String): String? = try { files?.let { folders.make(it, path).toString() } ?: File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS), "Sidekick/$path").let { if (it.isDirectory || it.mkdirs()) it.path else null } } catch (_: Exception) { null }
         override fun open(path: String, size: Long, mtime: Long, key: String): Slot {
             val name = path.substringAfterLast('/'); val dir = path.substringBeforeLast('/', ""); val mime = mime(name)
             (if (dir.isEmpty() && (mime.startsWith("image/") || mime.startsWith("video/"))) pics ?: files.takeIf { !apart } else files)?.let { return folders.open(it, path, size, key) }

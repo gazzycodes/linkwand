@@ -19,7 +19,7 @@ struct Side { tx: Out, wait: Mutex<HashMap<u64, oneshot::Sender<(Value, Vec<u8>)
 
 pub struct Move {
     pub id: String, pub out: bool, pub phone: String, pub title: Mutex<String>, pub state: Mutex<&'static str>, pub err: Mutex<String>,
-    pub p: Progress, pub got: Mutex<Vec<PathBuf>>, pub at: i64, paths: Vec<PathBuf>, what: Mutex<Option<(Value, Option<PathBuf>)>>, memo: tokio::sync::Mutex<Memo>, rate: Mutex<(Instant, u64, f64)>,
+    pub p: Progress, pub got: Mutex<Vec<PathBuf>>, pub at: i64, paths: Vec<PathBuf>, into: Mutex<Option<String>>, what: Mutex<Option<(Value, Option<PathBuf>)>>, memo: tokio::sync::Mutex<Memo>, rate: Mutex<(Instant, u64, f64)>,
 }
 
 /// Chosen folders: there or not, when that was last looked up, and whether somebody is looking right now. Then: did one change?
@@ -267,7 +267,7 @@ impl Engine {
             }
             Event::Front(v) => { *self.front.lock().unwrap() = v.clone(); let mut v = v; v["t"] = json!("front"); self.say(true, v) }
             Event::Media(v) => { *self.media.lock().unwrap() = v.clone(); let mut v = v; v["t"] = json!("media"); self.say(true, v) }
-            Event::Send(p) => { let _ = self.send_files(p, None); }
+            Event::Send(p) => { let _ = self.send_files(p, None, None); }
             Event::StopKey => if self.settings().stop_key { self.pause(!self.paused()) },
             Event::CamWindow(v) => self.tell(v),
             Event::CamPhones(v) => if self.settings().webcam { self.say(false, v) },
@@ -461,11 +461,11 @@ impl Engine {
 
     fn pick(&self, id: Option<&str>) -> Result<String> { if let Some(i) = id.filter(|i| !i.is_empty()) { return Ok(i.into()) } self.live.lock().unwrap().keys().next().cloned().or_else(|| self.cfg.lock().unwrap().phones.first().map(|p| p.id.clone())).context("Pair a phone first") }
 
-    /// Sends files to the phone. Without a link it waits for one; a broken link is picked up where it stopped.
-    pub fn send_files(self: &Arc<Self>, paths: Vec<PathBuf>, to: Option<&str>) -> Result<String> {
+    /// Sends files to the phone, into the folder `into` there when one is named. Without a link it waits for one; a broken link is picked up where it stopped.
+    pub fn send_files(self: &Arc<Self>, paths: Vec<PathBuf>, to: Option<&str>, into: Option<String>) -> Result<String> {
         let id = self.pick(to)?; let paths: Vec<PathBuf> = paths.into_iter().filter(|p| p.exists()).collect(); if paths.is_empty() { bail!("Nothing to send") }
         let name = paths[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(); let t = if paths.len() == 1 { name } else { format!("{name} and {} more", paths.len() - 1) };
-        let m = Move::new(hex(&random::<8>()), true, &id, &t, paths); { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); ms.truncate(60) } self.poke();
+        let m = Move::new(hex(&random::<8>()), true, &id, &t, paths); *m.into.lock().unwrap() = into; { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); ms.truncate(60) } self.poke();
         let (e, mid) = (self.clone(), m.id.clone());
         self.rt.spawn(async move {
             let end = Instant::now() + Duration::from_secs(3600);
@@ -474,7 +474,7 @@ impl Engine {
                 let to = e.live.lock().unwrap().get(&id).map(|l| l.addr);
                 if let Some(to) = to {
                     *m.state.lock().unwrap() = "go";
-                    let r = async { let (mut t, who) = e.call(to, json!({"kind": "put", "batch": m.id, "title": *m.title.lock().unwrap()})).await?; if who != id { bail!("another phone answered") } files::send(&mut t, &items, &m.p).await }.await;
+                    let r = async { let (mut t, who) = e.call(to, { let mut o = json!({"kind": "put", "batch": m.id, "title": *m.title.lock().unwrap()}); if let Some(d) = &*m.into.lock().unwrap() { o["to"] = json!(d) } o }).await?; if who != id { bail!("another phone answered") } files::send(&mut t, &items, &m.p).await }.await;
                     let _ = e.finish(&m, r.map(|_| vec![]), &Value::Null);
                 }
                 if *m.state.lock().unwrap() != "wait" && to.is_some() { return }
@@ -581,12 +581,12 @@ impl Engine {
                 let new: config::Settings = serde_json::from_value(all)?; let off = !new.webcam; self.edit(|c| c.settings = new)?; if off { self.stop_cam("Switched off on the PC") } self.tell_phones(); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
             }
             "addrs" => { let a: Vec<String> = v["list"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim().to_string()).filter(|x| x.parse::<SocketAddr>().is_ok()).take(10).collect(); let n = a.len(); self.edit(|c| c.addrs = a)?; self.woke.notify_waiters(); self.poke(); json!(n) }
-            "send" => json!(self.send_files(paths("paths"), to)?),
+            "send" => json!(self.send_files(paths("paths"), to, v["into"].as_str().filter(|p| !p.is_empty()).map(String::from))?),
             "stop" => { if let Some(m) = self.moves.lock().unwrap().iter().find(|m| m.id == s("id")) { m.p.stop.store(true, Relaxed); if *m.state.lock().unwrap() == "wait" { *m.state.lock().unwrap() = "stopped" } } self.poke(); Value::Null }
             // What failed or was stopped, once more, as long as this PC started it.
             "again" => {
                 let m = { let mut ms = self.moves.lock().unwrap(); let i = ms.iter().position(|m| m.id == s("id") && m.again()).context("That can't be tried again")?; ms.remove(i).unwrap() };
-                if m.out { json!({"id": self.send_files(m.paths.clone(), Some(&m.phone))?}) } else if let Some((w, d)) = m.what.lock().unwrap().clone() { let (e, t) = (self.clone(), m.title.lock().unwrap().clone()); let id = m.phone.clone(); self.rt.spawn(async move { let _ = e.fetch(id, w, t, d).await; }); Value::Null } else { Value::Null }
+                if m.out { json!({"id": self.send_files(m.paths.clone(), Some(&m.phone), m.into.lock().unwrap().clone())?}) } else if let Some((w, d)) = m.what.lock().unwrap().clone() { let (e, t) = (self.clone(), m.title.lock().unwrap().clone()); let id = m.phone.clone(); self.rt.spawn(async move { let _ = e.fetch(id, w, t, d).await; }); Value::Null } else { Value::Null }
             }
             "tidy" => { self.moves.lock().unwrap().retain(|m| matches!(*m.state.lock().unwrap(), "go" | "wait")); self.poke(); Value::Null }
             "clip" => { let c = self.clips.lock().unwrap().iter().find(|c| Some(c.0) == v["at"].as_i64()).map(|c| c.2.clone()).context("That copy is gone")?; if v["to"] == "phone" { self.send_clip(&c, true) } else { let e = self.clone(); *self.last_clip.lock().unwrap() = (clip_hash(&c), None); tokio::task::spawn_blocking(move || e.desk.set_clip(&c)).await?? } Value::Null }
@@ -606,13 +606,13 @@ impl Engine {
 impl Move {
     fn again(&self) -> bool { matches!(*self.state.lock().unwrap(), "failed" | "stopped") && (!self.paths.is_empty() || self.what.lock().unwrap().is_some()) }
     fn new(id: String, out: bool, phone: &str, title: &str, paths: Vec<PathBuf>) -> Arc<Move> {
-        Arc::new(Move { id, out, phone: phone.into(), title: Mutex::new(title.chars().take(120).collect()), state: Mutex::new("wait"), err: Default::default(), p: Progress::default(), got: Default::default(), at: now(), paths, what: Default::default(), memo: Default::default(), rate: Mutex::new((Instant::now(), 0, 0.0)) })
+        Arc::new(Move { id, out, phone: phone.into(), title: Mutex::new(title.chars().take(120).collect()), state: Mutex::new("wait"), err: Default::default(), p: Progress::default(), got: Default::default(), at: now(), paths, into: Default::default(), what: Default::default(), memo: Default::default(), rate: Mutex::new((Instant::now(), 0, 0.0)) })
     }
 }
 
 /// A folder in few words, the way the phone says where things went.
 fn short(p: &Path) -> String { let n = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()); match (p.parent().and_then(n), n(p)) { (Some(a), Some(b)) => format!("{a}, {b}"), (None, Some(b)) => b, _ => p.display().to_string() } }
-fn title(i: &[files::Item]) -> String { let n = i[0].name.rsplit('/').next().unwrap_or("").to_string(); if i.len() == 1 { n } else { format!("{n} and {} more", i.len() - 1) } }
+fn title(l: &files::Load) -> String { let i = &l.items; if i.is_empty() { return l.empty[0].clone() } let n = i[0].name.rsplit('/').next().unwrap_or("").to_string(); if i.len() == 1 { n } else { format!("{n} and {} more", i.len() - 1) } }
 /// Where the phone's side of this app is.
 const APP: &str = "https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.apk";
 /// Only web pages may be opened by the other side, never programs or files.

@@ -53,7 +53,7 @@ class SettingsPage(a: MainActivity) : Page(a) {
         add(c.section("In the background")); add(c.group(sw("stay", "Stay connected", "So copies and files arrive while the app is closed. It shows a quiet notification.") { if (it) s.start() else c.stopService(Intent(c, com.uruj.sidekick.app.LinkService::class.java)) }, sw("boot", "Start with the phone")))
         add(c.section("Where things from the PC go")); add(spots)
         add(c.section("If the two don't find each other")); add(c.group(Line(c, "wifi", address(), "This phone's address. Type it on the PC under Settings.")))
-        add(c.label("Sidekick ${try { c.packageManager.getPackageInfo(c.packageName, 0).versionName } catch (_: Exception) { "" }}. Working name. Icons by Lucide.", 13f, look.dim).apply { gravity = Gravity.CENTER; setPadding(0, c.dp(22), 0, 0) })
+        add(c.label("Sidekick ${try { c.packageManager.getPackageInfo(c.packageName, 0).versionName } catch (_: Exception) { "" }} by URUJ Labs. Working name. Icons by Lucide.", 13f, look.dim).apply { gravity = Gravity.CENTER; setPadding(0, c.dp(22), 0, 0) })
     }
     private fun feel(l: List<Knob>) = Feel.now(l) { s.store.num(it.key) }.let { if (it == null) "Your own mix" else "${it.title}. ${it.why(l)}." }
     private fun address(): String { val ip = try { NetworkInterface.getNetworkInterfaces().toList().filter { it.isUp && !it.isLoopback }.sortedBy { !it.name.startsWith("wlan") }.flatMap { it.inetAddresses.toList() }.firstOrNull { it is java.net.Inet4Address && it.isSiteLocalAddress }?.hostAddress } catch (_: Exception) { null }; return if (ip == null) "Not on a Wi-Fi" else "$ip:${s.link.at.takeIf { it > 0 } ?: 47111}" }

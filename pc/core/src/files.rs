@@ -66,31 +66,47 @@ impl Progress { fn go(&self) -> Result<()> { if self.stop.load(Relaxed) { bail!(
 
 pub struct Item { pub path: PathBuf, pub name: String, pub size: u64, pub mtime: i64 }
 
-/// Files and whole folders as one flat list. Links to folders inside are skipped, so a loop can't trap it.
-pub fn gather(paths: &[PathBuf]) -> Result<Vec<Item>> {
-    let mut out = Vec::new();
-    fn add(p: &Path, name: String, out: &mut Vec<Item>) -> Result<()> {
+/// Everything one batch carries: the files, the folders with nothing in them, and what has to stay behind.
+#[derive(Default)]
+pub struct Load { pub items: Vec<Item>, pub empty: Vec<String>, pub left: Vec<String> }
+impl Load {
+    pub fn is_empty(&self) -> bool { self.items.is_empty() && self.empty.is_empty() }
+    /// Said on both sides, so nobody finds out later that something is missing.
+    fn note(&self) -> String { left(&self.left) }
+}
+fn left(l: &[String]) -> String { match l.len() { 0 => String::new(), 1 => format!("{} stayed behind: it is a link or can't be read", l[0]), n => format!("{n} things stayed behind, because they are links or can't be read: {}{}", l[..n.min(3)].join(", "), if n > 3 { format!(" and {} more", n - 3) } else { String::new() }) } }
+
+/// Files and whole folders as one flat list. Links inside are skipped, so a loop can't trap it.
+pub fn gather(paths: &[PathBuf]) -> Result<Load> {
+    let mut out = Load::default();
+    fn add(p: &Path, name: String, out: &mut Load) -> Result<()> {
         let m = std::fs::metadata(p).with_context(|| format!("can't read {}", p.display()))?;
         if m.is_dir() {
+            let mut any = false;
             for e in std::fs::read_dir(p)?.flatten() {
-                if e.file_type().map(|t| t.is_symlink()).unwrap_or(true) { continue }
-                add(&e.path(), format!("{name}/{}", e.file_name().to_string_lossy()), out)?;
+                any = true; let inside = format!("{name}/{}", e.file_name().to_string_lossy());
+                if e.file_type().map(|t| t.is_symlink()).unwrap_or(true) { out.left.push(inside); continue }
+                let n = (out.items.len(), out.empty.len()); if let Err(x) = add(&e.path(), inside.clone(), out) { if out.items.len() > 100_000 { return Err(x) } if (out.items.len(), out.empty.len()) == n { out.left.push(inside) } }
             }
-        } else { out.push(Item { path: p.into(), name, size: m.len(), mtime: m.modified().map(millis).unwrap_or(0) }) }
-        if out.len() > 100_000 { bail!("more than 100,000 files at once") }
+            if !any && out.empty.len() < 5000 { out.empty.push(name) }
+        } else { out.items.push(Item { path: p.into(), name, size: m.len(), mtime: m.modified().map(millis).unwrap_or(0) }) }
+        if out.items.len() > 100_000 { bail!("more than 100,000 files at once") }
         Ok(())
     }
     for p in paths { add(p, p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| "drive".into()), &mut out)? }
     Ok(out)
 }
 
-pub async fn send<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, items: &[Item], p: &Progress) -> Result<()> {
+pub async fn send<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, load: &Load, p: &Progress) -> Result<()> {
+    let items = &load.items; let mut gone: Vec<String> = vec![];
     p.total.store(items.iter().map(|i| i.size).sum(), Relaxed); p.done.store(0, Relaxed); p.files.store(0, Relaxed);
-    frame::write(s, &Frame::msg(json!({"t": "batch", "n": items.len(), "size": p.total.load(Relaxed)}))).await?;
-    *p.note.lock().unwrap() = reply(s).await?["note"].as_str().unwrap_or("").chars().take(400).collect();
+    frame::write(s, &Frame::msg(json!({"t": "batch", "n": items.len(), "size": p.total.load(Relaxed), "dirs": load.empty, "left": load.note()}))).await?;
+    // An app from before this says nothing about files that vanish on the way, so there the batch stops, as it always did.
+    let head = reply(s).await?; let knows = head["gone"] == true; let said = |more: &[String]| { let mut l = load.left.clone(); l.extend_from_slice(more); [head["note"].as_str().unwrap_or("").chars().take(400).collect::<String>(), left(&l)].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(". ") };
+    *p.note.lock().unwrap() = said(&[]);
     for i in items {
         p.go()?; *p.file.lock().unwrap() = i.name.clone();
-        let mut f = std::fs::File::open(&i.path).with_context(|| format!("can't open {}", i.name))?;
+        let mut f = match std::fs::File::open(&i.path) { Ok(f) => f, Err(_) if knows && items.len() > 1 => { frame::write(s, &Frame::msg(json!({"t": "file", "gone": true, "name": i.name, "size": i.size}))).await?; reply(s).await?; gone.push(i.name.clone()); *p.note.lock().unwrap() = said(&gone); p.done.fetch_add(i.size, Relaxed); continue } Err(e) => return Err(e).with_context(|| format!("can't open {}", i.name)) };
         frame::write(s, &Frame::msg(json!({"t": "file", "name": i.name, "size": i.size, "mtime": i.mtime}))).await?;
         let r = reply(s).await?;
         if r["skip"] == true { p.done.fetch_add(i.size, Relaxed); p.files.fetch_add(1, Relaxed); continue }
@@ -133,12 +149,14 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, 
     let n = head["n"].as_u64().unwrap_or(0); p.total.store(head["size"].as_u64().unwrap_or(0), Relaxed); p.done.store(0, Relaxed); p.files.store(0, Relaxed);
     let short = |d: &Path, n: u64| room(d).is_some_and(|r| r < n + (50 << 20)); let all = p.total.load(Relaxed);
     if short(&into.files, all) && into.photos.as_ref().is_none_or(|d| short(d, all)) { let e = "Not enough space on the PC"; frame::write(s, &Frame::msg(json!({"err": e}))).await?; bail!(e) }
-    *p.note.lock().unwrap() = into.note.clone(); frame::write(s, &Frame::msg(json!({"ok": true, "note": into.note}))).await?;
-    let roots = &mut memo.roots;
+    *p.note.lock().unwrap() = into.note.clone(); frame::write(s, &Frame::msg(json!({"ok": true, "note": into.note, "gone": true}))).await?;
+    let roots = &mut memo.roots; let mut missing: Vec<String> = vec![]; let behind: String = head["left"].as_str().unwrap_or("").chars().take(400).collect();
+    let tell = |missing: &[String]| *p.note.lock().unwrap() = [into.note.clone(), behind.clone(), left(missing)].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(". "); tell(&[]);
     for k in 0..n {
         let h = message(s).await?; p.go()?;
         let size = h["size"].as_u64().context("no size")?; let mtime = h["mtime"].as_i64().unwrap_or(0);
         if memo.got.contains_key(&k) { frame::write(s, &Frame::msg(json!({"skip": true}))).await?; p.done.fetch_add(size, Relaxed); p.files.fetch_add(1, Relaxed); continue }
+        if h["gone"] == true { missing.push(h["name"].as_str().unwrap_or("").chars().take(200).collect()); tell(&missing); p.done.fetch_add(size, Relaxed); frame::write(s, &Frame::msg(json!({"ok": true}))).await?; continue }
         let rel = clean_path(h["name"].as_str().unwrap_or("")); if rel.as_os_str().is_empty() { bail!("a file without a name") }
         *p.file.lock().unwrap() = rel.to_string_lossy().into_owned();
         // A folder that already exists gets a new name once per batch, so two folders never get mixed.
@@ -146,8 +164,7 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, 
         let dir: &Path = match &into.photos { Some(d) if rest.as_os_str().is_empty() && media(&first) => d, _ => &into.files };
         if into.photos.is_some() && short(dir, size) { let e = "Not enough space on the PC"; frame::write(s, &Frame::msg(json!({"err": e}))).await?; bail!(e) }
         let to = if rest.as_os_str().is_empty() { dir.join(&first) } else {
-            let root = match roots.iter().find(|r| r.0 == first) { Some(r) => r.1.clone(), None => { let r = free_name(&dir.join(&first)); std::fs::create_dir_all(&r)?; roots.push((first, r.clone())); r } };
-            root.join(rest)
+            root(roots, dir, first)?.join(rest)
         };
         if let Some(d) = to.parent() { std::fs::create_dir_all(d)? }
         let part = to.with_file_name(format!("{}.{:x}{:x}{PART}", to.file_name().unwrap().to_string_lossy(), size, mtime));
@@ -173,8 +190,15 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, 
         memo.got.insert(k, to); p.files.fetch_add(1, Relaxed);
         frame::write(s, &Frame::msg(json!({"ok": true}))).await?;
     }
-    Ok(memo.got.values().cloned().collect())
+    // Folders with nothing in them come last, next to what they belong to.
+    for d in head["dirs"].as_array().into_iter().flatten().take(5000).filter_map(|d| d.as_str()) {
+        let rel = clean_path(d); let mut parts = rel.components(); let Some(first) = parts.next() else { continue };
+        std::fs::create_dir_all(root(roots, &into.files, first.as_os_str().to_string_lossy().into_owned())?.join(parts.as_path()))?;
+    }
+    Ok(if memo.got.is_empty() { memo.roots.iter().map(|r| r.1.clone()).collect() } else { memo.got.values().cloned().collect() })
 }
+/// The folder a batch puts its own folder `first` in: a new name once when there is one like it already, then always the same.
+fn root(roots: &mut Vec<(String, PathBuf)>, dir: &Path, first: String) -> Result<PathBuf> { Ok(match roots.iter().find(|r| r.0 == first) { Some(r) => r.1.clone(), None => { let r = free_name(&dir.join(&first)); std::fs::create_dir_all(&r)?; roots.push((first, r.clone())); r } }) }
 
 pub async fn message<S: AsyncRead + Unpin>(s: &mut S) -> Result<Value> { match frame::read(s).await? { Frame::Msg(v, _) => Ok(v), _ => bail!("expected a message") } }
 async fn reply<S: AsyncRead + Unpin>(s: &mut S) -> Result<Value> { let v = message(s).await?; if let Some(e) = v["err"].as_str() { bail!("{e}") } Ok(v) }
@@ -214,7 +238,7 @@ mod tests {
         let big: Vec<u8> = (0..3_000_000u32).map(|i| (i * 7 % 251) as u8).collect();
         std::fs::write(a.path().join("trip/day 1/big.bin"), &big).unwrap(); std::fs::write(a.path().join("trip/none.txt"), b"").unwrap(); std::fs::write(a.path().join("one.txt"), b"one").unwrap();
         std::fs::write(b.path().join("one.txt"), b"mine").unwrap(); std::fs::create_dir(b.path().join("trip")).unwrap();
-        let items = gather(&[a.path().join("trip"), a.path().join("one.txt")]).unwrap(); assert_eq!(items.len(), 3);
+        let items = gather(&[a.path().join("trip"), a.path().join("one.txt")]).unwrap(); assert_eq!(items.items.len(), 3);
         let mut m = Memo::default(); let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p, q) = (Progress::default(), Progress::default());
         let (s, r) = tokio::join!(send(&mut x, &items, &p), receive(&mut y, &ib, &q, &mut m)); s.unwrap(); let r = r.unwrap();
         assert_eq!(r.len(), 3); assert_eq!(std::fs::read(b.path().join("trip (2)/day 1/big.bin")).unwrap(), big);
@@ -232,9 +256,27 @@ mod tests {
 
         // A spoiled half is noticed and thrown away.
         let mut m = Memo::default();
-        let part = c.path().join(format!("big.bin.{:x}{:x}{PART}", one[0].size, one[0].mtime)); std::fs::write(&part, vec![0u8; 500_000]).unwrap();
+        let part = c.path().join(format!("big.bin.{:x}{:x}{PART}", one.items[0].size, one.items[0].mtime)); std::fs::write(&part, vec![0u8; 500_000]).unwrap();
         let (mut x, mut y) = tokio::io::duplex(1 << 20);
         let (s, r) = tokio::join!(async { let r = send(&mut x, &one, &p2).await; drop(x); r }, async { let r = receive(&mut y, &ic, &q2, &mut m).await; drop(y); r });
         assert!(s.is_err() && r.is_err()); assert!(!part.exists());
+    }
+    #[tokio::test]
+    async fn empty_folders_odd_names_and_what_stays_behind() {
+        let a = tempfile::tempdir().unwrap(); let b = tempfile::tempdir().unwrap(); let box_ = a.path().join("box"); let long = "l".repeat(150) + ".txt";
+        std::fs::create_dir_all(box_.join("in/deeper/nothing")).unwrap(); std::fs::create_dir_all(box_.join("void")).unwrap(); std::fs::create_dir_all(a.path().join("alone")).unwrap(); std::fs::create_dir(b.path().join("alone")).unwrap();
+        for n in ["LICENSE", "naïve 日本 🙂.txt", "a & b (1) #% 'q'.tar.gz", ".hidden", &long] { std::fs::write(box_.join("in").join(n), n).unwrap(); }
+        std::fs::write(box_.join("goes.txt"), "x").unwrap();
+        #[cfg(unix)] std::os::unix::fs::symlink(a.path(), box_.join("loop")).unwrap();
+        let l = gather(&[box_.clone(), a.path().join("alone")]).unwrap(); assert_eq!(l.items.len(), 6); assert_eq!(l.empty.len(), 3); if cfg!(unix) { assert_eq!(l.left, ["box/loop"]) }
+        std::fs::remove_file(box_.join("goes.txt")).unwrap(); // vanishes after the list was made
+        let mut m = Memo::default(); let ib = Into::all(b.path()); let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p, q) = (Progress::default(), Progress::default());
+        let (s, r) = tokio::join!(send(&mut x, &l, &p), receive(&mut y, &ib, &q, &mut m)); s.unwrap(); assert_eq!(r.unwrap().len(), 5);
+        for d in ["box/in/deeper/nothing", "box/void", "alone (2)"] { assert!(b.path().join(d).is_dir(), "{d}"); }
+        for n in ["LICENSE", "naïve 日本 🙂.txt", "a & b (1) #% 'q'.tar.gz", ".hidden", &long] { assert_eq!(std::fs::read_to_string(b.path().join("box/in").join(n)).unwrap(), n); }
+        for n in [&p, &q] { let n = n.note.lock().unwrap().clone(); assert!(n.contains("box/goes.txt"), "{n}"); if cfg!(unix) { assert!(n.contains("box/loop"), "{n}") } }
+        // Only a folder with nothing in it: it arrives, and it's what the PC can show afterwards.
+        let l = gather(&[a.path().join("alone")]).unwrap(); let mut m = Memo::default(); let (mut x, mut y) = tokio::io::duplex(1 << 20);
+        let (s, r) = tokio::join!(send(&mut x, &l, &p), receive(&mut y, &ib, &q, &mut m)); s.unwrap(); assert_eq!(r.unwrap(), [b.path().join("alone (3)")]);
     }
 }

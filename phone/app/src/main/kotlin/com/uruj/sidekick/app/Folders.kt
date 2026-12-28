@@ -34,9 +34,28 @@ class Folders(private val c: Context, private val store: Store) {
     /** Free bytes, when Android can say it for that place. */
     fun room(u: Uri): Long = if (DocumentsContract.getTreeDocumentId(u).startsWith("primary:")) StatFs(Environment.getExternalStorageDirectory().path).availableBytes else Long.MAX_VALUE
 
+    /** Everything in a picked folder, however deep, under its own name. */
+    fun load(tree: Uri): Load {
+        val r = c.contentResolver; val items = ArrayList<Item>(); val empty = ArrayList<String>(); val left = ArrayList<String>()
+        fun go(id: String, at: String, deep: Int) {
+            val inside = ArrayList<Pair<String, String>>(); var any = false
+            try { r.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, id), arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_MIME_TYPE, Document.COLUMN_SIZE, Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { q -> while (q.moveToNext()) { any = true
+                val n = at + "/" + (q.getString(1) ?: "file"); val u = DocumentsContract.buildDocumentUriUsingTree(tree, q.getString(0))
+                if (q.getString(2) == Document.MIME_TYPE_DIR) inside += q.getString(0) to n else if (q.isNull(3)) left += n else items += Item(n, q.getLong(3), q.getLong(4)) { r.openInputStream(u) ?: throw Refused("The phone can't open $n") }
+            } } ?: run { left += at; return } } catch (_: Exception) { left += at; return }
+            if (items.size > 100_000) throw Refused("more than 100,000 files at once")
+            if (!any && empty.size < 5000) empty += at; if (deep < 40) for ((i, n) in inside) go(i, n, deep + 1) else inside.forEach { left += it.second }
+        }
+        go(DocumentsContract.getTreeDocumentId(tree), title(tree), 0); return Load(items, empty, left)
+    }
+    private fun title(u: Uri) = try { c.contentResolver.query(root(u), arrayOf(Document.COLUMN_DISPLAY_NAME), null, null, null)?.use { if (it.moveToFirst()) it.getString(0) else null } } catch (_: Exception) { null } ?: DocumentsContract.getTreeDocumentId(u).trimEnd('/').substringAfterLast('/').substringAfterLast(':').ifEmpty { "Folder" }
+
+    /** The folder at [path] in there, made where it's missing. */
+    fun make(tree: Uri, path: String): Uri { var dir = root(tree); for (d in path.split('/').filter { it.isNotEmpty() }) dir = child(tree, dir, d) ?: DocumentsContract.createDocument(c.contentResolver, dir, Document.MIME_TYPE_DIR, d) ?: throw Refused("The phone couldn't make the folder $d"); return dir }
+
     /** One file in such a folder. It carries another ending until it is whole. */
     fun open(tree: Uri, path: String, size: Long, key: String): Slot {
-        val r = c.contentResolver; val name = path.substringAfterLast('/'); var dir = root(tree); for (d in path.substringBeforeLast('/', "").split('/').filter { it.isNotEmpty() }) dir = child(tree, dir, d) ?: DocumentsContract.createDocument(r, dir, Document.MIME_TYPE_DIR, d) ?: throw Refused("The phone couldn't make the folder $d")
+        val r = c.contentResolver; val name = path.substringAfterLast('/'); val dir = make(tree, path.substringBeforeLast('/', ""))
         val kept = PART[key]?.takeIf { try { r.openFileDescriptor(it, "rw")?.use { true } ?: false } catch (_: Exception) { false } }
         val u = kept ?: DocumentsContract.createDocument(r, dir, "application/octet-stream", "$name.sidekick-part")?.also { PART[key] = it } ?: throw Refused("The phone couldn't make $name")
         val fd: ParcelFileDescriptor = r.openFileDescriptor(u, "rw") ?: throw Refused("The phone couldn't make $name"); val had = fd.statSize.coerceAtLeast(0).let { if (it > size) { android.system.Os.ftruncate(fd.fileDescriptor, 0); 0 } else it }

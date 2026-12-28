@@ -66,6 +66,30 @@ jobs:
       - run: phone/sim/run.sh
       - run: phone/sim/build/install/sim/bin/sim logic
       - run: phone/sim/build/install/sim/bin/sim lens 40
+  # Every screen of both apps in many sizes and letter sizes: nothing cut off, nothing out of reach, nothing too small to tap.
+  looks:
+    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && github.ref_name != 'try-windows-links' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: "8.14.3" }
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: cargo build --manifest-path pc/Cargo.toml -p sidekick-core --features lab --example fake_pc && (phone/tools/local/warm.sh | tail -1)
+      - name: The PC app's window
+        run: d=$(mktemp -d); pc/target/debug/examples/fake_pc $d 47191 & sleep 1; node tools/window-fit.mjs "$(which google-chrome)" http://127.0.0.1:47191 looks/pc; r=$?; kill %1; exit $r
+      - name: The phone's screens
+        if: always()
+        run: SECONDS_MAX=1500 phone/tools/local/screens.sh
+      - name: Put the pictures on a branch
+        if: always()
+        run: |
+          mkdir -p looks/phone && cp phone/tools/local/build/shots/*.png looks/phone/ 2>/dev/null; cd looks && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Looks, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   app:
     if: ${{ !startsWith(github.ref_name, 'try-windows') }}
     runs-on: ubuntu-latest

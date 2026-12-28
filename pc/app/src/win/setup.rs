@@ -29,7 +29,7 @@ pub fn install() -> Result<PathBuf> {
     let _ = std::fs::remove_file(&old);
     shell::shortcut(&shell::known("programs").context("no Start menu")?.join("Sidekick.lnk"), &to, "", "Your phone and your PC working as one")?;
     shell::shortcut(&shell::known("sendto").context("no Send to")?.join("My phone (Sidekick).lnk"), &to, "--send", "Send to your phone")?;
-    for (n, v) in [("DisplayName", "Sidekick".to_string()), ("DisplayVersion", env!("CARGO_PKG_VERSION").into()), ("DisplayIcon", to.display().to_string()), ("InstallLocation", home().display().to_string()), ("UninstallString", format!("\"{}\" --uninstall", to.display())), ("Publisher", "Sidekick".into())] { write(GONE, n, &v)? }
+    for (n, v) in [("DisplayName", "Sidekick".to_string()), ("DisplayVersion", env!("CARGO_PKG_VERSION").into()), ("DisplayIcon", to.display().to_string()), ("InstallLocation", home().display().to_string()), ("UninstallString", format!("\"{}\" --uninstall", to.display())), ("Publisher", "URUJ Labs".into())] { write(GONE, n, &v)? }
     Ok(to)
 }
 

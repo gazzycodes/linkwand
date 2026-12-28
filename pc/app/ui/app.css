@@ -57,3 +57,8 @@ kbd{font:600 12px "Segoe UI",sans-serif;border:1px solid var(--line);border-bott
 @media (max-width:930px){.pair{grid-template-columns:1fr;justify-items:center}.pair>div{max-width:560px}}.pair>*{min-width:0}
 /* Lines of a list with two buttons: on a narrow window the buttons go below the words. */
 @media (max-width:700px){.it.two{flex-wrap:wrap}.it.two .t{flex:1 1 calc(100% - 60px)}.it.two .b{flex:1}}.it .t small.own{white-space:normal}
+/* What can be dropped and dragged, said where it is done. */
+.tip{display:flex;align-items:center;gap:10px;color:var(--dim);font-size:14px;margin:0}.tip svg{flex:none;width:18px;height:18px;color:var(--a)}#view .tip{flex:1 1 100%}
+#drop.on div{animation:rise .18s ease-out}#drop.in{background:transparent;place-items:end center;padding-bottom:26px;box-shadow:inset 0 0 0 3px var(--a),inset 0 0 60px color-mix(in srgb,var(--a) 22%,transparent)}#drop.in div{padding:14px 26px;font-size:17px;border-style:solid;border-width:1px;box-shadow:0 14px 40px #0009;max-width:86vw}#drop b{overflow-wrap:anywhere}
+.it.into{background:color-mix(in srgb,var(--a) 20%,var(--card));box-shadow:inset 0 0 0 2px var(--a)}.held{opacity:.55;transform:scale(.985)}#area [data-k],#area .it{user-select:none;-webkit-user-drag:none}
+@keyframes rise{from{transform:scale(.96);opacity:0}}@media (prefers-reduced-motion:reduce){#drop.on div{animation:none}}

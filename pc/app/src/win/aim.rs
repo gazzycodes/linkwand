@@ -434,6 +434,15 @@ pub fn near(v: &Value) -> Result<Value> {
 /// Where a thrown file should land: the Explorer window or the desktop at that place.
 pub fn folder_at(v: &Value) -> Option<PathBuf> { let (x, y, _) = spot(v).ok()?; com(move || Ok(match under(x, y) { Some(h) if front::app(h).0 == "explorer" => open_tab(h).and_then(|t| t.folder()), Some(_) => None, None => shell::known("desktop") })).ok()? }
 
+/// Where something let go at this pixel lands: in the folder whose icon is there, else in the one the window shows, or on the desktop.
+pub fn drop_at(x: i32, y: i32) -> Option<PathBuf> {
+    com(move || Ok((|| {
+        let mut n = [0u16; 32]; let bar = unsafe { let l = GetClassNameW(GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT), &mut n); String::from_utf16_lossy(&n[..l.max(0) as usize]) }; if bar.starts_with("Shell_") { return None }
+        let (tab, base) = match under(x, y) { Some(h) if front::app(h).0 == "explorer" => { let t = open_tab(h)?; let f = t.folder(); (Some(t), f) } Some(_) => return None, None => (desktop_view(), shell::known("desktop")) };
+        item_at(x, y).and_then(|i| tab?.file(&i)).filter(|p| p.is_dir()).or(base)
+    })())).ok()?
+}
+
 /// The picture of one window from the list, or of a part of a monitor.
 pub fn portrait(v: &Value) -> Result<(Value, Vec<u8>)> {
     let i = match v["window"].as_i64() { Some(h) => { let h = HWND(h as _); if !shot::windows().contains(&h) { bail!("That window is gone") } shot::window(h)? } None => { let m = shot::monitors(); let a = m.get(v["m"].as_u64().unwrap_or(0) as usize).context("No such monitor")?; shot::screen(*a)? } };

@@ -20,7 +20,7 @@ tasks.test {
     systemProperty("robolectric.offline", "true"); systemProperty("robolectric.usePreinstrumentedJars", "false")
     systemProperty("robolectric.dependency.dir", robo.path)
     systemProperty("shots", rootDir.resolve("build/shots").path)
-    systemProperty("pc", System.getProperty("pc") ?: "47180"); maxHeapSize = "3g"
+    systemProperty("pc", System.getProperty("pc") ?: "47180"); maxHeapSize = "3g"; jvmArgs("--add-opens=java.base/java.io=ALL-UNNAMED", "-Dsun.jnu.encoding=UTF-8"); environment("LC_ALL", "C.UTF-8") // for files handed over by other apps
     testLogging { showStandardStreams = true; events("failed", "passed") }
     outputs.upToDateWhen { false }
 }

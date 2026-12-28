@@ -42,7 +42,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); s = Sidekick.of(this); Look.use(s.store, this); Fx.level = s.store.word("fx")
-        frame = FrameLayout(this).apply { setBackgroundColor(look.bg) }; setContentView(frame); edges(); s.hear(ear); s.start(); open(HomePage(this)); arrive(intent)
+        frame = FrameLayout(this).apply { setBackgroundColor(look.bg) }; setContentView(frame); frame.setOnDragListener(Drop(this, frame)); edges(); s.hear(ear); s.start(); open(HomePage(this)); arrive(intent)
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); intent = i; arrive(i) }
     private fun arrive(i: Intent) {

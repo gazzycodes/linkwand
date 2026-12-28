@@ -27,7 +27,7 @@ window.__ev = (v) => {
   else if (v.t === 'landed') { burst(); }
   else if (v.t === 'fresh') fresh(v);
   else if (v.t === 'toast') toast(v.text);
-  else if (v.t === 'drag') { $('#drop').classList.toggle('on', !!v.on); $('#drop span').textContent = phone() ? `to ${phone().name}` : 'after you pair a phone'; }
+  else if (v.t === 'drag') over(v); else if (v.t === 'dropped') dropped(v);
   else if (v.t === 'go') go(v.page);
 };
 if (!native) { const s = new EventSource('/events'); s.onmessage = (e) => window.__ev(JSON.parse(e.data)); }
@@ -84,6 +84,7 @@ function home(m) {
   if (!S.phones.length || sub.pair) { sub.was = S.phones.length; return pairing(m, !S.phones.length); }
   const p = phone(); const recent = S.moves.length;
   const h = `<div class="col"><div class="card hero"><canvas id="link" aria-hidden="true"></canvas><div class="in"><button class="b go" id="send">${I('send')}Send files</button><button class="b" id="photos" ${p.on ? '' : 'disabled'}>${I('images')}Phone photos</button><button class="b" id="ring" ${p.on ? '' : 'disabled'}>${I('bell-ring')}${sub.ring ? 'Stop ringing' : 'Ring my phone'}</button></div></div>
+  <p class="tip">${I('hand')}<span>Drop files or whole folders anywhere on this window to send them.</span></p>
   <form class="card row" id="note"><input class="field" id="text" placeholder="Type or paste something to put on the phone's clipboard" aria-label="Text for the phone" autocomplete="off"><button class="b" ${p.on ? '' : 'disabled'}>${I('clipboard-copy')}Copy to phone</button></form>
   <div><div class="head"><h2 style="flex:1">Lately</h2>${recent > 4 ? '<button class="b" id="all">See all</button>' : ''}</div><div class="list" id="moves"></div></div>${S.phones.length > 1 ? `<p class="dim small">${S.phones.length} phones are paired. See Settings.</p>` : ''}</div>`;
   if (put(m, 'home', h, () => {
@@ -92,6 +93,35 @@ function home(m) {
     $('#all') && ($('#all').onclick = () => go('moves'));
   })) { drawn = null; scene(); }
   drawMoves(4); if (drawn !== stand()) scene();
+}
+
+// ---- things dropped on the window ----
+/** Where they would go on the phone: into the folder below the pointer, else the one that is open, else the usual place. */
+function into(v) {
+  if (page !== 'phone' || B.tab !== 'files' || !B.path || !B.list || !phone()?.on) return null;
+  const e = v.x == null ? null : document.elementFromPoint(v.x / devicePixelRatio, v.y / devicePixelRatio)?.closest?.('#area .it[data-i]'), f = e && B.list[e.dataset.i];
+  return f?.d ? { path: `${B.path}/${f.n}`, n: f.n, e } : { path: B.path, n: B.path === B.root.path ? B.root.name : B.path.split('/').pop() };
+}
+function over(v) {
+  const p = phone(), a = v.on && p ? into(v) : null, d = $('#drop'); d.classList.toggle('on', !!v.on); d.classList.toggle('in', !!a); document.querySelectorAll('.it.into').forEach((x) => x.classList.remove('into')); a?.e?.classList.add('into');
+  if (v.on) { $('b', d).textContent = !p ? 'Pair a phone first' : a ? `Put into ${a.n}` : 'Drop to send'; $('span', d).textContent = !p ? 'Then files and folders can be dropped here' : `${a ? 'on' : 'to'} ${p.name}${p.on ? '' : ', as soon as it is back'}`; }
+}
+function dropped(v) {
+  const a = into(v); over({ on: false }); if (!v.paths?.length) return; if (!phone()) { toast('Pair a phone first, then drop it again'); return; }
+  run(call('send', { paths: v.paths, into: a?.path }).then(() => { toast(a ? `On its way into ${a.n}` : `On its way to ${phone().name}`); burst(true); }));
+}
+
+// ---- things of the phone's dragged out of the window: a card of Windows' own follows the pointer from there ----
+let held = null, still = 0;
+addEventListener('pointerdown', (e) => { held = null; if (!native || e.button || e.pointerType === 'touch' || page !== 'phone' || !phone()?.on) return; const b = e.target.closest('#area [data-k], #area .it[data-i]'); if (b && (b.dataset.k || B.path)) held = { b, x: e.clientX, y: e.clientY }; });
+addEventListener('pointermove', (e) => { if (!held) return; if (!(e.buttons & 1)) { held = null; return; } if (Math.hypot(e.clientX - held.x, e.clientY - held.y) > 7) { const b = held.b; held = null; carry(b); } });
+addEventListener('pointerup', () => { held = null; }); addEventListener('dragstart', (e) => { if (e.target.closest?.('#area')) e.preventDefault(); });
+// Letting go is not a click on what was dragged.
+addEventListener('click', (e) => { if (performance.now() < still) { e.stopPropagation(); e.preventDefault(); } }, true);
+async function carry(b) {
+  const k = b.dataset.k, many = k && B.sel.has(k), f = k ? null : B.list[b.dataset.i], l = many ? chosen() : [k ? JSON.parse(k) : { path: `${B.path}/${f.n}`, n: f.n }]; still = Infinity; b.classList.add('held');
+  const title = l.length > 1 ? `${l[0].n} and ${l.length - 1} more` : l[0].n; let r = {}; try { r = await call('app:carry', { title }); } catch (e) { toast(e.message, true); } still = performance.now() + 250; b.classList.remove('held');
+  if (r.dir) { run(call('fetch', { items: l, title, dir: r.dir })); toast(`Saving to ${r.dir}`); if (many) none(); } else if (r.nowhere) toast('Let go over the desktop or an open folder to save it there');
 }
 async function pick() { if (!native) { toast('Drop files on the window'); return; } const p = await call('app:pick'); if (p && p.length) run(call('send', { paths: p })); }
 
@@ -132,7 +162,7 @@ function move(m) {
   return `<div class="it" data-id="${m.id}"><span class="ic ${m.state === 'failed' ? 'bad' : m.out ? '' : 'in'}">${I(m.state === 'failed' ? 'triangle-alert' : m.out ? 'arrow-up-right' : 'arrow-down-left')}</span><div class="t"><div>${esc(m.title)}</div><small>${esc(s)}</small>${m.note && m.state === 'done' ? `<small class="warn">${esc(m.note)}</small>` : ''}${m.state === 'go' ? `<div class="bar"><i style="transform:scaleX(${part.toFixed(4)})"></i></div>` : ''}</div>${m.state === 'go' || m.state === 'wait' ? `<button class="b" data-stop="${m.id}">Stop</button>` : m.again ? `<button class="b" data-again="${m.id}">${I('refresh-cw')}Try again</button>` : m.got?.length ? `<button class="b" data-open="${esc(m.got[0])}">Open</button><button class="b sq" title="Show in folder" aria-label="Show in folder" data-show="${esc(m.got[0])}">${I('folder')}</button>` : ''}</div>`;
 }
 function drawMoves(max = page === 'home' ? 4 : 99) {
-  const l = $('#moves'); if (!l) return; const v = S.moves.slice(0, max); const h = v.length ? v.map(move).join('') : `<div class="empty">${I('send')}<b>Nothing moved yet</b>Drop files anywhere on this window, or right click a file and choose Send to, My phone.</div>`;
+  const l = $('#moves'); if (!l) return; const v = S.moves.slice(0, max); const h = v.length ? v.map(move).join('') : `<div class="empty">${I('send')}<b>Nothing moved yet</b>Drop files or folders anywhere on this window, or right click a file and choose Send to, My phone.</div>`;
   if (l.dataset.h === h) return;
   // While files move only the numbers change, so buttons keep their place under the pointer.
   const ids = v.map((m) => m.id + m.state + !!m.again).join(); if (l.dataset.ids === ids && v.length) { v.forEach((m, i) => { const n = E(move(m)), o = l.children[i]; o.querySelector('small').textContent = n.querySelector('small').textContent; const b = o.querySelector('.bar i'); if (b) b.style.transform = n.querySelector('.bar i').style.transform; }); } else l.innerHTML = h; l.dataset.h = h; l.dataset.ids = ids;
@@ -231,7 +261,7 @@ function anew(from) { B.items = []; B.more = true; B.base = from; B.ask = (B.ask
 /** Kinds, order and a way to a month, always above the photos. */
 function sights() {
   const v = view(), x = $('#view'), t = $('#trail'); if (!x) return; if (B.old) { x.innerHTML = ''; return; } if (t) { t.innerHTML = v.album ? `<button data-al>Albums</button>${I('chevron-right')}<b>${esc(v.album.n)}</b>` : ''; t.onclick = (e) => { if (e.target.closest('[data-al]')) tab('albums'); }; }
-  const h = `<div class="tabs" role="group" aria-label="Show">${KINDS.map(([k, n]) => `<button data-kind="${k}" aria-pressed="${v.kind === k}">${n}</button>`).join('')}</div><select class="pickone" id="order" aria-label="Order">${[['When it was taken', 0, 2], ['When it came to the phone', 2, 4], ['How large it is', 4, 6]].map(([g, f, t]) => `<optgroup label="${g}">${ORDERS.slice(f, t).map(([b, o, n], i) => `<option value="${f + i}" ${v.by === b && !!v.old === o ? 'selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('')}</select><select class="pickone" id="jump" aria-label="Go to a month" ${v.by === 'size' ? 'hidden' : ''}><option value="">Go to a month</option></select>`;
+  const h = `${native ? `<p class="tip">${I('hand')}<span>Drag photos out to the desktop or a folder to save them there.</span></p>` : ''}<div class="tabs" role="group" aria-label="Show">${KINDS.map(([k, n]) => `<button data-kind="${k}" aria-pressed="${v.kind === k}">${n}</button>`).join('')}</div><select class="pickone" id="order" aria-label="Order">${[['When it was taken', 0, 2], ['When it came to the phone', 2, 4], ['How large it is', 4, 6]].map(([g, f, t]) => `<optgroup label="${g}">${ORDERS.slice(f, t).map(([b, o, n], i) => `<option value="${f + i}" ${v.by === b && !!v.old === o ? 'selected' : ''}>${n}</option>`).join('')}</optgroup>`).join('')}</select><select class="pickone" id="jump" aria-label="Go to a month" ${v.by === 'size' ? 'hidden' : ''}><option value="">Go to a month</option></select>`;
   x.innerHTML = h; x.onclick = (e) => { const b = e.target.closest('[data-kind]'); if (b && b.dataset.kind !== v.kind) turn({ kind: b.dataset.kind }); };
   $('#order').onchange = (e) => { const [by, old] = ORDERS[e.target.value]; turn({ by, old }); }; if (v.by === 'size') return;
   const j = $('#jump'), k = B.ask; ask('months', looks()).then((r) => { if (!j.isConnected || k !== B.ask) return; let at = 0, y = 0, o = '<option value="">Go to a month</option>'; for (const [a, m, n] of r.months) { if (a !== y) { o += `${y ? '</optgroup>' : ''}<optgroup label="${a}">`; y = a; } o += `<option value="${at}">${new Date(a, m - 1).toLocaleDateString([], { month: 'long', year: 'numeric' })} (${n})</option>`; at += n; } j.innerHTML = o + (y ? '</optgroup>' : ''); }).catch(() => { });
@@ -266,6 +296,7 @@ async function files() {
     if (!B.list) B.list = (await ask('ls', { path: B.path })).items; const rest = B.path.slice(B.root.path.length).split('/').filter(Boolean);
     const t = $('#trail'); if (t) t.innerHTML = `<button data-to="">Phone</button>${I('chevron-right')}<button data-to="${esc(B.root.path)}">${esc(B.root.name)}</button>${rest.map((r, i) => `${I('chevron-right')}<button data-to="${esc(B.root.path + '/' + rest.slice(0, i + 1).join('/'))}">${esc(r)}</button>`).join('')}`;
     a.innerHTML = `<div class="list">${B.list.length ? B.list.map((f, i) => { const k = JSON.stringify({ path: B.path + '/' + f.n, n: f.n }); return `<button class="it" data-i="${i}" ${f.d ? '' : `data-k="${esc(k)}" data-b="${f.s || 0}" aria-pressed="${B.sel.has(k)}"`}><span class="ic">${I(icon(f.n, f.d))}</span><div class="t"><div>${esc(f.n)}</div><small>${f.d ? '' : size(f.s) + ', '}${when(f.m)}</small></div>${f.d ? I('chevron-right') : `<span class="pick">${B.sel.has(k) ? I('check') : I('plus')}</span>`}</button>`; }).join('') : `<div class="empty">${I('folder')}<b>Empty folder</b></div>`}</div>`;
+    const o = $('#view'); if (o) { o.innerHTML = `<p class="tip">${I('hand')}<span>${native ? 'Drop things here to put them in this folder, or drag them out to save them.' : 'Drop things on the app to put them in this folder.'}</span></p>${rest.length || !/drive/.test(B.root.kind || '') ? `<button class="b" id="whole">${I('download')}Save this whole folder</button>` : ''}`; o.onclick = (e) => { if (e.target.closest('#whole')) keep([{ path: B.path, n: B.path.split('/').pop() }]); }; }
     if (t) t.onclick = (e) => { const c = e.target.closest('[data-to]'); if (c) { B.path = c.dataset.to || null; B.list = null; B.from = null; files(); $('#page').scrollTop = 0; } };
     a.onclick = (e) => { const b = e.target.closest('[data-i]'); if (!b) return; const f = B.list[b.dataset.i]; if (f.d) { B.path += '/' + f.n; B.list = null; B.from = null; files(); $('#page').scrollTop = 0; } else choose(b, e); };
   } catch (e) { a.innerHTML = `<div class="empty card">${I('triangle-alert')}<b>Couldn't look there</b>${esc(e.message)}<br><br><button class="b" id="back">Back</button></div>`; $('#back').onclick = () => { B.path = null; B.list = null; files(); }; }
@@ -284,7 +315,7 @@ function settings(m) {
   <h2 class="sec">Clipboard</h2><div class="list">${sw('clip_out', 'Copies here go to the phone')}${sw('clip_in', 'Copies on the phone come here')}${sw('clip_pictures', 'Pictures too')}</div>
   <h2 class="sec">Files</h2><div class="list">${spot('inbox', 'Save files in', S.inbox)}${spot('photos', 'Save photos and videos in', S.album)}${sw('hidden', 'Show hidden files on the phone')}</div>
   <h2 class="sec">Look</h2><div class="card col"><div class="themes">${THEMES.map(([k, n, g, b]) => `<button class="th" aria-pressed="${s.theme === k}" data-theme-to="${k}"><i style="background:linear-gradient(135deg,${g}) padding-box,${b};background:radial-gradient(circle at 70% 35%,${g.split(',')[0]},${g.split(',')[1]} 38%,${b} 80%)"></i>${n}</button>`).join('')}</div><div class="row"><span class="sp">Movement</span><div class="tabs" role="group">${[['full', 'Full'], ['off', 'Still']].map(([k, n]) => `<button aria-pressed="${s.motion === k}" data-motion-to="${k}">${n}</button>`).join('')}</div></div></div><div class="list" style="margin-top:12px">${sw('glow', 'Light on the desktop', 'A short glow at the pointer when something arrives')}${sw('notes', 'Windows notifications')}</div>
-  <h2 class="sec">This PC</h2><div class="list">${sw('start', 'Start with Windows', 'It waits quietly beside the clock')}<div class="set"><div class="t">Address of the phone<small>Only if the two don't find each other, for example 192.168.1.20:47111. The phone shows it under Settings.</small></div><input class="field" id="addr" style="max-width:220px" value="${esc(S.addrs.join(', '))}" aria-label="Address of the phone"><button class="b" id="addrs">Save</button></div><div class="set"><div class="t">Sidekick ${esc(S.version)}<small>Working name. Icons by Lucide.</small></div></div></div></div>`, () => {
+  <h2 class="sec">This PC</h2><div class="list">${sw('start', 'Start with Windows', 'It waits quietly beside the clock')}<div class="set"><div class="t">Address of the phone<small>Only if the two don't find each other, for example 192.168.1.20:47111. The phone shows it under Settings.</small></div><input class="field" id="addr" style="max-width:220px" value="${esc(S.addrs.join(', '))}" aria-label="Address of the phone"><button class="b" id="addrs">Save</button></div><div class="set"><div class="t">Sidekick ${esc(S.version)}<small>By URUJ Labs. Working name. Icons by Lucide.</small></div></div></div></div>`, () => {
     m.onclick = (e) => { const t = e.target.closest('button'); if (!t || page !== 'settings') return; const d = t.dataset; if (d.k) { const v = t.getAttribute('aria-checked') !== 'true'; t.setAttribute('aria-checked', v); run(call('set', { key: d.k, value: v })); } if (d.themeTo) run(call('set', { key: 'theme', value: d.themeTo })); if (d.usual) run(call('set', { key: d.usual, value: null })); if (d.where) (async () => { if (!native) return toast('Only in the app'); const p = await call('app:folder'); if (p) run(call('set', { key: d.where, value: p })); })(); if (d.motionTo) run(call('set', { key: 'motion', value: d.motionTo }));
       if (d.unpair) { const p = S.phones.find((x) => x.id === d.unpair); sheet(`<div class="col"><h1>Unpair ${esc(p.name)}?</h1><p class="dim">It loses access to this PC at once. To use it again, scan a new code.</p><div class="row"><button class="b bad" id="un">Unpair</button><button class="b" data-x>Keep it</button></div></div>`, (s, c) => { $('#un').onclick = () => { c(); run(call('unpair', { id: p.id })); }; }); } };
     $('#addp').onclick = () => { sub.pair = true; run(call('pair', { on: true })); go('home'); };
@@ -302,7 +333,9 @@ const TIPS = [
     ['arrow-down-left', 'On and off, each way', 'Two switches at the top: copies to the phone, and copies from it. The phone has the same two, and they are in the menu beside the clock too. While a way is off nothing is kept for later, and To phone still sends just that one.'],
     ['clipboard-copy', 'Copies', 'The last 30 things copied on either side, to use again. They are gone when Sidekick closes, and what a password manager marks as private never gets there.']]],
   ['Files and photos', [
-    ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'],
+    ['send', 'Send files and folders', 'Drop them anywhere on this window: any kind of file, and whole folders with everything in them, empty ones too. Or right click a file, Send to, My phone. If something can\'t be read, or is only a link, both devices say its name. On the phone, use Share and pick Sidekick.'],
+    ['folder', 'Drop into a folder on the phone', 'Open Browse phone, Files, and a folder. What you drop now goes right in there, or into the folder below the pointer. A line at the bottom says where.'],
+    ['hand', 'Drag things off the phone', 'In Browse phone, take hold of a photo, a file or a folder and drag it out of the window. A small card follows the pointer and names the folder it would land in: the desktop, or a folder that is open in Explorer. Several chosen ones go together. <kbd>Esc</kbd>, or letting go on Sidekick, puts them back.'],
     ['images', 'Browse the phone', 'See its photos and folders here and save what you want, without a cable. New photos show up by themselves.'],
     ['layout-grid', 'Albums and order', 'Albums shows the folders of the phone, like Camera and Screenshots, each with its number of photos. Above the photos you can show only photos, videos or screenshots, choose the order, by when they were taken, when they came to the phone, or how large they are, and go straight to a month. It stays that way until you change it. Albums made inside an app, like Google Photos, are kept by that app and don\'t show up here.'],
     ['folder', 'Where things are saved', 'Without a choice everything lands in Downloads, in the folder From phone. In Settings you can choose a folder for files and another one for photos and videos, and go back with one click. Save to… asks for a folder just this once. If a chosen folder is gone, things go to the usual place and Transfers says so.'],

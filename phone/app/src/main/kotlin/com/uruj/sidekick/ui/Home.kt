@@ -23,6 +23,7 @@ class HomePage(a: MainActivity) : Page(a) {
     private val send = Btn(a, "Send files", "send") { a.pick { u -> s.send(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
     private val ways = Ways(a) { out, on -> if (out) s.turn(toPc = on) else s.turn(toPhone = on); if (on && s.link.now != null) pic.burst(out, 9) }
     private val webcam = a.group(Line(a, "video", "Webcam", "This phone as your PC's camera", tail = IconView(a, "chevron-right", 18f, look.dim)) { a.open(WebcamPage(a)) })
+    private val whole = Btn(a, "Send a folder", "folder-up") { a.folder { u -> s.sendFolder(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
     private val copy = Btn(a, "Copy to PC", "clipboard-copy") { val r = s.sendClip(true); if (r == Sidekick.Copied.SENT || r == Sidekick.Copied.ONCE) pic.burst(true); ClipActivity.say(a, r) }
     override val view: View = col(a) {
         addView(row(a) { setPadding(a.dp(18), a.dp(10), a.dp(12), a.dp(6)); addView(col(a) { addView(row(a) { addView(dot, lp(a.dp(10), a.dp(10), r = a.dp(9))); addView(name, lp(0, WRAP_CONTENT, 1f)) }); addView(status, lp(MATCH_PARENT, t = a.dp(4))) }, lp(0, WRAP_CONTENT, 1f)); addView(a.square("circle-help", "Guide") { a.open(GuidePage(a)) }); addView(a.square("settings", "Settings") { a.open(SettingsPage(a)) }, lp(WRAP_CONTENT, l = a.dp(8))) })
@@ -43,7 +44,7 @@ class HomePage(a: MainActivity) : Page(a) {
         big.chunked(per).forEachIndexed { i, r -> body.addView(row(a) { r.forEachIndexed { j, t -> addView(t, lp(0, MATCH_PARENT, 1f, l = if (j > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = if (i > 0) a.dp(10) else a.dp(4))) }
         body.addView(webcam, lp(MATCH_PARENT, t = a.dp(10)))
         (ways.parent as? LinearLayout)?.removeView(ways); body.addView(ways, lp(MATCH_PARENT, t = a.dp(10)))
-        body.addView(row(a) { listOf(send, copy).forEachIndexed { i, b -> (b.parent as? LinearLayout)?.removeView(b); b.minimumHeight = a.dp(52); addView(b, lp(0, MATCH_PARENT, 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10)))
+        listOf(send, whole, copy).onEach { (it.parent as? LinearLayout)?.removeView(it); it.minimumHeight = a.dp(52) }.chunked(if (per == 4) 3 else 2).forEach { r -> body.addView(row(a) { r.forEachIndexed { i, b -> addView(b, lp(0, MATCH_PARENT, 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10))) }
         body.addView(offer, lp(MATCH_PARENT)); body.addView(todo, lp(MATCH_PARENT))
         // The first time, three things worth trying. One tap and they are gone for good; the guide keeps them.
         if (!s.store.on("seen")) { val box = col(a); box.addView(row(a) { addView(a.section("Try these first"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Got it", tall = 40) { s.store.set("seen", true); body.removeView(box) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) })
