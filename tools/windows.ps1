@@ -6,7 +6,7 @@ Start-Transcript shots/report.txt | Out-Null
 "Windows $([Environment]::OSVersion.Version)"
 # A short run keeps to what the commit's own words say: "only: ...". The word rights means the part about programs run as administrator.
 if ($env:GITHUB_REF_NAME -eq 'try-windows-links') { $m = (git log -1 --format=%B) -match '^only: '; if ($m) { $env:ONLY = "$m".Substring(6) } }
-if ($env:ONLY -eq 'rights') { & tools/rights.ps1 | Tee-Object -Variable said | Out-Host; $bad = @($said | Where-Object { $_ -like '  FAIL*' }).Count; "$bad problems"; Stop-Transcript | Out-Null; if ($bad) { exit 1 }; exit 0 }
+if ($env:ONLY -eq 'rights') { $env:FACTS = '1'; & tools/rights.ps1 | Tee-Object -Variable said | Out-Host; $bad = @($said | Where-Object { $_ -like '  FAIL*' }).Count; "$bad problems"; Stop-Transcript | Out-Null; if ($bad) { exit 1 }; exit 0 }
 $env:SIDEKICK_DATA = "$env:RUNNER_TEMP\lab"
 $p = Start-Process out/lab.exe '--portable','--lab','47180' -PassThru
 Start-Sleep 3
