@@ -88,7 +88,7 @@ class SetupPage(a: MainActivity, val only: Need? = null) : Page(a) {
 
 /** How far along: one bar per question. */
 class Steps(c: android.content.Context, private val n: Int) : View(c) {
-    private val p = Paint(Paint.ANTI_ALIAS_FLAG); var at = 0; set(v) { field = v; contentDescription = if (v < n) "Question ${v + 1} of $n" else "Done"; invalidate() }
+    private val p = Paint(Paint.ANTI_ALIAS_FLAG); var at = 0; set(v) { field = v; contentDescription = if (v < n) "Question ${v + 1} of $n" else "All questions answered"; invalidate() }
     override fun onDraw(c: Canvas) { if (n < 1) return; val g = dp(6).toFloat(); val w = (width - g * (n - 1)) / n; val r = height / 2f
         for (i in 0 until n) { p.color = if (i < at) look.a else if (i == at) Look.mix(look.a, look.b, .5f) else look.high; val x = i * (w + g); c.drawRoundRect(x, 0f, x + w, height.toFloat(), r, r, p) } }
 }

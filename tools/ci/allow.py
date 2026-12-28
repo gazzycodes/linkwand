@@ -126,7 +126,7 @@ def from_the_pc():
     if api >= 30:
         r = ask(t="please", what="files"); check("asked while the app is open: the question comes up", r.get("how") == "shown" and has("asks for this"), r); shot("6-files"); tap("Not now"); tap("Done"); check("said no: still off", may("files") == "no")
     if api >= 33:
-        sh(f"pm revoke {PKG} android.permission.POST_NOTIFICATIONS"); until(lambda: phone().get("on"), 40) or start(); until(lambda: phone().get("on"), 20); sh("input keyevent 3"); time.sleep(1); r = ask(t="please", what="files"); check("without notifications the PC says: open the app", r.get("how") == "open", r); start(); check("and there the question waits", has("asks for this")); sh("input keyevent 4")
+        sh(f"pm revoke {PKG} android.permission.POST_NOTIFICATIONS"); time.sleep(4); until(lambda: phone().get("on"), 40) or start(); until(lambda: phone().get("on"), 20); sh("input keyevent 3"); time.sleep(1); r = ask(t="please", what="files"); check("without notifications the PC says: open the app", r.get("how") == "open", r); start(); check("and there the question waits", has("asks for this")); sh("input keyevent 4")
 
 def no_to_all():
     fresh(); pair(); asked = []
