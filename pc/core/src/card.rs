@@ -12,24 +12,29 @@ impl Rect {
 }
 
 /// A part of the screen, four bytes a pixel, and which of its pixels differ from what lies behind everything.
-pub struct Look { w: i32, h: i32, sum: Vec<u32> }
+pub struct Look { w: i32, h: i32, sum: Vec<u32>, /** Our own markers lie there, so nobody knows what is below. */ blind: Vec<Rect> }
 impl Look {
-    fn new(px: &[u8], w: i32, h: i32, bg: [u8; 3]) -> Look {
+    fn new(px: &[u8], w: i32, h: i32, bg: [u8; 3], blind: &[Rect]) -> Look {
         let n = (w + 1) as usize; let mut sum = vec![0u32; n * (h + 1) as usize];
-        for y in 0..h as usize { let mut row = 0; for x in 0..w as usize { let p = &px[(y * w as usize + x) * 4..]; if (0..3).any(|c| p[c].abs_diff(bg[c]) > 4) { row += 1 } sum[(y + 1) * n + x + 1] = sum[y * n + x + 1] + row } }
-        Look { w, h, sum }
+        for y in 0..h as usize { let mut row = 0; for x in 0..w as usize { let p = &px[(y * w as usize + x) * 4..]; if !blind.iter().any(|b| b.has(x as i32, y as i32)) && (0..3).any(|c| p[c].abs_diff(bg[c]) > 4) { row += 1 } sum[(y + 1) * n + x + 1] = sum[y * n + x + 1] + row } }
+        Look { w, h, sum, blind: blind.to_vec() }
     }
-    /// How much of this place isn't background, from 0 to 1.
-    pub fn full(&self, r: Rect) -> f64 { let r = Rect { l: r.l.clamp(0, self.w), t: r.t.clamp(0, self.h), r: r.r.clamp(0, self.w), b: r.b.clamp(0, self.h) }; if r.w() <= 0 || r.h() <= 0 { return 0.0 } let n = (self.w + 1) as usize; let at = |x: i32, y: i32| self.sum[y as usize * n + x as usize] as f64; (at(r.r, r.b) - at(r.l, r.b) - at(r.r, r.t) + at(r.l, r.t)) / (r.w() as f64 * r.h() as f64) }
+    /// How much of this place can be seen, from 0 to 1.
+    pub fn seen(&self, r: Rect) -> f64 { let all = r.w() as f64 * r.h() as f64; if all <= 0.0 { return 0.0 } 1.0 - self.blind.iter().map(|b| Rect::over(b.l, b.r, r.l, r.r).max(0) as f64 * Rect::over(b.t, b.b, r.t, r.b).max(0) as f64).sum::<f64>() / all }
+    /// How much of what can be seen of this place isn't background, from 0 to 1.
+    pub fn full(&self, r: Rect) -> f64 { let s = self.seen(r); if s < 0.02 { 0.0 } else { (self.ink(r) / s).min(1.0) } }
+    fn ink(&self, r: Rect) -> f64 { let r = Rect { l: r.l.clamp(0, self.w), t: r.t.clamp(0, self.h), r: r.r.clamp(0, self.w), b: r.b.clamp(0, self.h) }; if r.w() <= 0 || r.h() <= 0 { return 0.0 } let n = (self.w + 1) as usize; let at = |x: i32, y: i32| self.sum[y as usize * n + x as usize] as f64; (at(r.r, r.b) - at(r.l, r.b) - at(r.r, r.t) + at(r.l, r.t)) / (r.w() as f64 * r.h() as f64) }
 }
 
 /// The picture at a place, with clear space on all four sides, or nothing. `k` is how many pixels a unit of the page takes.
-pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64) -> Option<(Rect, Look)> {
+pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64, blind: &[Rect]) -> Option<(Rect, Look)> {
     let u = |v: f64| (v * k).round() as i32; if w < 8 || h < 8 || px.len() < (w * h * 4) as usize { return None }
-    let mut many = std::collections::HashMap::<[u8; 3], u32>::new(); let mut all = 0; for j in (0..h).step_by(3) { for i in (0..w).step_by(3) { let p = &px[((j * w + i) * 4) as usize..]; *many.entry([p[0], p[1], p[2]]).or_default() += 1; all += 1 } }
+    // Right below a marker it could be either of two pictures.
+    if blind.iter().any(|b| b.has(x, y)) { return None }
+    let mut many = std::collections::HashMap::<[u8; 3], u32>::new(); let mut all = 0; for j in (0..h).step_by(3) { for i in (0..w).step_by(3) { if blind.iter().any(|b| b.has(i, j)) { continue } let p = &px[((j * w + i) * 4) as usize..]; *many.entry([p[0], p[1], p[2]]).or_default() += 1; all += 1 } }
     let mut top: Vec<_> = many.into_iter().filter(|(_, n)| *n * 20 > all).collect(); top.sort_by_key(|(c, n)| (std::cmp::Reverse(*n), *c));
     for (bg, _) in top.into_iter().take(3) {
-        let k = Look::new(px, w, h, bg); let s = u(8.0); let mut r = Rect { l: (x - s).max(0), t: (y - s).max(0), r: (x + s).min(w), b: (y + s).min(h) }; if k.full(r) < 0.15 { continue }
+        let k = Look::new(px, w, h, bg, blind); let s = u(8.0); let mut r = Rect { l: (x - s).max(0), t: (y - s).max(0), r: (x + s).min(w), b: (y + s).min(h) }; if k.full(r) < 0.15 { continue }
         let gap = u(4.0).max(3); let (most_w, most_h) = (u(640.0), u(500.0));
         // Outwards on each side until there are a few empty lines in a row.
         let line = |r: Rect| k.full(r) * (r.w().max(r.h()) as f64) > (r.w().max(r.h()) as f64 * 0.03).max(1.5);
@@ -68,9 +73,9 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
 }
 
 #[cfg(test)] mod tests { use super::*;
-    struct Page { w: i32, h: i32, px: Vec<u8>, bg: [u8; 3], links: Vec<(Rect, String)>, seed: u32 }
+    struct Page { w: i32, h: i32, px: Vec<u8>, bg: [u8; 3], links: Vec<(Rect, String)>, seed: u32, over: Vec<Rect> }
     impl Page {
-        fn new(w: i32, h: i32, bg: [u8; 3]) -> Page { Page { w, h, px: (0..w * h).flat_map(|_| [bg[0], bg[1], bg[2], 255]).collect(), bg, links: vec![], seed: 7 } }
+        fn new(w: i32, h: i32, bg: [u8; 3]) -> Page { Page { w, h, px: (0..w * h).flat_map(|_| [bg[0], bg[1], bg[2], 255]).collect(), bg, links: vec![], seed: 7, over: vec![] } }
         fn dot(&mut self, x: i32, y: i32, c: [u8; 3]) { if x >= 0 && y >= 0 && x < self.w && y < self.h { let i = ((y * self.w + x) * 4) as usize; self.px[i..i + 3].copy_from_slice(&c) } }
         fn rand(&mut self) -> u32 { self.seed = self.seed.wrapping_mul(1664525).wrapping_add(1013904223); self.seed >> 8 }
         /// A photo with round corners, large plain parts, and a dark half that is close to a dark page.
@@ -78,7 +83,7 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
             let c = if x < w / 3 { [0, 0, 0] } else if (x / 12 + y / 9) % 5 == 0 { [230, 225, 240] } else { [base[0].wrapping_add((x / 3) as u8), base[1].wrapping_add((y / 2) as u8), base[2]] }; self.dot(l + x, t + y, c) } } }
         fn words(&mut self, l: i32, t: i32, w: i32, h: i32) { let ink = if self.bg[0] > 128 { [20, 20, 20] } else { [240, 240, 240] }; for y in 3..h - 4 { for x in 0..w { if (x * 7 + y * 3) % 11 < 4 && x % 9 < 6 { self.dot(l + x, t + y, ink) } } } }
         fn link(&mut self, l: i32, t: i32, w: i32, h: i32, n: &str) { self.words(l, t, w, h); self.links.push((Rect { l, t, r: l + w, b: t + h }, n.into())) }
-        fn at(&self, x: i32, y: i32) -> Vec<String> { let Some((p, look)) = picture(&self.px, self.w, self.h, x, y, 1.0) else { return vec!["no picture".into()] }; let b: Vec<Rect> = self.links.iter().map(|l| l.0).collect(); owner(p, &b, &look, None, 1.0).into_iter().map(|i| self.links[i].1.clone()).collect() }
+        fn at(&self, x: i32, y: i32) -> Vec<String> { let Some((p, look)) = picture(&self.px, self.w, self.h, x, y, 1.0, &self.over) else { return vec!["no picture".into()] }; let b: Vec<Rect> = self.links.iter().map(|l| l.0).collect(); owner(p, &b, &look, None, 1.0).into_iter().map(|i| self.links[i].1.clone()).collect() }
         fn all(&self, l: i32, t: i32, w: i32, h: i32, n: &str) { for (fx, fy) in [(0.5, 0.5), (0.08, 0.1), (0.9, 0.1), (0.1, 0.9), (0.92, 0.88), (0.3, 0.6)] { let (x, y) = (l + (w as f64 * fx) as i32, t + (h as f64 * fy) as i32); assert_eq!(self.at(x, y), [n], "at {x},{y} of the picture at {l},{t}") } }
     }
     const DARK: [u8; 3] = [15, 15, 15]; const WHITE: [u8; 3] = [255, 255, 255];
@@ -94,6 +99,14 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
         // The picture at the right, far from a short title.
         let mut p = Page::new(1000, 900, WHITE); for i in 0..4 { let t = 60 + i * 150; p.link(150, t, 260, 26, &format!("result {i}")); p.words(150, t + 32, 480, 50); p.photo(700, t, 120, 90) } for i in 0..4 { p.all(700, 60 + i * 150, 120, 90, &format!("result {i}")) }
     }
+    #[test] fn our_own_markers_lie_over_it() {
+        // One marker at a time, on each edge and corner of a picture, in the middle of it, and over the gap to the next.
+        for (dx, dy) in [(-30, -30), (52, -30), (130, -30), (-30, 20), (52, 15), (130, 20), (-30, 60), (52, 66), (130, 60), (150, 40)] {
+            let mut p = Page::new(1000, 900, DARK); for i in 0..5 { let t = 40 + i * 104; p.photo(300, t, 168, 94); p.link(476, t, 220, 40, &format!("video {i}")); p.words(476, t + 44, 90, 16) }
+            let m = Rect { l: 300 + dx, t: 248 + dy, r: 364 + dx, b: 312 + dy }; for y in m.t..m.b { for x in m.l..m.r { p.dot(x, y, if (x / 8 + y / 8) % 2 == 0 { [255, 248, 226] } else { [38, 14, 6] }) } } p.over.push(m);
+            for i in 0..5 { for (fx, fy) in [(0.5, 0.5), (0.1, 0.12), (0.9, 0.12), (0.1, 0.88), (0.9, 0.88)] { let (x, y) = (300 + (168.0 * fx) as i32, 40 + i * 104 + (94.0 * fy) as i32); let v = p.at(x, y); /* Right below the marker nothing can be known, but a neighbour's is wrong even there. */ assert!(v == [format!("video {i}")] || p.over[0].has(x, y) && v.first().is_none_or(|f| f == "no picture"), "marker {dx},{dy}: at {x},{y} of picture {i}: {v:?}") } }
+        }
+    }
     #[test] fn nothing_is_guessed() {
         // A title above and one below, equally near: both.
         let mut p = Page::new(900, 700, WHITE); p.link(200, 170, 200, 20, "above"); p.photo(200, 202, 200, 120); p.link(200, 336, 200, 20, "below"); let mut v = p.at(300, 260); v.sort(); assert_eq!(v, ["above", "below"]);
@@ -102,6 +115,6 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
         // A picture with no title near it.
         let mut p = Page::new(900, 700, DARK); p.photo(300, 200, 240, 135); p.link(300, 420, 200, 20, "far below"); assert!(p.at(400, 260).is_empty());
         // The page says where a card ends: what lies outside is left out.
-        let mut p = Page::new(900, 700, WHITE); p.link(200, 170, 200, 20, "the card before"); p.photo(200, 202, 200, 120); p.link(200, 336, 200, 20, "mine"); let (r, look) = picture(&p.px, p.w, p.h, 300, 260, 1.0).unwrap(); let b: Vec<Rect> = p.links.iter().map(|l| l.0).collect(); assert_eq!(owner(r, &b, &look, Some(Rect { l: 196, t: 198, r: 420, b: 380 }), 1.0), [1]);
+        let mut p = Page::new(900, 700, WHITE); p.link(200, 170, 200, 20, "the card before"); p.photo(200, 202, 200, 120); p.link(200, 336, 200, 20, "mine"); let (r, look) = picture(&p.px, p.w, p.h, 300, 260, 1.0, &[]).unwrap(); let b: Vec<Rect> = p.links.iter().map(|l| l.0).collect(); assert_eq!(owner(r, &b, &look, Some(Rect { l: 196, t: 198, r: 420, b: 380 }), 1.0), [1]);
     }
 }

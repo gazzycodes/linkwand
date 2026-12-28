@@ -244,7 +244,10 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64) -> Option<(RECT, Ve
     static LAST: Mutex<Option<(isize, [i32; 4], Vec<(String, String, [i32; 4])>, std::time::Instant)>> = Mutex::new(None); let start = std::time::Instant::now();
     let m = *shot::monitors().iter().find(|m| m.has(x, y))?; let b = shot::bounds(h); let (rw, rh) = ((670.0 * k) as i32, (530.0 * k) as i32);
     let (l, t) = ((x - rw).max(b.x).max(m.x), (y - rh).max(b.y).max(m.y)); let (r, d) = ((x + rw).min(b.x + b.w).min(m.x + m.w), (y + rh).min(b.y + b.h).min(m.y + m.h)); if r - l < 80 || d - t < 60 { return None }
-    let px = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }).ok()?; let (p, look) = card::picture(&px, r - l, d - t, x - l, y - t, k)?; let pic = RECT { left: p.l + l, top: p.t + t, right: p.r + l, bottom: p.b + t };
+    let px = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }).ok()?; 
+    // The markers for the phone and the lock may lie over the page. What is below them can't be seen, so they count for nothing.
+    let mut blind = vec![]; unsafe { let mut last = None; while let Ok(s) = FindWindowExW(None, last, w!("SidekickLight"), None) { if s.is_invalid() || blind.len() > 60 { break } last = Some(s); let mut q = RECT::default(); if IsWindowVisible(s).as_bool() && GetWindowRect(s, &mut q).is_ok() { blind.push(card::Rect { l: q.left - l, t: q.top - t, r: q.right - l, b: q.bottom - t }) } } }
+    let (p, look) = card::picture(&px, r - l, d - t, x - l, y - t, k, &blind)?; let pic = RECT { left: p.l + l, top: p.t + t, right: p.r + l, bottom: p.b + t };
     let same = |q: &[i32; 4]| [pic.left, pic.top, pic.right, pic.bottom].iter().zip(q).all(|(a, b)| (a - b).abs() <= 3); let rect = |q: &[i32; 4]| RECT { left: q[0], top: q[1], right: q[2], bottom: q[3] };
     if let Some((w, q, v, at)) = &*LAST.lock().unwrap() { if *w == h.0 as isize && same(q) && at.elapsed() < Duration::from_millis(1800) { return Some((pic, v.iter().map(|(u, n, b)| (u.clone(), n.clone(), rect(b))).collect())) } }
     let u = |v: f64| (v * k) as i32; let (cx, cy) = ((pic.left + pic.right) / 2, (pic.top + pic.bottom) / 2); let mut all: Vec<Found> = vec![]; let here = |x: i32, y: i32| unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) } == h;
@@ -259,7 +262,7 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64) -> Option<(RECT, Ve
         for f in [12.0, 24.0, 38.0] { for g in [12.0, 62.0] { at.push((pic.left + u(g), pic.bottom + u(f))); at.push((pic.left + u(g), pic.top - u(f))) } at.push((cx, pic.bottom + u(f))) }
         // Only where something is written, the closest first: each question costs this browser several milliseconds.
         let far = |q: &(i32, i32)| (pic.left - q.0).max(q.0 - pic.right).max(0) + (pic.top - q.1).max(q.1 - pic.bottom).max(0) + if q.0 < pic.left || q.1 < pic.top { u(24.0) } else { 0 };
-        at.retain(|q| look.full(card::Rect { l: q.0 - l - u(13.0), r: q.0 - l + u(13.0), t: q.1 - t - u(7.0), b: q.1 - t + u(7.0) }) > 0.02); at.sort_by_key(far);
+        at.retain(|q| { let c = card::Rect { l: q.0 - l - u(13.0), r: q.0 - l + u(13.0), t: q.1 - t - u(7.0), b: q.1 - t + u(7.0) }; look.full(c) > 0.02 || look.seen(c) < 0.6 }); at.sort_by_key(far);
         for (px, py) in at { if start.elapsed() > Duration::from_millis(420) { break } if !here(px, py) || all.iter().any(|o| px >= o.2.left && px < o.2.right && py >= o.2.top && py < o.2.bottom) { continue } let Ok(e) = a.ElementFromPoint(POINT { x: px, y: py }).and_then(|e| up.NormalizeElement(&e)) else { continue }; if e.CurrentControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId) { continue }
             let v = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); let b = e.CurrentBoundingRectangle().unwrap_or_default(); if sidekick_core::engine::web(&v) && b.right > b.left { add(&mut all, (v, e.CurrentName().map(|n| n.to_string()).unwrap_or_default(), b)) } }
     } }
@@ -511,7 +514,7 @@ pub fn portrait(v: &Value) -> Result<(Value, Vec<u8>)> {
 /// For tests: where something with this name is inside a window.
 #[cfg(feature = "lab")] pub fn find(v: &Value) -> Value {
     com(move || unsafe {
-        let a = uia()?; let c = a.CreatePropertyConditionEx(UIA_NamePropertyId, &VARIANT::from(v["name"].as_str().unwrap_or("")), if v["part"] == true { PropertyConditionFlags(PropertyConditionFlags_IgnoreCase.0 | PropertyConditionFlags_MatchSubstring.0) } else { PropertyConditionFlags_IgnoreCase })?; let l = a.ElementFromHandle(HWND(v["id"].as_i64().unwrap_or(0) as _))?.FindAll(TreeScope_Descendants, &c)?;
+        let a = uia()?; let c = a.CreatePropertyConditionEx(UIA_NamePropertyId, &VARIANT::from(v["name"].as_str().unwrap_or("")), if v["part"] == true { PropertyConditionFlags(PropertyConditionFlags_IgnoreCase.0 | PropertyConditionFlags_MatchSubstring.0) } else { PropertyConditionFlags_IgnoreCase })?; let l = a.ElementFromHandle(Some(HWND(v["id"].as_i64().unwrap_or(0) as _)).filter(|h| !h.is_invalid()).unwrap_or(GetDesktopWindow()))?.FindAll(TreeScope_Descendants, &c)?;
         Ok(Value::Array((0..l.Length()?.min(20)).filter_map(|i| { let e = l.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().ok()?; Some(json!({"name": e.CurrentName().unwrap_or_default().to_string(), "kind": e.CurrentControlType().ok()?.0, "x": r.left, "y": r.top, "w": r.right - r.left, "h": r.bottom - r.top, "auto": e.CurrentAutomationId().ok()?.to_string()})) }).collect()))
     }).unwrap_or_else(|e| json!(e.to_string()))
 }
