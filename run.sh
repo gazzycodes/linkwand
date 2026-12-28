@@ -15,12 +15,12 @@ $X shell cmd deviceidle whitelist +$P >/dev/null
 $X shell am start -W -n $($X shell cmd package resolve-activity --brief $P | tail -1) >/dev/null; sleep 5
 tap Next; tap Next; tap Finish; sleep 3; echo "--- after setup"; texts; shot b1
 for i in $(seq 20); do grep -q serverPort\\\|port udp.txt && break; sleep 2; done; echo "--- udp"; cat udp.txt | head -4; ss -lntu | grep -E ':51[4-6][0-9]'
-ID=$(grep -oiE '"deviceId":"[^"]+"' udp.txt | head -1 | cut -d'"' -f4); PO=$(grep -oE '"port":[0-9]+' udp.txt | head -1 | cut -d: -f2); PO=${PO:-5150}
-H=$(hostname -I | tr ' ' '\n' | grep -v : | sed '/^$/d' | sed 's/.*/"&"/' | paste -sd,)
-J="{\"addresses\":[\"10.0.2.2\",$H],\"port\":$PO,\"deviceId\":\"$ID\",\"deviceName\":\"pc\"}"; echo "$J"
-D=$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]))' "$J")
-$X shell "am start -a android.intent.action.VIEW -d 'sefirah://pair?data=$D' $P"; sleep 4; echo "--- pairing"; texts; shot b2; tap Connect; sleep 6; texts; shot b3
-W=$(xdotool search --name -i sefirah | tail -1); echo "window $W"; xdotool key Tab Return; sleep 4; shot b4; texts
+echo "--- pairing"; tap "Add Device"; sleep 4; texts; shot b2
+tap runner || true; sleep 2; T1=$(ms); shot b3; texts
+W=$(xdotool search --name "Sefirah" | tail -1); echo "window $W"; [ -n "$W" ] && { xdotool windowsize $W 1280 800 windowmove $W 0 0 windowactivate $W; sleep 1; shot b3b; }
+ACC=$(timeout 40 tesseract shots/b3b-pc.png - tsv 2>/dev/null | awk -F'\t' '$12=="Accept"||$12=="Connect"{print $7+$9/2,$8+$10/2}' | tail -1); echo "accept at $ACC"
+[ -n "$ACC" ] && xdotool mousemove ${ACC% *} ${ACC#* } click 1 || xdotool key Tab Return
+sleep 5; shot b4; texts
 for n in 1 2 3; do t=$(ms); $X shell "cmd notification post -S messaging --conversation Test --message Ann:hello$n tag$n body$n" >/dev/null; echo "posted hello$n $t"; sleep 5; done
 $X shell dumpsys battery set level 37; sleep 5; shot b5; $X shell dumpsys battery set level 36; sleep 3; shot b6
 echo "--- notify"; grep -E "hello|Notify|string" notify2.txt | tail -60

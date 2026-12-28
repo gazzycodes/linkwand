@@ -4,19 +4,6 @@ permissions: { contents: read }
 concurrency: { group: rival-check, cancel-in-progress: true }
 env: { GH_TOKEN: "${{ github.token }}" }
 jobs:
-  windows:
-    runs-on: windows-latest
-    timeout-minutes: 12
-    steps:
-      - shell: pwsh
-        run: |
-          mkdir dl | Out-Null; cd dl
-          gh release download v3.2.0 -R shrimqy/Sefirah -p '*x64*'; Expand-Archive *x64-Sideload.zip side
-          dir -Recurse -File | select -First 40 Length,FullName | ft -auto | out-string -width 200
-          Get-ChildItem -Recurse -Include *.msixbundle,*.msix,*.appx | Get-AuthenticodeSignature | fl Path,Status,StatusMessage,@{n='S';e={$_.SignerCertificate.Subject}},@{n='Until';e={$_.SignerCertificate.NotAfter}}
-          $m = Get-ChildItem -Recurse -Include *.msixbundle,*.msix | sort Length -Descending | select -First 1
-          if ($m) { $t=[diagnostics.stopwatch]::StartNew(); try { Add-AppxPackage $m.FullName -ErrorAction Stop; "installed as is in $($t.Elapsed.TotalSeconds) s" } catch { "REFUSED: $($_.Exception.Message)" } }
-          Get-AppxPackage *sefirah* | fl Name,Version,InstallLocation
   phone:
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -25,10 +12,10 @@ jobs:
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: |
           mkdir dl && cd dl && gh release download -R shrimqy/Sefirah-Android -p '*.apk' && (gh release download -R shrimqy/Sefirah -p '*AppImage*' || true); ls -l
-          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q dunst dbus xvfb xdotool imagemagick openbox libfuse2t64 dbus-x11 gnome-keyring xclip >/dev/null 2>&1; true
+          sudo apt-get update -q >/dev/null; sudo apt-get install -y -q tesseract-ocr dunst dbus xvfb xdotool imagemagick openbox libfuse2t64 dbus-x11 gnome-keyring xclip >/dev/null 2>&1; true
       - uses: reactivecircus/android-emulator-runner@v2
         with: { api-level: 34, target: google_apis, arch: x86_64, profile: pixel_6, cores: 4, ram-size: 4096M, disable-animations: true, emulator-options: "-no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot", script: "bash ./run.sh < /dev/null > run.txt 2>&1; tail -c 60000 run.txt" }
       - if: always()
         run: |
-          cd shots; for f in *.png; do timeout 20 convert "$f" -resize 420x420\> -quality 45 "${f%.png}.jpg" || true; done
+          cd shots; for f in *.png; do timeout 20 convert "$f" -resize 640x640\> -quality 45 "${f%.png}.jpg" || true; done
           for f in *.jpg; do echo "@@IMG $f"; base64 -w 4000 "$f"; echo "@@END"; done
