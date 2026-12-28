@@ -184,6 +184,8 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
     }
 }
 
+/// Built from Chrome, as a whole or only in the part under this place, like many of today's apps that look like Windows apps.
+fn chromy(h: HWND, x: i32, y: i32) -> bool { shot::class(h).starts_with("Chrome_WidgetWin") || shot::class(unsafe { WindowFromPoint(POINT { x, y }) }).starts_with("Chrome_") }
 /// Chrome, Edge and all apps built from them answer "what is at this place" from memory, and only the second time surely right. So around the aim
 /// their page is walked from the outside in, only through the parts that reach into the circle. That is a handful of questions, never the whole page.
 fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i32, String, String, RECT)> {
@@ -214,12 +216,12 @@ fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
         let Ok(both) = a.CreateOrCondition(&c, &d) else { return vec![] }; let Ok(up) = a.CreateTreeWalker(&both) else { return vec![] }; let link = |e: &IUIAutomationElement| up.NormalizeElement(e).ok().filter(|l| l.CurrentControlType().is_ok_and(|t| t == UIA_HyperlinkControlTypeId)); let Ok(all) = a.ControlViewWalker() else { return vec![] };
         if GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h { return vec![] }
         // A browser gets its page ready for reading only once someone asks. Until then the page looks empty.
-        let wait = if web { 1200 } else if shot::class(h).starts_with("Chrome_WidgetWin") { 700 } else { 0 };
+        let wait = if web { 1200 } else if chromy(h, x, y) { 700 } else { 0 };
         while wait > 0 {
             let ready = a.ElementFromPoint(POINT { x, y }).ok().is_some_and(|e| link(&e).is_some() || page.NormalizeElement(&e).is_ok_and(|p| all.GetFirstChildElement(&p).is_ok()));
             if ready || start.elapsed() > Duration::from_millis(wait) { break } std::thread::sleep(Duration::from_millis(60));
         }
-        let chrome = shot::class(h).starts_with("Chrome_WidgetWin");
+        let chrome = chromy(h, x, y);
         if chrome { let _ = a.ElementFromPoint(POINT { x, y }); std::thread::sleep(Duration::from_millis(12)); }
         let mut seen: Vec<String> = vec![]; let r = |n: f64| (n * scale) as i32;
         let around = std::iter::once((0, 0)).chain([9.0, 20.0, 34.0].into_iter().flat_map(|q| (0..8).map(move |k| { let t = k as f64 * std::f64::consts::FRAC_PI_4; (r(q * t.cos()), r(q * t.sin())) })));
@@ -234,7 +236,7 @@ fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
             seen.push(u.clone()); out.push((far, json!({"kind": "link", "url": u, "name": name.chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32})));
         }
     }
-    if web && shot::class(h).starts_with("Chrome_WidgetWin") { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
+    if web && chromy(h, x, y) { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
     out.sort_by_key(|l| l.0); out.into_iter().take(3).map(|l| l.1).collect()
 }
 
@@ -367,7 +369,7 @@ pub fn near(v: &Value) -> Result<Value> {
         let a = quick()?; let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let stop = is(UIA_DocumentControlTypeId)?;
         let what = if files { a.CreateOrCondition(&is(UIA_ListItemControlTypeId)?, &is(UIA_DataItemControlTypeId)?)? } else { a.CreateOrCondition(&is(UIA_HyperlinkControlTypeId)?, &stop)? }; let up = a.CreateTreeWalker(&what)?;
         let k = shot::dpi(&area); let r = v["r"].as_f64().unwrap_or(90.0).clamp(30.0, 260.0); let (sx, sy) = ((22.0 * k).max(r / 3.0), (9.0 * k).max(r / 9.0));
-        if h.is_some_and(|h| shot::class(h).starts_with("Chrome_WidgetWin")) {
+        if h.is_some_and(|h| chromy(h, x, y)) {
             let h = h.unwrap(); let l = inside(&a, h, x, y, r, 260); let v: Vec<Value> = l.into_iter().take(40).filter_map(|(_, u, n, b)| {
                 // A link over two lines has a hole in its box at the start of the first one, but never at the start of the last.
                 let tall = b.bottom - b.top > (30.0 * k) as i32; let (ax, ay) = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
