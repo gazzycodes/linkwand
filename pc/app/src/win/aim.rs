@@ -79,11 +79,11 @@ pub fn aim(on: bool) -> Result<Value> {
 // ---- what is there ----
 
 /// `{m: monitor, x, y}` in that monitor's pixels, turned into a place on the whole desktop.
-fn spot(v: &Value) -> Result<(i32, i32, Area)> { let m = shot::monitors(); let a = *m.get(v["m"].as_u64().unwrap_or(0) as usize).context("No such monitor")?; let (x, y) = (v["x"].as_f64().context("no place")?, v["y"].as_f64().context("no place")?); Ok((a.x + (x as i32).clamp(0, a.w - 1), a.y + (y as i32).clamp(0, a.h - 1), a)) }
+pub(super) fn spot(v: &Value) -> Result<(i32, i32, Area)> { let m = shot::monitors(); let a = *m.get(v["m"].as_u64().unwrap_or(0) as usize).context("No such monitor")?; let (x, y) = (v["x"].as_f64().context("no place")?, v["y"].as_f64().context("no place")?); Ok((a.x + (x as i32).clamp(0, a.w - 1), a.y + (y as i32).clamp(0, a.h - 1), a)) }
 
-fn under(x: i32, y: i32) -> Option<HWND> { shot::windows().into_iter().find(|h| shot::bounds(*h).has(x, y)) }
+pub(super) fn under(x: i32, y: i32) -> Option<HWND> { shot::windows().into_iter().find(|h| shot::bounds(*h).has(x, y)) }
 
-fn com<T>(f: impl FnOnce() -> Result<T> + Send) -> Result<T> where T: Send { std::thread::scope(|s| s.spawn(|| unsafe { let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let r = f(); CoUninitialize(); r }).join().unwrap_or_else(|_| bail!("couldn't look there"))) }
+pub(super) fn com<T>(f: impl FnOnce() -> Result<T> + Send) -> Result<T> where T: Send { std::thread::scope(|s| s.spawn(|| unsafe { let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let r = f(); CoUninitialize(); r }).join().unwrap_or_else(|_| bail!("couldn't look there"))) }
 
 fn file(p: &Path) -> Value { json!({"kind": if p.is_dir() { "folder" } else { "file" }, "path": p, "name": p.file_name().map(|n| n.to_string_lossy()), "size": std::fs::metadata(p).map(|m| m.len()).unwrap_or(0)}) }
 
@@ -120,7 +120,7 @@ fn open_tab(h: HWND) -> Option<Tab> {
 }
 fn desktop_view() -> Option<Tab> { unsafe { let ws: IShellWindows = CoCreateInstance(&ShellWindows, None, CLSCTX_ALL).ok()?; let mut h = 0; let v = VARIANT::default(); Tab::of(&ws.FindWindowSW(&v, &v, SWC_DESKTOP, &mut h, SWFO_NEEDDISPATCH).ok()?) } }
 
-fn uia() -> Result<IUIAutomation> { unsafe { Ok(CoCreateInstance(&CUIAutomation, None, CLSCTX_ALL)?) } }
+pub(super) fn uia() -> Result<IUIAutomation> { unsafe { Ok(CoCreateInstance(&CUIAutomation, None, CLSCTX_ALL)?) } }
 
 /// An icon or row: the words under it, and the number Explorer gives it.
 struct Hit { name: String, id: String }
@@ -171,6 +171,33 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
         }
         None
     }
+}
+
+/// Links at a place in a page, the nearest first. Only what lies under the aim or a finger's width beside it is asked for, never the whole page.
+fn links(h: HWND, x: i32, y: i32, scale: f64) -> Vec<Value> {
+    let mut out: Vec<(i32, Value)> = vec![]; let Ok(a) = uia() else { return vec![] }; let end = std::time::Instant::now() + Duration::from_millis(1200);
+    unsafe {
+        let Ok(c) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_HyperlinkControlTypeId.0)) else { return vec![] }; let Ok(up) = a.CreateTreeWalker(&c) else { return vec![] };
+        let Ok(d) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_DocumentControlTypeId.0)) else { return vec![] }; let Ok(page) = a.CreateTreeWalker(&d) else { return vec![] }; let Ok(all) = a.ControlViewWalker() else { return vec![] };
+        if GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h { return vec![] }
+        // A browser gets its page ready for reading only once someone asks. Until then the page looks empty.
+        loop {
+            let ready = a.ElementFromPoint(POINT { x, y }).ok().is_some_and(|e| up.NormalizeElement(&e).is_ok() || page.NormalizeElement(&e).is_ok_and(|p| all.GetFirstChildElement(&p).is_ok()));
+            if ready || std::time::Instant::now() > end { break } std::thread::sleep(Duration::from_millis(60));
+        }
+        let mut seen: Vec<String> = vec![]; let r = |n: f64| (n * scale) as i32;
+        let around = std::iter::once((0, 0)).chain([9.0, 20.0, 34.0].into_iter().flat_map(|q| (0..8).map(move |k| { let t = k as f64 * std::f64::consts::FRAC_PI_4; (r(q * t.cos()), r(q * t.sin())) })));
+        for (dx, dy) in around {
+            if std::time::Instant::now() > end { break } let p = POINT { x: x + dx, y: y + dy };
+            let Ok(l) = a.ElementFromPoint(p).and_then(|e| up.NormalizeElement(&e)) else { continue };
+            let u = l.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); if !sidekick_core::engine::web(&u) || seen.contains(&u) { continue }
+            let b = l.CurrentBoundingRectangle().unwrap_or_default(); let name = l.CurrentName().map(|n| n.to_string()).unwrap_or_default(); let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
+            // How far the aim is from it, in pixels. A link that runs over two lines has a hole in its box, so the point that found it counts too.
+            let far = if (dx, dy) == (0, 0) { 0 } else { (((b.left - x).max(x - b.right).max(0).pow(2) + (b.top - y).max(y - b.bottom).max(0).pow(2)) as f64).sqrt().max(((dx * dx + dy * dy) as f64).sqrt() * 0.5) as i32 };
+            seen.push(u.clone()); out.push((far, json!({"kind": "link", "url": u, "name": name.chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32})));
+        }
+    }
+    out.sort_by_key(|l| l.0); out.into_iter().take(3).map(|l| l.1).collect()
 }
 
 /// Office and others tell Windows which documents they have open.
@@ -279,9 +306,9 @@ pub fn grab(v: &Value) -> Result<Value> {
                     None if !sel.is_empty() => items.extend(sel.iter().map(|p| file(p))), None => items.extend(t.folder().map(|d| file(&d))),
                 }
             }
-        } else if BROWSERS.contains(&exe.as_str()) { if let Some(u) = address(h, x, y) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
+        } else if BROWSERS.contains(&exe.as_str()) { items.extend(links(h, x, y, shot::dpi(&area))); if let Some(u) = address(h, x, y) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
         else { items.extend(document(h, &title).map(|p| file(&p))) }
-        Ok(json!({"title": title, "app": app, "exe": exe, "items": items, "window": h.0 as isize}))
+        Ok(json!({"title": title, "app": app, "exe": exe, "items": items, "window": h.0 as isize, "shut": shot::shut(h)}))
     })
 }
 

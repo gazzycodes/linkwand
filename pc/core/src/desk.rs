@@ -42,6 +42,8 @@ pub trait Desk: Send + Sync + 'static {
     fn windows(&self) -> Result<Value> { Ok(json!([])) }
     /// What is at this place: files, a page address, a picture of the window.
     fn grab(&self, _: &Value) -> Result<Value> { bail!("not here") }
+    /// The words at this place: what is selected, else what the window says.
+    fn read(&self, _: &Value) -> Result<Value> { bail!("not here") }
     fn folder_at(&self, _: &Value) -> Option<PathBuf> { None }
     /// lock, sleep, volume and so on.
     fn act(&self, _: &Value) -> Result<Value> { bail!("not here") }

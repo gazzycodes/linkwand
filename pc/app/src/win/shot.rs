@@ -54,8 +54,13 @@ impl Drop for Canvas { fn drop(&mut self) { unsafe { SelectObject(self.dc, self.
 
 pub fn screen(a: Area) -> Result<image::RgbImage> { let c = Canvas::new(a.w, a.h)?; unsafe { let s = GetDC(None); let r = BitBlt(c.dc, 0, 0, a.w, a.h, Some(s), a.x, a.y, SRCCOPY | CAPTUREBLT); ReleaseDC(None, s); r? } c.rgb() }
 
+/// Some apps, like password managers, tell Windows that nobody may take a picture of their window.
+pub fn shut(h: HWND) -> bool { let mut n = 0; unsafe { GetWindowDisplayAffinity(h, &mut n).is_ok() && n != 0 } }
+pub const SHUT: &str = "That app doesn't let its window be read or pictured";
+
 /// A picture of one window, even when others cover it.
 pub fn window(h: HWND) -> Result<image::RgbImage> {
+    if shut(h) { bail!(SHUT) }
     let mut r = RECT::default(); unsafe { GetWindowRect(h, &mut r)? } let full = Area::of(r); let b = bounds(h); let c = Canvas::new(full.w, full.h)?;
     if unsafe { PrintWindow(h, c.dc, PRINT_WINDOW_FLAGS(2)) }.as_bool() {
         let i = c.rgb()?; let i = image::imageops::crop_imm(&i, (b.x - full.x).max(0) as u32, (b.y - full.y).max(0) as u32, b.w.min(full.w) as u32, b.h.min(full.h) as u32).to_image();

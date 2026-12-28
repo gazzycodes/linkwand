@@ -7,6 +7,7 @@ pub mod keys;
 pub mod setup;
 pub mod shell;
 pub mod shot;
+pub mod words;
 
 use anyhow::{bail, Result};
 use serde_json::{json, Value};
@@ -41,6 +42,7 @@ impl Desk for Windows {
     fn aim(&self, on: bool) -> Result<Value> { aim::aim(on) }
     fn windows(&self) -> Result<Value> { Ok(shot::list()) }
     fn grab(&self, v: &Value) -> Result<Value> { aim::grab(v) }
+    fn read(&self, v: &Value) -> Result<Value> { words::read(v) }
     fn folder_at(&self, v: &Value) -> Option<PathBuf> { aim::folder_at(v) }
     fn act(&self, v: &Value) -> Result<Value> {
         match v["what"].as_str().unwrap_or("") {
