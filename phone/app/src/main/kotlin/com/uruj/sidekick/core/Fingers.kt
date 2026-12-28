@@ -26,7 +26,7 @@ class Fingers(private val out: Out) {
 
     private class F(val id: Int, var x: Float, var y: Float) { val x0 = x; val y0 = y; var lx = x; var ly = y }
     private val f = ArrayList<F>(); private var most = 0; private var start = 0L; private var last = 0L; private var moved = false; private var mode = ' '; private var held = false; private var upAt = -1L; private var again = false; private var vx = 0f; private var vy = 0f; private var gap = 0f; private var gap0 = 0f; private var done = false; private var rail = false
-    /** When the pointer set off, and where the finger was once this could no longer be a tap. */
+    /** When the pointer set off, and where the finger was once it had settled on the glass. */
     private var off = 0L; private var ax = Float.NaN; private var ay = 0f
 
     fun down(id: Int, x: Float, y: Float, t: Long) {
@@ -58,8 +58,8 @@ class Fingers(private val out: Out) {
     }
 
     /** Too long for a tap already: then the pointer may set off after very little, so that a pixel or two can be reached. Where something is held or about to be dragged, it takes the whole way as ever. */
-    private fun soft(t: Long): Boolean { if (f.size != 1 || most != 1 || rail || again || held || t - start < tap) return false; val a = f[0]
-        if (ax.isNaN()) { ax = a.x; ay = a.y; return hypot(a.x - a.x0, a.y - a.y0) > SLOP / 2 }; return hypot(a.x - ax, a.y - ay) > SOFT }
+    private fun soft(t: Long): Boolean { if (f.size != 1 || most != 1 || rail || again || held || t - start < SETTLED) return false; val a = f[0]
+        if (ax.isNaN()) { ax = a.x; ay = a.y }; return t - start >= tap && (hypot(a.x - ax, a.y - ay) > SOFT || hypot(a.x - a.x0, a.y - a.y0) > SLOP / 2) }
 
     fun up(id: Int, t: Long) {
         f.removeAll { it.id == id }; for (k in f) { k.lx = k.x; k.ly = k.y }
@@ -81,5 +81,5 @@ class Fingers(private val out: Out) {
         // Resting a finger picks things up.
         else if (f.size == 1 && !moved && !held) { if (again) again = false else out.button(0, true); held = true; out.feel() }
     }
-    companion object { const val SLOP = 5f; const val TAP = 220L; const val AGAIN = 190L; const val HOLD = 420L; const val RAIL = 44f; const val SOFT = .8f; const val RAMP = 88f }
+    companion object { const val SLOP = 5f; const val TAP = 220L; const val AGAIN = 190L; const val HOLD = 420L; const val RAIL = 44f; const val SOFT = .8f; const val SETTLED = 125L; const val RAMP = 88f }
 }

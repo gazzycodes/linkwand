@@ -11,6 +11,10 @@ import android.provider.MediaStore
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
 import org.json.*
 import java.io.File
 import java.net.Socket
@@ -362,6 +366,15 @@ class E2e : Instrumentation() {
             pc("pause", "on" to true); check("Pause on the PC stops it", has("Paused")); log(true); tap("Next"); SystemClock.sleep(800); check("nothing gets through", "Key" !in log()); shot("15-paused"); pc("pause", "on" to false); check("and it comes back", until { find("Paused on the PC") == null })
             ui.setRotation(UiAutomation.ROTATION_UNFREEZE); back()
         }
+        step("Setting off") {
+            open("control"); check("the trackpad opens", sees("Tune")); val d = targetContext.resources.displayMetrics; val u = d.density; val x0 = d.widthPixels * .4f; val y0 = d.heightPixels * .4f
+            /** Down, a short rest, then this many dp a second for so long, in this direction: what the PC gets, in pixels along the way. */
+            fun go(v: Float, ms: Int, a: Double): List<Double> { log(true); val t = SystemClock.uptimeMillis(); ev(t, 0, listOf(PointF(x0, y0)), t); var p = PointF(x0, y0); for (k in 1..(ms / 8)) { SystemClock.sleep(7); val w = max(0, k * 8 - 40) * v / 1000 * u; p = PointF(x0 + (cos(a) * w).toFloat(), y0 + (sin(a) * w).toFloat()); ev(t, 2, listOf(p), t + 8L * k) }; ev(t, 1, listOf(p), t + ms + 8L); SystemClock.sleep(700)
+                return Regex("Move\\((-?\\d+), (-?\\d+)\\)").findAll(log()).map { (it.groupValues[1].toInt() * cos(a) + it.groupValues[2].toInt() * sin(a)) / 8 }.toList() }
+            for ((name, v) in listOf("slowly" to 40f, "at medium speed" to 250f, "fast" to 700f)) { val l = (0..7).map { go(v, 420, it * PI / 4) }; val full = l.map { it.takeLast(8).average() }; val worst = l.maxOf { it.firstOrNull() ?: 99.0 }; val leap = l.indices.maxOf { i -> (listOf(0.0) + l[i]).zipWithNext { p, q -> q - p }.max() / full[i].coerceAtLeast(1.0) }
+                check("$name in eight directions: it sets off from the spot, without a skip", l.all { it.isNotEmpty() } && worst <= max(1.0, full.average() * .3) && leap < .5, "first step %.2f px at most, a full one %.1f, the longest growth %.2f of that".format(worst, full.average(), leap)) }
+            val nudge = (0..7).map { go(10f, 440, it * PI / 4).sum() }; check("a nudge of 4 dp is a pixel or two", nudge.all { it in .5..4.0 }, nudge.map { "%.1f".format(it) }); log(true); repeat(5) { touch(x0 + it * 3, y0); SystemClock.sleep(450) }; SystemClock.sleep(400); check("taps don't move it", "Move" !in log() && "Button" in log(), log().take(200)); back()
+        }
         step("Tuning") {
             open("control"); tap("Tune"); check("the pad and the sliders are both there", sees("Usual") && sees("Pointer speed"), texts().joinToString("|").take(300)); shot("16-tune"); val top = box(find("Reset")!!).top; val y = top * .7f
             // The same slide each time, with the same times on it, however slow this machine is.
@@ -436,9 +449,9 @@ class E2e : Instrumentation() {
         step("Swiping the notification away") {
             val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun note(id: Int) = nm.activeNotifications.firstOrNull { it.id == id }
             fun one(k: String) = state().getJSONObject("settings").getBoolean(k)
-            // Files that came leave notifications of their own, and Android folds them all together. Those aren't what this is about.
-            nm.activeNotifications.filter { it.id != 1 }.forEach { nm.cancel(it.tag, it.id) }
-            sh("input keyevent 3"); SystemClock.sleep(1500); check("it is there", until { note(1) != null }); val pc = state().getJSONArray("phones").getJSONObject(0); val t = note(1)!!.postTime; val live = Build.VERSION.SDK_INT >= 34; val (seen, gone) = away(1, "Connected to", if (live) 4 else 2); check("it is in the shade", seen, texts().joinToString("|").take(300))
+            // Files that came leave notifications of their own, enough for Android to fold them together. This one has to stand beside them.
+            say("        beside it: " + nm.activeNotifications.count { it.id != 1 } + " others")
+            sh("input keyevent 3"); SystemClock.sleep(1500); check("it is there", until { note(1) != null }); val pc = state().getJSONArray("phones").getJSONObject(0); val t = note(1)!!.postTime; val live = Build.VERSION.SDK_INT >= 34; val (seen, gone) = away(1, "Connected to", if (live) 4 else 2); check("it is in the shade, beside those of the files", seen, texts().joinToString("|").take(300))
             if (live) { check("it can be taken away, by a finger or the way a screen reader does it", gone); check("and it comes back by itself", until(5000) { note(1) != null }); check("where one can see it, with the shade still open", until(6000) { nodes().any { it.isVisibleToUser && it.text?.toString()?.startsWith("Connected to") == true } }); shot("61-back"); shade(); check("and in a shade opened anew", inShade("Connected to") != null); shot("62-anew"); check("with both buttons for the clipboard", (note(1)?.notification?.actions?.size ?: 0) >= 3, note(1)?.notification?.actions?.size) } else check("this Android doesn't let go of it", !gone && note(1)?.postTime == t)
             check("without a sound", nm.getNotificationChannel("link").let { it.sound == null && it.importance <= android.app.NotificationManager.IMPORTANCE_LOW }); check("the link never stopped", state().getJSONArray("phones").getJSONObject(0).getBoolean("on") && state().getJSONArray("phones").getJSONObject(0).getString("id") == pc.getString("id"))
             // The button is there only while something else can be cleared.
