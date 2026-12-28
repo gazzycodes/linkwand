@@ -58,13 +58,17 @@ fn playing() -> Value {
 }
 
 /// Looks only while the phone's screen is on and showing the app; the rest of the time this sleeps.
+static SOON: OnceLock<Mutex<std::sync::mpsc::Sender<()>>> = OnceLock::new();
+/// Something changed: the phone hears it now, not at the next look.
+pub fn again() { if let Some(t) = SOON.get() { let _ = t.lock().unwrap().send(()); } }
 pub fn watch(tx: UnboundedSender<Event>) {
+    let (t, rx) = std::sync::mpsc::channel(); let _ = SOON.set(Mutex::new(t));
     std::thread::spawn(move || {
         unsafe { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); } let (mut last, mut song, mut n) = (Value::Null, Value::Null, 0u32);
         loop {
-            std::thread::sleep(std::time::Duration::from_millis(if AWAKE.load(Relaxed) { 350 } else { 2000 })); if !AWAKE.load(Relaxed) { last = Value::Null; song = Value::Null; continue }
-            let h = unsafe { GetForegroundWindow() };
-            if !h.is_invalid() { let (e, a) = app(h); let v = json!({"exe": e, "app": a, "title": super::shot::title(h).chars().take(200).collect::<String>(), "above": above(h)}); if v != last { last = v.clone(); let _ = tx.send(Event::Front(v)); } }
+            match rx.recv_timeout(std::time::Duration::from_millis(if AWAKE.load(Relaxed) { 350 } else { 2000 })) { Ok(()) => while rx.try_recv().is_ok() {}, Err(_) => {} } if !AWAKE.load(Relaxed) { last = Value::Null; song = Value::Null; continue }
+            super::guard::look(); let (over, _) = super::guard::sight(); let h = unsafe { GetForegroundWindow() };
+            if !h.is_invalid() { let (e, a) = app(h); let v = json!({"exe": e, "app": a, "title": super::shot::title(h).chars().take(200).collect::<String>(), "above": above(h), "over": over.unwrap_or_default(), "refused": super::guard::REFUSED.load(Relaxed)}); if v != last { last = v.clone(); let _ = tx.send(Event::Front(v)); } }
             n += 1; if n % 3 == 0 || song.is_null() { let v = playing(); if v != song { song = v.clone(); let _ = tx.send(Event::Media(v)); } }
         }
     });
