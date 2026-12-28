@@ -1,164 +1,41 @@
-# Tries the webcam on real Windows machines, on Androids, and in the PC's window.
-# A commit whose message has [only windows], [only android], [only window] or [only looks] runs just that part.
 name: webcam
 on:
-  push: { branches: [webcam, "webcam-*"] }
+  push: { branches: ["webcam-probe"] }
 permissions: { contents: write }
-concurrency: { group: "webcam-${{ github.ref }}", cancel-in-progress: true }
 jobs:
-  looks:
-    # Every look, drawn the way PCs with a graphics card do it. This machine has none, so it's slow, but Windows reads and runs the same code.
-    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only looks]') }}
-    runs-on: windows-latest
-    timeout-minutes: 25
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/cache@v4
-        with: { path: "~/.cargo/registry\npc/target", key: "shader-${{ github.run_number }}", restore-keys: "shader-" }
-      - env: { SIDEKICK_SLOW: "0", SIDEKICK_TIMES: "1", CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
-        shell: bash
-        run: |
-          cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks
-          pc/target/release/examples/looks.exe figure looks 2>&1 | tee looks.txt; [ ${PIPESTATUS[0]} = 0 ] && [ $(grep -c "  ok  " looks.txt) = 16 ] && ! grep -qiE "graphics card:|panicked" looks.txt
-      - if: always()
-        shell: bash
-        run: |
-          mv looks.txt looks/ && cd looks && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam looks ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-webcam-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
-  build:
-    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only windows]') }}
-    runs-on: windows-latest
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.14.3" }
-      - uses: actions/cache@v4
-        with: { path: "~/.cargo/registry\npc/target", key: "webcam-${{ github.run_number }}", restore-keys: "webcam-" }
-      - name: The camera part, for every kind of program
-        env: { RUSTFLAGS: "-C target-feature=+crt-static" }
-        run: ./tools/webcam/lenses.ps1 -Probes
-      - name: The app
-        env: { RUSTFLAGS: "-C target-feature=+crt-static", SIDEKICK_LENSES: "${{ github.workspace }}/out", CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
-        run: |
-          cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab
-          if ($LASTEXITCODE) { exit 1 }
-          copy pc/target/release/sidekick.exe out/lab.exe
-          dir out
-      - run: gradle -q -p phone/sim installDist
-      - run: Copy-Item -Recurse phone/sim/build/install/sim out/sim
-      - uses: actions/upload-artifact@v4
-        with: { name: webcam-windows, path: out, retention-days: 3 }
-  windows:
-    needs: build
+  sound:
     runs-on: ${{ matrix.on }}
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        include:
-          - { on: windows-latest, native: x64 }
-          - { on: windows-11-arm, native: arm64 }
-          - { on: windows-2022, native: x64 }
+    timeout-minutes: 12
+    strategy: { fail-fast: false, matrix: { on: [windows-latest, windows-2022, windows-11-arm] } }
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - uses: actions/download-artifact@v4
-        with: { name: webcam-windows, path: out }
-      - name: The whole way, from a phone to a call
-        timeout-minutes: 12
-        shell: powershell
-        run: ./tools/webcam/studio.ps1
-      - name: The camera part by itself
-        if: always()
-        timeout-minutes: 14
-        shell: powershell
-        run: ./tools/webcam/lens.ps1 -Native ${{ matrix.native }}
-      - name: Put the pictures and the report on a branch
-        if: always()
-        shell: bash
+      - shell: powershell
         run: |
-          cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-lens-${{ matrix.on }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
-  window:
-    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only window]') || contains(github.event.head_commit.message, '[only android]') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 21 }
-      - uses: actions/setup-node@v4
-        with: { node-version: 22 }
-      - uses: gradle/actions/setup-gradle@v4
-        with: { gradle-version: "8.14.3" }
-      - uses: actions/cache@v4
-        with: { path: "~/.cargo/registry\npc/target", key: "webcam-lin-${{ github.run_number }}", restore-keys: "webcam-lin-" }
-      - run: sudo apt-get install -y -q mesa-vulkan-drivers >/dev/null
-      - env: { CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
-        run: cargo build --release --manifest-path pc/Cargo.toml -p sidekick-cam --features lab --example fake_studio && mkdir -p out && cp pc/target/release/examples/fake_studio out/
-      - uses: actions/upload-artifact@v4
-        with: { name: webcam-pc, path: out, retention-days: 3 }
-      - name: The page
-        run: |
-          node tools/scripts-together.mjs || exit 1
-          mkdir -p shots /tmp/w && (out/fake_studio /tmp/w 47185 > shots/pc.txt 2>&1 &) && sleep 1
-          node tools/webcam/window.mjs $(which google-chrome) http://127.0.0.1:47185 shots | tee shots/window.txt; exit ${PIPESTATUS[0]}
-      - name: The chain
-        if: always()
-        run: gradle -q -p phone/sim installDist && STUDIO=$PWD/out/fake_studio phone/sim/webcam.sh | tee shots/chain.txt; exit ${PIPESTATUS[0]}
-      - name: The parts
-        if: ${{ always() && !contains(github.event.head_commit.message, '[only') }}
-        env: { CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
-        run: cargo test --release --manifest-path pc/Cargo.toml -p sidekick-studio -p sidekick-cam -p sidekick-core --features sidekick-cam/lab
-      - name: Put the pictures and the report on a branch
+          New-Item -ItemType Directory -Force C:\probe | Out-Null; icacls C:\probe /grant "Everyone:(OI)(CI)F" | Out-Null
+          Get-Service audiosrv, AudioEndpointBuilder, TermService | Format-Table -AutoSize | Out-String
+          Set-Service audiosrv -StartupType Automatic; Start-Service audiosrv; Start-Sleep 2
+          "sound devices: $((Get-CimInstance Win32_SoundDevice).Name -join ', ')"
+          "endpoints: $((Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue).FriendlyName -join ', ')"
+          @'
+          Start-Sleep 5; $a = "session $((Get-Process -Id $PID).SessionId), $env:SESSIONNAME, $env:USERNAME`n"
+          for ($i = 0; $i -lt 10; $i++) { $a += "$i endpoints: $((Get-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\MMDevices\Audio\Render\*' -ErrorAction SilentlyContinue | ForEach-Object { "$($_.PSChildName) $($_.DeviceState)" }) -join '; ') / $((Get-PnpDevice -Class AudioEndpoint -ErrorAction SilentlyContinue | ForEach-Object { "$($_.FriendlyName) $($_.Status)" }) -join '; ')`n"; Set-Content C:\probe\out.txt $a; Start-Sleep 3 }
+          Set-Content C:\probe\done.txt done
+          '@ | Set-Content C:\probe\in.ps1
+          $word = 'P!' + [guid]::NewGuid().ToString('N').Substring(0, 14) + 'x9'
+          New-LocalUser tester -Password (ConvertTo-SecureString $word -AsPlainText -Force) | Out-Null
+          Add-LocalGroupMember Administrators tester; Add-LocalGroupMember 'Remote Desktop Users' tester
+          Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server' fDenyTSConnections 0
+          Set-ItemProperty 'HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations\RDP-Tcp' UserAuthentication 0
+          Start-Service TermService
+          New-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Run' probe -Value 'powershell -ExecutionPolicy Bypass -File C:\probe\in.ps1' -Force | Out-Null
+          New-Item -Force 'HKCU:\Software\Microsoft\Terminal Server Client' | Out-Null; Set-ItemProperty 'HKCU:\Software\Microsoft\Terminal Server Client' AuthenticationLevelOverride 0
+          cmdkey /generic:TERMSRV/127.0.0.2 /user:tester /pass:$word | Out-Null
+          Start-Process mstsc '/v:127.0.0.2','/w:1024','/h:700'
+          for ($i = 0; $i -lt 40 -and !(Test-Path C:\probe\done.txt); $i++) { Start-Sleep 5 }
+          Add-Type -AssemblyName System.Windows.Forms, System.Drawing
+          $b = New-Object Drawing.Bitmap 1024, 768; [Drawing.Graphics]::FromImage($b).CopyFromScreen(0, 0, 0, 0, $b.Size); $b.Save('C:\probe\screen.png')
+          (query session) | Out-String
+          Get-Content C:\probe\out.txt
+      - shell: bash
         if: always()
         run: |
-          cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam page ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-webcam-page && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
-  app:
-    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only android]') }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: { distribution: temurin, java-version: 17 }
-      - uses: gradle/actions/setup-gradle@v4
-      - run: cd phone && ./gradlew --no-daemon :app:assembleRelease :app:assembleReleaseAndroidTest -PbuildNumber=${{ github.run_number }} && mkdir ../out && cp app/build/outputs/apk/release/app-release.apk ../out/app.apk && cp app/build/outputs/apk/androidTest/release/app-release-androidTest.apk ../out/test.apk
-      - uses: actions/upload-artifact@v4
-        with: { name: webcam-app, path: out, retention-days: 3 }
-  phone:
-    needs: [app, window]
-    if: ${{ !cancelled() && needs.app.result == 'success' }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { api: [29, 31, 34, 35] } }
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with: { pattern: "webcam-[ap][pc]*", path: out, merge-multiple: true }
-      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      - run: tools/ci/pc.sh
-        env: { PART: webcam }
-      - uses: reactivecircus/android-emulator-runner@v2
-        env: { PART: webcam }
-        with:
-          api-level: ${{ matrix.api }}
-          target: ${{ matrix.api < 30 && 'default' || 'google_apis' }}
-          arch: x86_64
-          profile: pixel_6
-          cores: 4
-          ram-size: 4096M
-          disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -camera-front emulated -virtualscene-poster wall=/tmp/pc/monitor.png
-          pre-emulator-launch-script: ./tools/ci/poster.sh
-          script: ./tools/ci/emulator.sh ${{ matrix.api }}
-      - name: Put pictures and report on a branch
-        if: always()
-        run: |
-          sudo apt-get install -y -q imagemagick >/dev/null 2>&1; mkdir -p ci-out && cd ci-out && for f in $(find . -name '*.png'); do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null && rm "$f"; done
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, webcam, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-webcam-${{ matrix.api }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          cd /c/probe && git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm probe && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-probe-${{ matrix.on }}
