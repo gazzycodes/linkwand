@@ -1,0 +1,12 @@
+session 1, RDP-Tcp#0, tester
+0 endpoints:  / Remote Audio OK
+1 endpoints:  / Remote Audio OK
+2 endpoints:  / Remote Audio OK
+3 endpoints:  / Remote Audio OK
+4 endpoints:  / Remote Audio OK
+5 endpoints:  / Remote Audio OK
+6 endpoints:  / Remote Audio OK
+7 endpoints:  / Remote Audio OK
+8 endpoints:  / Remote Audio OK
+9 endpoints:  / Remote Audio OK
+
