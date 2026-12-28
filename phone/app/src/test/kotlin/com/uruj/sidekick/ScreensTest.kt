@@ -111,11 +111,13 @@ class ScreensTest {
         fun put(name: String, v: Any?) = w.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(w, v)
         val looks = JSONArray()
         for ((id, name) in listOf("plain" to "Just you", "soft" to "Soft blur", "studio" to "Studio", "aurora" to "Aurora", "noir" to "Noir")) looks.put(obj("id" to id, "name" to name))
-        val now = obj("scene" to "face", "look" to "soft", "looks" to looks, "lines" to 1080, "tilt" to true, "cover" to true, "watching" to JSONArray(listOf("Zoom")))
+        val now = obj("scene" to "face", "look" to "soft", "looks" to looks, "lines" to 1080, "tilt" to true, "cover" to true, "watching" to JSONArray(listOf("Zoom")), "mic" to obj("on" to false, "to" to "CABLE Output (VB-Audio Virtual Cable)"))
         for (k in more.keys()) now.put(k, more.get(k))
         put("phase", com.uruj.sidekick.webcam.Webcam.Phase.valueOf(phase))
         put("pc", now)
         // Upright, near and with nothing else set: that shows a little more than the picture is wide.
+        put("listens", more.optJSONObject("mic")?.optBoolean("on") == true)
+        put("heard", more.optJSONObject("mic")?.optBoolean("on") == true)
         put("outline", if (phase == "LIVE") floatArrayOf(0.5f, 0.47f, 0.8f, 0.34f) else null)
         put("trouble", if (phase == "WAITING") "Waiting for your PC" else "")
         java.io.File("/tmp/webcam-look.jpg").takeIf { it.exists() }?.let { put("result", it.readBytes()) }
@@ -145,7 +147,7 @@ class ScreensTest {
         val scroll = Rig.all(a.now!!.view).filterIsInstance<android.widget.ScrollView>().first()
         Rig.shoot(scroll.getChildAt(0), "$n-first-all", h = 0)
         tap(a, "Got it")
-        for ((name, phase, more) in listOf(Triple("live", "LIVE", obj()), Triple("desk", "LIVE", obj("scene" to "desk")), Triple("ready", "RESTING", obj("watching" to JSONArray())), Triple("waiting", "WAITING", obj()))) {
+        for ((name, phase, more) in listOf(Triple("live", "LIVE", obj()), Triple("desk", "LIVE", obj("scene" to "desk")), Triple("mic", "LIVE", obj("mic" to obj("on" to true, "to" to "CABLE Output (VB-Audio Virtual Cable)"))), Triple("ready", "RESTING", obj("watching" to JSONArray())), Triple("waiting", "WAITING", obj()))) {
             webcam(phase, more)
             a.now!!.show()
             Rig.idle(300)

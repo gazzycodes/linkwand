@@ -60,7 +60,7 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
                 if (!resting) {
                     val b = film.pictures[i % film.pictures.size]
                     noted(i % film.pictures.size, System.currentTimeMillis())
-                    line?.picture(ByteArray(CamLine.HEAD) + b, film.isKey(i), false, 0)
+                    line?.picture(ByteArray(CamLine.HEAD) + b, film.isKey(i), false, 0, System.nanoTime() / 1_000_000)
                     i++
                 }
                 next += 33_333_333
@@ -70,11 +70,32 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
             }
         }.apply { isDaemon = true; start() }
     }
-    fun cut() { rolling = false; line?.close(); line = null }
+    /** A tone of 500 Hz for as long as [singing], sent in pieces of 20 ms with some of them late, as over Wi-Fi. */
+    @Volatile var singing = false
+    fun sing() {
+        singing = true
+        Thread {
+            val began = System.nanoTime() / 1_000_000
+            var n = 0L
+            while (singing) {
+                val bytes = java.nio.ByteBuffer.allocate(CamLine.HEAD + 1920).order(java.nio.ByteOrder.LITTLE_ENDIAN)
+                bytes.position(CamLine.HEAD)
+                for (i in 0 until 960) bytes.putShort((sin((n * 960 + i) / 48000.0 * 500 * 2 * Math.PI) * 12000).toInt().toShort())
+                n++
+                val late = if (n % 7 == 0L) 25 else 0
+                Thread.sleep((began + n * 20 + late - System.nanoTime() / 1_000_000).coerceAtLeast(0))
+                line?.sound(bytes.array(), began + (n - 1) * 20)
+            }
+        }.apply { isDaemon = true; start() }
+    }
+    fun cut() { singing = false; rolling = false; line?.close(); line = null }
 }
 
 fun cam() = state().getJSONObject("cam")
 private fun watch(vararg who: String) = ui("cam:show", "v" to obj("watch" to JSONArray(who.toList()))) as JSONObject
+
+/** Says something to the stand-in for Windows, without changing who looks. */
+private fun lab(vararg what: Pair<String, Any>) = ui("cam:show", "v" to obj("watch" to JSONArray(listOf("Meetings")), *what)) as JSONObject
 
 private fun paired(dir: File): Pair<Folder, Link> {
     val phone = Folder(File(dir, "a"), "Test Phone")
@@ -150,6 +171,32 @@ fun webcam(dir: File, film: Film) {
         man.line!!.say("scene", "to" to "face")
         ui("cam:set", "patch" to obj("studio" to obj("framing" to obj("close" to 0))))
         man.line!!.say("outline", "on" to false)
+    }
+    step("the phone as microphone") {
+        fun mic() = cam().getJSONObject("mic")
+        fun heard() = lab("heard" to true)
+        check("it is off", !mic().getBoolean("on") && !man.last("now")!!.getJSONObject("mic").getBoolean("on"))
+        man.sing()
+        Thread.sleep(500)
+        check("sound that nobody switched on goes nowhere", heard().getDouble("seconds") == 0.0)
+        lab("cable" to false)
+        Thread.sleep(4500)
+        man.line!!.say("mic", "on" to true)
+        check("without a cable it stays off and says why", until { man.last("now")?.optJSONObject("mic")?.optString("why")?.contains("virtual cable") == true } && !mic().getBoolean("on"))
+        lab("cable" to true)
+        man.line!!.say("mic", "on" to true)
+        check("with one it comes on, and the phone hears what to choose", until { man.last("now")?.optJSONObject("mic")?.let { it.optBoolean("on") && it.optString("to").startsWith("CABLE Output") } == true })
+        Thread.sleep(4000)
+        val s = heard()
+        check("the tone arrives as it was", s.getDouble("waves") in 495.0..505.0 && s.getDouble("loud") in 0.33..0.4, "$s")
+        check("without clicks or gaps, though some came late", s.getDouble("rough") < 0.04 && s.getInt("gaps") == 0, "$s")
+        check("and the window sees how loud it is", (ui("cam:level") as Number).toDouble() > 0.2)
+        ui("cam:mute")
+        check("the PC can mute it, and the phone is told", until { man.last("do")?.has("mic") == true && man.last("do")?.optBoolean("mic") == false } && !mic().getBoolean("on"))
+        val end = heard().getDouble("seconds")
+        Thread.sleep(400)
+        check("from then on nothing more is played", heard().getDouble("seconds") - end < 0.05)
+        man.singing = false
     }
     step("nobody looks") {
         watch()

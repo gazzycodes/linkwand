@@ -190,6 +190,17 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val lens = Btn(a, "Use the back camera", "switch-camera", Kind.PLAIN, 48) { wanted?.let { front = if (w.glass?.front == true) w.glass?.id else null; w.use(it); again() } }
     private var wanted: String? = null
     private var front: String? = null
+
+    /** This phone as the PC's microphone. Off until it's tapped, and one tap closes it again. */
+    private val speak = Btn(a, SPEAK, "mic", Kind.PLAIN, 52) { useMic() }
+    private val quiet = Btn(a, "Mute the microphone", "mic-off", Kind.BAD, 52) { w.listen(false) }
+    private val loud = Bar(a)
+    private val voice = col(a) {
+        addView(speak, lp(MATCH_PARENT))
+        addView(quiet, lp(MATCH_PARENT))
+        addView(loud, lp(MATCH_PARENT, a.dp(6), l = a.dp(4), t = a.dp(10), r = a.dp(4)))
+    }
+    private val voiceWords = a.label("", 14f, look.dim)
     private val torch = a.square("flashlight", "Light", 52) { w.torch(!w.torch) }
     private val lock = a.square("lock", "Lock focus and light", 52) { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
     private val mine = a.square("monitor", "Show what others see", 52) { peek(!peeking) }
@@ -229,7 +240,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         val key = "$wide ${c.screenWidthDp}"
         if (key == built) return
         built = key
-        for (v in listOf(frame, go, stop, status, scenes, meaning, lens, tools, zoom, lookBox, reactions, first, more)) (v.parent as? ViewGroup)?.removeView(v)
+        for (v in listOf(frame, go, stop, status, scenes, meaning, lens, voice, voiceWords, tools, zoom, lookBox, reactions, first, more)) (v.parent as? ViewGroup)?.removeView(v)
         body.removeAllViews()
         body.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         val side = col(a) {
@@ -241,7 +252,9 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             addView(scenes, lp(MATCH_PARENT))
             addView(meaning, lp(MATCH_PARENT, l = a.dp(4), t = a.dp(6), r = a.dp(4)))
             addView(lens, lp(MATCH_PARENT, t = a.dp(8)))
-            addView(tools, lp(MATCH_PARENT, t = a.dp(12)))
+            addView(voice, lp(MATCH_PARENT, t = a.dp(12)))
+            addView(voiceWords, lp(MATCH_PARENT, l = a.dp(4), t = a.dp(6), r = a.dp(4)))
+            addView(tools, lp(MATCH_PARENT, t = a.dp(14)))
             addView(zoom, lp(MATCH_PARENT))
             addView(lookBox, lp(MATCH_PARENT))
             addView(reactions, lp(MATCH_PARENT))
@@ -279,6 +292,8 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             a.toggle("Cover for a break", "A hand over the lens, and others see your away card.", w.pc.optBoolean("cover", true)) { w.set("cover", it) }.apply { tag = "cover" },
             a.toggle("Go on when the screen is off", "Otherwise the camera pauses as soon as the screen goes dark.", s.store.on("cam.dark")) { s.store.set("cam.dark", it) },
             a.toggle("Tell me when the PC wants it", "A program there opens the camera, and this phone offers to start.", s.store.on("cam.ask")) { s.store.set("cam.ask", it) }), lp(MATCH_PARENT))
+        more.addView(a.section("Microphone"))
+        more.addView(a.group(a.toggle("Clearer voice", "The phone takes out noise and evens out loud and quiet. Switch it off for music, or when your voice sounds thin.", s.store.on("cam.calm")) { w.calm(it) }), lp(MATCH_PARENT))
         more.addView(a.section("Picture"))
         more.addView(quality.apply { tag = "lines" }, lp(MATCH_PARENT))
         more.addView(a.label("Backgrounds, light, your name and all the rest are on the Webcam page of the PC's window.", 14f, look.dim), lp(MATCH_PARENT, t = a.dp(14), l = a.dp(4)))
@@ -311,14 +326,14 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         status.text = words()
         status.setTextColor(if (w.trouble.isNotEmpty()) (if (look.light) 0xFF8F5A00.toInt() else Look.WARN) else look.dim)
         badge.text = when (w.phase) {
-            Webcam.Phase.LIVE -> if (w.delay > 0) "Live, ${w.delay} ms" else "Live"
-            Webcam.Phase.RESTING -> "Ready"
+            Webcam.Phase.LIVE -> if (w.heard) "Live, microphone on" else if (w.delay > 0) "Live, ${w.delay} ms" else "Live"
+            Webcam.Phase.RESTING -> if (w.heard) "Microphone on" else "Ready"
             Webcam.Phase.OFF -> if (over) "Off" else "Only you see this"
             Webcam.Phase.WAITING -> "Waiting"
             Webcam.Phase.PAUSED -> "Paused"
             else -> "Starting"
         }
-        badge.background = shape(if (w.phase == Webcam.Phase.LIVE) 0xFFD42A45.toInt() else 0xAA000000.toInt(), a.dp(20).toFloat())
+        badge.background = shape(if (w.phase == Webcam.Phase.LIVE || w.heard) 0xFFD42A45.toInt() else 0xAA000000.toInt(), a.dp(20).toFloat())
         veil.visibility = if (a.has(Manifest.permission.CAMERA) && w.glass != null && !over) View.GONE else View.VISIBLE
         veil.text = if (over) "The camera is off. Tap here to see yourself, or go live again." else if (w.glass == null && a.has(Manifest.permission.CAMERA)) "This phone has no camera that Sidekick can use" else "Tap Go live, and Android asks once whether Sidekick may use the camera"
         val scene = w.pc.optString("scene", "face")
@@ -329,6 +344,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         cam.fresh()
         caption.visibility = if (cam.outlined && !peeking && veil.visibility == View.GONE) View.VISIBLE else View.GONE
         for (v in listOf(scenes, meaning, reactions, lookBox)) v.visibility = if (live) View.VISIBLE else View.GONE
+        voice(live)
         torch.isEnabled = w.glass?.torch == true && on
         lock.isEnabled = on
         mine.isEnabled = live
@@ -352,6 +368,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private fun meaning(scene: String) = when {
         scene == "desk" -> "For a phone that looks down at your table. Others see it plain and whole, without your look. Tap Face to show yourself again."
         scene == "away" && w.pc.optBoolean("covered") -> "You're hidden. Take your hand off the lens to come back."
+        scene == "away" && w.heard -> "You're hidden behind your away card, but your microphone is on. Mute it below for a real break. Tap Face to come back."
         scene == "away" -> "You're hidden behind your away card. Tap Face to come back. If its words look backwards in your call, only you see them that way."
         else -> "Face shows you, Desk shows your table, Away hides you behind a card."
     }
@@ -368,6 +385,30 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         if (!live || now?.front == true && scene == "face") front = null
         lens.visibility = if (wanted != null) View.VISIBLE else View.GONE
         lens.label(if (scene == "desk") "Use the back camera" else "Use the front camera again")
+    }
+
+    private fun voice(live: Boolean) {
+        val there = live && w.micKnown
+        voice.visibility = if (there) View.VISIBLE else View.GONE
+        voiceWords.visibility = voice.visibility
+        speak.visibility = if (w.listens) View.GONE else View.VISIBLE
+        quiet.visibility = if (w.listens) View.VISIBLE else View.GONE
+        loud.visibility = quiet.visibility
+        voiceWords.text = when {
+            w.micTrouble.isNotEmpty() -> if (w.micTrouble.endsWith(".")) w.micTrouble else "${w.micTrouble}."
+            w.heard -> "Others can hear you. In your call, choose ${w.micName ?: "the cable"} as the microphone."
+            w.listens -> "Switching it on"
+            else -> "Off. Your call uses the PC's own microphone."
+        }
+        if (w.heard && black == null) { view.removeCallbacks(meter); view.post(meter) }
+    }
+
+    /** Shows that it hears something. It only runs while there is something to show. */
+    private val meter = object : Runnable {
+        override fun run() {
+            loud.f = if (w.heard) kotlin.math.sqrt(w.level) else 0f
+            if (shown && w.heard && black == null) view.postDelayed(this, 80)
+        }
     }
 
     private fun mark(b: Btn, on: Boolean) { b.pic?.color = if (on) look.a else look.text; b.isSelected = on }
@@ -430,6 +471,20 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     }
     private fun begin() { over = false; cam.show(true); w.start() }
 
+    private fun useMic() {
+        if (w.micName == null) return noCable()
+        if (s.allow.state(Need.MIC) == Is.ON) return w.listen(true)
+        a.allow(Need.MIC) { if (s.allow.state(Need.MIC) == Is.ON) w.listen(true) else a.toast("Without the permission this phone hears nothing") }
+    }
+
+    /** Says what is missing, and that nothing has to be done for a call to work. */
+    private fun noCable() { a.sheet { close ->
+        addView(a.label("Your PC needs a virtual cable for this", 20f, look.text, true))
+        for (t in CABLE) addView(a.label(t, 15f, look.dim), lp(MATCH_PARENT, t = a.dp(10)))
+        addView(Btn(context, "Try again", "refresh-cw") { close(); if (w.micName != null) useMic() else w.listen(true) }, lp(MATCH_PARENT, t = a.dp(18)))
+        addView(Btn(context, "Keep the PC's microphone", "check", Kind.MAIN) { close() }, lp(MATCH_PARENT, t = a.dp(10)))
+    } }
+
     private fun other() {
         val all = w.glasses
         if (all.size < 2) return
@@ -462,7 +517,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             return
         }
         if (black != null || !w.on) return
-        val words = a.label("Live. Touch to wake.", 13f, 0xFF6B7280.toInt()).apply { gravity = Gravity.CENTER }
+        val words = a.label(if (w.heard) "Camera and microphone are on. Touch to wake." else "Live. Touch to wake.", 13f, 0xFF6B7280.toInt()).apply { gravity = Gravity.CENTER }
         black = FrameLayout(a).apply {
             setBackgroundColor(Color.BLACK)
             contentDescription = "The camera is live. Touch to wake the screen."
@@ -568,6 +623,11 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private companion object {
         /** After this long without a touch the screen rests by itself. */
         const val REST = 60_000L
+        const val SPEAK = "Use this phone's microphone"
+        val CABLE = listOf(
+            "The simple way is to use your PC's own microphone in the call. It works as it is.",
+            "Windows lets an app be a camera, but not a microphone. That takes a driver, and Sidekick never installs one behind your back.",
+            "If you want this phone's microphone, install a virtual audio cable on the PC yourself, for example VB-CABLE by VB-Audio. Then try again here, and choose CABLE Output as the microphone in your call.")
         val REACTIONS = listOf(Triple("hearts", "heart", "Hearts"), Triple("confetti", "party-popper", "Confetti"), Triple("stars", "star", "Stars"), Triple("fireworks", "rocket", "Fireworks"))
         val HELP = listOf(
             "Go live" to "Only a tap on this phone turns the camera on. While it's live, a notification says so, and one tap there stops it.",
@@ -581,6 +641,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             "A short break" to "Put a hand over the lens, or tap Away. Others see your away card.",
             "Battery" to "The heavy work happens on the PC. After a minute the screen here goes nearly black, and while no program looks, the camera sends nothing. For long calls, plug the phone in.",
             "Steadiest picture" to "Stay near the router, or connect a USB cable and switch on USB tethering.",
-            "Sound" to "The picture only. Your PC keeps using its own microphone.")
+            "Microphone" to "Your PC keeps using its own microphone. You can use this phone's instead: tap Use this phone's microphone while you're live. The PC needs a virtual audio cable for it, and the button says so if there is none. It's never on by itself, muting really closes it, and the PC can only mute it.",
+            "Echo" to "Meet, Zoom and Teams take out the sound of your PC's speakers by themselves. If others still hear themselves, use headphones.")
     }
 }

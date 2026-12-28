@@ -77,7 +77,7 @@ class SetupPage(a: MainActivity, val only: Need? = null) : Page(a) {
     }
 
     private fun end() {
-        later.visibility = View.GONE; val off = s.allow.off(); val all = if (only != null) listOf(only) else s.allow.all; val good = all.none { it in off }
+        later.visibility = View.GONE; val off = s.allow.off(); val all = if (only != null) listOf(only) else s.allow.all - Need.MIC; val good = all.none { it in off }
         box.addView(Halo(a, if (good) "check" else "sparkles"), lp(a.dp(if (low) 84 else 116), a.dp(if (low) 84 else 116), t = a.dp(if (low) 0 else 12)))
         box.addView(a.label(if (good) "All set" else "Ready to use", 25f, look.text, true).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
         box.addView(a.label(if (good) (if (only != null) "The PC shows it now." else "Your phone and your PC can use everything Sidekick does.") else "What is off can be allowed here, or later in Settings.", 16f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))

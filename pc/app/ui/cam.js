@@ -9,6 +9,7 @@ const TOOLS = [
   ['frame', 'crop', 'Framing'],
   ['words', 'type', 'Name'],
   ['phone', 'smartphone', 'Camera'],
+  ['sound', 'mic', 'Microphone'],
 ];
 const MADE = {
   aurora: 'Northern lights', dusk: 'Dusk', grid: 'Neon grid', stars: 'Deep space', softbox: 'Studio wall',
@@ -100,6 +101,17 @@ const PARTS = {
     const places = { false: 'Left', true: 'Right' };
     return part('Your name on the picture', toggle('studio.tag.on', 'Show it'), `<input class="field" data-w="studio.tag.name" placeholder="Your name" maxlength="40" aria-label="Your name">`, `<input class="field" data-w="studio.tag.line" placeholder="A line below it, for example what you do" maxlength="60" aria-label="A line below your name">`, chips('studio.tag.style', { glass: 'Glass', solid: 'Solid', plain: 'Plain', neon: 'Neon' }), chips('studio.tag.right', places)) +
       part('While you are away', `<input class="field" data-w="studio.away" placeholder="Back in a moment" maxlength="60" aria-label="Words on the away card">`);
+  },
+  sound() {
+    const m = Cam.state.mic, chosen = m.outlets.find((o) => o.id === m.to);
+    const own = '<p class="dim">Your call can simply use this PC\'s own microphone. For that there is nothing to do here.</p>';
+    const none = part('The phone as microphone', own, '<p class="dim">To use the phone\'s microphone instead, Windows needs a virtual audio cable. That is a driver, so Sidekick never installs one by itself. If you want it, install one yourself, for example VB-CABLE by VB-Audio. It then shows up here.</p>');
+    const how = m.on ? '' : `<ol><li>Go live on the phone.</li><li>There, tap <b>Use this phone's microphone</b>.</li><li>In your call, choose <b>${esc(m.microphone)}</b> as the microphone.</li></ol>`;
+    const list = [...(chosen ? [] : ['<option value="">Choose one</option>']), ...m.outlets.map((o) => `<option value="${esc(o.id)}"${o.id === m.to ? ' selected' : ''}>${esc(o.name)}</option>`)].join('');
+    const into = part('Where the sound goes', `<select class="field" id="micto" aria-label="Where the sound goes">${list}</select>`,
+      `<p class="dim small">${chosen && !chosen.cable ? 'This doesn\'t look like a virtual cable. You will hear the phone there, and your call may not.' : 'A virtual cable passes it on to your call. Any other output only plays it here.'}</p>`);
+    const now = m.on ? `<p class="dim">It's on. In your call, choose <b>${esc(m.microphone)}</b> as the microphone. You can mute it here. Only the phone can switch it on again.</p>` : `${own}<p class="dim">To use the phone's microphone instead:</p>${how}`;
+    return (chosen ? part('The phone as microphone', now) : none) + (m.outlets.length ? into : '');
   },
   phone() {
     const a = Cam.state.about, n = Cam.state.numbers;
@@ -198,7 +210,9 @@ function drawNotes() {
   if (Cam.trouble && !s.problem) notes.push(`<div class="card hint"><span class="ic bad">${I('triangle-alert')}</span><div class="t">This window can't show the preview<small>Your calls still get the picture. ${esc(Cam.trouble)}</small></div></div>`);
   if (s.slow) notes.push(`<div class="card hint"><span class="ic">${I('triangle-alert')}</span><div class="t">This PC draws without a graphics card<small>Sidekick found none it can use, so the picture is smaller and may be less smooth. A newer graphics driver often helps.</small></div></div>`);
   if (s.live) notes.push(`<div class="card hint"><span class="ic">${I('video')}</span><div class="t">${s.flows || s.resting ? 'Your phone is the camera' : 'The phone is starting'}<small>${s.resting ? 'It rests until a program or this page looks.' : s.watching.length ? `${esc(s.watching.map((x) => x.name).join(' and '))} can see this picture.` : 'Pick Sidekick Webcam in your call.'}</small></div><button class="b stop" id="stopcam">${I('circle-stop')}Stop</button></div>`);
-  else notes.push(`<div class="card hint"><span class="ic">${I('smartphone')}</span><div class="t">${s.watching.length ? `${esc(s.watching[0].name)} is waiting for your camera` : 'Start it on the phone'}<small>${p?.on ? 'Open Sidekick there and tap Webcam, or send a reminder. Only a tap on the phone turns its camera on.' : p ? 'The phone isn\'t here right now. Open Sidekick on it.' : 'Pair your phone first, on the Home page.'}</small></div>${p?.on ? `<button class="b go" id="askphone">${I('bell-ring')}Remind my phone</button>` : ''}</div>`);
+  if (s.mic.on) notes.push(`<div class="card hint" id="micon"><span class="ic bad">${I('mic')}</span><div class="t">Your phone's microphone is on<small>It goes to ${esc(s.mic.microphone)}</small><i class="meter"><b></b></i></div><button class="b stop" id="mutemic">${I('mic-off')}Mute</button></div>`);
+  else if (s.live && s.mic.problem) notes.push(`<div class="card hint"><span class="ic">${I('mic-off')}</span><div class="t">The phone's microphone is off<small>${esc(s.mic.problem)}. Your PC's own microphone works as always.</small></div><button class="b" data-kind="sound">How it works</button></div>`);
+  if (!s.live) notes.push(`<div class="card hint"><span class="ic">${I('smartphone')}</span><div class="t">${s.watching.length ? `${esc(s.watching[0].name)} is waiting for your camera` : 'Start it on the phone'}<small>${p?.on ? 'Open Sidekick there and tap Webcam, or send a reminder. Only a tap on the phone turns its camera on.' : p ? 'The phone isn\'t here right now. Open Sidekick on it.' : 'Pair your phone first, on the Home page.'}</small></div>${p?.on ? `<button class="b go" id="askphone">${I('bell-ring')}Remind my phone</button>` : ''}</div>`);
   const first = s.book.met ? '' : `<div class="card part first"><h2>Your phone, as this PC's camera</h2><ol><li>Pick a look here. The drawn person stands in for you.</li><li>On the phone, tap Webcam and then Go live.</li><li>In Zoom, Meet, Teams or any other call, choose <b>Sidekick Webcam</b> as the camera.</li></ol><div class="row"><button class="b go" id="metcam">${I('check')}Got it</button></div></div>`;
   if (w.built_in !== false && 'older' in w) notes.push(reachCard(w));
   for (const [box, html] of [['#notes', notes.join('')], ['#firstcam', first]]) {
@@ -234,6 +248,7 @@ function camClick(e) {
   if (d.lens) { Cam.face = on('otherlens') && Cam.state.about.front ? Cam.state.about.lens : ''; run(call('cam:phone', { v: { lens: d.lens } })); }
   if (d.way) { b.disabled = true; run(call('cam:show', { v: { way: d.way, on: !!d.on } }).then(() => toast(d.on ? 'Done. Pick Sidekick Webcam in your call.' : 'Undone')).finally(() => call('cam:state').then(camNews))); }
   if (on('stopcam')) run(call('cam:stop'));
+  if (on('mutemic')) run(call('cam:mute'));
   if (on('askphone')) run(call('cam:want').then(() => toast('Your phone is asking you now')));
   if (on('metcam')) { tweak('met', true); drawNotes(); }
   if (on('addpic')) addPicture();
@@ -249,6 +264,7 @@ function camInput(e) {
   if (d.r) { Cam.held = t; tweak(d.r, +t.value); $(`[data-o="${d.r}"]`).textContent = Math.round(t.value * 100); }
   if (d.c) { Cam.held = t; tweak(d.c, t.value); }
   if (d.w) { tweak(d.w, t.value); if (d.w.startsWith('studio.tag') && t.value && !read('studio.tag.on')) tweak('studio.tag.on', true); syncCam(); keepWords(); }
+  if (t.id === 'micto' && t.value) tweak('mic', t.value);
   if (t.id === 'zoom') { $('#zoomo').textContent = `${(+t.value).toFixed(1)}x`; call('cam:phone', { v: { zoom: +t.value } }).catch(() => { }); }
 }
 
@@ -276,6 +292,7 @@ function watchView() {
   const turn = ++Cam.turn;
   follow(turn, () => '/cam.raw', (picture) => draw($('#camview'), picture.frame, 0, 0, picture.frame.codedWidth, picture.frame.codedHeight));
   follow(turn, looksInView, showLooks);
+  watchSound(turn);
 }
 
 async function follow(turn, where, show) {
@@ -292,6 +309,15 @@ async function follow(turn, where, show) {
       } catch (e) { trouble(String(e)); rest = 500; }
     }
     await new Promise((done) => setTimeout(done, rest));
+  }
+}
+
+/** Moves the little bar while the phone's microphone is on and somebody could see it. */
+async function watchSound(turn) {
+  while (turn === Cam.turn) {
+    const seen = !document.hidden && page === 'cam' && Cam.state.mic.on && $('.meter b');
+    if (seen) seen.style.width = `${Math.sqrt(await call('cam:level').catch(() => 0)) * 100}%`;
+    await new Promise((done) => setTimeout(done, seen ? 80 : 400));
   }
 }
 

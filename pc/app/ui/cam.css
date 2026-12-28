@@ -158,6 +158,9 @@
 .cam .tog .t { flex: 1; }
 .cam .tog small { display: block; color: var(--dim); font-size: 13px; }
 .cam .field { width: 100%; }
+.cam .meter { display: block; height: 5px; margin-top: 9px; border-radius: 9px; background: var(--line); overflow: hidden; }
+.cam .meter b { display: block; width: 0; height: 100%; border-radius: 9px; background: var(--a); transition: width .08s linear; }
+.cam .part ol { margin: 0; padding-left: 20px; display: grid; gap: 5px; }
 .cam .nums { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--dim); font-size: 13px; }
 .cam .nums b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
 .cam .row.end { justify-content: flex-end; }
