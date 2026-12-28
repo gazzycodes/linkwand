@@ -1,0 +1,64 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261228220400
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
+Process ID: 7840
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.26100.0
+  NOTE  app: started
+  NOTE  window: started
+  ok    the app runs with ordinary rights  ({"at":[512,384],"front":"Sidekick","front_above":false,"left_down":false,"marked":false,"over":null,"refused":0,"title":"Sidekick","under":"Sidekick","under_above":false})
+  NOTE  the desktop: started, running: 0
+  NOTE  put away: lab, Sidekick
+  NOTE  put away: WindowsTerminal, C:\ProgramData\GitHub\HostedComputeAgent\hosted-compute-agent
+  NOTE  the taskbar: , shielded from the app: False
+  NOTE  the desktop: , shielded from the app: False
+What Windows itself lets through
+  NOTE  Plain in front (True), pointer over Plain: wheel 1, clicks 1, keys to the one in front 1, afterwards in front: Plain
+  NOTE  Plain in front (True), pointer over Shielded: wheel 1, clicks 0, keys to the one in front 1, afterwards in front: Plain
+  NOTE  Shielded in front (True), pointer over Plain: wheel 0, clicks 0, keys to the one in front 0, afterwards in front: Shielded
+  NOTE  Shielded in front (True), pointer over Shielded: wheel 0, clicks 0, keys to the one in front 0, afterwards in front: Shielded
+With the app's own care
+  ok    A shielded window in front: the pointer moves across it and out  (1023 240)
+  ok    A shielded window in front: the app knows whose window it is  (Windows PowerShell 5.1)
+  ok    A shielded window in front: a small lock stands beside the pointer  ()
+  ok    A shielded window in front: and is gone outside  ()
+  ok    A shielded window in front: the protected window is still where it was  ()
+  ok    A shielded window behind: the pointer moves across it and out  (1023 240)
+  ok    A shielded window behind: the app knows whose window it is  (Windows PowerShell 5.1)
+  ok    A shielded window behind: a small lock stands beside the pointer  ()
+  ok    A shielded window behind: and is gone outside  ()
+  ok    A shielded window behind: the protected window is still where it was  ()
+  ok    a click there is counted as refused  (0 to 2)
+  ok    nothing got in, nothing is held  (0 False)
+  ok    a drag stops at the edge of it  (504 240 )
+  ok    and letting go there lets go  ()
+  ok    an ordinary window beside it gets clicks and keys as ever  (1 1)
+  ok    Shielded in front: a key is refused, and it stays in front  (2 to 3, Shielded)
+  ok    Shielded in front: the first click on another window gets there  (after the first movement in front: Plain, after the click: Plain, 1 clicks)
+  ok    and keys go there  (1)
+  ok    Task Manager: the pointer moves across it and out  (1023 300)
+  ok    Task Manager: the app knows whose window it is  (Task Manager)
+  ok    Task Manager: a small lock stands beside the pointer  ()
+  ok    Task Manager: and is gone outside  ()
+  ok    Task Manager: the protected window is still where it was  ()
+  ok    Tasks in front: a key is refused, and it stays in front  (3 to 4, Task Manager)
+  ok    Tasks in front: the first click on another window gets there  (after the first movement in front: Plain, after the click: Plain, 1 clicks)
+  ok    and keys go there  (1)
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261228220455
+**********************
