@@ -143,7 +143,7 @@ class Sidekick private constructor(val c: Context) : Host {
 class LinkService : Service() {
     override fun onBind(i: Intent?): IBinder? = null
     override fun onStartCommand(i: Intent?, f: Int, n: Int): Int {
-        val s = Sidekick.of(this); try { if (Build.VERSION.SDK_INT >= 34) startForeground(1, Notes.steady(s), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) else startForeground(1, Notes.steady(s)) } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
+        val s = Sidekick.of(this); try { if (Build.VERSION.SDK_INT >= 34) startForeground(1, Notes.steady(s), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) else startForeground(1, Notes.steady(s)) } catch (e: Exception) { android.util.Log.w("sidekick", "not allowed to stay in the background now: $e"); stopSelf(); return START_NOT_STICKY }
         if (i?.action == "off") { s.store.set("stay", false); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); if (!s.visible) s.link.stop(); return START_NOT_STICKY }
         if (i?.action == "quiet") s.quiet()
         if (i?.action == "toPc") s.turn(toPc = !s.share().toPc) else if (i?.action == "toPhone") s.turn(toPhone = !s.share().toPhone)

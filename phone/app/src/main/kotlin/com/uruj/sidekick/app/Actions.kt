@@ -48,6 +48,7 @@ class SendActivity : Activity() {
 
 /** The button in Quick Settings: one tap sends what is copied. */
 class ClipTile : TileService() {
+    override fun onTileAdded() = Tiles.refresh(this)
     override fun onStartListening() { val s = Sidekick.of(this); s.start(); draw(s) }
     private fun draw(s: Sidekick) { val t = qsTile ?: return; val on = s.link.now; t.state = if (on != null) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; t.label = "Copy to PC"; if (Build.VERSION.SDK_INT >= 29) t.subtitle = on?.name ?: "Not here"; t.updateTile() }
     override fun onClick() { val i = Intent(this, ClipActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK); if (Build.VERSION.SDK_INT >= 34) startActivityAndCollapse(PendingIntent.getActivity(this, 5, i, PendingIntent.FLAG_IMMUTABLE)) else @Suppress("DEPRECATION") startActivityAndCollapse(i) }
@@ -55,6 +56,8 @@ class ClipTile : TileService() {
 
 /** One of the clipboard's two switches, as a button in Quick Settings. */
 abstract class FlowTile(private val out: Boolean) : TileService() {
+    /** Android asks a new button nothing by itself, so it would look off until something changes. */
+    override fun onTileAdded() = Tiles.refresh(this)
     override fun onStartListening() { val s = Sidekick.of(this); s.start(); draw(s) }
     private fun draw(s: Sidekick) { val t = qsTile ?: return; val h = s.share(); val on = if (out) h.toPc else h.toPhone; t.state = if (s.mine == null) Tile.STATE_UNAVAILABLE else if (on) Tile.STATE_ACTIVE else Tile.STATE_INACTIVE; t.label = getString(if (out) R.string.tile_to else R.string.tile_from); if (Build.VERSION.SDK_INT >= 29) t.subtitle = if (s.mine == null) "No PC yet" else if (on) "On" else "Off"; t.updateTile() }
     override fun onClick() { val s = Sidekick.of(this); val h = s.share(); if (out) s.turn(toPc = !h.toPc) else s.turn(toPhone = !h.toPhone); draw(s) }

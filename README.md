@@ -13,6 +13,7 @@ Both have to be on the same network. New versions install over the old ones. If 
 ## What it does
 
 - **Clipboard:** what you copy on the PC is on the phone at once. From the phone it takes one tap, because Android lets only the app on screen read the clipboard: a Quick Settings button, "Send to PC" over selected text, or opening the app.
+- **Clipboard on and off, each way:** two switches, copies to the PC and copies from it. On the phone they are on the first screen, in Quick Settings and in the notification; on the PC at the top of the window and in the menu beside the clock. Both devices always show the same. What is copied while a way is off is never sent later, and a tap on "Copy to PC" or "To phone" still sends just that one.
 - **Files and photos:** share from any app, drop on the PC's window, "Send to" in Explorer, browse the phone from the PC and the PC from the phone. A broken transfer goes on where it stopped.
 - **Trackpad and keyboard:** taps, scrolling, pinch, three finger swipes, and buttons that change with the app in front on the PC. Every gesture has a plain button too, and gestures can be switched off.
 - **Remote:** hold the round pad and turn the phone to point. Media, volume, full screen, lock.
