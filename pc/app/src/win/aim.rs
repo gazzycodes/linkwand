@@ -215,9 +215,11 @@ fn tells(title: &str, file: &Path) -> usize {
 fn document(h: HWND, title: &str) -> Option<PathBuf> {
     let start = began(h); let mut all: Vec<(PathBuf, bool)> = running().into_iter().chain(started_with(h)).map(|p| (p, true)).collect(); all.extend(recent(title, start));
     let sure = |p: &Path| tells(title, p); let top = all.iter().map(|x| sure(&x.0)).max().filter(|n| *n > 0)?; let mut v: Vec<(PathBuf, bool)> = vec![];
-    for (p, now) in all.into_iter().filter(|x| sure(&x.0) == top) { match v.iter_mut().find(|x| x.0.to_string_lossy().to_lowercase() == p.to_string_lossy().to_lowercase()) { Some(x) => x.1 |= now, None => v.push((p, now)) } }
+    for (p, now) in all.into_iter().filter(|x| sure(&x.0) == top) { match v.iter_mut().find(|x| same(&x.0, &p)) { Some(x) => x.1 |= now, None => v.push((p, now)) } }
     if v.len() > 1 { v.retain(|x| x.1) } if v.len() == 1 { v.pop().map(|x| x.0) } else { None }
 }
+/// The same file can be written in two ways, for example with a short name like RUNNER~1.
+fn same(a: &Path, b: &Path) -> bool { a == b || matches!((std::fs::canonicalize(a), std::fs::canonicalize(b)), (Ok(x), Ok(y)) if x == y) }
 /// When the app of this window was started.
 fn began(h: HWND) -> Option<SystemTime> { unsafe { let mut pid = 0; GetWindowThreadProcessId(h, Some(&mut pid)); let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?; let mut t = [FILETIME::default(); 4]; let [a, b, c, d] = &mut t; let r = GetProcessTimes(p, a, b, c, d); let _ = CloseHandle(p); r.ok()?; let n = (t[0].dwHighDateTime as u64) << 32 | t[0].dwLowDateTime as u64; Some(SystemTime::UNIX_EPOCH + Duration::from_nanos(n.checked_sub(116_444_736_000_000_000)? * 100)) } }
 
@@ -282,5 +284,5 @@ pub fn portrait(v: &Value) -> Result<(Value, Vec<u8>)> {
 #[cfg(feature = "lab")] pub fn put(v: &Value) -> Value { let n = |k: &str| v[k].as_i64().unwrap_or(0) as i32; unsafe { let h = HWND(v["id"].as_i64().unwrap_or(0) as _); let _ = ShowWindow(h, SW_RESTORE); let r = SetWindowPos(h, Some(HWND_TOP), n("x"), n("y"), n("w"), n("h"), SWP_SHOWWINDOW); json!([r.is_ok(), SetForegroundWindow(h).as_bool()]) } }
 #[cfg(test)] #[test] fn documents_that_are_open() {
     let p = std::env::temp_dir().join("sidekick open document.txt"); std::fs::write(&p, "x").unwrap(); let q = p.clone();
-    com(move || unsafe { let m = CreateFileMoniker(&windows::core::HSTRING::from(q.as_os_str()))?; let t = GetRunningObjectTable(0)?; let k = t.Register(ROTFLAGS_REGISTRATIONKEEPSALIVE, &m.cast::<windows::core::IUnknown>()?, &m)?; let l = running(); t.Revoke(k)?; assert!(l.iter().any(|x| x.to_string_lossy().to_lowercase() == q.to_string_lossy().to_lowercase()), "{l:?}"); Ok(()) }).unwrap(); let _ = std::fs::remove_file(p);
+    com(move || unsafe { let m = CreateFileMoniker(&windows::core::HSTRING::from(q.as_os_str()))?; let t = GetRunningObjectTable(0)?; let k = t.Register(ROTFLAGS_REGISTRATIONKEEPSALIVE, &m.cast::<windows::core::IUnknown>()?, &m)?; let l = running(); t.Revoke(k)?; assert!(l.iter().any(|x| same(x, &q)), "{l:?}"); Ok(()) }).unwrap(); let _ = std::fs::remove_file(p);
 }
