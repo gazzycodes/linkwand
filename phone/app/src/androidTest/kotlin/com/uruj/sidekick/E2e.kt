@@ -207,6 +207,7 @@ class E2e : Instrumentation() {
     private fun webcamEnds() {
         pc("cam:stop")
         check("Stop on the PC ends it here too", sees("Go live") && cameraOff())
+        check("and says so", has("The camera is off"))
         shot("79-webcam-stopped")
         sh("input keyevent 3")
         SystemClock.sleep(1000)

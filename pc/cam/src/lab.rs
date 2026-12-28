@@ -36,7 +36,8 @@ impl Eyes for SoftEyes {
         }
         self.about = sps::about(coded).or(self.about);
         let about = self.about.context("the stream doesn't begin at its beginning")?;
-        let Some(picture) = self.decoder.decode(coded)? else { return Ok(false) };
+        let read = self.decoder.decode(coded).inspect_err(|e| eprintln!("{} bytes from the phone can't be read: {e}", coded.len()));
+        let Some(picture) = read? else { return Ok(false) };
         let ((w, h), (light, colour, _)) = (picture.dimensions(), picture.strides());
         (into.width, into.height, into.stride, into.colours) = (w, h, w, about.colours);
         into.light.clear();

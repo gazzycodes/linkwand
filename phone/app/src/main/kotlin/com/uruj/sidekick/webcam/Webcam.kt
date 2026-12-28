@@ -140,8 +140,11 @@ class Webcam(private val s: Sidekick) : CamEars {
     private fun broke(why: String) { if (on) stop(why) else { trouble = why; news() } }
 
     private val dark = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) { if (!s.store.on("cam.dark")) pause() }
+        override fun onReceive(c: Context, i: Intent) = darkened()
     }
+
+    /** The screen is off. Without the owner's word the camera doesn't go on in the dark. */
+    fun darkened() { if (!s.store.on("cam.dark")) pause() }
 
     // ---- the line to the PC ----
 

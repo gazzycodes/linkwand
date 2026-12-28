@@ -21,8 +21,10 @@ hold 9.7:0.4:0.6; is "back up, the face" .scene face
 pc '{"do":"cam:set","patch":{"tilt":false}}' >/dev/null; hold 3.0:0.4:9.2; sleep 2; is "switched off, tilting does nothing" .scene face
 pc '{"do":"cam:set","patch":{"tilt":true}}' >/dev/null; hold 9.7:0.4:0.6
 for w in "0.4:9.7:0.6 upright" "-9.7:0.4:0.6 other-side"; do set -- $w; hold "$1"; sleep 3; save "$2"; done
-hold 0:9.77:0.81
+hold 0:9.77:0.81; sleep 2
+# Now the phone really turns in its pretend room, so what the PC shows has to stay upright each time.
+for w in left head right upright2; do adb emu rotate >/dev/null; sleep 5; save "turned-$w"; echo "        $w: $(cam '.about | "\(.w)x\(.h)"')"; done
 pc '{"do":"cam:stop"}' >/dev/null; is "stopped" .live null
 echo "- What the phone sent"
 ls -l /tmp/pc/recorded.h264; ffprobe -v error -show_entries stream=codec_name,profile,width,height,color_range,color_space -of default=nw=1 /tmp/pc/recorded.h264
-head -c 6000000 /tmp/pc/recorded.h264 > /tmp/part.h264; ffmpeg -v error -i /tmp/part.h264 -frames:v 1 -update 1 -y $out/recorded.png 2>&1 | head -3
+head -c 6000000 /tmp/pc/recorded.h264 > /tmp/part.h264; head -c 300000 /tmp/pc/recorded.h264 > $out/recorded.h264; ffmpeg -v error -i /tmp/part.h264 -frames:v 1 -update 1 -y $out/recorded.png 2>&1 | head -3

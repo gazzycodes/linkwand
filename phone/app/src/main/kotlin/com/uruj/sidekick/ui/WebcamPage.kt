@@ -7,6 +7,7 @@ import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
 import android.os.Build
+import android.os.PowerManager
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.Surface
@@ -90,6 +91,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         addView(badge, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(a.dp(12), a.dp(12), a.dp(12), 0) })
         addView(flip, FrameLayout.LayoutParams(a.dp(48), a.dp(48), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, a.dp(10), a.dp(10)) })
     }
+    init { veil.setOnClickListener { if (over) again() else live() } }
     private val go = Btn(a, "Go live", "video", Kind.MAIN, 58) { live() }
     private val stop = Btn(a, "Stop the camera", "circle-stop", Kind.BAD, 58) { w.stop() }
     private val status = a.label("", 14f, look.dim).apply { gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
@@ -114,6 +116,10 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         addView(body, lp(MATCH_PARENT, 0, 1f))
     }
     private var peeking = false
+
+    /** The camera was live and stopped. Then it's really off, until a tap wants to see it again. */
+    private var over = false
+    private var before = false
     private var built = ""
     private var zoomFor = ""
     private var looksFor = ""
@@ -201,6 +207,9 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         if (!shown) return
         val on = w.on
         val live = w.phase == Webcam.Phase.LIVE || w.phase == Webcam.Phase.RESTING
+        if (before && !on) { over = true; cam.show(false) }
+        if (on) over = false
+        before = on
         go.visibility = if (on) View.GONE else View.VISIBLE
         stop.visibility = if (on) View.VISIBLE else View.GONE
         status.text = words()
@@ -208,12 +217,12 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         badge.text = when (w.phase) {
             Webcam.Phase.LIVE -> if (w.delay > 0) "Live, ${w.delay} ms" else "Live"
             Webcam.Phase.RESTING -> "Ready"
-            Webcam.Phase.OFF -> "Only you see this"
+            Webcam.Phase.OFF -> if (over) "Off" else "Only you see this"
             else -> "Starting"
         }
         badge.background = shape(if (w.phase == Webcam.Phase.LIVE) 0xFFD42A45.toInt() else 0xAA000000.toInt(), a.dp(20).toFloat())
-        veil.visibility = if (a.has(Manifest.permission.CAMERA) && w.glass != null) View.GONE else View.VISIBLE
-        veil.text = if (w.glass == null && a.has(Manifest.permission.CAMERA)) "This phone has no camera that Sidekick can use" else "Tap Go live, and Android asks once whether Sidekick may use the camera"
+        veil.visibility = if (a.has(Manifest.permission.CAMERA) && w.glass != null && !over) View.GONE else View.VISIBLE
+        veil.text = if (over) "The camera is off. Tap here to see yourself, or go live again." else if (w.glass == null && a.has(Manifest.permission.CAMERA)) "This phone has no camera that Sidekick can use" else "Tap Go live, and Android asks once whether Sidekick may use the camera"
         val scene = w.pc.optString("scene", "face")
         if (live && scenes.now != scene) scenes.choose(scene)
         for (v in listOf(scenes, reactions, lookBox)) v.visibility = if (live) View.VISIBLE else View.GONE
@@ -291,7 +300,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         if (s.allow.state(Need.CAMERA) == Is.ON) return begin()
         a.allow(Need.CAMERA) { if (s.allow.state(Need.CAMERA) == Is.ON) begin() else a.toast("Without the camera there is no picture") }
     }
-    private fun begin() { cam.show(true); w.start() }
+    private fun begin() { over = false; cam.show(true); w.start() }
 
     private fun other() {
         val all = w.glasses
@@ -302,7 +311,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             for (g in all) addView(Btn(context, g.name, if (g.front) "user" else "smartphone", if (g.id == w.glass?.id) Kind.MAIN else Kind.PLAIN) { close(); w.use(g.id); again() }, lp(MATCH_PARENT, t = a.dp(10)))
         }
     }
-    private fun again() { cam.show(true); fill() }
+    private fun again() { over = false; cam.show(true); fill() }
 
     private fun peek(on: Boolean) {
         if (peeking == on) return
@@ -372,6 +381,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
 
     override fun show() {
         shown = true
+        over = false
         touched = now()
         build()
         w.hear(ear)
@@ -388,6 +398,8 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         sleep(false)
         shown = false
         peek(false)
+        // Android can be slow to say that the screen went off, and nobody is at the phone from then on.
+        if (!a.getSystemService(PowerManager::class.java).isInteractive) w.darkened()
         w.deaf(ear)
         view.removeCallbacks(idle)
         cam.show(false)
