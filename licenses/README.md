@@ -12,19 +12,26 @@ All of these are free to use in open and in closed programs, as long as they are
 
 - adler2 2.0.1: 0BSD OR MIT OR Apache-2.0
 - adler32furious 0.1.2: MIT OR Apache-2.0
+- allocator-api2 0.2.22: MIT OR Apache-2.0
 - anyhow 1.0.105: MIT OR Apache-2.0
+- arrayvec 0.7.9: MIT OR Apache-2.0
 - asn1-rs 0.7.2: MIT OR Apache-2.0
 - asn1-rs-derive 0.6.0: MIT OR Apache-2.0
 - asn1-rs-impl 0.2.0: MIT/Apache-2.0
 - base64 0.22.1: MIT OR Apache-2.0
 - base64 0.23.1: MIT OR Apache-2.0
+- bit-set 0.11.1: Apache-2.0 OR MIT
+- bit-vec 0.10.2: Apache-2.0 OR MIT
 - bit-vec 0.9.1: Apache-2.0 OR MIT
 - bitflags 2.13.2: MIT OR Apache-2.0
 - bytemuck 1.25.2: Zlib OR Apache-2.0 OR MIT
+- bytemuck_derive 1.12.1: Zlib OR Apache-2.0 OR MIT
 - byteorder-lite 0.1.0: Unlicense OR MIT
 - bytes 1.12.2: MIT
 - cfg-if 1.0.5: MIT OR Apache-2.0
+- codespan-reporting 0.13.1: Apache-2.0
 - color_quant 1.1.0: MIT
+- concurrent-queue 2.5.0: Apache-2.0 OR MIT
 - cookie 0.18.4: MIT OR Apache-2.0
 - crc32fast 1.5.6: MIT OR Apache-2.0
 - crossbeam-channel 0.5.17: MIT OR Apache-2.0
@@ -33,15 +40,22 @@ All of these are free to use in open and in closed programs, as long as they are
 - der-parser 10.0.0: MIT OR Apache-2.0
 - deranged 0.5.9: MIT OR Apache-2.0
 - displaydoc 0.2.7: MIT OR Apache-2.0
+- document-features 0.2.12: MIT OR Apache-2.0
 - dpi 0.1.2: Apache-2.0 AND MIT
 - dunce 1.0.5: CC0-1.0 OR MIT-0 OR Apache-2.0
+- equivalent 1.0.3: Apache-2.0 OR MIT
 - fdeflate 0.3.7: MIT OR Apache-2.0
 - flate2 1.2.0: MIT OR Apache-2.0
+- foldhash 0.2.0: Zlib
 - form_urlencoded 1.2.3: MIT OR Apache-2.0
 - futures-core 0.3.34: MIT OR Apache-2.0
 - futures-sink 0.3.34: MIT OR Apache-2.0
 - getrandom 0.2.17: MIT OR Apache-2.0
 - gif 0.14.2: MIT OR Apache-2.0
+- gpu-allocator 0.28.0: MIT OR Apache-2.0
+- half 2.7.1: MIT OR Apache-2.0
+- hashbrown 0.16.1: MIT OR Apache-2.0
+- hashbrown 0.17.2: MIT OR Apache-2.0
 - http 1.6.0: MIT OR Apache-2.0
 - icu_collections 2.4.0: Unicode-3.0
 - icu_locale_core 2.4.0: Unicode-3.0
@@ -55,13 +69,19 @@ All of these are free to use in open and in closed programs, as long as they are
 - if-addrs 0.16.0: MIT OR BSD-3-Clause
 - image 0.25.10: MIT OR Apache-2.0
 - image-webp 0.2.5: MIT OR Apache-2.0
+- indexmap 2.15.0: Apache-2.0 OR MIT
 - itoa 1.0.19: MIT OR Apache-2.0
 - keyboard-types 0.8.3: MIT OR Apache-2.0
 - lazy_static 1.5.1: MIT OR Apache-2.0
 - libc 0.2.192: MIT OR Apache-2.0
+- libloading 0.8.9: ISC
+- libm 0.2.16: MIT
 - litemap 0.8.3: Unicode-3.0
+- litrs 1.1.0: MIT OR Apache-2.0
 - lock_api 0.4.14: MIT OR Apache-2.0
 - log 0.4.35: MIT OR Apache-2.0
+- macro_rules_attribute 0.2.3: Apache-2.0 OR MIT OR Zlib
+- macro_rules_attribute-proc_macro 0.2.3: Apache-2.0 OR MIT OR Zlib
 - memchr 2.8.4: Unlicense OR MIT
 - minimal-lexical 0.2.1: MIT/Apache-2.0
 - miniz_oxide 0.8.9: MIT OR Zlib OR Apache-2.0
@@ -69,6 +89,8 @@ All of these are free to use in open and in closed programs, as long as they are
 - mio 1.2.6: MIT
 - moxcms 0.8.2: BSD-3-Clause OR Apache-2.0
 - muda 0.22.3: Apache-2.0 OR MIT
+- naga 31.0.1: MIT OR Apache-2.0
+- naga-types 31.0.1: MIT OR Apache-2.0
 - nom 7.1.3: MIT
 - num-bigint 0.4.8: MIT OR Apache-2.0
 - num-conv 0.2.2: MIT OR Apache-2.0
@@ -76,22 +98,30 @@ All of these are free to use in open and in closed programs, as long as they are
 - num-traits 0.2.19: MIT OR Apache-2.0
 - oid-registry 0.8.1: MIT OR Apache-2.0
 - once_cell 1.21.4: MIT OR Apache-2.0
+- ordered-float 5.5.1: MIT
 - parking_lot 0.12.5: MIT OR Apache-2.0
 - parking_lot_core 0.9.12: MIT OR Apache-2.0
+- pastey 0.2.4: MIT OR Apache-2.0
 - pem 4.0.1: MIT
 - percent-encoding 2.3.2: MIT OR Apache-2.0
 - pin-project-lite 0.2.19: Apache-2.0 OR MIT
 - png 0.18.1: MIT OR Apache-2.0
+- pollster 0.4.0: Apache-2.0/MIT
 - potential_utf 0.1.6: Unicode-3.0
 - powerfmt 0.2.1: MIT OR Apache-2.0
+- presser 0.3.1: MIT OR Apache-2.0
 - proc-macro2 1.0.113: MIT OR Apache-2.0
+- profiling 1.0.18: MIT OR Apache-2.0
 - pxfm 0.2.4: BSD-3-Clause OR Apache-2.0
 - qrcode 0.14.1: MIT OR Apache-2.0
 - quick-error 2.0.1: MIT/Apache-2.0
 - quote 1.0.47: MIT OR Apache-2.0
+- range-alloc 0.1.5: MIT OR Apache-2.0
 - raw-window-handle 0.6.2: MIT OR Apache-2.0 OR Zlib
 - rcgen 0.14.12: MIT OR Apache-2.0
+- renderdoc-sys 1.1.0: MIT OR Apache-2.0
 - ring 0.17.14: Apache-2.0 AND ISC
+- rustc-hash 1.1.0: Apache-2.0/MIT
 - rusticata-macros 4.1.0: MIT/Apache-2.0
 - rustls 0.23.49: Apache-2.0 OR ISC OR MIT
 - rustls-pki-types 1.16.0: MIT OR Apache-2.0
@@ -106,6 +136,7 @@ All of these are free to use in open and in closed programs, as long as they are
 - smallvec 1.16.7: MIT OR Apache-2.0
 - socket2 0.6.7: MIT OR Apache-2.0
 - stable_deref_trait 1.2.1: MIT OR Apache-2.0
+- static_assertions 1.1.0: MIT OR Apache-2.0
 - subtle 2.6.1: BSD-3-Clause
 - syn 2.0.119: MIT OR Apache-2.0
 - syn 3.0.11: MIT OR Apache-2.0
@@ -125,6 +156,7 @@ All of these are free to use in open and in closed programs, as long as they are
 - tray-icon 0.29.0: MIT OR Apache-2.0
 - unicode-ident 1.0.27: (MIT OR Apache-2.0) AND Unicode-3.0
 - unicode-segmentation 1.14.0: MIT OR Apache-2.0
+- unicode-width 0.2.3: MIT OR Apache-2.0
 - untrusted 0.9.0: ISC
 - url 2.5.9: MIT OR Apache-2.0
 - utf8_iter 1.1.0: Apache-2.0 OR MIT
@@ -133,6 +165,13 @@ All of these are free to use in open and in closed programs, as long as they are
 - webview2-com-macros 0.8.1: MIT
 - webview2-com-sys 0.39.1: MIT
 - weezl 0.1.12: MIT OR Apache-2.0
+- wgpu 31.0.1: MIT OR Apache-2.0
+- wgpu-core 31.0.1: MIT OR Apache-2.0
+- wgpu-core-deps-windows 31.0.1: MIT OR Apache-2.0
+- wgpu-hal 31.0.1: MIT OR Apache-2.0
+- wgpu-naga-bridge 31.0.1: MIT OR Apache-2.0
+- wgpu-sync 31.0.1: MIT OR Apache-2.0
+- wgpu-types 31.0.1: MIT OR Apache-2.0
 - windows 0.62.2: MIT OR Apache-2.0
 - windows-collections 0.3.2: MIT OR Apache-2.0
 - windows-core 0.62.2: MIT OR Apache-2.0
@@ -153,6 +192,8 @@ All of these are free to use in open and in closed programs, as long as they are
 - yasna 0.6.0: MIT OR Apache-2.0
 - yoke 0.8.4: Unicode-3.0
 - yoke-derive 0.8.4: Unicode-3.0
+- zerocopy 0.8.66: BSD-2-Clause OR Apache-2.0 OR MIT
+- zerocopy-derive 0.8.66: BSD-2-Clause OR Apache-2.0 OR MIT
 - zerofrom 0.1.8: Unicode-3.0
 - zerofrom-derive 0.1.8: Unicode-3.0
 - zeroize 1.9.2: Apache-2.0 OR MIT
@@ -163,3 +204,13 @@ All of these are free to use in open and in closed programs, as long as they are
 - zmij 1.0.23: MIT
 - zune-core 0.5.6: MIT OR Apache-2.0 OR Zlib
 - zune-jpeg 0.5.19: MIT OR Apache-2.0 OR Zlib
+
+The shaders and effects of the webcam are written for this app.
+
+## The person finder of the webcam
+
+- MediaPipe Selfie Segmentation (general model) by Google: Apache-2.0. Only its numbers are used, in a file of this app's own form. The program that runs them is written for this app.
+
+## Only for tests, never in what people install
+
+- openh264 0.9 with Cisco's OpenH264: BSD-2-Clause. It reads the phone's video on test machines without Windows.

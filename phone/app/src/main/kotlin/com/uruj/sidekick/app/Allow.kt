@@ -17,7 +17,7 @@ enum class Need(val key: String, val icon: String, val title: String, val why: S
     PHOTOS("photos", "images", "Photos and videos", "So you can see this phone's photos on the PC and save the ones you want there.", "The PC can't show your photos"),
     FILES("files", "folder", "All files", "So the PC can open the folders on this phone, like Downloads and Documents. Android asks for this on a page of its own.", "The PC can't open your folders"),
     NOTES("notes", "bell-ring", "Notifications", "So you hear when a file arrives, and see from the shade that Sidekick is connected. Nothing else, and no ads.", "You aren't told when files arrive"),
-    CAMERA("camera", "camera", "Camera", "So this phone can read the pairing code and, with Point to grab, see which window you aim at. Pictures are looked at on the phone and never stored.", "Point to grab works with a picture only"),
+    CAMERA("camera", "camera", "Camera", "So this phone can read the pairing code and, with Point to grab, see which window you aim at, and be your webcam when you go live. Pictures are looked at on the phone and never stored.", "No webcam, and Point to grab works with a picture only"),
     BACK("background", "battery-charging", "Stay awake for your PC", "So copies and files still arrive while the app is closed. Android calls it unrestricted battery use. Sidekick sleeps until something happens, so it takes very little.", "Android may cut the link while the app is closed"),
     BRAND("brand", "shield-check", "One more step on this phone", "", "This phone may close Sidekick");
     companion object { fun of(k: String) = entries.firstOrNull { it.key == k } }

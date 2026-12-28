@@ -4,7 +4,8 @@ use anyhow::Result;
 use serde_json::{json, Value};
 use sidekick_core::{desk::Event as DeskEvent, engine::Engine};
 use std::path::PathBuf;
-use std::sync::{Arc, Mutex};
+use std::sync::{Arc, Mutex, OnceLock};
+use sidekick_cam::Room;
 use std::time::{Duration, Instant};
 use tao::{dpi::{LogicalSize, PhysicalPosition, PhysicalSize}, event::{Event, WindowEvent}, event_loop::{ControlFlow, EventLoopBuilder, EventLoopProxy, EventLoopWindowTarget}, platform::windows::{EventLoopBuilderExtWindows, WindowExtWindows}, window::{Icon, Theme, Window, WindowBuilder}};
 use tray_icon::{menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuItem}, MouseButton, MouseButtonState, TrayIcon, TrayIconBuilder, TrayIconEvent};
@@ -16,8 +17,13 @@ enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, 
 const PIPE: &str = r"\\.\pipe\sidekick-";
 fn pipe() -> String { let d = setup::data(); let h = sidekick_core::id::sha256(d.to_string_lossy().to_lowercase().as_bytes()); format!("{PIPE}{}", h[..8].iter().map(|b| format!("{b:02x}")).collect::<String>()) }
 
+/// Here so that the window can load its preview like any other file.
+static ROOM: OnceLock<Arc<Room>> = OnceLock::new();
+
 pub fn page(p: &str) -> Option<(Vec<u8>, &'static str)> {
-    Some(match p { "/" | "/index.html" => (include_bytes!("../ui/index.html").to_vec(), "text/html; charset=utf-8"), "/app.css" => (include_bytes!("../ui/app.css").to_vec(), "text/css; charset=utf-8"), "/app.js" => (include_bytes!("../ui/app.js").to_vec(), "text/javascript; charset=utf-8"), "/icons.js" => (include_bytes!("../ui/icons.js").to_vec(), "text/javascript; charset=utf-8"), _ => return None })
+    let p = p.split('?').next().unwrap_or(p);
+    if let Some(file) = ROOM.get().and_then(|r| r.file(p)) { return Some(file) }
+    Some(match p { "/" | "/index.html" => (include_bytes!("../ui/index.html").to_vec(), "text/html; charset=utf-8"), "/app.css" => (include_bytes!("../ui/app.css").to_vec(), "text/css; charset=utf-8"), "/app.js" => (include_bytes!("../ui/app.js").to_vec(), "text/javascript; charset=utf-8"), "/cam.js" => (include_bytes!("../ui/cam.js").to_vec(), "text/javascript; charset=utf-8"), "/cam.css" => (include_bytes!("../ui/cam.css").to_vec(), "text/css; charset=utf-8"), "/icons.js" => (include_bytes!("../ui/icons.js").to_vec(), "text/javascript; charset=utf-8"), _ => return None })
 }
 
 /// Hands a message to the copy that already runs. False when there is none.
@@ -30,6 +36,7 @@ fn message(text: &str) { use windows::{core::{w, HSTRING}, Win32::UI::WindowsAnd
 pub fn main() {
     let args: Vec<String> = std::env::args().skip(1).collect(); let has = |a: &str| args.iter().any(|x| x == a);
     std::panic::set_hook(Box::new(|i| { let _ = std::fs::create_dir_all(setup::data()); let _ = std::fs::write(setup::data().join("last-problem.txt"), format!("Sidekick {}\n{i}\n", env!("CARGO_PKG_VERSION"))); }));
+    if let Some(i) = args.iter().position(|a| a == "--camera") { std::process::exit(win::cam::as_administrator(args.get(i + 1).map_or("", |w| w)).is_err() as i32) }
     if has("--uninstall") { tell_running(&json!({"quit": true})); std::thread::sleep(Duration::from_millis(800)); setup::uninstall(); if !has("--quiet") { message("Sidekick is gone from this PC. Files you received are still where you saved them.") } return }
     if let Some(i) = args.iter().position(|a| a == "--send") {
         let paths: Vec<&String> = args[i + 1..].iter().collect(); if tell_running(&json!({"send": paths})) { return }
@@ -50,10 +57,11 @@ fn run(args: &[String]) -> Result<()> {
     let ev = EventLoopBuilder::<Ask>::with_user_event().with_any_thread(false).build(); let px = ev.create_proxy();
     let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()?;
     let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<DeskEvent>();
-    let p = Mutex::new(px.clone()); let desk = Arc::new(win::Windows { tell: Box::new(move |k, w| { let _ = p.lock().unwrap().send_event(Ask::Tell(k.into(), w.into())); }), glow: Mutex::new(true) });
+    let p = Mutex::new(px.clone()); let desk = Arc::new(win::Windows { tell: Box::new(move |k, w| { let _ = p.lock().unwrap().send_event(Ask::Tell(k.into(), w.into())); }), glow: Mutex::new(true), cam: win::cam::open(tx.clone()) });
+    if let Some(room) = &desk.cam { let _ = ROOM.set(room.clone()); }
     let eng = { let _g = rt.enter(); Engine::start(&setup::data(), desk.clone(), rx)? };
     *desk.glow.lock().unwrap() = eng.settings().glow; win::clip::watch(tx.clone()); win::front::watch(tx.clone());
-    if setup::is_installed_copy() { let _ = setup::autostart(eng.settings().start); }
+    if setup::is_installed_copy() { let _ = setup::autostart(eng.settings().start); win::cam::prepare(); }
 
     // Another start of the program, or "Send to", talks to this one here. Only this Windows user can write to it.
     { let (p, me) = (px.clone(), pipe()); rt.spawn(async move {
@@ -120,7 +128,7 @@ fn open(target: &EventLoopWindowTarget<Ask>, win: &mut Option<(Window, WebView)>
     if let Some(m) = w.current_monitor() { let (s, o) = (m.size(), w.outer_size()); let fit = PhysicalSize::new(o.width.min(s.width * 94 / 100), o.height.min(s.height * 88 / 100)); if fit != o { w.set_inner_size(fit) } w.set_outer_position(PhysicalPosition::new(m.position().x + (s.width.saturating_sub(fit.width) / 2) as i32, m.position().y + (s.height.saturating_sub(fit.height) / 3) as i32)); }
     let (p, q) = (px.clone(), px.clone());
     let v = WebViewBuilder::new_with_web_context(ctx).with_background_color((7, 10, 19, 255)).with_devtools(cfg!(feature = "lab")).with_hotkeys_zoom(true)
-        .with_custom_protocol("app".into(), |_, r| { let (b, k, c) = match page(r.uri().path()) { Some((b, k)) => (b, k, 200), None => (b"no".to_vec(), "text/plain", 404) }; wry::http::Response::builder().status(c).header("Content-Type", k).header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; frame-src 'none'").body(b.into()).unwrap() })
+        .with_custom_protocol("app".into(), |_, r| { let (b, k, c) = match page(r.uri().path()) { Some((b, k)) => (b, k, 200), None => (b"no".to_vec(), "text/plain", 404) }; wry::http::Response::builder().status(c).header("Content-Type", k).header("Cache-Control", "no-store").header("Content-Security-Policy", "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'none'; frame-src 'none'").body(b.into()).unwrap() })
         // The page is the app's own and nothing else can ever load in its place.
         .with_navigation_handler(|u| u.starts_with("app://") || u.starts_with("http://app.") || u.starts_with("https://app.")).with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
         .with_ipc_handler(move |r| { let _ = p.send_event(Ask::Ui(r.body().clone())); })

@@ -54,6 +54,12 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
             Tip("folder", "In File Explorer", "Aim at a file to get that file, or select several first and aim at the window to get them all. On an empty spot you're offered the whole folder. It's always the tab you see."),
             Tip("arrow-up", "Throw something back", "Swipe the card at the bottom up, and the photo or file on it lands on the PC: in the folder you aim at, or in the usual one."),
             Tip("image", "Rather not aim?", "Tap Picture. You see the PC's screen here and tap on that instead. This needs no camera.")),
+        "Webcam" to listOf(
+            Tip("video", "This phone as the PC's webcam", "Any video call or recorder on the PC can use this phone's camera. Only a tap here turns it on, and the screen always says when it's live.", page("Open Webcam") { WebcamPage(it) }, listOf("Tap Webcam on the first page, then Go live.", "In your call on the PC, choose Sidekick Webcam as the camera.", "Stand the phone up, or lean it on something.")),
+            Tip("sparkles", "Looks", "Blur, backgrounds, light, frames and more. Swipe through them here while you're live. The Webcam page on the PC has every setting, your own pictures and your name."),
+            Tip("layers", "Face to desk", "Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face. The Face and Desk buttons do the same, and the switch turns the gesture off."),
+            Tip("coffee", "Short break", "Hold a hand over the lens for a moment, or tap Away. The others see your away card instead of you. After the button only Face or Desk shows you again, so you can pick the phone up."),
+            Tip("battery-charging", "Battery", "The camera rests while no program looks at it, and the screen goes dark by itself. The effects are worked out on the PC. For long calls, plug the phone in.")),
         "Connected" to listOf(
             Tip("wifi", "Staying connected", "With Stay connected on, copies and files arrive while the app is closed, and a quiet notification says so. Nothing is sent and hardly any battery is used while nothing happens.", settings()),
             Tip("battery-charging", "If the link drops after a while", "Android saves battery by cutting off apps. Allow Stay awake for your PC in Settings: Android calls it unrestricted battery use.", settings()),

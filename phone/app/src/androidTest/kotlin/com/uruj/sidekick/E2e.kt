@@ -74,6 +74,178 @@ class E2e : Instrumentation() {
         say("$good passed, $bad failed"); if (bad == 0) say("ALL GOOD"); finish(if (bad == 0) Activity.RESULT_OK else 1, Bundle())
     }
 
+    // ---- the webcam ----
+
+    private fun cam() = pc("cam:state") as JSONObject
+    private fun flows(ms: Long = 15000) = until(ms) { cam().let { !it.isNull("live") && it.optBoolean("flows") } }
+    private fun scene(name: String) = until { cam().getString("scene") == name }
+
+    /** Who looks at the camera on the PC, and what has been shown there so far. */
+    private fun look(vararg who: String) = pc("cam:show", "v" to JSONObject(mapOf("watch" to JSONArray(who.toList())))) as JSONObject
+    private fun cameraOff(ms: Long = 9000) = until(ms) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }
+    private fun shade() = sh("dumpsys notification --noredact").substringBefore("mArchive")
+
+    private fun shown() = look("Meetings").getInt("count")
+
+    /** Pictures a second from this phone, once things have settled. */
+    private fun rate(seconds: Int): Double {
+        SystemClock.sleep(seconds * 1000L)
+        return cam().getJSONObject("numbers").getDouble("rate")
+    }
+
+    private fun webcam() {
+        // The PC side of the other runs has none. The runs that are about the webcam ask for it by name.
+        val there = try { !cam().isNull("book") } catch (_: IllegalStateException) { false }
+        if (!there) return if ("Webcam" in only) check("this PC side has a webcam", false) else say("        not tried here: this PC side has no webcam")
+        if (Build.VERSION.SDK_INT >= 33) ui.grantRuntimePermission(pkg, "android.permission.POST_NOTIFICATIONS")
+        sh("input keyevent 3")
+        look("Meetings")
+        check("the phone says who wants a camera", until(15000) { "Meetings wants a camera" in shade() })
+        check("and its camera is off", cameraOff(1000))
+        look()
+        check("the word goes away when nobody wants it", until { "Meetings wants a camera" !in shade() })
+
+        open()
+        tap("Webcam")
+        check("the page says what to do", sees("Go live") && sees("Pick Sidekick Webcam"))
+        shot("70-webcam")
+        look("Meetings")
+        tap("Go live")
+        if (sees("While using the app", "Allow only while using the app", "Allow", ms = 6000)) {
+            shot("71-webcam-ask")
+            tap("While using the app", "Allow only while using the app", "Allow")
+        }
+        clock()
+        check("the picture reaches the PC", flows(25000), cam().opt("problem"))
+        check("it says who can see you", has("Meetings can see you"))
+        tap("Got it")
+        SystemClock.sleep(3000)
+        shot("72-webcam-live")
+        check("Android shows that the camera is live", "Your camera is live" in shade())
+        check("as a service of the camera kind", "sidekick/.webcam.WebcamService" in sh("dumpsys activity services $pkg"))
+        val before = ticks()
+        val count = shown()
+        val rate = rate(10)
+        check("pictures keep coming", rate > 3, "$rate a second, this app used ${(ticks() - before) * 10} ms of processor in 10 s, ${cam().opt("numbers")}")
+        check("programs get them", shown() - count > 30, "${(shown() - count) / 10.0} a second")
+        say("        the phone says: ${cam().opt("about")}")
+
+        webcamButtons()
+        webcamAway()
+        webcamEnds()
+    }
+
+    /**
+     * The older test phones' own back camera gives its pictures times from before the start, for some minutes, and a
+     * video chip rightly leaves those out. Real phones don't do this, so it's waited out here.
+     */
+    private fun clock() {
+        if (Build.VERSION.SDK_INT >= 33 || flows(6000)) return
+        val began = SystemClock.uptimeMillis()
+        until(720_000) { SystemClock.sleep(2000); flows(100) }
+        say("        this test phone's camera clock was off for ${(SystemClock.uptimeMillis() - began) / 1000} s")
+        if (sees("Live. Touch to wake.", ms = 1500)) touch(400f, 900f)
+    }
+
+    private fun webcamButtons() {
+        tap("Desk")
+        check("Desk cuts to the desk", scene("desk"))
+        tap("Away")
+        check("Away shows the card", scene("away"))
+        tap("Face")
+        check("Face is back", scene("face"))
+        val looks = cam().getJSONArray("looks")
+        val second = looks.getJSONObject(1)
+        tap(second.getString("name"))
+        check("a look picked here is on the PC", until { cam().getJSONObject("book").getJSONObject("studio").getString("from") == second.getString("id") })
+        SystemClock.sleep(2500)
+        check("and the finished picture is shown here", find("The picture others get") != null)
+        shot("73-webcam-result")
+        tap("Show what others see")
+        reach("Hearts")
+        shot("74-webcam-more")
+        tap("Hearts")
+        reach("Lighter")
+        tap("Lighter")
+        check("720 lines when lighter", until(15000) { cam().getJSONObject("about").getInt("h") == 720 }, cam().opt("about"))
+        check("and it goes on", rate(3) > 2)
+        open("webcam")
+        if (sees("Other camera", ms = 1500)) {
+            tap("Other camera")
+            check("the other camera films too", until(15000) { cam().getJSONObject("about").optBoolean("front") && rate(2) > 2 }, cam().opt("about"))
+            SystemClock.sleep(2500)
+            shot("75-webcam-front")
+            tap("Other camera")
+        }
+        ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
+        SystemClock.sleep(2500)
+        shot("76-webcam-side")
+        check("sideways it still films", until(12000) { rate(2) > 2 } && sees("Stop the camera"), cam().opt("numbers"))
+        ui.setRotation(UiAutomation.ROTATION_FREEZE_0)
+        SystemClock.sleep(1500)
+        ui.setRotation(UiAutomation.ROTATION_UNFREEZE)
+    }
+
+    private fun webcamAway() {
+        tap("Rest the screen")
+        check("the screen rests", sees("Live. Touch to wake."))
+        shot("77-webcam-dark")
+        val before = ticks()
+        check("and it goes on filming", rate(8) > 3, "${(ticks() - before) * 10} ms of processor in 8 s")
+        touch(400f, 900f)
+        check("a touch wakes it", sees("Stop the camera"))
+        look()
+        check("while nobody looks it rests", has("Ready. Pick Sidekick Webcam"))
+        val quiet = ticks()
+        SystemClock.sleep(8000)
+        say("        resting it used ${(ticks() - quiet) * 10} ms of processor in 8 s")
+        val t = SystemClock.uptimeMillis()
+        look("Meetings")
+        check("and wakes when someone does", until { cam().let { it.getBoolean("flows") && !it.getBoolean("resting") } }, "${SystemClock.uptimeMillis() - t} ms")
+        sh("input keyevent 3")
+        SystemClock.sleep(1500)
+        check("it goes on under other apps", until(12000) { rate(2) > 2 }, cam().opt("numbers"))
+        open("webcam")
+        for (round in 1..2) {
+            sh("input keyevent 223")
+            check("dark at once, round $round", cameraOff())
+            sh("input keyevent 224")
+            sh("wm dismiss-keyguard")
+            check("and on again, round $round", until(20000) { cam().getBoolean("flows") })
+        }
+        sh("input keyevent 223")
+        check("with the screen off the camera is off", cameraOff(), sh("dumpsys power").lines().filter { "mWakefulness=" in it || "mLastWakeUp" in it || "mLastSleep" in it }.joinToString("; ") { it.trim() })
+        check("the PC shows the away card", scene("away"))
+        sh("input keyevent 224")
+        sh("wm dismiss-keyguard")
+        check("back at the phone it goes on", flows(20000))
+        sh("svc wifi disable")
+        SystemClock.sleep(5000)
+        shot("78-webcam-nowifi")
+        sh("svc wifi enable")
+        check("after lost Wi-Fi it goes on by itself", until(60000) { cam().getBoolean("flows") && linked() })
+    }
+
+    private fun webcamEnds() {
+        pc("cam:stop")
+        check("Stop on the PC ends it here too", sees("Go live") && cameraOff())
+        check("and says so", has("The camera is off"))
+        shot("79-webcam-stopped")
+        sh("input keyevent 3")
+        SystemClock.sleep(1000)
+        check("nothing on the PC starts it again", look("Meetings").let { SystemClock.sleep(4000); cam().isNull("live") } && cameraOff(1000))
+        open("webcam")
+        tap("Go live")
+        check("a tap here does", flows(20000))
+        sh("input keyevent 3")
+        val notes = targetContext.getSystemService(android.app.NotificationManager::class.java)
+        val stop = notes.activeNotifications.firstNotNullOfOrNull { n -> n.notification.actions?.firstOrNull { it.title == "Stop the camera" } }
+        stop?.actionIntent?.send()
+        check("Stop in the notification ends it", stop != null && cameraOff() && until { cam().isNull("live") })
+        check("and the notification goes", until { "Your camera is" !in shade() })
+        look()
+    }
+
     private fun all() {
         step("Pairing") {
             // The questions after pairing have a test of their own, tools/ci/allow.py.
@@ -213,6 +385,7 @@ class E2e : Instrumentation() {
             log(true); tap("Grab the middle"); check("Grab takes what is under the cross", until { "\"grab\"" in log() }, log().take(200)); SystemClock.sleep(1500); shot("30-grabbed"); if (sees("Close", ms = 1500)) tap("Close")
             tap("Picture"); SystemClock.sleep(1500); shot("31-picture"); val w = targetContext.resources.displayMetrics; log(true); touch(w.widthPixels * .3f, w.heightPixels * .47f); check("a tap in the picture grabs", until { "grab" in log() }); SystemClock.sleep(1200); shot("32-grabbed"); back(); back(); SystemClock.sleep(800); sh("input keyevent 3"); check("the camera is off again", until { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }, Regex("Active Camera Clients:[\\s\\S]{0,120}").find(sh("dumpsys media.camera"))?.value)
         }
+        step("Webcam") { webcam() }
         step("Ring") { pc("find_phone", "on" to true); check("it rings", until { "Here I am" in sh("dumpsys notification --noredact") }); pc("find_phone", "on" to false); check("and stops", until { "Here I am" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
         step("Asleep") {
             sh("input keyevent 3"); SystemClock.sleep(1000); sh("input keyevent 223"); SystemClock.sleep(3000); sh("cmd deviceidle force-idle"); SystemClock.sleep(8000); log(true); fake("text", "text" to "while asleep"); SystemClock.sleep(1500); val on = linked(); say("        in deep sleep the link is ${if (on) "still there" else "gone"}"); sh("cmd deviceidle unforce"); sh("input keyevent 224"); sh("wm dismiss-keyguard"); check("awake it is connected again", until(20000) { linked() }); open(); check("and shows it", has("Connected")); fake("text", "text" to "after sleep"); check("copies work again", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "after sleep" })

@@ -1,0 +1,804 @@
+//! Where it all comes together: compressed pictures from the phone come in, finished ones go to other programs.
+//!
+//! One thread draws. It sleeps for as long as there is nothing to do, and after a while without work it gives the
+//! graphics card back. A second one waits for programs that open or close the camera.
+use crate::book::Book;
+use crate::ends::{Eyes, Picture, Show, Watcher};
+use crate::scene::{Allowed, Director};
+use anyhow::Result;
+use serde_json::{json, Value};
+use sidekick_core::cam::{Back, Cam, Head};
+use sidekick_studio::figure::Figure;
+use sidekick_studio::look::Scene;
+use sidekick_studio::out::Out;
+use sidekick_studio::studio::{Source, Studio};
+use std::collections::{HashMap, VecDeque};
+use std::path::PathBuf;
+use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::sync::{Arc, Condvar, Mutex, MutexGuard};
+use std::time::{Duration, Instant};
+
+/// Without a picture from the phone for this long, viewers get the away card instead of a frozen face.
+const FROZEN: Duration = Duration::from_millis(1200);
+/// The away card and the drawn person move slowly, so a few pictures a second are plenty.
+const SLOW: Duration = Duration::from_millis(80);
+/// The window asks for its preview again and again while it shows. This long without asking means it's gone.
+const PAGE: Duration = Duration::from_millis(1500);
+/// Programs often open a camera for a moment, only to see what it can do.
+const GLANCE: Duration = Duration::from_millis(900);
+/// The phone rests only when nobody has looked for a while.
+const REST: Duration = Duration::from_secs(3);
+/// After this long without work the graphics card is let go.
+const IDLE: Duration = Duration::from_secs(20);
+const SAVE: Duration = Duration::from_millis(400);
+const PREVIEW: u32 = 640;
+
+pub type Tell = Box<dyn Fn(Value) + Send + Sync>;
+
+pub struct Parts {
+    pub folder: PathBuf,
+    pub show: Arc<dyn Show>,
+    pub eyes: Box<dyn Fn() -> Result<Box<dyn Eyes>> + Send + Sync>,
+    pub window: Tell,
+    /// Reaches every paired phone that is connected, live or not.
+    pub phones: Tell,
+}
+
+pub struct Room {
+    pub(crate) parts: Parts,
+    inner: Mutex<Inner>,
+    bell: Condvar,
+}
+
+/// The phone whose camera is on.
+struct Live {
+    run: u64,
+    phone: String,
+    back: Arc<Back>,
+    /// What the phone says about itself: its lenses, zoom, heat and so on.
+    about: Value,
+    resting: bool,
+    last_picture: Option<Instant>,
+    /// The phone shows the finished picture too.
+    peeks: bool,
+}
+
+struct Coded {
+    head: Head,
+    bytes: Vec<u8>,
+    at: Instant,
+}
+
+pub(crate) enum Job {
+    /// Something in the book changed.
+    Settings,
+    React(String),
+    /// The phone's camera is another one now, or gone.
+    Forget,
+}
+
+#[derive(Default)]
+pub(crate) struct Inner {
+    pub(crate) book: Book,
+    pub(crate) director: Director,
+    unsaved: Option<Instant>,
+    live: Option<Live>,
+    runs: u64,
+    coded: VecDeque<Coded>,
+    jobs: Vec<Job>,
+    watching: Vec<Watcher>,
+    invite: Option<Instant>,
+    invited: bool,
+    /// When the window last asked for the preview.
+    page: Option<Instant>,
+    preview: Option<Arc<Vec<u8>>>,
+    samples: HashMap<String, Arc<Vec<u8>>>,
+    wanted: VecDeque<String>,
+    needed: Option<Instant>,
+    news: bool,
+    numbers: Numbers,
+    problem: Option<String>,
+    card: String,
+    /// No usable graphics card, so the processor draws. That is only quick enough for the smaller picture.
+    slow: bool,
+}
+
+/// How it's going, measured over the last second or so.
+#[derive(Default, Clone)]
+struct Numbers {
+    since: Option<Instant>,
+    pictures: u32,
+    bytes: usize,
+    late: f32,
+    rate: f32,
+    megabits: f32,
+    delay: f32,
+}
+
+impl Numbers {
+    fn count(&mut self, bytes: usize, pictures: u32, late: Duration) {
+        self.pictures += pictures;
+        self.bytes += bytes;
+        self.late += late.as_secs_f32() * 1000.0 * pictures as f32;
+        let since = *self.since.get_or_insert_with(Instant::now);
+        let passed = since.elapsed().as_secs_f32();
+        if passed >= 1.0 {
+            self.rate = self.pictures as f32 / passed;
+            self.megabits = self.bytes as f32 * 8.0 / 1e6 / passed;
+            self.delay = self.late / self.pictures.max(1) as f32;
+            (self.since, self.pictures, self.bytes, self.late) = (Some(Instant::now()), 0, 0, 0.0)
+        }
+    }
+}
+
+/// What the drawing thread does next.
+struct Work {
+    coded: VecDeque<Coded>,
+    jobs: Vec<Job>,
+    sample: Option<String>,
+    book: Book,
+    draw: bool,
+    news: bool,
+    save: bool,
+    rest: bool,
+}
+
+impl Inner {
+    fn may(&self) -> Allowed {
+        Allowed { tilt: self.book.tilt, cover: self.book.cover }
+    }
+
+    fn page_is_open(&self) -> bool {
+        self.page.is_some_and(|t| t.elapsed() < PAGE)
+    }
+
+    fn is_needed(&self) -> bool {
+        !self.watching.is_empty() || self.page_is_open() || self.live.as_ref().is_some_and(|l| l.peeks)
+    }
+
+    /// Whether pictures are coming from the phone right now.
+    fn flows(&self) -> bool {
+        let last = self.live.as_ref().and_then(|l| l.last_picture);
+        last.is_some_and(|t| t.elapsed() < FROZEN)
+    }
+
+    pub(crate) fn scene(&self) -> Scene {
+        if self.flows() || self.live.is_none() && self.watching.is_empty() {
+            self.director.scene(self.may())
+        } else {
+            Scene::Away
+        }
+    }
+
+    pub(crate) fn choose(&mut self, scene: Scene) {
+        let may = self.may();
+        self.director.choose(scene, may);
+        self.news = true
+    }
+
+    pub(crate) fn changed(&mut self) {
+        self.unsaved.get_or_insert_with(Instant::now);
+        self.jobs.push(Job::Settings);
+        self.news = true
+    }
+
+    pub(crate) fn add(&mut self, job: Job) {
+        self.jobs.push(job)
+    }
+
+    /// Tells the phone to rest while nobody looks, and to go on when somebody does.
+    fn settle_rest(&mut self, needed: bool) {
+        let quiet = self.needed.is_none_or(|t| t.elapsed() > REST);
+        let Some(live) = &mut self.live else { return };
+        let rest = !needed && quiet;
+        if live.resting != rest && (rest || needed) {
+            live.resting = rest;
+            (live.back)(json!({"t": "rest", "on": rest}), vec![]);
+            self.news = true
+        }
+    }
+}
+
+impl Room {
+    pub fn open(parts: Parts) -> Arc<Room> {
+        let inner = Inner { book: Book::load(&parts.folder), ..Inner::default() };
+        let room = Arc::new(Room { parts, inner: Mutex::new(inner), bell: Condvar::new() });
+        let (a, b) = (room.clone(), room.clone());
+        std::thread::Builder::new().name("webcam".into()).spawn(move || Drawing::new(a).run()).expect("a thread");
+        std::thread::Builder::new().name("webcam door".into()).spawn(move || b.mind_the_door()).expect("a thread");
+        room
+    }
+
+    pub(crate) fn lock(&self) -> MutexGuard<'_, Inner> {
+        self.inner.lock().unwrap_or_else(|broken| broken.into_inner())
+    }
+
+    /// Changes something and wakes the drawing thread for it.
+    pub(crate) fn change<T>(&self, f: impl FnOnce(&mut Inner) -> T) -> T {
+        let result = f(&mut self.lock());
+        self.bell.notify_all();
+        result
+    }
+
+    /// Notices programs that open or close the camera.
+    fn mind_the_door(&self) {
+        let mut last = vec![];
+        loop {
+            let now = self.parts.show.watchers();
+            if now != last {
+                last = now.clone();
+                self.change(|i| i.watched(now));
+            }
+            // Someone who crashed doesn't say goodbye, so while anybody looks it's checked now and then.
+            self.parts.show.wait(Duration::from_secs(if last.is_empty() { 60 } else { 1 }));
+        }
+    }
+
+    /// Pictures for the window: the preview, small samples of every look, one's own backgrounds.
+    pub fn file(&self, path: &str) -> Option<(Vec<u8>, &'static str)> {
+        let bytes = if path == "/cam.jpg" {
+            let (woke, preview) = {
+                let mut i = self.lock();
+                let woke = !i.page_is_open();
+                i.page = Some(Instant::now());
+                (woke, i.preview.clone())
+            };
+            if woke {
+                self.bell.notify_all()
+            }
+            preview?.to_vec()
+        } else if let Some(id) = path.strip_prefix("/look/").and_then(|p| p.strip_suffix(".jpg")) {
+            self.sample(id)?.to_vec()
+        } else {
+            let file = crate::book::picture(&self.parts.folder, path.strip_prefix("/own/")?)?;
+            std::fs::read(file).ok()?
+        };
+        Some((bytes, "image/jpeg"))
+    }
+
+    /// The last drawn sample of a look. Asking for it has it drawn afresh.
+    fn sample(&self, id: &str) -> Option<Arc<Vec<u8>>> {
+        self.change(|i| {
+            if !i.wanted.iter().any(|w| w == id) && i.wanted.len() < 80 {
+                i.wanted.push_back(id.into())
+            }
+            i.samples.get(id).cloned()
+        })
+    }
+
+    /// Sleeps until there is something to do.
+    fn next(&self, idle_since: Option<Instant>, last_drawn: Option<Instant>) -> Work {
+        let mut i = self.lock();
+        loop {
+            let needed = i.is_needed();
+            if needed {
+                i.needed = Some(Instant::now())
+            }
+            i.settle_rest(needed);
+            self.settle_invite(&mut i);
+            let flows = i.flows();
+            // The next moments at which something has to happen even if nobody calls.
+            let mut until: Vec<Instant> = vec![];
+            let now = Instant::now();
+            let mut draw = false;
+            if needed && !flows {
+                let next = last_drawn.map_or(now, |t| t + SLOW);
+                draw = next <= now;
+                until.push(next)
+            }
+            if let (true, Some(t)) = (flows, i.live.as_ref().and_then(|l| l.last_picture)) {
+                until.push(t + FROZEN)
+            }
+            let save = i.unsaved.is_some_and(|t| t.elapsed() >= SAVE);
+            until.extend(i.unsaved.map(|t| t + SAVE));
+            let rest = !needed && idle_since.is_some_and(|t| t.elapsed() >= IDLE);
+            until.extend(idle_since.filter(|_| !needed).map(|t| t + IDLE));
+            until.extend(i.page.filter(|t| t.elapsed() < PAGE).map(|t| t + PAGE));
+            until.extend(i.invite.map(|t| t + GLANCE));
+            if i.live.as_ref().is_some_and(|l| !l.resting) && !needed {
+                until.extend(i.needed.map(|t| t + REST))
+            }
+            let busy = !i.coded.is_empty() || !i.jobs.is_empty() || !i.wanted.is_empty();
+            if busy || draw || i.news || save || rest {
+                if save {
+                    i.unsaved = None
+                }
+                return Work {
+                    coded: std::mem::take(&mut i.coded),
+                    jobs: std::mem::take(&mut i.jobs),
+                    sample: i.wanted.pop_front(),
+                    book: i.book.clone(),
+                    news: std::mem::take(&mut i.news),
+                    draw,
+                    save,
+                    rest,
+                };
+            }
+            i = match until.into_iter().min() {
+                Some(t) => {
+                    let most = t.saturating_duration_since(now) + Duration::from_millis(1);
+                    self.bell.wait_timeout(i, most).unwrap_or_else(|broken| broken.into_inner()).0
+                }
+                None => self.bell.wait(i).unwrap_or_else(|broken| broken.into_inner()),
+            }
+        }
+    }
+
+    /// Tells the phone's owner that a program wants the camera. The phone starts it only if they say so there.
+    fn settle_invite(&self, i: &mut Inner) {
+        let looking = !i.watching.is_empty() && i.live.is_none();
+        if !looking {
+            i.invite = None;
+            if std::mem::take(&mut i.invited) {
+                (self.parts.phones)(json!({"t": "cam", "want": null}))
+            }
+        } else if i.invite.is_some_and(|t| t.elapsed() >= GLANCE) {
+            i.invite = None;
+            i.invited = true;
+            (self.parts.phones)(json!({"t": "cam", "want": i.watching[0].name}))
+        }
+    }
+
+    /// What the phone shows about the PC's end.
+    fn for_phone(&self, i: &Inner) -> Value {
+        json!({
+            "t": "now",
+            "scene": i.scene(),
+            "covered": i.director.is_covered(),
+            "watching": i.watching.iter().map(|w| w.name.clone()).collect::<Vec<_>>(),
+            "look": i.book.studio.from,
+            "looks": i.book.looks().iter().map(|n| json!({"id": n.id, "name": n.name})).collect::<Vec<_>>(),
+            "lines": if i.slow { 720 } else { i.book.studio.lines },
+            "tilt": i.book.tilt,
+            "cover": i.book.cover,
+        })
+    }
+}
+
+impl Inner {
+    fn watched(&mut self, now: Vec<Watcher>) {
+        if self.watching.is_empty() && !now.is_empty() && self.book.invite {
+            self.invite = Some(Instant::now())
+        }
+        self.watching = now;
+        self.news = true
+    }
+}
+
+impl Cam for Room {
+    fn start(&self, phone: &str, format: &Value, back: Back) -> Result<(u64, Value)> {
+        self.stop("Another phone took over");
+        Ok(self.change(|i| {
+            i.runs += 1;
+            let live = Live {
+                run: i.runs,
+                phone: phone.into(),
+                back: Arc::new(back),
+                about: format.clone(),
+                resting: false,
+                last_picture: None,
+                peeks: false,
+            };
+            i.live = Some(live);
+            i.director = Director::default();
+            i.needed = Some(Instant::now());
+            i.problem = None;
+            i.news = true;
+            let mut first = self.for_phone(i);
+            first["t"] = json!("live");
+            (i.runs, first)
+        }))
+    }
+
+    fn picture(&self, run: u64, head: Head, coded: Vec<u8>) {
+        self.change(|i| {
+            if let Some(live) = i.live.as_mut().filter(|l| l.run == run) {
+                live.last_picture = Some(Instant::now());
+                i.coded.push_back(Coded { head, bytes: coded, at: Instant::now() })
+            }
+        })
+    }
+
+    fn heard(&self, run: u64, v: &Value) {
+        let scene = || serde_json::from_value::<Scene>(v["to"].clone()).ok();
+        self.change(|i| {
+            let Some(live) = i.live.as_mut().filter(|l| l.run == run) else { return };
+            match v["t"].as_str().unwrap_or("") {
+                "about" => {
+                    let lens = v["lens"] != live.about["lens"];
+                    live.about = v.clone();
+                    i.news = true;
+                    if lens {
+                        i.jobs.push(Job::Forget)
+                    }
+                }
+                "peek" => live.peeks = v["on"] == true,
+                "tilt" => {
+                    if let Some(s) = scene() {
+                        i.director.moved(s);
+                        i.news = true
+                    }
+                }
+                "scene" => {
+                    if let Some(s) = scene() {
+                        i.choose(s)
+                    }
+                }
+                "react" => i.jobs.push(Job::React(v["kind"].as_str().unwrap_or("").into())),
+                "look" => {
+                    if i.book.use_look(v["id"].as_str().unwrap_or("")).is_ok() {
+                        i.changed()
+                    }
+                }
+                "set" => {
+                    // The phone may change what it shows switches for, and nothing else.
+                    let lines = json!({"studio": {"lines": v["lines"]}});
+                    let done = match (&v["lines"], &v["tilt"], &v["cover"]) {
+                        (Value::Number(_), _, _) => i.book.patch(&lines),
+                        (_, Value::Bool(on), _) => i.book.patch(&json!({"tilt": on})),
+                        (_, _, Value::Bool(on)) => i.book.patch(&json!({"cover": on})),
+                        _ => return,
+                    };
+                    if done.is_ok() {
+                        i.changed()
+                    }
+                }
+                _ => {}
+            }
+        })
+    }
+
+    fn end(&self, run: u64) {
+        self.change(|i| {
+            if i.live.as_ref().is_some_and(|l| l.run == run) {
+                i.live = None;
+                i.coded.clear();
+                i.jobs.push(Job::Forget);
+                i.director = Director::default();
+                i.news = true
+            }
+        })
+    }
+
+    fn stop(&self, why: &str) {
+        let live = self.change(|i| {
+            i.coded.clear();
+            i.news = true;
+            i.live.take()
+        });
+        if let Some(live) = live {
+            (live.back)(json!({"t": "stop", "why": why}), vec![])
+        }
+    }
+
+    fn ui(&self, v: &Value) -> Result<Value> {
+        crate::ask::answer(self, v)
+    }
+
+    fn state(&self) -> Value {
+        let show = self.parts.show.state();
+        let i = self.lock();
+        let n = &i.numbers;
+        let words = |name: &str| self.parts.folder.join(name).is_file();
+        json!({
+            "live": i.live.as_ref().map(|l| l.phone.clone()),
+            "about": i.live.as_ref().map(|l| l.about.clone()),
+            "resting": i.live.as_ref().is_some_and(|l| l.resting),
+            "flows": i.flows(),
+            "watching": i.watching.iter().map(|w| json!({"name": w.name, "w": w.size.0, "h": w.size.1})).collect::<Vec<_>>(),
+            "scene": i.scene(),
+            "chosen": i.director.is_chosen(),
+            "covered": i.director.is_covered(),
+            "book": i.book,
+            "looks": i.book.looks(),
+            "pictures": crate::book::pictures(&self.parts.folder),
+            "words": {"tag": words("tag.png"), "away": words("away.png")},
+            "numbers": {"rate": n.rate, "megabits": n.megabits, "delay": n.delay},
+            "problem": i.problem,
+            "card": i.card,
+            "slow": i.slow,
+            "show": show,
+        })
+    }
+}
+
+impl Room {
+    /// Passes a wish on to the live phone: zoom, lens, torch and so on. False when there is none.
+    pub(crate) fn to_phone(&self, mut v: Value) -> bool {
+        v["t"] = json!("do");
+        let i = self.lock();
+        i.live.as_ref().inspect(|l| (l.back)(v, vec![])).is_some()
+    }
+
+    /// Asks the phone's owner to start the camera.
+    pub(crate) fn invite(&self, name: &str) {
+        self.change(|i| {
+            if i.live.is_none() {
+                i.invited = !i.watching.is_empty();
+                (self.parts.phones)(json!({"t": "cam", "want": name}))
+            }
+        })
+    }
+}
+
+/// The drawing thread and what only it touches.
+struct Drawing {
+    room: Arc<Room>,
+    studio: Option<Studio>,
+    eyes: Option<Box<dyn Eyes>>,
+    picture: Picture,
+    figure: Option<Figure>,
+    out: Out,
+    small: Out,
+    last_drawn: Option<Instant>,
+    last_preview: Option<Instant>,
+    last_told: Option<Instant>,
+    idle: Option<Instant>,
+    /// A picture went missing, so nothing can be read until one comes that stands for itself.
+    wants_key: bool,
+    turn: u8,
+    /// More turns, for the desk.
+    over: u8,
+    /// Has the graphics card failed before? Then the slow stand-in is used.
+    pretend: bool,
+}
+
+impl Drawing {
+    fn new(room: Arc<Room>) -> Drawing {
+        Drawing {
+            room,
+            studio: None,
+            eyes: None,
+            picture: Picture::default(),
+            figure: None,
+            out: Out::default(),
+            small: Out::default(),
+            last_drawn: None,
+            last_preview: None,
+            last_told: None,
+            idle: None,
+            wants_key: true,
+            turn: 0,
+            over: 0,
+            pretend: false,
+        }
+    }
+
+    fn run(mut self) {
+        loop {
+            let work = self.room.next(self.idle, self.last_drawn);
+            // Even a fault nobody thought of may only cost a picture. A camera that is stuck would be far worse.
+            match catch_unwind(AssertUnwindSafe(|| self.work(&work))) {
+                Ok(Ok(())) => (),
+                Ok(Err(e)) => self.fail(&format!("{e:#}")),
+                Err(_) => {
+                    (self.eyes, self.wants_key) = (None, true);
+                    self.fail("Something went wrong while drawing. It starts again by itself.")
+                }
+            }
+            // The phone hears that its pictures arrived, drawn or not, or it would take the line for dead.
+            self.count(&work);
+            if work.save {
+                if let Err(e) = work.book.save(&self.room.parts.folder) {
+                    self.fail(&format!("Couldn't save the webcam's settings: {e:#}"))
+                }
+            }
+            if work.rest {
+                (self.studio, self.eyes, self.figure, self.idle) = (None, None, None, None);
+                self.wants_key = true;
+                self.room.lock().samples.clear()
+            }
+            self.tell(work.news);
+        }
+    }
+
+    fn fail(&mut self, why: &str) {
+        self.studio = None;
+        self.room.change(|i| {
+            i.news = i.problem.as_deref() != Some(why);
+            i.problem = Some(why.into())
+        });
+        // Whatever it is, trying again thirty times a second won't help.
+        std::thread::sleep(Duration::from_millis(500))
+    }
+
+    fn work(&mut self, work: &Work) -> Result<()> {
+        for job in &work.jobs {
+            self.job(job, work)
+        }
+        let read = self.read(&work.coded)?;
+        if read || work.draw {
+            self.draw(read, work)?
+        }
+        if let Some(id) = &work.sample {
+            self.sample(id, work)?
+        }
+        Ok(())
+    }
+
+    fn job(&mut self, job: &Job, work: &Work) {
+        match (job, &mut self.studio) {
+            (Job::Settings, Some(s)) => s.set(work.book.studio.clone()),
+            (Job::React(kind), Some(s)) => s.react(kind),
+            (Job::Forget, s) => {
+                if let Some(s) = s {
+                    s.forget()
+                }
+                self.eyes = None;
+                self.wants_key = true
+            }
+            _ => {}
+        }
+    }
+
+    /// Reads what came from the phone. All of it, because each picture builds on the one before. True for a new one.
+    fn read(&mut self, coded: &VecDeque<Coded>) -> Result<bool> {
+        let mut new = false;
+        for c in coded {
+            if self.wants_key && !c.head.key {
+                continue;
+            }
+            if self.eyes.is_none() {
+                self.eyes = Some((self.room.parts.eyes)()?)
+            }
+            let eyes = self.eyes.as_mut().expect("just made");
+            match eyes.read(&c.bytes, &mut self.picture) {
+                Ok(true) => {
+                    new = true;
+                    self.wants_key = false;
+                    self.turn = c.head.turn
+                }
+                Ok(false) => self.wants_key = false,
+                Err(_) => {
+                    self.eyes = None;
+                    self.wants_key = true
+                }
+            }
+        }
+        if self.wants_key && !coded.is_empty() {
+            self.back(json!({"t": "key"}))
+        }
+        Ok(new)
+    }
+
+    fn back(&self, v: Value) {
+        if let Some(l) = &self.room.lock().live {
+            (l.back)(v, vec![])
+        }
+    }
+
+    fn studio(&mut self, work: &Work) -> Result<&mut Studio> {
+        if self.studio.as_ref().is_some_and(|s| s.lost()) {
+            self.studio = None
+        }
+        if self.studio.is_none() {
+            let settings = work.book.studio.clone();
+            let folder = &self.room.parts.folder;
+            let made = Studio::new(folder, settings.clone(), self.pretend);
+            let studio = made.or_else(|_| {
+                self.pretend = true;
+                Studio::new(folder, settings, true)
+            })?;
+            let mut i = self.room.lock();
+            (i.card, i.slow, i.news) = (studio.card().into(), studio.slow(), true);
+            drop(i);
+            self.studio = Some(studio)
+        }
+        Ok(self.studio.as_mut().expect("just made"))
+    }
+
+    fn draw(&mut self, new: bool, work: &Work) -> Result<()> {
+        let dark = new && self.picture.is_dark();
+        let (scene, flows, watched, page, peeks) = {
+            let mut i = self.room.lock();
+            if new {
+                let before = i.scene();
+                i.director.saw(dark, Instant::now());
+                i.news |= i.scene() != before
+            }
+            let peeks = i.live.as_ref().is_some_and(|l| l.peeks);
+            // Standing across the desk and leaning over it, the phone sees everything upside down.
+            let over = i.scene() == Scene::Desk && i.director.looks_down();
+            self.over = if over { i.book.studio.desk.turn } else { 0 };
+            (i.scene(), i.flows(), !i.watching.is_empty(), i.page_is_open(), peeks)
+        };
+        if watched || page || peeks {
+            let stand_in = !flows && !watched && scene != Scene::Away;
+            if stand_in && self.figure.is_none() {
+                self.figure = Some(Figure::new(1280, 720))
+            }
+            let (picture, turn) = (std::mem::take(&mut self.picture), (self.turn + self.over) % 4);
+            let figure = self.figure.take();
+            let mut out = std::mem::take(&mut self.out);
+            let studio = self.studio(work)?;
+            studio.go(if stand_in { Scene::Face } else { scene });
+            studio.choosing = work.sample.is_some();
+            let frame = picture.frame(turn);
+            let source = match &figure {
+                Some(f) if stand_in => Source::Drawn(f),
+                _ if flows && picture.width > 0 => Source::Camera(&frame),
+                _ => Source::Nothing,
+            };
+            let drawn = studio.picture(source, &mut out);
+            (self.picture, self.figure, self.out) = (picture, figure, out);
+            drawn?;
+            if watched {
+                self.room.parts.show.show(&self.out)
+            }
+            self.preview(page, peeks)?;
+            self.idle = Some(Instant::now());
+            self.room.lock().problem = None
+        }
+        self.last_drawn = Some(Instant::now());
+        Ok(())
+    }
+
+    fn preview(&mut self, page: bool, peeks: bool) -> Result<()> {
+        let due = self.last_preview.is_none_or(|t| t.elapsed() > Duration::from_millis(45));
+        if !due || !page && !peeks {
+            return Ok(());
+        }
+        self.last_preview = Some(Instant::now());
+        if page {
+            let jpeg = Arc::new(self.out.to_jpeg(PREVIEW, 82)?);
+            self.room.lock().preview = Some(jpeg)
+        }
+        if peeks {
+            let jpeg = self.out.to_jpeg(PREVIEW / 2, 70)?;
+            if let Some(l) = &self.room.lock().live {
+                (l.back)(json!({"t": "peek"}), jpeg)
+            }
+        }
+        Ok(())
+    }
+
+    /// Tells the phone which pictures are through, and keeps the numbers.
+    fn count(&mut self, work: &Work) {
+        let Some(last) = work.coded.back() else { return };
+        let late = last.at.elapsed();
+        let mut i = self.room.lock();
+        let bytes = work.coded.iter().map(|c| c.bytes.len()).sum();
+        i.numbers.count(bytes, 1, late);
+        if let Some(l) = &i.live {
+            (l.back)(json!({"t": "got", "n": last.head.number}), vec![])
+        }
+    }
+
+    fn sample(&mut self, id: &str, work: &Work) -> Result<()> {
+        let Some(look) = work.book.look_for_sample(id) else { return Ok(()) };
+        let camera = self.room.lock().flows() && self.studio.as_ref().is_some_and(|s| s.has_picture());
+        if !camera && self.figure.is_none() {
+            self.figure = Some(Figure::new(1280, 720))
+        }
+        let figure = self.figure.take();
+        let mut small = std::mem::take(&mut self.small);
+        let drawn = self.studio(work)?.sample(&look, figure.as_ref().filter(|_| !camera), &mut small);
+        (self.figure, self.small) = (figure, small);
+        self.idle = Some(Instant::now());
+        // The graphics card is still getting ready for this look. The window asks again in a moment.
+        if !drawn? {
+            return Ok(());
+        }
+        let jpeg = Arc::new(self.small.to_jpeg(self.small.width, 84)?);
+        self.room.lock().samples.insert(id.into(), jpeg);
+        Ok(())
+    }
+
+    /// Tells the window and the phone what is new. While the window shows, also the numbers, once a second.
+    fn tell(&mut self, news: bool) {
+        let page = self.room.lock().page_is_open();
+        let due = self.last_told.is_none_or(|t| t.elapsed() > Duration::from_secs(1));
+        if !news && !(page && due) {
+            return;
+        }
+        self.last_told = Some(Instant::now());
+        let state = self.room.state();
+        (self.room.parts.window)(json!({"t": "cam", "cam": state}));
+        if news {
+            let i = self.room.lock();
+            if let Some(l) = &i.live {
+                (l.back)(self.room.for_phone(&i), vec![])
+            }
+        }
+    }
+}

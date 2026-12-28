@@ -1,5 +1,6 @@
 //! Windows, as the engine sees it.
 pub mod aim;
+pub mod cam;
 pub mod clip;
 pub mod front;
 pub mod glow;
@@ -7,18 +8,21 @@ pub mod keys;
 pub mod setup;
 pub mod shell;
 pub mod shot;
+pub mod video;
 pub mod words;
 
 use anyhow::{bail, Result};
 use serde_json::{json, Value};
 use sidekick_core::{desk::{Clip, Desk}, input::Input};
 use std::path::{Path, PathBuf};
-use std::sync::{atomic::Ordering::Relaxed, Mutex};
+use std::sync::{atomic::Ordering::Relaxed, Arc, Mutex};
+use sidekick_cam::Room;
+use sidekick_core::cam::Cam;
 use windows::Win32::{Foundation::*, Security::Cryptography::*, System::{Power::SetSuspendState, Shutdown::LockWorkStation, SystemInformation::*}};
 
 /// Told to the window: phone came, someone wants to pair, and so on.
 pub type Tell = Box<dyn Fn(&str, &str) + Send + Sync>;
-pub struct Windows { pub tell: Tell, pub glow: Mutex<bool> }
+pub struct Windows { pub tell: Tell, pub glow: Mutex<bool>, pub cam: Option<Arc<Room>> }
 
 fn blob(b: &[u8]) -> CRYPT_INTEGER_BLOB { CRYPT_INTEGER_BLOB { cbData: b.len() as u32, pbData: b.as_ptr() as _ } }
 fn taken(o: CRYPT_INTEGER_BLOB) -> Vec<u8> { unsafe { let v = std::slice::from_raw_parts(o.pbData, o.cbData as usize).to_vec(); LocalFree(Some(HLOCAL(o.pbData as _))); v } }
@@ -45,6 +49,7 @@ impl Desk for Windows {
     fn near(&self, v: &Value) -> Result<Value> { aim::near(v) }
     fn read(&self, v: &Value) -> Result<Value> { words::read(v) }
     fn folder_at(&self, v: &Value) -> Option<PathBuf> { aim::folder_at(v) }
+    fn cam(&self) -> Option<Arc<dyn Cam>> { self.cam.clone().map(|c| c as Arc<dyn Cam>) }
     fn act(&self, v: &Value) -> Result<Value> {
         match v["what"].as_str().unwrap_or("") {
             "lock" => unsafe { LockWorkStation()? },

@@ -1,4 +1,5 @@
 //! Everything the PC side does that isn't Windows itself. Runs and is tested on any system.
+pub mod cam;
 pub mod config;
 pub mod desk;
 pub mod engine;

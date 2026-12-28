@@ -19,9 +19,12 @@ jobs:
       - uses: actions/cache@v4
         with: { path: "~/.cargo/registry\npc/target", key: "win-${{ hashFiles('pc/Cargo.lock') }}-${{ github.run_number }}", restore-keys: "win-${{ hashFiles('pc/Cargo.lock') }}\nwin-" }
       - name: Build what people install, and the same with a door for tests
-        env: { RUSTFLAGS: "-C target-feature=+crt-static" }
+        env: { RUSTFLAGS: "-C target-feature=+crt-static", SIDEKICK_LENSES: "${{ github.workspace }}/out" }
         run: |
-          mkdir out
+          node tools/scripts-together.mjs
+          if ($LASTEXITCODE) { exit 1 }
+          ./tools/webcam/lenses.ps1
+          if ($LASTEXITCODE) { exit 1 }
           if ($env:GITHUB_REF_NAME -eq 'try-windows-links') { cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/sidekick.exe out/lab.exe; exit 0 }
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick
           if ($LASTEXITCODE) { exit 1 }
@@ -29,7 +32,7 @@ jobs:
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab
           if ($LASTEXITCODE) { exit 1 }
           copy pc/target/release/sidekick.exe out/lab.exe
-          cargo test --release --manifest-path pc/Cargo.toml
+          cargo test --release --manifest-path pc/Cargo.toml --workspace --exclude sidekick-cam --exclude sidekick-studio
           if ($LASTEXITCODE) { exit 1 }
           dir out
       - run: gradle -q -p phone/sim installDist
@@ -39,11 +42,15 @@ jobs:
         timeout-minutes: 30
         env: { ONLY: "${{ github.ref_name == 'try-windows-links' && 'Links and words|Cards and boxes' || '' }}" }
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
+      - name: Use the webcam
+        if: ${{ always() && github.ref_name != 'try-windows-links' }}
+        timeout-minutes: 12
+        run: Copy-Item -Recurse phone/sim/build/install/sim out/sim; powershell -NoProfile -ExecutionPolicy Bypass -File tools/webcam/studio.ps1
       - name: Put the pictures and the report on a branch
         if: always()
         shell: bash
         run: |
-          cp out/Sidekick.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
+          rm -rf shots/sent.txt; cp out/Sidekick.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
           git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ github.ref_name == 'try-windows-links' && 'links' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   link:
     if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && github.ref_name != 'try-windows-links' }}

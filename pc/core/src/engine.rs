@@ -1,5 +1,5 @@
 //! Keeps the link to every paired phone alive, moves things across, and answers both the phone and the window.
-use crate::{config::{self, Config, Phone}, desk::{Clip, Desk, Event}, files::{self, Memo, Progress}, find, frame::{self, Frame}, id::{b64, random, sha256, unb64, Identity}, input::{self, Held}, pair::{self, Offer}, tls};
+use crate::{cam, config::{self, Config, Phone}, desk::{Clip, Desk, Event}, files::{self, Memo, Progress}, find, frame::{self, Frame}, id::{b64, random, sha256, unb64, Identity}, input::{self, Held}, pair::{self, Offer}, tls};
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
 use std::collections::{HashMap, VecDeque};
@@ -151,7 +151,7 @@ impl Engine {
         }
     }
 
-    fn told(&self) -> Value { let s = self.settings(); json!({"control": s.control, "browse": s.browse, "change": s.change, "grab": s.grab, "shots": s.shots, "clip": s.clip_in, "share": s.share(), "into": short(&self.inbox()), "album": short(&self.album()), "paused": self.paused()}) }
+    fn told(&self) -> Value { let s = self.settings(); json!({"control": s.control, "browse": s.browse, "change": s.change, "grab": s.grab, "shots": s.shots, "clip": s.clip_in, "webcam": s.webcam && self.desk.cam().is_some(), "share": s.share(), "into": short(&self.inbox()), "album": short(&self.album()), "paused": self.paused()}) }
     fn tell_phones(&self) { self.say(false, json!({"t": "settings", "settings": self.told()})); }
     /// The phone turned one of the clipboard's switches, maybe while the two were apart.
     fn shared(&self, v: &Value) { let mut s = self.settings(); if s.merge(v) { let _ = self.edit(|c| { c.settings.merge(v); }); self.tell_phones(); self.poke() } }
@@ -269,6 +269,8 @@ impl Engine {
             Event::Media(v) => { *self.media.lock().unwrap() = v.clone(); let mut v = v; v["t"] = json!("media"); self.say(true, v) }
             Event::Send(p) => { let _ = self.send_files(p, None); }
             Event::StopKey => if self.settings().stop_key { self.pause(!self.paused()) },
+            Event::CamWindow(v) => self.tell(v),
+            Event::CamPhones(v) => if self.settings().webcam { self.say(false, v) },
             Event::Woke => { for l in self.all() { let _ = l.tx.send(Frame::msg(json!({"t": "ping"}))); } self.woke.notify_waiters() }
         }
     }
@@ -292,11 +294,14 @@ impl Engine {
     /// Which way copies go by themselves: `out` is from this PC to the phone.
     pub fn share(&self, out: bool, on: bool) -> Result<()> { self.edit(|c| c.settings.turn(out, on, now()))?; self.tell_phones(); self.poke(); Ok(()) }
 
-    pub fn pause(&self, on: bool) { self.paused.store(on, Relaxed); if on { self.desk.steering(false); *self.steer.lock().unwrap() = None; let _ = self.desk.aim(false); } self.tell_phones(); self.poke(); self.desk.note(if on { "paused" } else { "resumed" }, "") }
+    pub fn pause(&self, on: bool) { self.paused.store(on, Relaxed); if on { self.stop_cam("Paused on the PC") } if on { self.desk.steering(false); *self.steer.lock().unwrap() = None; let _ = self.desk.aim(false); } self.tell_phones(); self.poke(); self.desk.note(if on { "paused" } else { "resumed" }, "") }
+
+    fn stop_cam(&self, why: &str) { if let Some(c) = self.desk.cam() { c.stop(why) } }
 
     /// Unpairs: the phone is turned away from this moment on, also if it's connected right now.
     pub fn forget(&self, id: &str) {
         let _ = self.edit(|c| c.phones.retain(|p| p.id != id));
+        self.stop_cam("This phone was unpaired");
         if let Some(l) = self.live.lock().unwrap().remove(id) { let _ = l.tx.send(Frame::msg(json!({"t": "bye"}))); let rt = self.rt.clone(); rt.spawn(async move { sleep(Duration::from_millis(300)).await; l.end.notify_one() }); }
         for m in self.moves.lock().unwrap().iter() { if m.phone == id { m.p.stop.store(true, Relaxed) } }
         self.poke()
@@ -370,6 +375,19 @@ impl Engine {
                     let (e, tx) = (self.clone(), tx.clone()); self.rt.spawn_blocking(move || { let _ = tx.send(e.serve(v)); });
                 }
                 Ok(())
+            }
+            "cam" => {
+                let cam = match self.desk.cam() {
+                    Some(_) if self.paused() => return refuse(&mut t, "Paused on the PC").await,
+                    Some(_) if !self.settings().webcam => return refuse(&mut t, "The webcam is switched off on the PC").await,
+                    Some(cam) => cam,
+                    None => return refuse(&mut t, "This PC can't be a webcam").await,
+                };
+                let name = self.phone(id).map(|p| p.name).unwrap_or_default();
+                self.poke();
+                let end = cam::serve(t, cam, &name, &op).await;
+                self.poke();
+                end
             }
             "put" => {
                 let s = self.settings(); if self.paused() { return refuse(&mut t, "Paused on the PC").await }
@@ -544,7 +562,7 @@ impl Engine {
         let phones: Vec<Value> = c.phones.iter().map(|p| { let l = live.get(&p.id); json!({"id": p.id, "name": l.map(|l| l.name.lock().unwrap().clone()).unwrap_or(p.name.clone()), "model": l.map(|l| l.model.clone()).unwrap_or(p.model.clone()), "on": l.is_some(), "awake": l.is_some_and(|l| l.awake.load(Relaxed)), "since": l.map(|l| l.since), "addr": l.map(|l| l.addr.to_string()), "battery": l.map(|l| l.battery.lock().unwrap().clone()), "may": l.map(|l| l.may.lock().unwrap().clone())}) }).collect(); drop(live);
         let pairing = self.pairing.lock().unwrap().as_ref().map(|p| { let (n, d) = pair::picture(&p.offer.link()).unwrap_or((0, vec![])); json!({"link": p.offer.link(), "size": n, "dots": d.iter().map(|x| if *x { '1' } else { '0' }).collect::<String>(), "left": pair::LIFE.saturating_sub(p.offer.born.elapsed()).as_secs(), "asking": p.asking.as_ref().map(|a| json!({"name": a.0, "model": a.1}))}) });
         let clips: Vec<Value> = self.clips.lock().unwrap().iter().map(|(at, from, c)| match c { Clip::Text(t) => json!({"at": at, "phone": from, "kind": "text", "text": t.chars().take(400).collect::<String>(), "len": t.chars().count()}), Clip::Image(b) => json!({"at": at, "phone": from, "kind": "image", "size": b.len()}), Clip::Files(f) => json!({"at": at, "phone": from, "kind": "files", "text": f.iter().take(3).filter_map(|p| p.file_name()).map(|n| n.to_string_lossy()).collect::<Vec<_>>().join(", "), "len": f.len()}) }).collect();
-        json!({"name": self.desk.name(), "version": env!("CARGO_PKG_VERSION"), "phones": phones, "pairing": pairing, "paused": self.paused(), "steering": self.steer.lock().unwrap().is_some(), "settings": c.settings, "inbox": self.inbox(), "album": self.album(), "usual": self.usual(), "addrs": c.addrs, "moves": self.moves_json(), "clips": clips})
+        json!({"name": self.desk.name(), "version": env!("CARGO_PKG_VERSION"), "phones": phones, "pairing": pairing, "paused": self.paused(), "steering": self.steer.lock().unwrap().is_some(), "settings": c.settings, "inbox": self.inbox(), "album": self.album(), "usual": self.usual(), "addrs": c.addrs, "moves": self.moves_json(), "clips": clips, "cam": self.desk.cam().map(|c| c.state())})
     }
 
     /// Everything the window can ask for.
@@ -560,7 +578,7 @@ impl Engine {
             "pause" => { self.pause(v["on"] == true); Value::Null }
             "set" => {
                 let mut all = serde_json::to_value(self.settings())?; let k = s("key"); if let ("clip_out" | "clip_in", Some(on)) = (k.as_str(), v["value"].as_bool()) { self.share(k == "clip_out", on)?; self.tell(json!({"t": "set", "key": k})); return Ok(Value::Null) } if all.get(&k).is_none() { bail!("no such setting") } all[&k] = v["value"].clone(); if let ("inbox" | "photos", Some(d)) = (k.as_str(), v["value"].as_str()) { if !files::writable(Path::new(d)) { bail!("Sidekick can't save in that folder. Choose another one") } self.places.0.lock().unwrap().remove(Path::new(d)); }
-                let new: config::Settings = serde_json::from_value(all)?; self.edit(|c| c.settings = new)?; self.tell_phones(); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
+                let new: config::Settings = serde_json::from_value(all)?; let off = !new.webcam; self.edit(|c| c.settings = new)?; if off { self.stop_cam("Switched off on the PC") } self.tell_phones(); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
             }
             "addrs" => { let a: Vec<String> = v["list"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim().to_string()).filter(|x| x.parse::<SocketAddr>().is_ok()).take(10).collect(); let n = a.len(); self.edit(|c| c.addrs = a)?; self.woke.notify_waiters(); self.poke(); json!(n) }
             "send" => json!(self.send_files(paths("paths"), to)?),
@@ -579,6 +597,7 @@ impl Engine {
             "fetch" => { let id = self.pick(to)?; let (e, w, t, d) = (self.clone(), v["items"].clone(), s("title"), v["dir"].as_str().map(PathBuf::from)); let open = v["open"] == true; self.rt.spawn(async move { if let Ok(g) = e.clone().fetch(id, w, t, d).await { if open { if let Some(p) = g.first().cloned() { let _ = tokio::task::spawn_blocking(move || e.desk.open(&p.to_string_lossy())).await; } } } }); Value::Null }
             "open" => { let e = self.clone(); let p = s("path"); if !Path::new(&p).exists() { bail!("It's no longer there") } tokio::task::spawn_blocking(move || e.desk.open(&p)).await??; Value::Null }
             "reveal" => { let e = self.clone(); let p = PathBuf::from(s("path")); tokio::task::spawn_blocking(move || e.desk.reveal(&p)).await??; Value::Null }
+            x if x.starts_with("cam:") => { let c = self.desk.cam().context("This PC can't be a webcam")?; tokio::task::spawn_blocking(move || c.ui(&v)).await?? }
             x => bail!("unknown: {x}"),
         })
     }

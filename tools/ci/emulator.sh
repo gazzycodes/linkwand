@@ -18,7 +18,9 @@ fi
 adb install -r out/app.apk && adb install -r out/test.apk || exit 1
 # The PC side calls the phone, and this is the way in.
 adb forward tcp:47111 tcp:47111; adb logcat -c || true; adb logcat -G 8M || true
+[ "${PART:-}" = webcam ] && ONLY=Webcam && export ONLY
 timeout 1500 adb shell am instrument -w ${ONLY:+-e only "'$ONLY'"} com.uruj.sidekick.test/com.uruj.sidekick.E2e | tee $out/run.txt
+[ "${PART:-}" = webcam ] && tools/ci/tilt.sh | tee -a $out/run.txt
 if [ -z "${ONLY:-}" ]; then
   # Does the link come back by itself? After the process dies, after an update, and after the phone restarts.
   on() { curl -s -d '{"do":"state"}' http://127.0.0.1:47180/do | jq -r '.phones[0].on'; }; back() { for i in $(seq ${2:-45}); do [ "$(on)" = true ] && { echo "  ok    $1  ($i s)"; return; }; sleep 1; done; echo "  FAIL  $1"; }
@@ -47,6 +49,7 @@ if [ -z "${ONLY:-}" ]; then
     adb reboot; sleep 5; adb wait-for-device; for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 1; done; adb forward tcp:47111 tcp:47111; back "after the phone restarted, without opening the app" 100; [ "$(ways)" = "false true" ] && echo "  ok    the clipboard is as it was left" || echo "  FAIL  the clipboard is as it was left ($(ways))"; adb shell am start -n com.uruj.sidekick/.ui.MainActivity >/dev/null; sleep 6; sees "and the phone says so" "Only from the PC" ways; pc '{"do":"set","key":"clip_in","value":true}' do >/dev/null; sleep 2; sees "and follows" "Both ways" ways2; } | tee -a $out/run.txt
 fi
 adb logcat -d -b crash > $out/crash.txt || true
+[ "${PART:-}" = webcam ] && adb logcat -d | grep -iE "camera|codec|omx|c2\.|graphicbuffer|gralloc" | head -1500 > $out/camera.txt
 adb logcat -d | grep -E "E2E|AndroidRuntime|uruj|sidekick|ActivityTaskManager|ForegroundService" | tail -600 > $out/log.txt || true
 adb pull /sdcard/Android/data/com.uruj.sidekick/files/shots $out/ >/dev/null 2>&1 || true
 cp /tmp/pc/log.txt $out/pc.txt || true

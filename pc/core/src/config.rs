@@ -24,6 +24,8 @@ pub struct Settings {
     pub clip_out: bool, pub clip_in: bool, pub clip_out_at: i64, pub clip_in_at: i64, pub clip_pictures: bool,
     pub control: bool, pub browse: bool, pub change: bool, pub grab: bool, pub shots: bool, pub links: bool,
     pub inbox: Option<PathBuf>, pub photos: Option<PathBuf>, pub hidden: bool,
+    /// Whether the phone may be this PC's camera.
+    pub webcam: bool,
     pub start: bool, pub glow: bool, pub notes: bool, pub stop_key: bool,
     pub theme: String, pub motion: String, pub seen_guide: bool,
     /// What of the phone's photos was looked at last: album, kind and order. Only the window knows what is in it.
@@ -31,7 +33,7 @@ pub struct Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false, view: serde_json::Value::Null }
+        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, webcam: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false, view: serde_json::Value::Null }
     }
 }
 

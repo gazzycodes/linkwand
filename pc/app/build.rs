@@ -1,4 +1,21 @@
+/// The webcam's libraries are built first, each for another processor. A build without them works, only without a camera
+/// for other programs.
+fn lenses() {
+    println!("cargo:rerun-if-env-changed=SIDEKICK_LENSES");
+    let from = std::env::var_os("SIDEKICK_LENSES").map(std::path::PathBuf::from);
+    let out = std::path::PathBuf::from(std::env::var_os("OUT_DIR").expect("cargo sets it"));
+    for name in ["lens-x64.dll", "lens-x86.dll", "lens-arm64.dll"] {
+        let file = from.as_ref().map(|f| f.join(name));
+        if let Some(f) = &file {
+            println!("cargo:rerun-if-changed={}", f.display())
+        }
+        let bytes = file.map(|f| std::fs::read(&f).unwrap_or_else(|e| panic!("{}: {e}", f.display())));
+        std::fs::write(out.join(name), bytes.unwrap_or_default()).expect("a place to write")
+    }
+}
+
 fn main() {
+    lenses();
     println!("cargo:rerun-if-changed=art/sidekick.ico");
     if std::env::var("CARGO_CFG_TARGET_OS").as_deref() != Ok("windows") { return }
     let mut r = winresource::WindowsResource::new();

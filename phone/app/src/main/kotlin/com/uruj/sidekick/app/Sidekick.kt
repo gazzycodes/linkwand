@@ -31,6 +31,8 @@ class Sidekick private constructor(val c: Context) : Host {
     @Volatile var offer: JSONObject? = null
     private val ears = CopyOnWriteArraySet<(Event) -> Unit>()
     @Volatile var visible = false; private set
+    /** This phone as the PC's camera. */
+    val webcam by lazy { com.uruj.sidekick.webcam.Webcam(this) }
 
     override val name: String get() = store.word("name").ifEmpty { Settings.Global.getString(c.contentResolver, "device_name") ?: Build.MODEL }
     override val model: String = (if (Build.MODEL.startsWith(Build.MANUFACTURER, true)) Build.MODEL else "${Build.MANUFACTURER} ${Build.MODEL}").replaceFirstChar { it.uppercase() }
@@ -64,6 +66,7 @@ class Sidekick private constructor(val c: Context) : Host {
             is Event.Media -> media = e.media
             is Event.Arrived -> if (!visible || e.move.hint == null) Notes.arrived(c, e.move)
             is Event.Unpaired -> if (list.isEmpty()) { offer = null; c.stopService(Intent(c, LinkService::class.java)) }
+            is Event.WantsCam -> main.post { com.uruj.sidekick.webcam.WebcamService.wanted(this, e.who) }
             is Event.Ring -> main.post { ring(e.on) }
             is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true) } } else if (greeted !== link.now) greeted = link.now; follow(); main.post { Notes.refresh(this) } }
             else -> {}

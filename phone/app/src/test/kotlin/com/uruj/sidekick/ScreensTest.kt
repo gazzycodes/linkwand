@@ -115,6 +115,72 @@ class ScreensTest {
     @Test fun daySetup() { again("82-day", "paper"); Rig.s.store.set("theme", "aurora") }
     @Test fun looks() { for (t in listOf("ember", "moss", "ink", "paper")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "aurora") }
 
+    // ---- the webcam ----
+
+    /** Puts the webcam into a state by hand. The real camera and video chip are tried on real Androids. */
+    private fun webcam(phase: String, more: org.json.JSONObject = obj()) {
+        val w = Rig.s.webcam
+        fun put(name: String, v: Any?) = w.javaClass.getDeclaredField(name).apply { isAccessible = true }.set(w, v)
+        val looks = JSONArray()
+        for ((id, name) in listOf("plain" to "Just you", "soft" to "Soft blur", "studio" to "Studio", "aurora" to "Aurora", "noir" to "Noir")) looks.put(obj("id" to id, "name" to name))
+        val now = obj("scene" to "face", "look" to "soft", "looks" to looks, "lines" to 1080, "tilt" to true, "cover" to true, "watching" to JSONArray(listOf("Zoom")))
+        for (k in more.keys()) now.put(k, more.get(k))
+        put("phase", com.uruj.sidekick.webcam.Webcam.Phase.valueOf(phase))
+        put("pc", now)
+        put("trouble", if (phase == "WAITING") "Waiting for your PC" else "")
+        java.io.File("/tmp/webcam-look.jpg").takeIf { it.exists() }?.let { put("result", it.readBytes()) }
+    }
+
+    private fun webcamPages(n: String) {
+        val cameras = org.robolectric.Shadows.shadowOf(Rig.app.getSystemService(android.hardware.camera2.CameraManager::class.java))
+        for ((id, front) in listOf("0" to false, "1" to true)) {
+            val c = org.robolectric.shadows.ShadowCameraCharacteristics.newCameraCharacteristics()
+            org.robolectric.Shadows.shadowOf(c).apply {
+                set(android.hardware.camera2.CameraCharacteristics.LENS_FACING, if (front) 0 else 1)
+                set(android.hardware.camera2.CameraCharacteristics.SENSOR_ORIENTATION, if (front) 270 else 90)
+                set(android.hardware.camera2.CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM, 8f)
+                set(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE, !front)
+                set(android.hardware.camera2.CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES, intArrayOf(0))
+                val sizes = org.robolectric.shadows.StreamConfigurationMapBuilder.newBuilder().addOutputSize(34, android.util.Size(1920, 1080))
+                set(android.hardware.camera2.CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP, sizes.build())
+            }
+            cameras.addCamera(id, c)
+        }
+        val a = Rig.open(Manifest.permission.CAMERA)
+        Rig.pair()
+        a.back()
+        shot(a, "$n-home")
+        tap(a, "Webcam")
+        shot(a, "$n-first")
+        val scroll = Rig.all(a.now!!.view).filterIsInstance<android.widget.ScrollView>().first()
+        Rig.shoot(scroll.getChildAt(0), "$n-first-all", h = 0)
+        tap(a, "Got it")
+        for ((name, phase, more) in listOf(Triple("live", "LIVE", obj()), Triple("desk", "LIVE", obj("scene" to "desk")), Triple("ready", "RESTING", obj("watching" to JSONArray())), Triple("waiting", "WAITING", obj()))) {
+            webcam(phase, more)
+            a.now!!.show()
+            Rig.idle(300)
+            shot(a, "$n-$name")
+            if (name == "live") {
+                Rig.shoot(scroll.getChildAt(0), "$n-live-all", h = 0)
+                tap(a, "Show what others see")
+                webcam(phase, more)
+                Rig.idle(1200)
+                shot(a, "$n-peek")
+                tap(a, "Rest the screen")
+                shot(a, "$n-dark")
+                Rig.find(a.window.decorView, "The camera is live. Touch to wake the screen.").performClick()
+                Rig.idle(300)
+            }
+        }
+        webcam("OFF")
+        tap(a, "How it works")
+        shot(a, "$n-help")
+    }
+
+    @Test fun webcam() = webcamPages("95")
+    @Test @Config(qualifiers = "w360dp-h640dp-320dpi", fontScale = 1.3f) fun smallWebcam() = webcamPages("96-small")
+    @Test @Config(qualifiers = "w873dp-h393dp-land-440dpi") fun sideWebcam() = webcamPages("97-side")
+
     /** What the camera screen draws, with a made-up monitor behind it, seen from the side. */
     private fun live(a: MainActivity, n: String) { val o = AimView(a, Nothing); o.monitors(JSONArray("[{\"n\":0,\"w\":1920,\"h\":1080}]")); o.windows(JSONArray("[{\"m\":0,\"x\":100,\"y\":80,\"w\":900,\"h\":700,\"app\":\"Reader\"},{\"m\":0,\"x\":1040,\"y\":60,\"w\":800,\"h\":900,\"app\":\"Browser\"}]"))
         (a.window.decorView as android.view.ViewGroup).addView(o); o.setBackgroundColor(0xFF1B2030.toInt()); o.found(0, com.uruj.sidekick.core.Warp.fit(doubleArrayOf(0.0, 0.0, 1920.0, 0.0, 1920.0, 1080.0, 0.0, 1080.0), doubleArrayOf(60.0, 700.0, 1010.0, 760.0, 1000.0, 1330.0, 70.0, 1300.0))!!.let { com.uruj.sidekick.core.Face.Flat(it.back()!!, it) }); Rig.shoot(o, "28-live-$n"); (o.parent as android.view.ViewGroup).removeView(o) }

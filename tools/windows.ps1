@@ -29,6 +29,8 @@ $r = Get-Process Sidekick -ErrorAction SilentlyContinue; Say ($r.Count -eq 1 -an
 Say (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Sidekick.lnk") 'Start menu'
 Say (Test-Path "$env:APPDATA\Microsoft\Windows\SendTo\My phone (Sidekick).lnk") 'Send to'
 Say ((Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run').Sidekick -like '*--quiet') 'starts with Windows'
+function Cameras { @(Get-ChildItem 'HKCU:\Software\Classes\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance', 'HKCU:\Software\Classes\Wow6432Node\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance' -ErrorAction SilentlyContinue | Where-Object { $_.GetValue('FriendlyName') -like 'Sidekick*' }).Count }
+Say ((Cameras) -eq 2) 'the webcam is on the camera lists, for 64 and 32 bit programs' (Cameras)
 Add-Type -AssemblyName System.Windows.Forms,System.Drawing
 $b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $i = New-Object Drawing.Bitmap $b.Width,$b.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$PWD\shots\8-installed.png")
 Start-Process $home2; Start-Sleep 2; Say ((Get-Process Sidekick).Count -eq 1) 'opening it again shows the same one'
@@ -42,6 +44,6 @@ $kids = Get-CimInstance Win32_Process -Filter "ParentProcessId=$($q.Id)"
 Say ($c -lt 1.5) 'waiting quietly costs' ("{0:n2}% of one core, {1:n0} MB, {2} helper processes" -f $c, ($q.WorkingSet64 / 1MB), @($kids).Count)
 'Updating over itself'; Start-Process "$dl\Sidekick.exe"; Start-Sleep 7; $r = Get-Process Sidekick; Say (@($r).Count -eq 1 -and $r.Id -ne $q.Id) 'the new copy took over'
 'Removing it'; Start-Process $home2 '--uninstall','--quiet'; Start-Sleep 8
-Say (!(Test-Path $home2)) 'program gone'; Say (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Sidekick.lnk")) 'Start menu clean'; Say (!(Test-Path "$env:LOCALAPPDATA\Sidekick\sidekick.json")) 'settings gone'; Say (!(Get-Process Sidekick -ErrorAction SilentlyContinue)) 'nothing left running'
+Say (!(Test-Path $home2)) 'program gone'; Say (!(Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\Sidekick.lnk")) 'Start menu clean'; Say (!(Test-Path "$env:LOCALAPPDATA\Sidekick\sidekick.json")) 'settings gone'; Say (!(Get-Process Sidekick -ErrorAction SilentlyContinue)) 'nothing left running'; Say ((Cameras) -eq 0) 'no camera left on the lists' (Cameras)
 "$bad problems"; Stop-Transcript | Out-Null
 if ($bad) { exit 1 }

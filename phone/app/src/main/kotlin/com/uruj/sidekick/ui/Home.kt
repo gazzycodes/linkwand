@@ -22,6 +22,7 @@ class HomePage(a: MainActivity) : Page(a) {
     private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 2); private val name = a.label("", 20f, look.text, true, 1); private val dot = View(a); private val lately = col(a); private val offer = col(a); private val todo = col(a); private var shape0 = ""
     private val send = Btn(a, "Send files", "send") { a.pick { u -> s.send(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
     private val ways = Ways(a) { out, on -> if (out) s.turn(toPc = on) else s.turn(toPhone = on); if (on && s.link.now != null) pic.burst(out, 9) }
+    private val webcam = a.group(Line(a, "video", "Webcam", "This phone as your PC's camera", tail = IconView(a, "chevron-right", 18f, look.dim)) { a.open(WebcamPage(a)) })
     private val copy = Btn(a, "Copy to PC", "clipboard-copy") { val r = s.sendClip(true); if (r == Sidekick.Copied.SENT || r == Sidekick.Copied.ONCE) pic.burst(true); ClipActivity.say(a, r) }
     override val view: View = col(a) {
         addView(row(a) { setPadding(a.dp(18), a.dp(10), a.dp(12), a.dp(6)); addView(col(a) { addView(row(a) { addView(dot, lp(a.dp(10), a.dp(10), r = a.dp(9))); addView(name, lp(0, WRAP_CONTENT, 1f)) }); addView(status, lp(MATCH_PARENT, t = a.dp(4))) }, lp(0, WRAP_CONTENT, 1f)); addView(a.square("circle-help", "Guide") { a.open(GuidePage(a)) }); addView(a.square("settings", "Settings") { a.open(SettingsPage(a)) }, lp(WRAP_CONTENT, l = a.dp(8))) })
@@ -40,6 +41,7 @@ class HomePage(a: MainActivity) : Page(a) {
         val big = listOf(Tile(a, "touchpad", "Trackpad", "Mouse and keys") { a.open(ControlPage(a, "pad")) }, Tile(a, "tv", "Lean back", "Tilt, media, volume") { a.open(ControlPage(a, "remote")) }, Tile(a, "scan-line", "Point to grab", "Take what you see") { a.open(ControlPage(a, "aim")) }, Tile(a, "folder", "PC files", "Browse and search") { a.open(BrowsePage(a)) })
         val wide = a.resources.configuration.screenWidthDp > 560; val per = if (wide) 4 else 2
         big.chunked(per).forEachIndexed { i, r -> body.addView(row(a) { r.forEachIndexed { j, t -> addView(t, lp(0, a.dp((if (wide) 118 else 124) + ((a.resources.configuration.fontScale - 1).coerceAtLeast(0f) * 60).toInt()), 1f, l = if (j > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = if (i > 0) a.dp(10) else a.dp(4))) }
+        body.addView(webcam, lp(MATCH_PARENT, t = a.dp(10)))
         (ways.parent as? LinearLayout)?.removeView(ways); body.addView(ways, lp(MATCH_PARENT, t = a.dp(10)))
         body.addView(row(a) { listOf(send, copy).forEachIndexed { i, b -> (b.parent as? LinearLayout)?.removeView(b); addView(b, lp(0, a.dp(52), 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10)))
         body.addView(offer, lp(MATCH_PARENT)); body.addView(todo, lp(MATCH_PARENT))
@@ -61,6 +63,7 @@ class HomePage(a: MainActivity) : Page(a) {
         name.text = l?.name ?: pcs.firstOrNull()?.name ?: "Sidekick"; dot.visibility = if (pcs.isEmpty()) View.GONE else View.VISIBLE; dot.background = shape(if (l == null) look.dim else if (l.paused) Look.WARN else Look.OK, 99f)
         status.text = when { pcs.isEmpty() -> "Not paired yet"; l == null -> "Looking for it on your Wi-Fi"; l.paused -> "Paused on the PC"; else -> "Connected" }
         val o = s.offer; val k = o?.optString("offer") ?: ""; if (offer.tag != k) { offer.tag = k; offer.removeAllViews(); if (o != null) { val n = o.optInt("count"); val f = o.optJSONArray("files")?.optJSONObject(0)?.optString("n") ?: "Files"; offer.addView(a.group(Line(a, "copy", if (n > 1) "$f and ${n - 1} more" else f, "Copied on your PC", tail = Btn(a, "Get", "download", Kind.MAIN) { a.takeOffer(); fill() })), lp(MATCH_PARENT, t = a.dp(12))) } }
+        (webcam.getChildAt(0) as? Line)?.sub(if (s.webcam.on) "The camera is on. Tap to see it." else "This phone as your PC's camera")
         Moves.fill(a, lately, s.link.moves.take(3), "Files you send and get show up here.")
     }
     override fun show() { fill(); if (s.link.now != null) pic.burst(false, 10); view.removeCallbacks(beat); view.post(beat); if (s.pcs().isNotEmpty() && s.link.now == null) s.listenHard(true)

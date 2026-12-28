@@ -23,6 +23,7 @@ const phone = () => S && (S.phones.find((p) => p.on) || S.phones[0]);
 window.__ev = (v) => {
   if (v.t === 'changed') refresh();
   else if (v.t === 'moves') { if (S) { S.moves = v.moves; nav(); if (page === 'moves' || page === 'home') drawMoves(); pulse(); } }
+  else if (v.t === 'cam') { camNews(v.cam); }
   else if (v.t === 'landed') { burst(); }
   else if (v.t === 'fresh') fresh(v);
   else if (v.t === 'toast') toast(v.text);
@@ -31,7 +32,7 @@ window.__ev = (v) => {
 };
 if (!native) { const s = new EventSource('/events'); s.onmessage = (e) => window.__ev(JSON.parse(e.data)); }
 let busy = false, again = false;
-async function refresh() { if (busy) { again = true; return; } busy = true; try { S = await call('state'); look(); paint(); } catch (e) { } busy = false; if (again) { again = false; refresh(); } }
+async function refresh() { if (busy) { again = true; return; } busy = true; try { S = await call('state'); if (S.cam && !Cam.state) camNews(S.cam); look(); paint(); } catch (e) { } busy = false; if (again) { again = false; refresh(); } }
 function look() { const d = document.documentElement; d.dataset.theme = S.settings.theme; d.dataset.motion = S.settings.motion; }
 
 function toast(t, bad) { const e = E(`<div class="toast${bad ? ' bad' : ''}">${esc(t)}</div>`); $('#toasts').append(e); setTimeout(() => e.remove(), bad ? 6000 : 3500); }
@@ -39,7 +40,7 @@ function sheet(html, wire) { const s = $('#sheet'); s.innerHTML = `<div class="b
 addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidden && !S?.pairing?.asking) { $('#sheet').hidden = true; } });
 
 // ---- frame ----
-const PAGES = [['home', 'house', 'Home'], ['phone', 'images', 'Browse phone'], ['moves', 'download', 'Transfers'], ['copies', 'clipboard', 'Copies'], ['settings', 'settings', 'Settings'], ['guide', 'circle-help', 'Guide']];
+const PAGES = [['home', 'house', 'Home'], ['cam', 'video', 'Webcam'], ['phone', 'images', 'Browse phone'], ['moves', 'download', 'Transfers'], ['copies', 'clipboard', 'Copies'], ['settings', 'settings', 'Settings'], ['guide', 'circle-help', 'Guide']];
 function nav() {
   const live = S.moves.filter((m) => m.state === 'go' || m.state === 'wait').length;
   const h = `<div class="me"><i>${I('smartphone')}</i><b>Sidekick</b></div>` + PAGES.map(([k, i, n]) => `${k === 'settings' ? '<div class="gap"></div>' : ''}<button data-go="${k}" title="${n}" ${page === k ? 'aria-current="page"' : ''}>${I(i)}<span>${n}</span>${k === 'moves' && live ? `<b class="n">${live}</b>` : ''}</button>`).join('');
@@ -61,8 +62,8 @@ function head() {
 }
 
 function paint() {
-  if (!S) return; nav(); head(); asking(); const m = $('#page'); m.classList.toggle('wide', page === 'phone');
-  ({ home, phone: browse, moves, copies, settings, guide })[page](m); dock();
+  if (!S) return; nav(); head(); asking(); const m = $('#page'); m.classList.toggle('wide', page === 'phone' || page === 'cam');
+  ({ home, cam: camPage, phone: browse, moves, copies, settings, guide })[page](m); dock();
 }
 /** Redraws only when something visible changed, so lists don't jump and focus stays. */
 function put(m, key, html, wire) { if (m.dataset.p === key && m.dataset.h === html) return false; const y = m.scrollTop; const f = document.activeElement?.id; m.innerHTML = html; m.dataset.p = key; m.dataset.h = html; m.scrollTop = y; if (f) document.getElementById(f)?.focus(); wire && wire(m); return true; }
@@ -279,7 +280,7 @@ function settings(m) {
   put(m, 'settings', `<div><h1 style="margin-bottom:16px">Settings</h1>
   <h2 class="sec">Phones</h2><div class="list">${S.phones.map((p) => `<div class="it"><span class="ic">${I('smartphone')}</span><div class="t"><div>${esc(p.name)}</div><small>${p.on ? 'Connected' : 'Not here right now'}</small></div><button class="b bad" data-unpair="${p.id}">Unpair</button></div>`).join('')}<div class="it"><div class="t dim">${S.phones.length ? 'Pair another phone with this PC' : 'No phone is paired'}</div><button class="b" id="addp">${I('qr-code')}Show code</button></div></div>
   ${may(phone()) ? `<h2 class="sec">What ${esc(phone().name)} allows</h2><div class="list">${ALLOWS.filter(([k]) => may(phone())[k]).map(([k, i, n]) => { const v = may(phone())[k]; return `<div class="it"><span class="ic">${I(i)}</span><div class="t"><div>${n}</div><small>${v === 'yes' ? 'Allowed' : v === 'some' ? 'Only the photos picked there' : 'Off'}</small></div>${v === 'yes' ? '' : `<button class="b" data-please="${k}">Ask on the phone</button>`}</div>`; }).join('')}</div>` : ''}
-  <h2 class="sec">What the phone may do</h2><div class="list">${sw('control', 'Mouse and keyboard', 'Also volume, lock and sleep')}${sw('browse', 'See files on this PC')}${sw('change', 'Make folders, rename, and move to the Recycle Bin')}${sw('grab', 'Point to grab', 'Aim the phone at the screen and take what is there')}${sw('shots', 'See pictures of the screen')}${sw('links', 'Open web pages here')}${sw('stop_key', 'Stop shortcut', '<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> pauses the phone at once, and lets it in again')}</div>
+  <h2 class="sec">What the phone may do</h2><div class="list">${sw('control', 'Mouse and keyboard', 'Also volume, lock and sleep')}${sw('browse', 'See files on this PC')}${sw('change', 'Make folders, rename, and move to the Recycle Bin')}${sw('grab', 'Point to grab', 'Aim the phone at the screen and take what is there')}${sw('shots', 'See pictures of the screen')}${sw('links', 'Open web pages here')}${sw('webcam', 'Be the webcam', 'Only a tap on the phone turns its camera on')}${sw('stop_key', 'Stop shortcut', '<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> pauses the phone at once, and lets it in again')}</div>
   <h2 class="sec">Clipboard</h2><div class="list">${sw('clip_out', 'Copies here go to the phone')}${sw('clip_in', 'Copies on the phone come here')}${sw('clip_pictures', 'Pictures too')}</div>
   <h2 class="sec">Files</h2><div class="list">${spot('inbox', 'Save files in', S.inbox)}${spot('photos', 'Save photos and videos in', S.album)}${sw('hidden', 'Show hidden files on the phone')}</div>
   <h2 class="sec">Look</h2><div class="card col"><div class="themes">${THEMES.map(([k, n, g, b]) => `<button class="th" aria-pressed="${s.theme === k}" data-theme-to="${k}"><i style="background:linear-gradient(135deg,${g}) padding-box,${b};background:radial-gradient(circle at 70% 35%,${g.split(',')[0]},${g.split(',')[1]} 38%,${b} 80%)"></i>${n}</button>`).join('')}</div><div class="row"><span class="sp">Movement</span><div class="tabs" role="group">${[['full', 'Full'], ['off', 'Still']].map(([k, n]) => `<button aria-pressed="${s.motion === k}" data-motion-to="${k}">${n}</button>`).join('')}</div></div></div><div class="list" style="margin-top:12px">${sw('glow', 'Light on the desktop', 'A short glow at the pointer when something arrives')}${sw('notes', 'Windows notifications')}</div>
@@ -311,6 +312,11 @@ const TIPS = [
     ['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops. Type opens the phone\'s keyboard.'],
     ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'],
     ['scan-line', 'Point to grab', 'Hold the phone up at this screen and rest the crosshair on something. Its name says what you would get. Tap Grab, and it is on your phone. In a web page it finds the link you aim at. The light on the phone holds on to the nearest link, file or window while your hand shakes, and Tune on the phone says how strongly. Text gives you the words of any window, and Picture a picture of it. In File Explorer it takes the file you aim at, what is selected, or the folder of the tab you see. Swipe up to throw something back.']]],
+  ['Webcam', [
+    ['video', 'Phone as webcam', 'Tap Webcam on the phone, then Go live, and pick Sidekick Webcam in your call. Looks, backgrounds, light and your name are on the Webcam page here.'],
+    ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face. The Face, Desk and Away buttons do the same.'],
+    ['coffee', 'Short break', 'Put a hand over the lens, or press Away: others see your away card instead of you. After the button only Face or Desk shows you again, so you can pick the phone up.'],
+    ['power', 'When it ends', 'The phone always shows that it is live, and one tap there stops it. The Stop button here does too. The phone rests its camera while no program looks.']]],
   ['Stop and private', [
     ['pause', 'Stop it', 'The Pause button at the top, or <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> on this keyboard, stops the phone at once. In Settings you can switch off single things, like the mouse or seeing the screen.'],
     ['bell-ring', 'Find the phone', 'Ring my phone on the first page makes it ring, even when it is on silent.'],
