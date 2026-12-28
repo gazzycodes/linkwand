@@ -25,7 +25,7 @@ $args2 = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $d + 
 function Lab($o) { try { Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47185/fake -Body ($o | ConvertTo-Json -Compress -Depth 5) } catch { "$_" } }
 function Raw($a) { [void](Lab @{ t = 'raw'; is = $a }); Start-Sleep -Milliseconds 120 }
 function Put($x, $y) { [void](Lab @{ t = 'place'; x = $x; y = $y }); Start-Sleep -Milliseconds 200 }
-function Now { Lab @{ t = 'front' } }
+function Now { Lab @{ t = 'sees' } }
 function Got($w) { $v = (Get-Content "$d\$w.txt") -split ' '; [pscustomobject]@{ down = [int]$v[0]; up = [int]$v[1]; move = [int]$v[2]; wheel = [int]$v[3]; key = [int]$v[4] } }
 Add-Type 'using System; using System.Runtime.InteropServices; public class Win { [DllImport("user32.dll", CharSet = CharSet.Unicode)] public static extern IntPtr FindWindow(string c, string t); [DllImport("user32.dll")] public static extern bool SetForegroundWindow(IntPtr h); [DllImport("user32.dll")] public static extern bool SetCursorPos(int x, int y); [DllImport("user32.dll")] public static extern void mouse_event(uint f, int x, int y, int d, IntPtr e); }'
 function Front($name) { $h = [Win]::FindWindow($null, $name); [void][Win]::SetForegroundWindow($h); Start-Sleep -Milliseconds 400; if ((Now).title -ne $name) { $p = if ($name -eq 'Plain') { 200 } else { 660 }; [void][Win]::SetCursorPos($p, 95); [Win]::mouse_event(2, 0, 0, 0, [IntPtr]::Zero); [Win]::mouse_event(4, 0, 0, 0, [IntPtr]::Zero); Start-Sleep -Milliseconds 400 }; (Now).title }
