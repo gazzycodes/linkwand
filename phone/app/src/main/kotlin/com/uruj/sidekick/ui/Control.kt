@@ -26,9 +26,9 @@ class ControlPage(a: MainActivity, start: String, private val tuneNow: Boolean =
     private var mode = start; private val posture = Posture(); private var first = true; private val sensors = a.getSystemService(SensorManager::class.java)
     private val held = LinkedHashSet<Int>(); private val sticky = LinkedHashMap<Int, Btn>(); private var typing = false
     /** One line that explains what just happened or why nothing does, with at most one thing to tap. */
-    private val note = row(a) { visibility = View.GONE; setPadding(a.dp(14), a.dp(3), a.dp(10), a.dp(6)) }; private var told = ""; private val hush = Runnable { if (told == "auto") tell(null) }
-    private fun tell(why: String?, t: String = "", tint: Int = look.text, b: Btn? = null) { if (why == null && told.isEmpty()) return; note.removeCallbacks(hush); told = why ?: ""; note.removeAllViews(); note.visibility = if (why == null) View.GONE else View.VISIBLE; if (why == null) return
-        note.addView(a.label(t, 14f, tint).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }, lp(0, WRAP_CONTENT, 1f)); if (b != null) note.addView(b, lp(WRAP_CONTENT, l = a.dp(10))) }
+    private val note = row(a) { visibility = View.GONE; setPadding(a.dp(10), a.dp(5), a.dp(8), a.dp(5)); minimumHeight = a.dp(48) }; private var told = ""; private val hush = Runnable { if (told == "auto") tell(null) }
+    private fun tell(why: String?, t: String = "", tint: Int = look.text, b: Btn? = null) { if (why == null && told.isEmpty()) return; note.background = null; note.removeCallbacks(hush); told = why ?: ""; note.removeAllViews(); note.visibility = if (why == null) View.GONE else View.VISIBLE; state.visibility = if (why == null) View.VISIBLE else View.GONE; if (why == null) return
+        note.addView(a.label(t, 13f, tint).apply { accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }, lp(0, WRAP_CONTENT, 1f)); if (b != null) note.addView(b, lp(WRAP_CONTENT, l = a.dp(10))) }
     fun send(f: Pack.() -> Unit) { val p = Pack().apply(f); if (!p.empty) { val l = s.link.now; if (l == null) warn("Your PC isn't here right now") else if (!l.allows("control")) warn(if (l.paused) "Paused on the PC" else "Control is switched off on the PC") else l.send(Frame.Input(p.bytes())) } }
     private var warned = 0L; private fun warn(t: String) { val n = SystemClock.uptimeMillis(); if (n - warned > 3000) { warned = n; a.toast(t) } }
     fun feel(v: View = view) { if (s.store.on("haptic")) v.tapFeel() }
@@ -39,11 +39,13 @@ class ControlPage(a: MainActivity, start: String, private val tuneNow: Boolean =
     /** While something is tuned, the pad or the round pad is all that shows beside the sliders. */
     val bare get() = tuning != null; private val type = TypeBar(this); private val head = row(a)
     private val pad by lazy { PadBody(this) }; private val remote by lazy { RemoteBody(this) }; private val aim by lazy { AimBody(this) }; private var body: Body? = null
-    override val view: View = col(a) { head.apply { setPadding(a.dp(6), a.dp(6), a.dp(10), a.dp(2)); addView(a.square("arrow-left", "Back") { a.back() }.apply { background = a.touch(0, a.dp(14).toFloat()) }); addView(pick, lp(0, WRAP_CONTENT, 1f, l = a.dp(2))); addView(auto.apply { pad(12, 6) }, lp(WRAP_CONTENT, l = a.dp(8))) }; addView(head, lp(MATCH_PARENT)); addView(row(a) { setPadding(a.dp(14), a.dp(2), a.dp(10), a.dp(4)); addView(state, lp(0, WRAP_CONTENT, 1f)); addView(tune.apply { pad(12, 2) }, lp(WRAP_CONTENT, l = a.dp(8))) }, lp(MATCH_PARENT)); addView(note, lp(MATCH_PARENT)); addView(desk, lp(MATCH_PARENT, 0, 1f)); arrange(); addView(type.view, lp(MATCH_PARENT)) }
+    override val view: View = col(a) { head.apply { setPadding(a.dp(6), a.dp(6), a.dp(10), a.dp(2)); addView(a.square("arrow-left", "Back") { a.back() }.apply { background = a.touch(0, a.dp(14).toFloat()) }); addView(pick, lp(0, WRAP_CONTENT, 1f, l = a.dp(2))); addView(auto.apply { pad(12, 6) }, lp(WRAP_CONTENT, l = a.dp(8))) }; addView(head, lp(MATCH_PARENT)); addView(row(a) { setPadding(a.dp(10), a.dp(2), a.dp(10), a.dp(4)); minimumHeight = a.dp(54); addView(state, lp(0, WRAP_CONTENT, 1f, l = a.dp(4))); addView(note, lp(0, WRAP_CONTENT, 1f)); addView(tune.apply { pad(12, 2) }, lp(WRAP_CONTENT, l = a.dp(8))) }, lp(MATCH_PARENT)); addView(desk, lp(MATCH_PARENT, 0, 1f)); arrange(); addView(type.view, lp(MATCH_PARENT)) }
 
     abstract class Body(val p: ControlPage) { val a get() = p.a; val s get() = p.s; abstract val view: View; open fun show() {}; open fun hide() {}; open fun on(e: Event) {}; open fun back() = false; open fun lay() {}
         /** A finger is at work here, so how the phone is held changes nothing now. */
         open val taken get() = false; /** Lets go of everything at once. */ open fun drop() {}
+        /** The pointer is over a program that Windows protects. */
+        open fun shield(on: Boolean) {}
         /** What can be tuned here, and taking it over at once. */
         open val knobs: List<Knob> get() = emptyList(); open fun tuned() {} }
 
@@ -61,8 +63,15 @@ class ControlPage(a: MainActivity, start: String, private val tuneNow: Boolean =
     fun turned() { arrange(); body?.lay() }
     override fun on(e: Event) { if (e is Event.Changed && s.link.now == null) drop(); body?.on(e); if (e is Event.Changed || e is Event.Front) status() }
     private fun status() { val l = s.link.now; state.text = when { l == null -> "Looking for your PC"; l.paused -> "Paused on the PC"; else -> s.front?.optString("app")?.takeIf { it.isNotEmpty() }?.let { "${l.name}: $it" } ?: l.name }; state.setTextColor(if (l == null || l.paused) warnTint else look.dim)
-        // Windows keeps programs run as administrator out of reach. Without a word that looks like a fault.
-        val f = s.front; if (l != null && !l.paused && f?.optBoolean("above") == true) { val n = f.optString("app").ifEmpty { "This program" }; if (told != "above $n") tell("above $n", "$n runs as administrator. Windows lets only the PC's own mouse and keyboard use it.", warnTint) } else if (told.startsWith("above")) tell(null) }
+        shield() }
+    private var lost = -1; private var shut = ""; private val back = Runnable { shut = ""; shield() }
+    /** Windows keeps programs that run as administrator to itself. Without a word that looks like a fault, so the page changes and says which program it is, what still works and what was just refused. */
+    private fun shield() { val f = s.front?.takeIf { s.link.now?.paused == false }; val over = f?.optString("over").orEmpty(); val ahead = if (f?.optBoolean("above") == true) f.optString("app").ifEmpty { "This program" } else ""; val n = f?.optInt("refused", 0) ?: 0
+        val hit = lost >= 0 && n > lost && (over.isNotEmpty() || ahead.isNotEmpty()); lost = n; if (body !is AimBody) body?.shield(over.isNotEmpty()); val k = if (over.isNotEmpty()) "above over $over" else if (ahead.isNotEmpty()) "above $ahead" else ""
+        if (k.isEmpty()) { if (told.startsWith("above")) { feel(); view.removeCallbacks(back); shut = ""; tell(null) }; return }
+        if (hit) { shut = " refused $n"; view.removeCallbacks(back); view.postDelayed(back, 2600); if (s.store.on("haptic")) view.performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) android.view.HapticFeedbackConstants.REJECT else android.view.HapticFeedbackConstants.LONG_PRESS) } else if (!told.startsWith("above")) feel()
+        if (told == k + shut) return; val name = over.ifEmpty { ahead }; tell(k + shut, if (shut.isNotEmpty()) "$name didn't get that. Windows protects it." else if (over.isNotEmpty()) "$name is protected by Windows. Move off it to go on." else "$name is in front and protected by Windows. Click another window to type there.", warnTint)
+        note.addView(IconView(a, "lock", 20f, warnTint), 0, lp(WRAP_CONTENT, r = a.dp(9))); note.background = shape(Look.fade(warnTint, if (shut.isNotEmpty()) .3f else .14f), a.dp(14).toFloat(), warnTint, a.dp(1)) }
     private val warnTint get() = if (look.light) 0xFF8F5A00.toInt() else Look.WARN
 
     // ---- following the hand ----
@@ -165,6 +174,7 @@ class PadBody(p: ControlPage) : ControlPage.Body(p) {
     override val knobs get() = Knob.PAD
     override fun tuned() { pointer.tune(s.store); fingers.tap = s.store.num("tap.ms").toLong(); fast = 3.2f * s.store.num("scroll") * if (s.store.on("natural")) 1 else -1 }
     override fun show() { fingers.tapping = s.store.on("tap"); fingers.three = s.store.on("three"); fingers.pinch = s.store.on("pinch"); set0 = null; chips() }
+    override fun shield(on: Boolean) { pad.shut = on }
     override val taken get() = fingers.busy; override fun drop() { fingers.cancel(); first.isPressed = false; second.isPressed = false }
     override fun hide() { fingers.cancel(); glide.stop() }
     override fun on(e: Event) { if (e is Event.Front) chips() }
@@ -184,6 +194,7 @@ class RemoteBody(p: ControlPage) : ControlPage.Body(p), SensorEventListener {
     /** The sensor runs only while a finger holds the round pad or Click. */
     private var on = false
     private fun listen() { plan(); if (gyro == null || on == grip.listening) return; on = grip.listening; if (on) { tilt.reset(); last = 0; sensors.registerListener(this, gyro, 8000); grav?.let { sensors.registerListener(this, it, 20000) } } else { sensors.unregisterListener(this) } }
+    override fun shield(on: Boolean) { orb.shut = on }
     override val taken get() = grip.busy; override fun drop() { grip.cancel(); orb.drop(); click.isPressed = false; listen() }
     /** Down when the finger comes down and up when it leaves, like the button of a mouse. What lies in between is a drag. */
     @SuppressLint("ClickableViewAccessibility")
@@ -217,16 +228,18 @@ class RemoteBody(p: ControlPage) : ControlPage.Body(p), SensorEventListener {
     override fun on(e: Event) { if (e is Event.Media || e is Event.Changed) media() }
 }
 
+val WARNED get() = if (look.light) 0xFF8F5A00.toInt() else Look.WARN
 /** The round pad: a drop of light that leans with the hand. */
 @SuppressLint("ViewConstructor", "ClickableViewAccessibility")
 class Orb(c: android.content.Context, private val turns: Boolean, private val out: Out) : Alive(c) {
     interface Out { fun down(t: Long); fun up(t: Long, sure: Boolean); fun tap(); fun drag(dx: Float, dy: Float, ms: Float, t: Long) }
     /** The PC's button is held down: the ring closes in and stays bright until it's let go. */
+    var shut = false; set(v) { if (v != field) { field = v; invalidate() } }
     var grab = false; set(v) { if (v != field) { field = v; wake(); if (Fx.level == "off") invalidate() } }; private var g = 0f
     private val p = Paint(Paint.ANTI_ALIAS_FLAG); private var e = 0f; private var ox = 0f; private var oy = 0f; private var vx = 0f; private var vy = 0f; private var held = false; private var t0 = 0L; private var lx = 0f; private var ly = 0f; private var lt = 0L; private var far = 0f; private var ring = 2f
     init { isClickable = true; contentDescription = if (turns) "Hold and turn the phone to move the pointer. Tap to click, twice to open. Tap, then hold to drag." else "Drag to move the pointer. Tap to click, twice to open. Tap, then hold to drag." }
-    override fun onTouchEvent(m: MotionEvent): Boolean { val d = context.dp; when (m.actionMasked) { 0 -> { parent.requestDisallowInterceptTouchEvent(true); held = true; t0 = m.eventTime; lx = m.x; ly = m.y; lt = t0; far = 0f; out.down(m.eventTime); wake() }
-        2 -> { val dx = (m.x - lx) / d; val dy = (m.y - ly) / d; far += hypot(dx, dy); if (!turns) { out.drag(dx, dy, (m.eventTime - lt).toFloat(), m.eventTime); if (far > 8) lean(dx * 4, dy * 4) }; lx = m.x; ly = m.y; lt = m.eventTime }
+    override fun onTouchEvent(m: MotionEvent): Boolean { val d = context.dp; when (m.actionMasked) { 0 -> { parent.requestDisallowInterceptTouchEvent(true); held = true; t0 = m.eventTime; lx = m.rawX; ly = m.rawY; lt = t0; far = 0f; out.down(m.eventTime); wake() }
+        2 -> { val dx = (m.rawX - lx) / d; val dy = (m.rawY - ly) / d; far += hypot(dx, dy); if (!turns) { out.drag(dx, dy, (m.eventTime - lt).toFloat(), m.eventTime); if (far > 8) lean(dx * 4, dy * 4) }; lx = m.rawX; ly = m.rawY; lt = m.eventTime }
         1, 3 -> { val tap = m.actionMasked == 1 && m.eventTime - t0 < Grip.TAP; held = false; out.up(m.eventTime, m.actionMasked == 1); if (tap) ring = 0f; wake() } }; return true }
     fun drop() { held = false; wake() }
     override fun performClick(): Boolean { out.tap(); return super.performClick() }
@@ -234,8 +247,8 @@ class Orb(c: android.content.Context, private val turns: Boolean, private val ou
     override fun step(dt: Float): Boolean { e += ((if (held || grab) 1f else 0f) - e) * (1 - exp(-dt * 11)); g += ((if (grab) 1f else 0f) - g) * (1 - exp(-dt * 16)); if (!grab && g < .01f) g = 0f else if (grab && g > .99f) g = 1f; val k = exp(-dt * 9); vx *= k; vy *= k; ox += (vx - ox) * (1 - exp(-dt * 12)); oy += (vy - oy) * (1 - exp(-dt * 12)); if (ring < 1) ring += dt / .45f; val rest = !held && !grab && g == 0f && e < .01f && abs(ox) + abs(oy) < .4f && ring >= 1; if (rest) { e = 0f; ox = 0f; oy = 0f; vx = 0f; vy = 0f }; return !rest && !((held || grab) && (g == 0f || g == 1f) && e > .99f && abs(ox) + abs(oy) < .4f && abs(vx) + abs(vy) < .4f && ring >= 1) }
     override fun onDraw(c: Canvas) { val d = context.dp; if (Fx.level == "off") g = if (grab) 1f else 0f; val r = min(width, height) * (.40f - .035f * g); val x = width / 2f; val y = height / 2f; val m = r * .5f; val q = hypot(ox, oy).coerceAtLeast(.01f); val f = min(q, m) / q; val bx = x + ox * f; val by = y + oy * f
         p.style = Paint.Style.FILL; p.shader = RadialGradient(bx, by, r * 1.12f, intArrayOf(Look.fade(look.a, .20f + .45f * e), Look.fade(look.b, .16f + .26f * e), 0), floatArrayOf(0f, .52f, 1f), Shader.TileMode.CLAMP); c.drawCircle(x, y, r * 1.12f, p); p.shader = null
-        p.style = Paint.Style.STROKE; p.strokeWidth = (2 + 1.5f * e + 5f * g) * d; p.shader = SweepGradient(x, y, intArrayOf(look.a, look.b, look.a), null); c.drawCircle(x, y, r, p); p.shader = null; if (ring < 1) { p.color = Look.fade(look.a, 1 - ring); p.strokeWidth = 3 * d * (1 - ring); c.drawCircle(x, y, r * (1 + .3f * ring), p) }
-        p.style = Paint.Style.FILL; p.color = Look.mix(look.card, look.a, g); c.drawCircle(bx, by, r * .3f, p); p.style = Paint.Style.STROKE; p.strokeWidth = 1.6f * d; p.color = Look.mix(look.line, look.a, e); c.drawCircle(bx, by, r * .3f, p); Icons.draw(c, "move", bx, by, r * .28f, p.apply { color = Look.mix(Look.mix(look.dim, look.a, e), look.on, g); style = Paint.Style.FILL })
+        p.style = Paint.Style.STROKE; p.strokeWidth = (2 + 1.5f * e + 5f * g) * d; if (shut) { p.color = WARNED; p.pathEffect = DashPathEffect(floatArrayOf(9 * d, 7 * d), 0f) } else p.shader = SweepGradient(x, y, intArrayOf(look.a, look.b, look.a), null); c.drawCircle(x, y, r, p); p.shader = null; p.pathEffect = null; if (ring < 1) { p.color = Look.fade(look.a, 1 - ring); p.strokeWidth = 3 * d * (1 - ring); c.drawCircle(x, y, r * (1 + .3f * ring), p) }
+        p.style = Paint.Style.FILL; p.color = Look.mix(look.card, look.a, g); c.drawCircle(bx, by, r * .3f, p); p.style = Paint.Style.STROKE; p.strokeWidth = 1.6f * d; p.color = Look.mix(look.line, look.a, e); c.drawCircle(bx, by, r * .3f, p); Icons.draw(c, if (shut) "lock" else "move", bx, by, r * .28f, p.apply { color = if (shut) WARNED else Look.mix(Look.mix(look.dim, look.a, e), look.on, g); style = Paint.Style.FILL })
         p.style = Paint.Style.FILL; p.color = look.dim; p.textAlign = Paint.Align.CENTER; p.textSize = 14 * resources.displayMetrics.scaledDensity; p.typeface = null; if (grab) p.color = look.text; val l = when { grab -> listOf("Holding it", "Let go to drop"); e < .5f -> listOf(if (turns) "Hold and turn the phone" else "Drag to move", "Tap to click, twice to open", "Tap, then hold to drag"); else -> return }
         p.alpha = ((if (grab) g else 1 - e * 2) * 255).toInt().coerceIn(0, 255); val row = p.textSize * 1.35f; val n = if (r > 120 * d) l.size else 1; for (i in 0 until n) { val ty = y + r * (if (n > 1) .52f else .56f) + row * i; val half = sqrt(max(0f, r * r - (ty - y) * (ty - y))) - 10 * d; val w = p.measureText(l[i]); p.textScaleX = min(1f, 2 * half / w); c.drawText(l[i], x, ty, p); p.textScaleX = 1f } }
 }

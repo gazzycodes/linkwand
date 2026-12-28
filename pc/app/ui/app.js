@@ -322,7 +322,7 @@ const TIPS = [
     ['pause', 'Stop it', 'The Pause button at the top, or <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> on this keyboard, stops the phone at once. In Settings you can switch off single things, like the mouse or seeing the screen.'],
     ['bell-ring', 'Find the phone', 'Ring my phone on the first page makes it ring, even when it is on silent.'],
     ['lock', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'],
-    ['triangle-alert', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.'],
+    ['triangle-alert', 'What it can\'t do', 'Windows protects the lock screen, the "allow changes" question and programs run as administrator, like Task Manager. The phone\'s pointer moves across them, with a small lock beside it, but clicks and keys don\'t get in. Use the real mouse there, or click another window to go on.'],
     ['wifi-off', 'They don\'t find each other', 'Check that both are on the same Wi-Fi, not a guest network, and that no VPN is on. Otherwise type the phone\'s address in Settings here. The phone shows it at the end of its Settings.']]]];
 function guide(m) { put(m, 'guide', `<div><h1 style="margin-bottom:4px">What you can do</h1>${TIPS.map(([h, l]) => `<h2 class="sec">${h}</h2><div class="guide">${l.map(([i, t, d]) => `<div class="card"><span class="ic">${I(i)}</span><h3>${t}</h3><p class="dim">${d}</p></div>`).join('')}</div>`).join('')}</div>`); }
 
