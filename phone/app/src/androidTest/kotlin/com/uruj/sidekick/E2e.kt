@@ -58,12 +58,12 @@ class E2e : Instrumentation() {
     /** Scrolls down until something is on the screen. */
     private fun reach(t: String) { val d = targetContext.resources.displayMetrics; repeat(6) { if (find(t) != null) return; slide(1, d.widthPixels * .5f, d.heightPixels * .75f, 0f, -d.heightPixels * .3f, hold = 0); SystemClock.sleep(700) } }
     private fun back() { sh("input keyevent 4"); SystemClock.sleep(500) }
-    private fun shade() { sh("cmd statusbar collapse"); SystemClock.sleep(700); sh("cmd statusbar expand-notifications"); SystemClock.sleep(1400) }
+    private fun shade() { sh("cmd statusbar collapse"); SystemClock.sleep(700); sh("cmd statusbar expand-notifications"); until(5000) { find("Manage", "Clear all", "No notifications", "History") != null }; SystemClock.sleep(1200) }
     /** A notification with these words, brought into view in the open shade. */
     private fun inShade(words: String): Rect? { for (k in 0..4) { nodes().firstOrNull { it.isVisibleToUser && it.text?.toString()?.startsWith(words) == true }?.let { return box(it) }; slide(1, 500f, targetContext.resources.displayMetrics.heightPixels * .75f, 0f, -500f); SystemClock.sleep(700) }; return null }
     /** Pushes a notification aside with a flick, up to four times. True once it is gone. [seen] says whether it was there at all. */
     private fun away(id: Int, words: String, tries: Int = 4): Pair<Boolean, Boolean> { val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); shade(); var seen = false
-        repeat(tries) { val b = inShade(words) ?: return seen to false; seen = true; if (it == 0) shot("60-shade"); val w = targetContext.resources.displayMetrics.widthPixels; slide(1, w * .25f, b.exactCenterY(), w * .7f, 0f, steps = 7, gap = 0f); if (until(1000) { nm.activeNotifications.none { n -> n.id == id } }) return true to true; SystemClock.sleep(500); shot("60-not-gone-$it") }; return seen to false }
+        repeat(tries) { val b = inShade(words) ?: return seen to false; seen = true; if (it == 0) shot("60-shade"); val w = targetContext.resources.displayMetrics.widthPixels; if (it % 2 == 0) sh("input swipe ${(w * .25f).toInt()} ${b.centerY()} ${(w * .97f).toInt()} ${b.centerY()} 140") else slide(1, w * .25f, b.exactCenterY(), w * .7f, 0f, steps = 7, gap = 0f); if (until(1000) { nm.activeNotifications.none { n -> n.id == id } }) return true to true; SystemClock.sleep(500); shot("60-not-gone-$it") }; return seen to false }
     private fun open(page: String = "") { targetContext.startActivity(Intent().setClassName(pkg, "$pkg.ui.MainActivity").setAction("open.$page").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("page", page)); SystemClock.sleep(900) }
     private val board get() = targetContext.getSystemService(ClipboardManager::class.java)
     private fun <T> main(f: () -> T): T { var r: Result<T>? = null; runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
