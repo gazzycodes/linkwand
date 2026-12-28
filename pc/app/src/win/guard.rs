@@ -1,6 +1,6 @@
 //! Windows shields programs that run as administrator, like Task Manager: keys, clicks and even the pointer's movement from an ordinary
 //! program stop there without a word. This keeps the pointer moving anyway, so nobody gets trapped, lets go of whatever was held, and tells
-//! the phone what Windows didn't let through. It goes round nothing: what is shielded stays shielded.
+//! the phone what Windows didn't let through. No click, key or scroll ever gets into a shielded window this way: what is shielded stays shielded.
 use super::{aim::Sprite, front, keys, shot};
 use sidekick_core::input::Input;
 use std::collections::HashMap;
@@ -14,6 +14,8 @@ static HELD: Mutex<Vec<Input>> = Mutex::new(Vec::new());
 static OWED: Mutex<Vec<Input>> = Mutex::new(Vec::new());
 static KNOWN: Mutex<Option<HashMap<u32, (Option<String>, Instant)>>> = Mutex::new(None);
 static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+/// When taking the front from a shielded window last failed. Trying at every movement would only make everything slow.
+static TRIED: Mutex<Option<Instant>> = Mutex::new(None);
 
 /// The name of the program this window belongs to, if Windows shields it from us.
 fn shield(h: HWND) -> Option<String> {
@@ -43,7 +45,11 @@ fn note(i: &Input) { let mut h = HELD.lock().unwrap(); match i { Input::Button(_
 pub fn dragging() -> bool { HELD.lock().unwrap().iter().any(|i| matches!(i, Input::Button(..))) }
 
 pub fn send(list: &[Input]) {
-    *LAST.lock().unwrap() = Some(Instant::now()); let (over, ahead) = sight();
+    *LAST.lock().unwrap() = Some(Instant::now()); let (over, mut ahead) = sight();
+    // Whoever moves the pointer wants to use it. Words and keys never do this: they were meant for the window in front.
+    if ahead.is_some() && list.iter().any(|i| matches!(i, Input::Move(..) | Input::Place(..) | Input::Wheel(..) | Input::Button(_, true))) {
+        let mut t = TRIED.lock().unwrap(); if t.is_none_or(|t| t.elapsed() > Duration::from_secs(3)) { let (ok, _) = free(false); *t = if ok { None } else { Some(Instant::now()) }; ahead = sight().1; front::again() }
+    }
     if over.is_none() && ahead.is_none() { settle(); for i in list { note(i) } keys::send(list); if at_pointer() { front::again() } return }
     let mut go: Vec<Input> = vec![]; let mut no = false; let flush = |go: &mut Vec<Input>| if !go.is_empty() { keys::send(go); go.clear() };
     for i in list {
