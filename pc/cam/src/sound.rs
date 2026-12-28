@@ -1,95 +1,75 @@
 //! The microphone's side of the room: where the phone's sound goes, and whether it goes anywhere at all.
-use crate::ends::{Player, Speakers};
+//!
+//! Asking Windows for its outputs and opening one can take a while, so that is done by `Room` with nothing locked.
+use crate::ends::Player;
 use crate::mic::{best, Outlet, Stream};
+use anyhow::Result;
 use serde_json::{json, Value};
 use std::sync::{Arc, Mutex};
-use std::time::{Duration, Instant};
 
-/// Looking for outlets takes a moment, so what was found counts for this long.
-const FRESH: Duration = Duration::from_secs(4);
-
+#[derive(Default)]
 pub struct Sound {
-    speakers: Arc<dyn Speakers>,
-    stream: Arc<Mutex<Stream>>,
-    /// Where it is played, and what stops that when it's dropped.
-    playing: Option<(String, Box<dyn Player>)>,
-    outlets: Vec<Outlet>,
-    looked: Option<Instant>,
-    /// The phone's microphone is on.
-    on: bool,
+    pub stream: Arc<Mutex<Stream>>,
+    /// What plays it. Dropping it ends that.
+    playing: Option<Box<dyn Player>>,
+    pub outlets: Vec<Outlet>,
+    /// The run of the webcam that they were last looked up for.
+    pub looked_for: u64,
+    /// The phone's microphone is on, and there is somewhere to play it.
+    pub on: bool,
     problem: Option<String>,
     /// When the newest sound was taken, by the phone's clock.
     newest: u32,
 }
 
 impl Sound {
-    pub fn new(speakers: Arc<dyn Speakers>) -> Sound {
-        let stream = Arc::default();
-        Sound { speakers, stream, playing: None, outlets: vec![], looked: None, on: false, problem: None, newest: 0 }
+    pub fn off(&mut self) {
+        self.silence();
+        self.on = false;
+        self.problem = None
     }
 
-    fn look(&mut self) {
-        if self.looked.is_none_or(|t| t.elapsed() > FRESH) {
-            self.looked = Some(Instant::now());
-            self.outlets = self.speakers.list()
-        }
-    }
-
-    /// The phone's owner turned the microphone on or off there. It only stays on when there is somewhere to play it.
-    pub fn switch(&mut self, on: bool, chosen: &str) {
+    /// Ends what plays now, because it goes on somewhere else.
+    pub fn silence(&mut self) {
         self.stream.lock().unwrap().stop();
-        self.playing = None;
-        self.problem = None;
-        self.on = on;
-        if on {
-            self.looked = None;
-            self.look();
-            self.settle(chosen);
-            self.on = self.playing.is_some()
-        }
+        self.playing = None
     }
 
-    /// Plays it where it should be played by now.
-    pub fn settle(&mut self, chosen: &str) {
-        if !self.on {
-            return;
-        }
-        self.look();
-        let Some(to) = best(&self.outlets, chosen).cloned() else {
-            self.playing = None;
-            self.problem = Some("This PC has no virtual cable yet".into());
-            return;
-        };
-        if self.playing.as_ref().is_some_and(|p| p.0 == to.id) {
-            return;
-        }
-        self.playing = None;
-        match self.speakers.play(&to.id, self.stream.clone()) {
-            Ok(player) => (self.playing, self.problem) = (Some((to.id, player)), None),
-            Err(e) => self.problem = Some(format!("{e:#}")),
+    /// How starting it went. None when there is nothing it could be played into.
+    pub fn started(&mut self, how: Option<Result<Box<dyn Player>>>) {
+        self.on = false;
+        match how {
+            Some(Ok(player)) => {
+                self.playing = Some(player);
+                self.problem = None;
+                self.on = true
+            }
+            Some(Err(e)) => self.problem = Some(format!("{e:#}")),
+            None => self.problem = Some("This PC has no virtual cable yet".into()),
         }
     }
 
     /// A piece of sound from the phone. False when there is nowhere to play it any more.
-    pub fn hear(&mut self, taken: u32, samples: &[u8]) -> bool {
+    pub fn hear(&mut self, taken: u32, samples: &[u8], now: f64) -> bool {
         if !self.on {
             return true;
         }
-        if self.playing.as_ref().is_some_and(|p| !p.1.is_alive()) {
-            self.switch(false, "");
+        let Some(player) = &self.playing else { return true };
+        if !player.is_alive() {
+            self.off();
             self.problem = Some("The output for the phone's sound is gone".into());
             return false;
         }
         self.newest = taken;
-        self.stream.lock().unwrap().push(samples, taken as f64, self.speakers.now());
+        self.stream.lock().unwrap().push(samples, taken as f64, now);
         true
     }
 
     /// A picture is out. The sound waits for it. `taken` is the lower half of the phone's clock.
-    pub fn shown(&mut self, taken: u16) {
+    pub fn shown(&mut self, taken: u16, now: f64) {
         if self.on && taken != 0 && self.newest != 0 {
             let apart = taken.wrapping_sub(self.newest as u16) as i16;
-            self.stream.lock().unwrap().picture(self.newest as f64 + apart as f64, self.speakers.now())
+            self.stream.lock().unwrap().picture(self.newest as f64 + apart as f64, now)
         }
     }
 
@@ -102,20 +82,17 @@ impl Sound {
     }
 
     /// What the phone has to know: whether it may send sound, and what the call has to use.
-    pub fn for_phone(&mut self, chosen: &str) -> Value {
-        self.look();
+    pub fn for_phone(&self, chosen: &str) -> Value {
         let to = best(&self.outlets, chosen);
         json!({"on": self.on, "to": to.map(|o| o.microphone()), "why": self.problem})
     }
 
-    pub fn state(&mut self, chosen: &str) -> Value {
-        self.look();
+    pub fn state(&self, chosen: &str) -> Value {
         let to = best(&self.outlets, chosen);
         json!({
             "on": self.on,
             "to": to.map(|o| o.id.clone()),
             "microphone": to.map(|o| o.microphone()),
-            "cable": self.outlets.iter().any(|o| o.cable),
             "outlets": self.outlets.iter().map(|o| json!({"id": o.id, "name": o.name, "cable": o.cable})).collect::<Vec<_>>(),
             "problem": self.problem,
         })

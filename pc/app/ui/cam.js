@@ -312,9 +312,18 @@ async function follow(turn, where, show) {
   }
 }
 
+/** A cable that somebody installs right now shows up by itself, as long as the page about it is open. */
+let lookedForCables = 0;
+function lookForCables() {
+  if (document.hidden || page !== 'cam' || Cam.kind !== 'sound' || Date.now() - lookedForCables < 3000) return;
+  lookedForCables = Date.now();
+  call('cam:outlets').catch(() => { });
+}
+
 /** Moves the little bar while the phone's microphone is on and somebody could see it. */
 async function watchSound(turn) {
   while (turn === Cam.turn) {
+    lookForCables();
     const seen = !document.hidden && page === 'cam' && Cam.state.mic.on && $('.meter b');
     if (seen) seen.style.width = `${Math.sqrt(await call('cam:level').catch(() => 0)) * 100}%`;
     await new Promise((done) => setTimeout(done, seen ? 80 : 400));

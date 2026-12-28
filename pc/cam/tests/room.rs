@@ -144,7 +144,7 @@ fn a_microphone_needs_somewhere_to_go() {
     s.live();
     s.room.heard(s.run, &json!({"t": "mic", "on": true}));
     let mic = &s.room.state()["mic"];
-    assert_eq!((&mic["on"], &mic["cable"]), (&json!(false), &json!(false)));
+    assert_eq!((&mic["on"], &mic["outlets"]), (&json!(false), &json!([])));
     assert!(mic["problem"].as_str().unwrap().contains("virtual cable"), "{mic}");
     soon("the phone hears why", || s.told("now").iter().any(|v| v["mic"]["why"].is_string() && v["mic"]["on"] == false));
 }

@@ -6,7 +6,7 @@ use sidekick_cam::{Outlet, Player, Speakers, Stream};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Arc, Mutex};
-use std::time::Instant;
+use std::time::{Duration, Instant};
 use windows::core::HSTRING;
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
@@ -61,7 +61,7 @@ impl Speakers for Windows {
             }
             going.store(false, Relaxed)
         })?;
-        told.recv().context("the sound didn't start")??;
+        told.recv_timeout(Duration::from_secs(4)).context("This output doesn't answer")??;
         Ok(Box::new(Playing(on)))
     }
 
@@ -155,9 +155,9 @@ pub fn overhear(id: &str, seconds: f32) -> Result<Vec<f32>> {
         client.Initialize(AUDCLNT_SHAREMODE_SHARED, ways, 5_000_000, 0, &format, None)?;
         let from: IAudioCaptureClient = client.GetService()?;
         client.Start()?;
-        let end = Instant::now() + std::time::Duration::from_secs_f32(seconds);
+        let end = Instant::now() + Duration::from_secs_f32(seconds);
         while Instant::now() < end {
-            std::thread::sleep(std::time::Duration::from_millis(10));
+            std::thread::sleep(Duration::from_millis(10));
             while from.GetNextPacketSize()? > 0 {
                 let (mut data, mut count, mut marks) = (std::ptr::null_mut(), 0, 0);
                 from.GetBuffer(&mut data, &mut count, &mut marks, None, None)?;

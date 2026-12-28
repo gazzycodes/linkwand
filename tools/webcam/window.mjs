@@ -104,8 +104,6 @@ try {
   check('while it is on, that can\'t be missed, and Mute is beside it', await js(`document.querySelector('#micon').getBoundingClientRect().top < innerHeight && !!document.querySelector('#mutemic')`));
   await shot('02-sound-on');
   await js(`call('cam:show', { v: { watch: [], cable: false } })`);
-  await wait(4500);
-  await js(`call('cam:state').then(camNews)`);
   check('without a cable it says what is missing, and that nothing has to be done', await until(`document.querySelector('#group').innerText.includes('virtual audio cable') && document.querySelector('#group').innerText.includes('own microphone')`));
   await wait(300);
   await shot('02-sound-none');

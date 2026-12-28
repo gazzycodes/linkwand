@@ -6,6 +6,7 @@ use crate::book::Book;
 use crate::chooser::Chooser;
 use crate::ends::{Eyes, Picture, Show, Speakers, Watcher};
 use crate::scene::{Allowed, Director};
+use crate::mic::best;
 use crate::sound::Sound;
 use anyhow::Result;
 use serde_json::{json, Value};
@@ -231,8 +232,7 @@ impl Inner {
 impl Room {
     pub fn open(parts: Parts) -> Arc<Room> {
         let inner = Inner { book: Book::load(&parts.folder), ..Inner::default() };
-        let sound = Mutex::new(Sound::new(parts.speakers.clone()));
-        let room = Arc::new(Room { parts, inner: Mutex::new(inner), sound, bell: Condvar::new() });
+        let room = Arc::new(Room { parts, inner: Mutex::new(inner), sound: Mutex::default(), bell: Condvar::new() });
         let (a, b) = (room.clone(), room.clone());
         std::thread::Builder::new().name("webcam".into()).spawn(move || Drawing::new(a).run()).expect("a thread");
         std::thread::Builder::new().name("webcam door".into()).spawn(move || b.mind_the_door()).expect("a thread");
@@ -247,17 +247,48 @@ impl Room {
         self.sound.lock().unwrap_or_else(|broken| broken.into_inner())
     }
 
-    /// The microphone, switched at the phone or off from here. Both ends hear how it went.
-    pub(crate) fn microphone(&self, on: bool) {
-        let chosen = self.lock().book.mic.clone();
-        self.sound().switch(on, &chosen);
+    /// The microphone goes off. The phone hears of it with the next news.
+    pub(crate) fn mute(&self) {
+        self.sound().off();
         self.change(|i| i.news = true)
     }
 
-    /// Another place to play it, perhaps.
-    pub(crate) fn settle_sound(&self) {
+    /// The owner of the phone has switched its microphone on there. It's on once there is somewhere to play it.
+    fn listen(&self, run: u64) {
         let chosen = self.lock().book.mic.clone();
-        self.sound().settle(&chosen)
+        let stream = self.sound().stream.clone();
+        self.sound().silence();
+        let outlets = self.parts.speakers.list();
+        let how = best(&outlets, &chosen).map(|to| self.parts.speakers.play(&to.id, stream));
+        self.change(|i| {
+            let mut sound = self.sound();
+            sound.outlets = outlets;
+            // Opening it took a moment. Perhaps the phone has left meanwhile.
+            if i.live.as_ref().is_some_and(|l| l.run == run) {
+                sound.started(how)
+            }
+            i.news = true
+        })
+    }
+
+    /// Another place was chosen for it.
+    pub(crate) fn move_sound(&self) {
+        let run = self.lock().live.as_ref().map(|l| l.run);
+        let on = self.sound().on;
+        if let Some(run) = run.filter(|_| on) {
+            self.listen(run)
+        }
+    }
+
+    /// Looks again for places to play sound into. Someone may just have installed a cable.
+    pub(crate) fn find_outlets(&self) {
+        let outlets = self.parts.speakers.list();
+        let mut sound = self.sound();
+        if sound.outlets != outlets {
+            sound.outlets = outlets;
+            drop(sound);
+            self.change(|i| i.news = true)
+        }
     }
 
     pub(crate) fn sound_level(&self) -> f32 {
@@ -441,6 +472,8 @@ impl Cam for Room {
                 outline: None,
             };
             i.live = Some(live);
+            // Another phone's microphone isn't this one's.
+            self.sound().off();
             i.director = Director::default();
             i.needed = Some(Instant::now());
             i.problem = None;
@@ -453,7 +486,7 @@ impl Cam for Room {
 
     fn picture(&self, run: u64, head: Head, coded: Vec<u8>) {
         if head.sound {
-            if !self.sound().hear(head.number, &coded) {
+            if !self.sound().hear(head.number, &coded, self.parts.speakers.now()) {
                 self.change(|i| i.news = true)
             }
             return;
@@ -467,8 +500,12 @@ impl Cam for Room {
     }
 
     fn heard(&self, run: u64, v: &Value) {
+        // The first word of a phone is the moment to see where its sound could go.
+        if std::mem::replace(&mut self.sound().looked_for, run) != run {
+            self.find_outlets()
+        }
         if v["t"] == "mic" && self.lock().live.as_ref().is_some_and(|l| l.run == run) {
-            return self.microphone(v["on"] == true);
+            return if v["on"] == true { self.listen(run) } else { self.mute() };
         }
         let scene = || serde_json::from_value::<Scene>(v["to"].clone()).ok();
         self.change(|i| {
@@ -521,7 +558,7 @@ impl Cam for Room {
 
     fn end(&self, run: u64) {
         if self.lock().live.as_ref().is_some_and(|l| l.run == run) {
-            self.sound().switch(false, "")
+            self.sound().off()
         }
         self.change(|i| {
             if i.live.as_ref().is_some_and(|l| l.run == run) {
@@ -535,7 +572,7 @@ impl Cam for Room {
     }
 
     fn stop(&self, why: &str) {
-        self.sound().switch(false, "");
+        self.sound().off();
         let live = self.change(|i| {
             i.coded.clear();
             i.news = true;
@@ -807,7 +844,7 @@ impl Drawing {
                 self.room.parts.show.show(&self.out)
             }
             if new {
-                self.room.sound().shown(self.taken)
+                self.room.sound().shown(self.taken, self.room.parts.speakers.now())
             }
             self.outline(scene);
             self.preview(page, peeks)?;

@@ -19,7 +19,7 @@ pub fn answer(room: &Room, v: &Value) -> Result<Value> {
         "cam:set" => {
             room.change(|i| i.book.patch(&v["patch"]).map(|_| i.changed()))?;
             if v["patch"]["mic"].is_string() {
-                room.settle_sound()
+                room.move_sound()
             }
         }
         "cam:look" => room.change(|i| i.book.use_look(text("id")).map(|_| i.changed()))?,
@@ -47,8 +47,9 @@ pub fn answer(room: &Room, v: &Value) -> Result<Value> {
         // Off from here, and on only at the phone: nobody at this PC can start to listen.
         "cam:mute" => {
             room.to_phone(json!({"mic": false}));
-            room.microphone(false)
+            room.mute()
         }
+        "cam:outlets" => room.find_outlets(),
         "cam:level" => return Ok(json!(room.sound_level())),
         "cam:want" => room.invite(""),
         "cam:stop" => room.stop("Stopped on the PC"),
