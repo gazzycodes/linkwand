@@ -43,6 +43,8 @@ for (const [number, at] of result.seen) {
 ages.sort((a, b) => a - b);
 const perSecond = result.seen.length / 8, middle = ages[ages.length >> 1], slow = ages[Math.floor(ages.length * 0.95)];
 writeFileSync(`shots/${name}.jpg`, Buffer.from(result.picture.split(',')[1], 'base64'));
-const good = perSecond > 10 && ages.length > 40 && middle < 500;
+// Without a graphics card a machine can't draw as fast as the phone films. The caller knows, and says what to expect.
+const least = Number(process.env.LEAST ?? 20);
+const good = perSecond >= least && ages.length > least * 5 && middle < (least < 20 ? 700 : 250);
 console.log(`  ${good ? 'ok  ' : 'FAIL'}  ${name}: ${result.size}, ${perSecond.toFixed(1)} new pictures a second, ${middle} ms from phone to call, 95 of 100 within ${slow} ms`);
 process.exit(good ? 0 : 1);

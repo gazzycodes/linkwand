@@ -30,6 +30,7 @@ Say (!(Pc @{ do = 'cam:state' }).problem) 'without a problem' (Pc @{ do = 'cam:s
 $sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47180',"$env:RUNNER_TEMP\phone",'stream','tools/webcam/figure.h264','100','shots/sent.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/phone.txt
 Say (Until 30 { (Pc @{ do = 'cam:state' }).flows }) 'its picture reaches the app' (Pc @{ do = 'cam:state' }).problem
 Start-Sleep 5; Picture 'page-live'
+$slow = (Pc @{ do = 'cam:state' }).slow; if ($slow) { $env:LEAST = '4'; "  (this machine has no graphics card, so fewer pictures are expected)" }
 $null = Lab @{ t = 'js'; js = "go('home')" }; Start-Sleep 1
 $browsers = [ordered]@{ Edge = "${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe"; Chrome = "$env:ProgramFiles\Google\Chrome\Application\chrome.exe"; Firefox = "$env:ProgramFiles\Mozilla Firefox\firefox.exe" }
 foreach ($b in $browsers.Keys) {
