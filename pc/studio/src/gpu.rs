@@ -159,6 +159,8 @@ impl Gpu {
         let limits = wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits());
         let device = wgpu::DeviceDescriptor { required_limits: limits, ..Default::default() };
         let (device, queue) = pollster::block_on(adapter.request_device(&device)).context("the graphics card said no")?;
+        // A picture that goes wrong is a picture less, never a reason for the program to end.
+        device.on_uncaptured_error(std::sync::Arc::new(|e| eprintln!("graphics card: {e}")));
         let layout = layout(&device);
         let flying_layout = device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor {
             label: Some("flying"),
@@ -426,6 +428,15 @@ impl Gpu {
 
     /// Brings the finished picture back in the layout that camera programs use.
     pub fn fetch(&mut self, from: For, out: &mut Vec<u8>) -> Result<()> {
+        let done = self.bring(from, out);
+        if done.is_err() {
+            // Its way back may be stuck half way, and using it once more would be an error. The next picture gets a new one.
+            self.canvases[from as usize] = None
+        }
+        done
+    }
+
+    fn bring(&self, from: For, out: &mut Vec<u8>) -> Result<()> {
         let c = self.canvases[from as usize].as_ref().context("nothing was drawn")?;
         let mut work = self.device.create_command_encoder(&Default::default());
         self.pass(&mut work, "plane_light", &[&c.done], &c.light);

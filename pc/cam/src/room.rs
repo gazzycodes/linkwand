@@ -14,6 +14,7 @@ use sidekick_studio::out::Out;
 use sidekick_studio::studio::{Source, Studio};
 use std::collections::{HashMap, VecDeque};
 use std::path::PathBuf;
+use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -566,9 +567,17 @@ impl Drawing {
     fn run(mut self) {
         loop {
             let work = self.room.next(self.idle, self.last_drawn);
-            if let Err(e) = self.work(&work) {
-                self.fail(&format!("{e:#}"))
+            // Even a fault nobody thought of may only cost a picture. A camera that is stuck would be far worse.
+            match catch_unwind(AssertUnwindSafe(|| self.work(&work))) {
+                Ok(Ok(())) => (),
+                Ok(Err(e)) => self.fail(&format!("{e:#}")),
+                Err(_) => {
+                    (self.eyes, self.wants_key) = (None, true);
+                    self.fail("Something went wrong while drawing. It starts again by itself.")
+                }
             }
+            // The phone hears that its pictures arrived, drawn or not, or it would take the line for dead.
+            self.count(&work);
             if work.save {
                 if let Err(e) = work.book.save(&self.room.parts.folder) {
                     self.fail(&format!("Couldn't save the webcam's settings: {e:#}"))
@@ -604,7 +613,6 @@ impl Drawing {
         if let Some(id) = &work.sample {
             self.sample(id, work)?
         }
-        self.count(work);
         Ok(())
     }
 
