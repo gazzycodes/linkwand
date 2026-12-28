@@ -1,5 +1,5 @@
 [workspace]
-members = ["core", "app", "lens"]
+members = ["core", "app", "lens", "studio"]
 resolver = "2"
 
 [workspace.package]
@@ -12,6 +12,12 @@ lto = "fat"
 codegen-units = 1
 panic = "unwind"
 strip = true
+
+# These two work on every picture, so here speed counts more than size.
+[profile.release.package.sidekick-studio]
+opt-level = 3
+[profile.release.package.sidekick-lens]
+opt-level = 3
 
 [profile.dev]
 opt-level = 1

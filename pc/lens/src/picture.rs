@@ -73,29 +73,38 @@ impl Nv12 {
 }
 
 /// Scales one plane of `N` interleaved channels. Every new pixel is the average of the area it covers, so shrinking
-/// doesn't flicker, and growing blends between neighbours.
+/// doesn't flicker, and growing blends between neighbours. Rows come first, because processors add whole rows quickly.
 fn shrink<const N: usize>(from: &[u8], fw: usize, fh: usize, to: &mut [u8], stride: usize, tw: usize, th: usize) {
     let columns = spans(fw, tw);
-    let rows = spans(fh, th);
-    let mut wide = vec![0u16; tw * N];
-    let mut sums = vec![0u32; tw * N];
-    for (y, row) in rows.iter().enumerate() {
+    let most = columns.iter().map(|c| c.weights.len()).max().unwrap_or(0);
+    let mut sums = vec![0u32; fw * N];
+    for (y, row) in spans(fh, th).iter().enumerate() {
         sums.fill(0);
         for (i, weight) in row.weights.iter().enumerate() {
             let line = &from[(row.first + i) * fw * N..][..fw * N];
-            for (x, column) in columns.iter().enumerate() {
-                for n in 0..N {
-                    let part = column.weights.iter().enumerate();
-                    let sum: u32 = part.map(|(j, k)| line[(column.first + j) * N + n] as u32 * k).sum();
-                    wide[x * N + n] = (sum >> 4) as u16;
-                }
-            }
-            for (sum, v) in sums.iter_mut().zip(&wide) {
+            for (sum, v) in sums.iter_mut().zip(line) {
                 *sum += *v as u32 * weight;
             }
         }
-        for (out, sum) in to[y * stride..][..tw * N].iter_mut().zip(&sums) {
-            *out = ((sum + (1 << 19)) >> 20).min(255) as u8;
+        sums.iter_mut().for_each(|s| *s >>= 4);
+        let out = &mut to[y * stride..][..tw * N];
+        match most {
+            2 => across::<N, 2>(&sums, &columns, out),
+            3 => across::<N, 3>(&sums, &columns, out),
+            4 => across::<N, 4>(&sums, &columns, out),
+            _ => across::<N, 0>(&sums, &columns, out),
+        }
+    }
+}
+
+/// Adds up one finished row. `MOST` is how many old pixels a new one covers at most, or 0 when that varies too much.
+fn across<const N: usize, const MOST: usize>(sums: &[u32], columns: &[Span], out: &mut [u8]) {
+    for (pixel, column) in out.chunks_exact_mut(N).zip(columns) {
+        let part = &sums[column.first * N..];
+        let count = if MOST > 0 { MOST.min(column.weights.len()) } else { column.weights.len() };
+        for (n, v) in pixel.iter_mut().enumerate() {
+            let sum: u32 = column.weights[..count].iter().enumerate().map(|(j, k)| part[j * N + n] * k).sum();
+            *v = ((sum + (1 << 19)) >> 20).min(255) as u8;
         }
     }
 }
@@ -167,6 +176,20 @@ mod tests {
         }
         let q = p.fit(640, 360);
         assert!(q.bytes[..640 * 360].iter().all(|b| b.abs_diff(150) <= 1));
+    }
+
+    /// `cargo test --release -p sidekick-lens -- --ignored --nocapture` says how long scaling takes.
+    #[test]
+    #[ignore]
+    fn how_fast() {
+        let p = Nv12::new(1920, 1080);
+        for (w, h) in [(1280, 720), (640, 480), (640, 360)] {
+            let began = std::time::Instant::now();
+            for _ in 0..20 {
+                std::hint::black_box(p.fit(w, h));
+            }
+            println!("{w}x{h}: {:.1} ms", began.elapsed().as_secs_f64() * 50.0);
+        }
     }
 
     #[test]
