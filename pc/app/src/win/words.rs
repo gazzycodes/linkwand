@@ -19,12 +19,15 @@ pub fn read(v: &Value) -> Result<Value> {
     if text.trim().is_empty() { bail!("No words found there") } Ok(json!({"text": text, "how": "seen", "lang": lang}))
 }
 
-/// Dots that stand for a password say how long it is, so they go too.
+/// Dots that stand for a password say how long it is, so they go too, on a line of their own or right beside other words.
 fn clean(t: String) -> String {
-    let t = t.replace("\r\n", "\n").replace('\r', "\n").replace('\u{fffc}', ""); let dot = |c: char| matches!(c, '\u{2022}' | '\u{25cf}' | '\u{2219}');
-    // They can also stand in the middle of a line, right beside other words.
-    let mut out = String::with_capacity(t.len()); let mut run = String::new(); for c in t.chars() { if dot(c) { run.push(c) } else { if run.chars().count() < 3 { out.push_str(&run) } run.clear(); out.push(c) } } if run.chars().count() < 3 { out.push_str(&run) } let t = out; let dots = |l: &str| { let l = l.trim(); l.chars().count() > 2 && l.chars().all(|c| matches!(c, '\u{2022}' | '\u{25cf}' | '\u{2219}' | '*' | ' ')) };
-    let mut o: Vec<&str> = vec![]; for l in t.split('\n').filter(|l| !dots(l)) { if !(l.trim().is_empty() && o.last().is_none_or(|x| x.trim().is_empty())) { o.push(l.trim_end()) } } o.join("\n").trim().to_string()
+    let dot = |c: char| matches!(c, '\u{2022}' | '\u{25cf}' | '\u{2219}'); let t = t.replace("\r\n", "\n").replace('\r', "\n").replace('\u{fffc}', "");
+    let only = |l: &str| { let l = l.trim(); l.chars().count() > 2 && l.chars().all(|c| dot(c) || c == '*' || c == ' ') }; let mut o: Vec<String> = vec![];
+    for l in t.split('\n').filter(|l| !only(l)) {
+        let mut line = String::new(); let mut run = String::new(); for c in l.chars().chain(['\n']) { if dot(c) { run.push(c); continue } if run.chars().count() < 3 { line.push_str(&run) } run.clear(); line.push(c) }
+        let line = line.trim_end().to_string(); if !(line.trim().is_empty() && o.last().is_none_or(|x| x.trim().is_empty())) { o.push(line) }
+    }
+    o.join("\n").trim().to_string()
 }
 #[cfg(test)] #[test] fn tidy() { assert_eq!(clean("a\r\n\r\n\r\nb\n\u{2022}\u{2022}\u{2022}\u{2022}\n* one\n***\nc ".into()), "a\n\nb\n* one\nc"); assert_eq!(clean("\u{25cf}\u{25cf}\u{25cf}\u{25cf}a field\n\u{2022} one".into()), "a field\n\u{2022} one"); assert_eq!(icons("o\nFile Edit\n@\n7\nx\n\u{5b57}\nA good line"), "File Edit\n7\n\u{5b57}\nA good line") }
 /// Small pictures on buttons get read as single letters. Digits and signs that are words by themselves stay.
