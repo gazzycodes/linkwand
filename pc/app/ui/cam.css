@@ -32,6 +32,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
+.cam [hidden] { display: none; }
 .cam .pill.l { left: 12px; }
 .cam .pill.r { right: 12px; max-width: 34%; }
 .cam .pill i { width: 9px; height: 9px; border-radius: 50%; background: #9aa; flex: none; }
@@ -64,6 +65,8 @@
 .cam .shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 10px; }
 .cam .shot {
   position: relative;
+  width: 100%;
+  min-width: 0;
   padding: 0;
   border: 1px solid var(--line);
   border-radius: 13px;
@@ -79,7 +82,7 @@
 .cam .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cam .shot b { display: block; padding: 6px 10px 7px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cam .shot.add { display: grid; place-items: center; min-height: 92px; border-style: dashed; color: var(--a); font-weight: 600; gap: 4px; padding: 10px; text-align: center; font-size: 13px; }
-.cam .cell { position: relative; }
+.cam .cell { position: relative; min-width: 0; }
 .cam .cell .rm {
   position: absolute;
   top: 6px;
@@ -124,12 +127,12 @@
 .cam .nums { display: flex; flex-wrap: wrap; gap: 6px 18px; color: var(--dim); font-size: 13px; }
 .cam .nums b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
 .cam .row.end { justify-content: flex-end; }
+/* One column: the picture stays in view while the settings below it scroll. */
 @media (max-width: 1040px) {
-  .cam { grid-template-columns: minmax(0, 1fr); }
-  .cam > .stage { position: static; }
-}
-@media (max-width: 1040px) and (min-height: 700px) {
-  .cam .screen { position: sticky; top: 0; z-index: 2; max-height: 46vh; margin-inline: auto; width: min(100%, 82vh); }
+  .cam { grid-template-columns: minmax(0, 1fr); gap: 14px; }
+  .cam > .stage { display: contents; }
+  .cam .screen { position: sticky; top: 0; z-index: 2; aspect-ratio: auto; height: clamp(180px, 42vh, 420px); }
+  .cam .screen > img { object-fit: contain; }
 }
 @media (max-width: 560px) {
   .cam .pill.r { display: none; }

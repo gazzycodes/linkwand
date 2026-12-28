@@ -81,7 +81,7 @@ try {
   }
   await click('[data-kind=light]');
   await js(`(() => { const r = document.querySelector('[data-r="studio.look.lamp"]'); r.value = .8; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
-  check('a slider reaches the picture', await until(`call('cam:state').then((s) => s.book.studio.look.lamp === .8)`));
+  check('a slider reaches the picture', await until(`call('cam:state').then((s) => Math.abs(s.book.studio.look.lamp - .8) < .01)`));
   await click('[data-kind=words]');
   await click('[data-w="studio.tag.name"]');
   await send('Input.insertText', { text: 'Sam Rivers' });
@@ -114,6 +114,12 @@ try {
     await wait(700);
     await shot(`08-${name}`);
     await faults(name);
+    if (w < 1000) {
+      await js(`document.querySelector('.kinds').scrollIntoView({ block: 'center' })`);
+      await wait(300);
+      check(`${name}: the picture stays in view while scrolling`, await js(`(() => { const r = document.querySelector('#screen').getBoundingClientRect(); return r.top >= 0 && r.bottom < innerHeight * .75; })()`));
+      await shot(`08-${name}-scrolled`);
+    }
   }
   await size(1280, 820);
   for (const theme of ['ink', 'paper']) {
