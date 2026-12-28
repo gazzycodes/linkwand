@@ -6,7 +6,6 @@ import com.uruj.sidekick.link.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
-import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 import kotlin.math.cos
 import kotlin.math.sin
@@ -36,8 +35,8 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
     @Volatile private var again = false
     @Volatile private var rolling = false
 
-    /** When each picture of the film was sent last, by the clock both programs share. */
-    val sent = ConcurrentHashMap<Int, Long>()
+    /** Hears when each picture of the film is sent, by the clock both programs share. */
+    var noted: (Int, Long) -> Unit = { _, _ -> }
     override fun told(m: Frame.Msg) { heard.add(m.json); if (m.t == "rest") { resting = m.json.optBoolean("on"); if (!resting) again = true } }
     override fun key() { keys.add(System.currentTimeMillis()); again = true }
     override fun bits(perSecond: Int) {}
@@ -56,7 +55,7 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
                 if (again) { again = false; i = 0 }
                 if (!resting) {
                     val b = film.pictures[i % film.pictures.size]
-                    sent[i % film.pictures.size] = System.currentTimeMillis()
+                    noted(i % film.pictures.size, System.currentTimeMillis())
                     line?.picture(ByteArray(CamLine.HEAD) + b, film.isKey(i), false, 0)
                     i++
                 }
@@ -72,8 +71,7 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
 fun cam() = state().getJSONObject("cam")
 private fun watch(vararg who: String) = ui("cam:show", "v" to obj("watch" to JSONArray(who.toList()))) as JSONObject
 
-/** Against the PC side without Windows, with real decoding and drawing. */
-fun webcam(dir: File, film: Film) {
+private fun paired(dir: File): Pair<Folder, Link> {
     val phone = Folder(File(dir, "a"), "Test Phone")
     val link = Link(phone, 47121)
     link.start()
@@ -83,6 +81,19 @@ fun webcam(dir: File, film: Film) {
     until { !state().getJSONObject("pairing").isNull("asking") }
     ui("answer", "yes" to true)
     check("paired", until { link.now != null })
+    return phone to link
+}
+
+/** Films into a PC that is already running, for this many seconds. */
+fun stream(dir: File, film: Film, seconds: Int, times: File) {
+    val (_, link) = paired(dir)
+    film(link, film, seconds, times)
+    link.stop()
+}
+
+/** Against the PC side without Windows, with real decoding and drawing. */
+fun webcam(dir: File, film: Film) {
+    val (phone, link) = paired(dir)
     val man = Cameraman(link, film)
 
     step("someone opens the camera on the PC") {
@@ -146,18 +157,15 @@ fun webcam(dir: File, film: Film) {
 /** Against the real Windows app: films for a while and writes down when each picture left. */
 fun film(link: Link, film: Film, seconds: Int, to: File) {
     val man = Cameraman(link, film)
+    val times = to.bufferedWriter()
+    man.noted = { number, at -> times.write("$number $at\n"); times.flush() }
     man.live()
     man.roll()
-    val times = JSONArray()
-    val end = System.currentTimeMillis() + seconds * 1000
-    var last = -1
-    while (System.currentTimeMillis() < end) {
-        val newest = man.sent.maxByOrNull { it.value }
-        if (newest != null && newest.key != last) { last = newest.key; times.put(JSONArray(listOf(newest.key, newest.value))) }
-        Thread.sleep(3)
+    for (second in 1..seconds) {
+        Thread.sleep(1000)
+        if (second % 10 == 0) println("  after $second s: ${man.line?.delay} ms there and back, ${man.keys.size} fresh starts${man.why?.let { ", ended: $it" } ?: ""}")
     }
-    println("  the phone counts ${man.line?.delay} ms there and back, ${man.keys.size} fresh starts, last word: ${man.why}")
-    to.writeText(times.toString())
+    check("the line held", man.line != null && man.why == null, man.why)
     man.cut()
 }
 

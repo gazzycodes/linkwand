@@ -1,13 +1,13 @@
 # Puts the camera into a real Windows and looks at it through real programs. Pictures and the report land in "shots".
-param([string]$Native = 'x86_64', [string]$Only = '')
+param([string]$Native = 'x64', [string]$Only = '')
 $ErrorActionPreference = 'Continue'; $script:bad = 0
 New-Item -ItemType Directory -Force shots | Out-Null
 Start-Transcript shots/lens.txt | Out-Null
 function Say($ok, $what, $more = '') { if ($ok) { "  ok    $what  ($more)" } else { $script:bad++; "  FAIL  $what  ($more)" } }
-$t = "$PWD\pc\target"; $probe = "$t\$Native-pc-windows-msvc\release\examples\probe.exe"; $probe32 = "$t\i686-pc-windows-msvc\release\examples\probe.exe"
+$probe = "$PWD\out\probe-$Native.exe"; $probe32 = "$PWD\out\probe-x86.exe"
 "Windows $([Environment]::OSVersion.Version), $((Get-CimInstance Win32_OperatingSystem).Caption), $Native"
 $mine = "$env:LOCALAPPDATA\Sidekick\camera"; New-Item -ItemType Directory -Force $mine | Out-Null
-Copy-Item "$t\x86_64-pc-windows-msvc\release\sidekick_lens.dll" "$mine\lens64.dll"; Copy-Item "$t\i686-pc-windows-msvc\release\sidekick_lens.dll" "$mine\lens32.dll"
+Copy-Item out\lens-x64.dll "$mine\lens64.dll"; Copy-Item out\lens-x86.dll "$mine\lens32.dll"
 & $probe can-source | Out-Host
 # Test machines come with every camera switched off in Windows' privacy settings. People's own PCs don't.
 foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged') { "camera access here: $((Get-ItemProperty $k -ErrorAction SilentlyContinue).Value)  $k"; New-Item -Force -Path $k | Out-Null; Set-ItemProperty $k Value Allow }
@@ -15,7 +15,7 @@ Get-Service FrameServer, FrameServerMonitor, camsvc -ErrorAction SilentlyContinu
 
 '- The older way, for this person only'
 # On ARM the 64 bit list is read by ARM programs and by Intel ones, so each gets the library it can load.
-if ($Native -eq 'x86_64') { & $probe add-show "$mine\lens64.dll" 64 } else { Copy-Item "$t\$Native-pc-windows-msvc\release\sidekick_lens.dll" "$mine\lensarm.dll"; & $probe add-show "$mine\lensarm.dll" 64 }
+if ($Native -eq 'x64') { & $probe add-show "$mine\lens64.dll" 64 } else { Copy-Item "out\lens-$Native.dll" "$mine\lensarm.dll"; & $probe add-show "$mine\lensarm.dll" 64 }
 & $probe add-show "$mine\lens32.dll" 32
 $list = & $probe list; $list; Say ($list -match 'DirectShow: Sidekick') 'it is in the list'
 $list = & $probe32 list; Say ($list -match 'DirectShow: Sidekick') 'and in the list of 32 bit programs'
@@ -27,9 +27,11 @@ foreach ($b in $browsers.Keys) { if (Test-Path $browsers[$b]) { node tools/webca
 Get-Content shots/feed1.txt; if (!$feed.HasExited) { Stop-Process -Id $feed.Id }
 
 '- The way of Windows 11'
-$all = "$env:ProgramFiles\Sidekick Camera"; New-Item -ItemType Directory -Force $all | Out-Null; Copy-Item "$t\$Native-pc-windows-msvc\release\sidekick_lens.dll" "$all\lens.dll"
+$all = "$env:ProgramFiles\Sidekick Camera"; New-Item -ItemType Directory -Force $all | Out-Null; Copy-Item "out\lens-$Native.dll" "$all\lens.dll"
 & $probe add-source "$all\lens.dll"; & $probe can-source | Out-Host
-& $probe show-source 2>&1 | Out-Host; $shown = !$LASTEXITCODE; Say $shown 'Windows takes the camera'
+$can = [Environment]::OSVersion.Version.Build -ge 22000
+& $probe show-source 2>&1 | Out-Host; $shown = !$LASTEXITCODE
+if ($can) { Say $shown 'Windows takes the camera' } else { Say (!$shown) 'this Windows is too old for it, as expected' }
 if ($shown) {
   Start-Sleep 2; $list = & $probe list; $list; Say ($list -match 'Media Foundation: Sidekick') 'it is in the list'
   $feed = Start-Process $probe 'feed','200' -PassThru -NoNewWindow -RedirectStandardOutput shots/feed2.txt; Start-Sleep 1
@@ -39,6 +41,7 @@ if ($shown) {
   & $probe32 ds 5 2>&1 | Out-Host; Say (!$LASTEXITCODE) 'and its pictures, in 32 bits'
   foreach ($b in $browsers.Keys) { if (Test-Path $browsers[$b]) { node tools/webcam/browser.mjs "$b-new" $browsers[$b] | Out-Host; if ($LASTEXITCODE) { $script:bad++ } } }
   if (Get-AppxPackage Microsoft.WindowsCamera) {
+    $k = 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\Microsoft.WindowsCamera_8wekyb3d8bbwe'; New-Item -Force -Path $k | Out-Null; Set-ItemProperty $k Value Allow
     Start-Process 'microsoft.windows.camera:'; Start-Sleep 12
     Add-Type -AssemblyName System.Windows.Forms,System.Drawing; $s = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
     $i = New-Object Drawing.Bitmap $s.Width,$s.Height; [Drawing.Graphics]::FromImage($i).CopyFromScreen(0,0,0,0,$i.Size); $i.Save("$PWD\shots\camera-app.png")

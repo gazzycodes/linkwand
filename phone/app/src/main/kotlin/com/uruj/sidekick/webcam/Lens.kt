@@ -220,6 +220,6 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     fun json(all: List<Glass>): JSONObject {
         val g = glass ?: return JSONObject()
         val lenses = JSONArray(all.map { obj("id" to it.id, "name" to it.name) })
-        return obj("lens" to g.id, "lenses" to lenses, "zoom" to zoom, "least" to g.least, "most" to g.most, "can_torch" to g.torch, "torch" to torch, "locked" to locked)
+        return obj("lens" to g.id, "front" to g.front, "lenses" to lenses, "zoom" to zoom, "least" to g.least, "most" to g.most, "can_torch" to g.torch, "torch" to torch, "locked" to locked)
     }
 }

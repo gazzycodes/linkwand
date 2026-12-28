@@ -1,0 +1,130 @@
+// Goes through the Webcam page the way a person does, in a real browser, and takes pictures of it.
+// usage: node window.mjs <browser> <address of the PC side> <folder for pictures>
+import { spawn } from 'node:child_process';
+import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+
+const [program, address, folder] = process.argv.slice(2);
+mkdirSync(folder, { recursive: true });
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+const child = spawn(program, ['--headless=new', '--no-sandbox', '--no-first-run', '--remote-debugging-port=9333', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'w-'))}`, 'about:blank'], { stdio: 'ignore' });
+let bad = 0;
+const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${what}${more ? `  (${more})` : ''}`); };
+
+async function tab() {
+  for (let i = 0; i < 80; i++) {
+    try { return (await (await fetch('http://127.0.0.1:9333/json')).json()).find((t) => t.type === 'page').webSocketDebuggerUrl; } catch { await wait(150); }
+  }
+  throw new Error('the browser did not start');
+}
+const line = new WebSocket(await tab());
+await new Promise((r) => (line.onopen = r));
+const waiting = new Map(), problems = [];
+let number = 0;
+line.onmessage = ({ data }) => {
+  const m = JSON.parse(data);
+  if (m.id) { waiting.get(m.id)?.(m.result ?? m.error); waiting.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') problems.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') problems.push(m.params.args.map((a) => a.value ?? a.description).join(' '));
+};
+const send = (method, params = {}) => new Promise((r) => { waiting.set(++number, r); line.send(JSON.stringify({ id: number, method, params })); });
+const js = async (code) => (await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true })).result?.value;
+const until = async (code, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(60)) if (await js(code)) return true; return false; };
+const size = (width, height, scale = 1) => send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
+const shot = async (name) => { const { data } = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(folder, `${name}.png`), Buffer.from(data, 'base64')); };
+const click = async (which) => {
+  const at = await js(`(() => { const b = document.querySelector(${JSON.stringify(which)}); if (!b) return null; b.scrollIntoView({ block: 'nearest' }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+  if (!at) return check(`there is ${which}`, false);
+  for (const type of ['mousePressed', 'mouseReleased']) await send('Input.dispatchMouseEvent', { type, x: at[0], y: at[1], button: 'left', clickCount: 1 });
+  await wait(120);
+};
+const state = (path) => js(`call('cam:state').then((s) => s.${path})`);
+
+/** What is too wide, too small to hit, or has no name. */
+const FAULTS = `(() => {
+  const out = [], seen = (e) => { const r = e.getBoundingClientRect(); return r.width && r.height && getComputedStyle(e).visibility !== 'hidden'; };
+  if (document.documentElement.scrollWidth > innerWidth + 1) out.push('the page is wider than the window');
+  for (const e of document.querySelectorAll('#page button, #page input, #page [role=switch]')) {
+    if (!seen(e)) continue;
+    const r = e.getBoundingClientRect(), name = (e.innerText || e.getAttribute('aria-label') || e.title || e.placeholder || '').trim();
+    if (!name && !e.querySelector('img')) out.push('no name: ' + e.outerHTML.slice(0, 90));
+    if (e.type !== 'range' && e.type !== 'color' && (r.height < 27 || r.width < 27)) out.push('small, ' + Math.round(r.width) + 'x' + Math.round(r.height) + ': ' + name);
+    if (r.right > innerWidth + 1 || r.left < -1) out.push('cut off: ' + name);
+    if (e.scrollWidth > e.clientWidth + 2 && getComputedStyle(e).overflow !== 'visible' && e.tagName === 'BUTTON') out.push('words cut: ' + name);
+  }
+  return [...new Set(out)];
+})()`;
+const faults = async (where) => { const f = await js(FAULTS); check(`${where}: everything fits and has a name`, f?.length === 0, f?.slice(0, 6).join('; ')); };
+
+try {
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await size(1280, 820);
+  await send('Page.navigate', { url: address });
+  await until(`typeof go === 'function' && !!S`);
+  await js(`go('cam')`);
+  check('the page opens', await until(`!!document.querySelector('#view')?.naturalWidth`), await js(`document.querySelector('#page').innerText.slice(0, 80)`));
+  await until(`[...document.querySelectorAll('#group img')].every((i) => i.naturalWidth)`, 15000);
+  await shot('01-looks');
+  await faults('looks');
+  await click('#metcam');
+  check('the first words go away', await until(`!document.querySelector('#metcam')`));
+  await click('[data-look=aurora]');
+  check('a tapped look is used', await until(`call('cam:state').then((s) => s.book.studio.from === 'aurora')`));
+  for (const kind of ['back', 'light', 'style', 'frame', 'words', 'phone']) {
+    await click(`[data-kind=${kind}]`);
+    await until(`[...document.querySelectorAll('#group img')].every((i) => i.naturalWidth)`, 9000);
+    await wait(300);
+    await shot(`02-${kind}`);
+    await faults(kind);
+  }
+  await click('[data-kind=light]');
+  await js(`(() => { const r = document.querySelector('[data-r="studio.look.lamp"]'); r.value = .8; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+  check('a slider reaches the picture', await until(`call('cam:state').then((s) => s.book.studio.look.lamp === .8)`));
+  await click('[data-kind=words]');
+  await click('[data-w="studio.tag.name"]');
+  await send('Input.insertText', { text: 'Sam Rivers' });
+  await click('[data-w="studio.tag.line"]');
+  await send('Input.insertText', { text: 'Product design' });
+  check('a typed name is on the picture', await until(`call('cam:state').then((s) => s.words.tag && s.book.studio.tag.on)`));
+  await wait(900);
+  check('typing is not disturbed', await js(`document.querySelector('[data-w="studio.tag.line"]').value === 'Product design'`));
+  await shot('03-name');
+  await click('[data-scene=away]');
+  check('the away card', await until(`call('cam:state').then((s) => s.scene === 'away')`));
+  await wait(900);
+  await shot('04-away');
+  await click('[data-scene=face]');
+  await click('[data-react=hearts]');
+  await wait(700);
+  await shot('05-hearts');
+  await click('[data-kind=looks]');
+  await click('#savelook');
+  await until(`!!document.querySelector('#lookname')`);
+  await send('Input.insertText', { text: 'Friday call' });
+  await shot('06-save');
+  await click('#keeplook');
+  check('a look of one\'s own', await until(`call('cam:state').then((s) => s.looks.some((l) => l.name === 'Friday call'))`));
+  await wait(1200);
+  await shot('07-mine');
+  await faults('own looks');
+  for (const [name, w, h] of [['narrow', 860, 640], ['small', 700, 560], ['large', 1700, 1000]]) {
+    await size(w, h);
+    await wait(700);
+    await shot(`08-${name}`);
+    await faults(name);
+  }
+  await size(1280, 820);
+  for (const theme of ['ink', 'paper']) {
+    await js(`call('set', { key: 'theme', value: '${theme}' }).then(refresh)`);
+    await wait(900);
+    await shot(`09-${theme}`);
+  }
+  const before = await state('numbers');
+  check('nothing went wrong on the way', problems.length === 0, problems.slice(0, 3).join(' | '));
+  console.log(`  numbers: ${JSON.stringify(before)}, card: ${await state('card')}`);
+} catch (e) { check(`it got to the end`, false, String(e)); }
+child.kill();
+console.log(`${bad} problems`);
+setTimeout(() => process.exit(bad ? 1 : 0), 300);

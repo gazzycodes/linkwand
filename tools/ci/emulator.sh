@@ -18,7 +18,9 @@ fi
 adb install -r out/app.apk && adb install -r out/test.apk || exit 1
 # The PC side calls the phone, and this is the way in.
 adb forward tcp:47111 tcp:47111; adb logcat -c || true; adb logcat -G 8M || true
+[ "${PART:-}" = webcam ] && ONLY=Webcam && export ONLY
 timeout 1500 adb shell am instrument -w ${ONLY:+-e only "'$ONLY'"} com.uruj.sidekick.test/com.uruj.sidekick.E2e | tee $out/run.txt
+[ "${PART:-}" = webcam ] && tools/ci/tilt.sh | tee -a $out/run.txt
 if [ -z "${ONLY:-}" ]; then
   # Does the link come back by itself? After the process dies, after an update, and after the phone restarts.
   on() { curl -s -d '{"do":"state"}' http://127.0.0.1:47180/do | jq -r '.phones[0].on'; }; back() { for i in $(seq ${2:-45}); do [ "$(on)" = true ] && { echo "  ok    $1  ($i s)"; return; }; sleep 1; done; echo "  FAIL  $1"; }

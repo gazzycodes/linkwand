@@ -82,6 +82,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val result = ImageView(a).apply { scaleType = ImageView.ScaleType.CENTER_CROP; visibility = View.GONE; contentDescription = "The picture others get" }
     private val badge = a.label("", 13f, Color.WHITE, true, 1).apply { background = shape(0xAA000000.toInt(), a.dp(20).toFloat()); pad(12, 6) }
     private val veil = a.label("", 15f, Color.WHITE).apply { gravity = Gravity.CENTER; setBackgroundColor(0xCC070A13.toInt()); pad(28, 20) }
+    private val flip = a.square("switch-camera", "Other camera") { other() }
     private val frame = FrameLayout(a).apply {
         background = shape(look.low, a.dp(22).toFloat(), look.line, a.dp(1))
         clipToOutline = true
@@ -89,12 +90,12 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         addView(result, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         addView(veil, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         addView(badge, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(a.dp(12), a.dp(12), a.dp(12), 0) })
+        addView(flip, FrameLayout.LayoutParams(a.dp(48), a.dp(48), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, a.dp(10), a.dp(10)) })
     }
     private val go = Btn(a, "Go live", "video", Kind.MAIN, 58) { live() }
     private val stop = Btn(a, "Stop the camera", "circle-stop", Kind.BAD, 58) { w.stop() }
     private val status = a.label("", 14f, look.dim).apply { gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
     private val scenes = Pick(a, listOf(Triple("face", "user", "Face"), Triple("desk", "square", "Desk"), Triple("away", "coffee", "Away")), "face") { w.scene(it) }
-    private val flip = a.square("switch-camera", "Other camera", 52) { other() }
     private val torch = a.square("flashlight", "Light", 52) { w.torch(!w.torch) }
     private val lock = a.square("lock", "Lock focus and light", 52) { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
     private val mine = a.square("monitor", "Show what others see", 52) { peek(!peeking) }
@@ -103,8 +104,9 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val zoom = col(a)
     private val looks = row(a)
     private val lookBox = col(a)
-    private val reactions = row(a) {
-        for ((k, i, n) in REACTIONS) addView(a.square(i, n, 52) { w.react(k); tapFeel() }, lp(0, WRAP_CONTENT, 1f, l = if (childCount > 0) a.dp(8) else 0))
+    private val reactions = col(a) {
+        addView(a.section("Reactions"))
+        addView(row(a) { for ((k, i, n) in REACTIONS) addView(named(a.square(i, n, 52) { w.react(k); tapFeel() }, n), side(childCount)) })
     }
     private val first = col(a)
     private val more = col(a)
@@ -142,7 +144,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             addView(tools, lp(MATCH_PARENT, t = a.dp(12)))
             addView(zoom, lp(MATCH_PARENT))
             addView(lookBox, lp(MATCH_PARENT))
-            addView(reactions, lp(MATCH_PARENT, t = a.dp(12)))
+            addView(reactions, lp(MATCH_PARENT))
             addView(more, lp(MATCH_PARENT, t = a.dp(16)))
         }
         val scroll = ScrollView(a).apply { isVerticalScrollBarEnabled = false; addView(side) }
@@ -159,8 +161,16 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     }
 
     private fun buildTools() {
-        for (b in listOf(flip, torch, lock, mine, rest)) tools.addView(b, lp(0, WRAP_CONTENT, 1f, l = if (tools.childCount > 0) a.dp(8) else 0))
+        for ((b, n) in listOf(torch to "Light", lock to "Lock", mine to "Result", rest to "Dark")) tools.addView(named(b, n), side(tools.childCount))
     }
+
+    /** A picture alone leaves people guessing, so the button's word stands below it. */
+    private fun named(b: Btn, word: String) = col(a) {
+        addView(b, lp(MATCH_PARENT))
+        addView(a.label(word, 13f, look.dim, false, 1).apply { gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, lp(MATCH_PARENT, t = a.dp(4)))
+    }
+
+    private fun side(before: Int) = lp(0, WRAP_CONTENT, 1f, l = if (before > 0) a.dp(8) else 0)
 
     private fun buildMore() {
         val quality = Pick(a, listOf(Triple("1080", "", "Sharpest"), Triple("720", "", "Lighter")), w.pc.optInt("lines", 1080).toString()) { w.set("lines", it.toInt()) }
@@ -212,7 +222,8 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         lock.isEnabled = on
         mine.isEnabled = live
         rest.isEnabled = on
-        flip.isEnabled = w.glasses.size > 1
+        flip.visibility = if (w.glasses.size > 1) View.VISIBLE else View.GONE
+        tools.visibility = if (on) View.VISIBLE else View.GONE
         mark(torch, w.torch)
         mark(lock, w.locked)
         mark(mine, peeking)
