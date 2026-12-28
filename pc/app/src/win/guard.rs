@@ -1,6 +1,6 @@
 //! Windows shields programs that run as administrator, like Task Manager: keys, clicks and even the pointer's movement from an ordinary
 //! program stop there without a word. This keeps the pointer moving anyway, so nobody gets trapped, lets go of whatever was held, and tells
-//! the phone what Windows didn't let through. It goes round nothing: what is shielded stays shielded.
+//! the phone what Windows didn't let through. No click, key or scroll ever gets into a shielded window this way: what is shielded stays shielded.
 use super::{aim::Sprite, front, keys, shot};
 use sidekick_core::input::Input;
 use std::collections::HashMap;
@@ -14,6 +14,8 @@ static HELD: Mutex<Vec<Input>> = Mutex::new(Vec::new());
 static OWED: Mutex<Vec<Input>> = Mutex::new(Vec::new());
 static KNOWN: Mutex<Option<HashMap<u32, (Option<String>, Instant)>>> = Mutex::new(None);
 static LAST: Mutex<Option<Instant>> = Mutex::new(None);
+/// When taking the front from a shielded window last failed. Trying at every movement would only make everything slow.
+static TRIED: Mutex<Option<Instant>> = Mutex::new(None);
 
 /// The name of the program this window belongs to, if Windows shields it from us.
 fn shield(h: HWND) -> Option<String> {
@@ -43,7 +45,11 @@ fn note(i: &Input) { let mut h = HELD.lock().unwrap(); match i { Input::Button(_
 pub fn dragging() -> bool { HELD.lock().unwrap().iter().any(|i| matches!(i, Input::Button(..))) }
 
 pub fn send(list: &[Input]) {
-    *LAST.lock().unwrap() = Some(Instant::now()); let (over, ahead) = sight();
+    *LAST.lock().unwrap() = Some(Instant::now()); let (over, mut ahead) = sight();
+    // Whoever moves the pointer wants to use it. Words and keys never do this: they were meant for the window in front.
+    if ahead.is_some() && list.iter().any(|i| matches!(i, Input::Move(..) | Input::Place(..) | Input::Wheel(..) | Input::Button(_, true))) {
+        let mut t = TRIED.lock().unwrap(); if t.is_none_or(|t| t.elapsed() > Duration::from_secs(3)) { let (ok, _) = free(false); *t = if ok { None } else { Some(Instant::now()) }; ahead = sight().1; front::again() }
+    }
     if over.is_none() && ahead.is_none() { settle(); for i in list { note(i) } keys::send(list); if at_pointer() { front::again() } return }
     let mut go: Vec<Input> = vec![]; let mut no = false; let flush = |go: &mut Vec<Input>| if !go.is_empty() { keys::send(go); go.clear() };
     for i in list {
@@ -90,6 +96,22 @@ fn mark() {
         SHOWN.store(false, Relaxed); front::again();
     });
 }
+/// While a shielded window is in front, Windows ignores everything an ordinary program sends, on the whole screen. An unseen window of our
+/// own, put away and brought back, may take the front the way any program's window does, and hands it to the desktop: no window moves,
+/// closes or gets covered, the shielded one only isn't in front any more. Says how it went and how long it took.
+fn free(app: bool) -> (bool, u128) {
+    let t = Instant::now(); let ok = std::thread::spawn(move || unsafe {
+        use windows::{core::w, Win32::System::LibraryLoader::GetModuleHandleW}; let Ok(i) = GetModuleHandleW(None) else { return false }; extern "system" fn proc(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT { unsafe { DefWindowProcW(h, m, a, b) } }
+        let c = w!("SidekickFront"); RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: i.into(), lpszClassName: c, ..Default::default() });
+        let Ok(h) = CreateWindowExW(WS_EX_LAYERED | if app { WS_EX_APPWINDOW } else { WS_EX_TOOLWINDOW }, c, w!("Sidekick"), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, 0, 0, 1, 1, None, None, Some(i.into()), None) else { return false }; let _ = SetLayeredWindowAttributes(h, COLORREF(0), 0, LWA_ALPHA);
+        let pump = |ms: u64, done: &dyn Fn() -> bool| { let end = Instant::now() + Duration::from_millis(ms); let mut m = MSG::default(); loop { while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { DispatchMessageW(&m); } if done() { return true } if Instant::now() > end { return false } std::thread::sleep(Duration::from_millis(2)) } };
+        let _ = ShowWindow(h, SW_SHOWMINIMIZED); pump(20, &|| false); let _ = ShowWindow(h, SW_RESTORE); let mut ok = pump(300, &|| GetForegroundWindow() == h);
+        if ok {
+            // The desktop, as after a click on it. Where that runs as administrator too, the ordinary window that lies on top.
+            let to = Some(GetShellWindow()).filter(|s| !s.is_invalid() && shield(*s).is_none()).or_else(|| shot::windows().into_iter().find(|w| shield(*w).is_none())); if let Some(t) = to { let _ = SetForegroundWindow(t); } ok = pump(300, &|| { let f = GetForegroundWindow(); f != h && shield(f).is_none() }) } let _ = DestroyWindow(h); ok || shield(GetForegroundWindow()).is_none()
+    }).join().unwrap_or(false); (ok, t.elapsed().as_millis())
+}
+
 /// Tries one way of moving the pointer, whatever is below it or in front, and tells where it was, where it is, and what Windows said.
 #[cfg(feature = "lab")] pub fn attempt(how: &str, dx: i32, dy: i32) -> serde_json::Value {
     use windows::Win32::{Graphics::Gdi::*, UI::{HiDpi::*, Input::KeyboardAndMouse::*}}; let at = || { let mut p = POINT::default(); let ok = unsafe { GetCursorPos(&mut p) }.is_ok(); (p.x, p.y, ok) }; let a = at();
@@ -103,6 +125,21 @@ fn mark() {
         "carpet" => { let n = 160; let Ok(w) = Sprite::new(a.0 - n / 2, a.1 - n / 2, n, n) else { return serde_json::json!("no window") }; let s = GetWindowLongPtrW(w.h, GWL_EXSTYLE); SetWindowLongPtrW(w.h, GWL_EXSTYLE, s & !(WS_EX_TRANSPARENT.0 as isize)); let mut px = vec![0u8; (n * n * 4) as usize]; px.chunks_mut(4).for_each(|c| c[3] = 1); let d = w.draw(a.0 - n / 2, a.1 - n / 2, n, n, &px); w.show(); let pump = || { let end = Instant::now() + Duration::from_millis(60); let mut m = MSG::default(); while Instant::now() < end { while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { DispatchMessageW(&m); } std::thread::sleep(Duration::from_millis(4)) } }; pump(); let own = WindowFromPoint(POINT { x: a.0, y: a.1 }) == w.h; let k = rel(); pump(); let b = at(); let s = SetCursorPos(b.0 + dx, b.1 + dy); pump(); format!("drawn {}, ours below: {own}, {k} sent, after sending {:?}, then set {}", d.is_ok(), (b.0, b.1), said(s)) }
         _ => String::new() } }; let _ = GetThreadDpiAwarenessContext; let _ = GetDC;
     std::thread::sleep(Duration::from_millis(40)); let b = at(); serde_json::json!({"from": [a.0, a.1], "to": [b.0, b.1], "moved": a != b, "said": r})
+}
+/// Tries one way of bringing an ordinary window to the front while a shielded one is there.
+#[cfg(feature = "lab")] pub fn regain(how: &str, title: &str) -> serde_json::Value {
+    use windows::{core::*, Win32::{System::{Com::*, Threading::*}, UI::{Accessibility::*, Shell::*}}}; let front = || { let h = unsafe { GetForegroundWindow() }; format!("{} ({})", shot::title(h), front::app(h).1) }; let a = front();
+    let t = HSTRING::from(title); let h = unsafe { FindWindowW(PCWSTR::null(), &t) }.unwrap_or_default(); let how = how.to_string(); let hh = h.0 as isize; let said = |r: windows::core::Result<()>| r.map(|_| "ok".to_string()).unwrap_or_else(|e| format!("{:x}", e.code().0));
+    let r = std::thread::spawn(move || unsafe { let h = HWND(hh as _); let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let shell = || CoCreateInstance::<_, IShellDispatch5>(&Shell, None, CLSCTX_ALL);
+        let r = match how.as_str() {
+            "own tool" => format!("{:?} ms", free(false)), "own app" => format!("{:?} ms", free(true)), "set" => SetForegroundWindow(h).as_bool().to_string(), "switch" => { SwitchToThisWindow(h, true); "asked".into() }
+            "own" => match Sprite::new(0, 0, 60, 60) { Ok(w) => { let _ = w.draw(0, 0, 60, 60, &[200; 14400]); w.show(); let r = SetForegroundWindow(w.h).as_bool(); let end = Instant::now() + Duration::from_millis(300); let mut m = MSG::default(); while Instant::now() < end { while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { DispatchMessageW(&m); } std::thread::sleep(Duration::from_millis(4)) } format!("{r}, ours in front: {}", GetForegroundWindow() == w.h) } Err(e) => e.to_string() },
+            "attach" => { let f = GetWindowThreadProcessId(GetForegroundWindow(), None); let r = AttachThreadInput(GetCurrentThreadId(), f, true).as_bool(); let s = SetForegroundWindow(h).as_bool(); let _ = AttachThreadInput(GetCurrentThreadId(), f, false); format!("attached {r}, {s}") }
+            "raise" => said(BringWindowToTop(h)), "desktop" => said(shell().and_then(|s| s.ToggleDesktop())), "switcher" => said(shell().and_then(|s| s.WindowSwitcher())), "minimize" => said(shell().and_then(|s| s.MinimizeAll())),
+            "focus" => said(CoCreateInstance::<_, IUIAutomation>(&CUIAutomation, None, CLSCTX_ALL).and_then(|u| u.ElementFromHandle(h)).and_then(|e| e.SetFocus())),
+            "restore" => { let _ = ShowWindow(h, SW_MINIMIZE); std::thread::sleep(Duration::from_millis(300)); let _ = ShowWindow(h, SW_RESTORE); "asked".into() }
+            _ => String::new() }; CoUninitialize(); r }).join().unwrap_or_default();
+    std::thread::sleep(Duration::from_millis(900)); serde_json::json!({"before": a, "after": front(), "said": r})
 }
 #[cfg(feature = "lab")] pub fn marked() -> bool { SHOWN.load(Relaxed) }
 
