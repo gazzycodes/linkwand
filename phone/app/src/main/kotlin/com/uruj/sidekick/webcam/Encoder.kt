@@ -20,15 +20,23 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
     @Volatile private var alive = true
 
     init {
-        // Some chips refuse one of the finer wishes. The plain ones work everywhere.
-        val (c, s) = try { ready(size, rate, bits, true) } catch (_: Exception) { ready(size, rate, bits, false) }
+        val (c, s) = first(size, rate, bits)
         codec = c
         surface = s
         codec.start()
     }
 
+    /** Some chips refuse one of the finer wishes, so they are dropped one after the other. The plain ones work everywhere. */
+    private fun first(size: Size, rate: Int, bits: Int): Pair<MediaCodec, Surface> {
+        for (level in Wish.entries.dropLast(1)) try { return ready(size, rate, bits, level) } catch (_: Exception) { }
+        return ready(size, rate, bits, Wish.PLAIN)
+    }
+
+    /** What is asked of the chip, the most first. Each one asks for all that comes after it, too. */
+    private enum class Wish { SOONEST, STEADY, COLOURS, PLAIN }
+
     /** A codec of its own for each try: one that has said no forgets who listens to it. */
-    private fun ready(size: Size, rate: Int, bits: Int, fine: Boolean): Pair<MediaCodec, Surface> {
+    private fun ready(size: Size, rate: Int, bits: Int, level: Wish): Pair<MediaCodec, Surface> {
         val c = MediaCodec.createEncoderByType(TYPE)
         try {
             c.setCallback(object : MediaCodec.Callback() {
@@ -37,33 +45,37 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
                 override fun onError(c: MediaCodec, e: MediaCodec.CodecException) { Log.w(TAG, "video chip: $e"); if (alive) broke() }
                 override fun onOutputFormatChanged(c: MediaCodec, f: MediaFormat) {}
             }, handler)
-            val s = configure(c, size, rate, bits, fine)
-            Log.i(TAG, "video chip ${c.name}, $size, ${if (fine) "all wishes" else "plain"}")
+            val s = configure(c, size, rate, bits, level)
+            Log.i(TAG, "video chip ${c.name}, $size, $level")
             return c to s
         } catch (e: Exception) {
-            Log.i(TAG, "video chip ${c.name} says no: $e")
+            Log.i(TAG, "video chip ${c.name} says no to $level: $e")
             c.release()
             throw e
         }
     }
 
-    private fun configure(codec: MediaCodec, size: Size, rate: Int, bits: Int, fine: Boolean): Surface {
+    private fun configure(codec: MediaCodec, size: Size, rate: Int, bits: Int, level: Wish): Surface {
         val f = MediaFormat.createVideoFormat(TYPE, size.width, size.height)
         f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
         f.setInteger(MediaFormat.KEY_BIT_RATE, bits)
         f.setInteger(MediaFormat.KEY_FRAME_RATE, rate)
         // A picture that stands for itself costs a lot, so mostly they come when the PC asks for one.
         f.setInteger(MediaFormat.KEY_I_FRAME_INTERVAL, 10)
-        if (fine) {
+        if (level <= Wish.SOONEST) {
             f.setInteger(MediaFormat.KEY_PRIORITY, 0)
             f.setInteger(MediaFormat.KEY_LATENCY, 1)
             f.setInteger(MediaFormat.KEY_MAX_B_FRAMES, 0)
+        }
+        if (level <= Wish.STEADY) {
             f.setInteger(MediaFormat.KEY_PREPEND_HEADER_TO_SYNC_FRAMES, 1)
+            val steady = codec.codecInfo.getCapabilitiesForType(TYPE).encoderCapabilities
+            if (steady.isBitrateModeSupported(CBR)) f.setInteger(MediaFormat.KEY_BITRATE_MODE, CBR)
+        }
+        if (level <= Wish.COLOURS) {
             f.setInteger(MediaFormat.KEY_COLOR_RANGE, MediaFormat.COLOR_RANGE_LIMITED)
             f.setInteger(MediaFormat.KEY_COLOR_STANDARD, MediaFormat.COLOR_STANDARD_BT709)
             f.setInteger(MediaFormat.KEY_COLOR_TRANSFER, MediaFormat.COLOR_TRANSFER_SDR_VIDEO)
-            val steady = codec.codecInfo.getCapabilitiesForType(TYPE).encoderCapabilities
-            if (steady.isBitrateModeSupported(CBR)) f.setInteger(MediaFormat.KEY_BITRATE_MODE, CBR)
         }
         codec.configure(f, null, null, MediaCodec.CONFIGURE_FLAG_ENCODE)
         return codec.createInputSurface()
