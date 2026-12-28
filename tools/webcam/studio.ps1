@@ -63,7 +63,7 @@ foreach ($k in 'back', 'style', 'phone') { $null = Lab @{ t = 'js'; js = "docume
 Say (!(Pc @{ do = 'cam:state' }).problem) 'without a problem' (Pc @{ do = 'cam:state' }).problem
 
 "- A phone that films, and calls that look"
-$sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47180',"$env:RUNNER_TEMP\phone",'stream','tools/webcam/figure.h264','100','shots/sent.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/phone.txt
+$sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47180',"$env:RUNNER_TEMP\phone",'stream','tools/webcam/figure.h264','130','shots/sent.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/phone.txt
 Say (Until 30 { (Pc @{ do = 'cam:state' }).flows }) 'its picture reaches the app' (Pc @{ do = 'cam:state' }).problem
 # The window went to its first page when the phone was paired.
 Js "go('cam')"; Start-Sleep 1; Js "document.querySelector('[data-kind=looks]').click()"; Start-Sleep 5; Picture 'page-live'
@@ -84,8 +84,13 @@ $look = Pc @{ do = 'cam:look'; id = 'aurora' }
 $call = Start-Process node 'tools/webcam/call.mjs','call-seen',"`"$($browsers.Edge)`"",'shots/sent.txt','--shown' -PassThru -NoNewWindow -RedirectStandardOutput shots/seen.txt
 Start-Sleep 12; $w = (Pc @{ do = 'cam:state' }).watching; Say ($w.name -match 'Edge') 'the app says which program looks' ($w.name -join ', '); Picture 'call'
 $call.WaitForExit(30000) | Out-Null; Get-Content shots/seen.txt
+# What Meet shows of oneself is flipped by Meet. This reads what the camera itself hands out.
+$null = Pc @{ do = 'cam:scene'; to = 'away' }; $words = (Get-ChildItem -Recurse -Filter away.png $env:SIDEKICK_DATA | Select-Object -First 1).FullName
+Say ([bool]$words) 'the away card has its words' $words
+foreach ($b in 'Edge', 'Firefox') { if (Test-Path $browsers[$b]) { node tools/webcam/call.mjs "away-$b" $browsers[$b] shots/sent.txt --words $words | Out-Host; if ($LASTEXITCODE) { $script:bad++ } } }
+$null = Pc @{ do = 'cam:scene'; to = 'face' }
 Say (Until 15 { (Pc @{ do = 'cam:state' }).resting }) 'nobody looks any more, so the phone may rest'
-$sim.WaitForExit(90000) | Out-Null; Get-Content shots/phone.txt | Select-String 'ok|FAIL|after|passed'; if (!(Select-String -Quiet ' 0 failed' shots/phone.txt)) { $script:bad++ }
+$sim.WaitForExit(120000) | Out-Null; Get-Content shots/phone.txt | Select-String 'ok|FAIL|after|passed'; if (!(Select-String -Quiet ' 0 failed' shots/phone.txt)) { $script:bad++ }
 Say (Until 10 { !(Pc @{ do = 'cam:state' }).live }) 'the phone has left'
 
 "- Waiting costs nothing"

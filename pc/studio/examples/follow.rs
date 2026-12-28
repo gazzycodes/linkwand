@@ -170,13 +170,77 @@ fn calm(folder: &Path) -> anyhow::Result<usize> {
     Ok(failed + room.failed)
 }
 
+/// The edge around the person and the grain, by day and in a dim blue room. The backdrop is plain green, so what is
+/// the person and what isn't can be read from the picture.
+fn edges(folder: &Path) -> anyhow::Result<usize> {
+    let mut failed = 0;
+    for (name, dim, size, stance) in [
+        ("day", false, (720, 960), Stance { size: 0.24, y: 0.42, ..Default::default() }),
+        ("dim", true, (720, 960), Stance { size: 0.24, y: 0.42, dim: true, ..Default::default() }),
+        ("dim, chair", true, (720, 960), Stance { size: 0.24, y: 0.42, dim: true, chair: true, ..Default::default() }),
+        ("dim, on its side", true, (960, 540), Stance { size: 0.45, y: 0.45, dim: true, ..Default::default() }),
+    ] {
+        let figures: Vec<Figure> = (0..5).map(|moment| Figure::posed(size.0, size.1, Stance { moment, ..stance })).collect();
+        let shape = size.0 as f32 / size.1 as f32;
+        let mut look = ready_made().into_iter().find(|n| n.id == "studio").unwrap().look;
+        (look.made, look.lamp, look.skin, look.sharp) = ("green".into(), 0.0, 0.0, 0.0);
+        let mut room = Room::new(folder, size, "natural", Framing::default())?;
+        room.studio.set(Settings { look, lines: 720, ..Default::default() });
+        let mut before: Vec<bool> = vec![];
+        let (mut wrong, mut edge, mut flicker) = (0, 0, 0);
+        for i in 0..24 {
+            room.studio.picture(Source::Camera(&figures[i % figures.len()].frame()), &mut room.out)?;
+            let (w, h) = (room.out.width as usize, room.out.height as usize);
+            let is_person: Vec<bool> = room.out.bytes[w * h..].chunks_exact(2).map(|c| c[0].abs_diff(96) as u32 + c[1].abs_diff(55) as u32 > 30).collect();
+            if i >= 18 {
+                let [cx, cy, across, half] = room.studio.aims();
+                for (at, person) in is_person.iter().enumerate() {
+                    let (x, y) = ((at % (w / 2)) as f32 * 2.0 / w as f32 * 2.0 - 1.0, (at / (w / 2)) as f32 * 2.0 / h as f32 * 2.0 - 1.0);
+                    let (sx, sy) = (cx + x * across, cy + y * half);
+                    let true_one = (0.06..0.94).contains(&sx) && Figure::covers(&stance, sx, sy, shape) > 0.5;
+                    wrong += (true_one != *person) as usize;
+                    edge += true_one as usize;
+                    flicker += (before[at] != *person) as usize
+                }
+            }
+            before = is_person
+        }
+        let (wrong, flicker) = (wrong as f32 / edge as f32, flicker as f32 / edge as f32);
+        room.save(&folder.join(format!("edge-{}.png", name.replace([',', ' '], "-"))))?;
+        // A black chair behind black hair in the dark can't be told apart by anybody.
+        room.check(wrong < if stance.chair { 0.3 } else if dim { 0.09 } else { 0.06 }, format!("{name}: {:.1}% of the person is cut wrong, {:.1}% flickers", wrong * 100.0, flicker * 100.0));
+
+        // The grain of the wall, once with the room itself in view.
+        room.studio.set(Settings { lines: 720, ..Default::default() });
+        let mut seen: Vec<Vec<f32>> = vec![vec![]; 64];
+        for i in 0..36 {
+            room.studio.picture(Source::Camera(&figures[i * 3 % figures.len()].frame()), &mut room.out)?;
+            let (w, h) = (room.out.width as usize, room.out.height as usize);
+            if i >= 20 {
+                for (k, s) in seen.iter_mut().enumerate() {
+                    s.push(room.out.bytes[(h / 5 + k / 8 * h / 60) * w + w / 2 + w / 7 + k % 8 * w / 100] as f32)
+                }
+            }
+        }
+        let spread = |s: &Vec<f32>| {
+            let mean = s.iter().sum::<f32>() / s.len() as f32;
+            (s.iter().map(|v| (v - mean).powi(2)).sum::<f32>() / s.len() as f32).sqrt()
+        };
+        let grain = seen.iter().map(spread).sum::<f32>() / seen.len() as f32;
+        room.save(&folder.join(format!("grain-{}.png", name.replace([',', ' '], "-"))))?;
+        room.check(grain < 1.6, format!("{name}: the wall trembles by {grain:.2} of 255"));
+        failed += room.failed
+    }
+    Ok(failed)
+}
+
 fn main() -> anyhow::Result<()> {
     let folder = std::env::args().nth(1).unwrap_or("/tmp/follow".into());
     let folder = Path::new(&folder);
     std::fs::create_dir_all(folder)?;
     let only = std::env::args().nth(2).unwrap_or_default();
     let mut failed = 0;
-    for (name, part) in [("still", still as fn(&Path) -> anyhow::Result<usize>), ("moves", moves), ("calm", calm)] {
+    for (name, part) in [("still", still as fn(&Path) -> anyhow::Result<usize>), ("moves", moves), ("calm", calm), ("edges", edges)] {
         if only.is_empty() || only == name {
             println!("{name}");
             failed += part(folder)?

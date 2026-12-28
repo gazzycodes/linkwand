@@ -47,6 +47,15 @@ impl Frame<'_> {
         }
     }
 
+    /// How dark it is, from 0 by day to 1 where a camera sees little but grain. A look at some of the pixels is enough.
+    pub fn darkness(&self) -> f32 {
+        let rows = (0..self.height).step_by(self.height.div_ceil(40));
+        let some = rows.flat_map(|y| self.light[y * self.stride..][..self.width].iter().step_by(self.width.div_ceil(60)));
+        let (sum, count) = some.fold((0usize, 0usize), |(sum, count), v| (sum + *v as usize, count + 1));
+        let mean = sum as f32 / count.max(1) as f32 / 255.0;
+        ((0.36 - mean) / 0.16).clamp(0.0, 1.0)
+    }
+
     /// Draws the upright picture small into the given place of a red, green, blue and unused image.
     pub fn shrink(&self, out: &mut [u8], out_width: usize, inside: [usize; 4]) {
         let (w, h) = self.upright();

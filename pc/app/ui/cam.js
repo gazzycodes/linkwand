@@ -82,7 +82,7 @@ const PARTS = {
       (l.backdrop === 'picture' ? part('', `<div class="shots"><button class="shot add" id="addpic">${I('plus')}Add a picture</button>${pictures}</div>`) : '') +
       part('Edge around you', chips('studio.look.edge', EDGES), l.edge !== 'none' ? slider('studio.look.edge_size', 'Size') : '');
   },
-  light: () => part('Lamp', slider('studio.look.lamp', 'Brightness'), slider('studio.look.side', 'Left or right', -1, 1)) +
+  light: () => part('', toggle('studio.evening', 'Help in a dark room', 'Takes out grain and lifts the picture a little. By day it does nothing. A lamp in front of you does far more.')) + part('Lamp', slider('studio.look.lamp', 'Brightness'), slider('studio.look.side', 'Left or right', -1, 1)) +
     part('Picture', slider('studio.look.exposure', 'Exposure', -1, 1), slider('studio.look.contrast', 'Contrast', -1, 1), slider('studio.look.colour', 'Colour', -1, 1), slider('studio.look.warmth', 'Warmth', -1, 1)) +
     part('Detail', slider('studio.look.skin', 'Soft skin'), slider('studio.look.sharp', 'Sharpness')),
   style() {

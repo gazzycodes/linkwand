@@ -111,6 +111,9 @@ try {
   await wait(900);
   check('typing is not disturbed', await js(`document.querySelector('[data-w="studio.tag.line"]').value === 'Product design'`));
   await shot('03-name');
+  await click('[data-scene=desk]');
+  check('Desk says what it is for', await until(`document.querySelector('#scenehint').innerText.includes('looks down at your table')`));
+  await shot('04-desk');
   await click('[data-scene=away]');
   check('the away card', await until(`call('cam:state').then((s) => s.scene === 'away')`));
   check('it says how to come back', await until(`document.querySelector('#scenehint').innerText.includes('press Face')`));

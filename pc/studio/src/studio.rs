@@ -35,6 +35,8 @@ pub struct Studio {
     /// How long each picture lasts, for tests that don't wait.
     pace: Option<f32>,
     latest: Option<Kind>,
+    /// How dark the room is, 0 to 1. It changes slowly, so nothing flickers when somebody opens a door.
+    dark: f32,
     /// How the latest picture lay in the phone, and its size once upright.
     lying: Option<(u8, (usize, usize))>,
     /// Counts pictures, because on slow PCs the person is looked for only every other time.
@@ -125,6 +127,7 @@ impl Studio {
             last: None,
             pace: None,
             latest: None,
+            dark: 0.0,
             lying: None,
             count: 0,
             every: 1,
@@ -232,6 +235,7 @@ impl Studio {
             (Some(_), Some(d)) => self.face = d.face,
             (Some(f), None) => {
                 self.turned(f);
+                self.feel_dark(f);
                 self.look_for_face(f, &look)
             }
             _ => {}
@@ -359,7 +363,7 @@ impl Studio {
             tone: [l.exposure, l.contrast, l.colour, l.warmth],
             light: [l.lamp, l.side, l.skin, l.sharp],
             style: [number(&STYLES, &l.style), l.strength, l.corners, l.grain],
-            edge: [number(&EDGES, &l.edge), l.edge_size, flag(sides), 0.0],
+            edge: [number(&EDGES, &l.edge), l.edge_size, flag(sides), if away { 0.0 } else { self.dark }],
             air: [number(&AIR, &l.air), l.air_size, if l.air == "none" { 0.0 } else { front }, 0.0],
             frame: [number(&FRAMES, &l.frame), 0.0, 0.0, 0.0],
             first: colour(&look.first),
@@ -386,6 +390,15 @@ impl Studio {
         };
         self.view = self.aim.step(&wish, self.face, passed, fresh(self.changed));
         self.view
+    }
+
+    fn feel_dark(&mut self, frame: &Frame) {
+        let now = if self.settings.evening { frame.darkness() } else { 0.0 };
+        let step = if self.latest.is_none() { 1.0 } else { 0.05 };
+        self.dark += (now - self.dark) * step;
+        if self.dark < 0.02 {
+            self.dark = 0.0
+        }
     }
 
     /// Only as often as it matters: a place that is set up once is looked after now and then.
@@ -461,6 +474,7 @@ fn plan(told: &Told, look: &Look) -> Plan {
         cut,
         behind,
         sides: told.edge[2] > 0.5,
+        calm: told.edge[3] > 0.0,
         scene: scene.then(|| MADE[told.back[2] as usize].into()),
         edge: EDGES[edge].into(),
         style: if look.strength > 0.0 { STYLES[kind].into() } else { "none".into() },

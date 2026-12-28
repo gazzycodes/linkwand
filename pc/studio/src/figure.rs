@@ -27,12 +27,14 @@ pub struct Stance {
     pub chair: bool,
     /// Late in the evening, with a blue lamp.
     pub dim: bool,
+    /// Another number is another moment, with other grain.
+    pub moment: u32,
     pub nobody: bool,
 }
 
 impl Default for Stance {
     fn default() -> Stance {
-        Stance { x: 0.5, y: 0.36, size: 0.36, tall_hair: false, chair: false, dim: false, nobody: false }
+        Stance { x: 0.5, y: 0.36, size: 0.36, tall_hair: false, chair: false, dim: false, moment: 0, nobody: false }
     }
 }
 
@@ -57,8 +59,12 @@ impl Stance {
         if !self.dim {
             return c;
         }
-        let grain = ((x * 7919.0 + y * 104_729.0).sin() * 43758.547).fract() * 0.03;
-        [c[0] * 0.09 + grain, c[1] * 0.12 + grain, c[2] * 0.26 + grain]
+        // Coarse, because the phone's own smoothing and the compression leave blotches rather than dots.
+        let (gx, gy) = ((x * 260.0) as u32, (y * 260.0) as u32);
+        let mut n = gx.wrapping_mul(374_761_393) ^ gy.wrapping_mul(668_265_263) ^ self.moment.wrapping_mul(2_246_822_519);
+        n = (n ^ n >> 13).wrapping_mul(1_274_126_177);
+        let grain = ((n ^ n >> 16) & 1023) as f32 / 1023.0 * 0.07;
+        [c[0] * 0.16 + grain, c[1] * 0.21 + grain, c[2] * 0.42 + grain]
     }
 }
 
@@ -211,6 +217,12 @@ impl Figure {
         let sure = if stance.nobody { 0.0 } else { 1.0 };
         let face = Face { x: stance.x, y: stance.y, size: stance.size, sure };
         Figure { width, height, light, tint, mask, face }
+    }
+
+    /// How much of this place in the picture the person covers.
+    pub fn covers(stance: &Stance, x: f32, y: f32, shape: f32) -> f32 {
+        let (x, y) = stance.own(x, y, shape);
+        stance.person(x, y).1
     }
 
     pub fn frame(&self) -> Frame<'_> {

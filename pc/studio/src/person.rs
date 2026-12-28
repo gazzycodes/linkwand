@@ -86,7 +86,7 @@ impl Finder {
         let lift = lift(&mask.small, nw, inside);
         for (to, from) in net.picture().chunks_exact_mut(3).zip(mask.small.chunks_exact(4)) {
             for i in 0..3 {
-                to[i] = lift.of(from[i])
+                to[i] = lift.of(from[i], i)
             }
         }
         let found = net.run();
@@ -101,6 +101,9 @@ impl Finder {
             *old += (new - *old) * (0.3 + change * 1.4).min(1.0);
             *byte = (old.clamp(0.0, 1.0) * 255.0) as u8;
         }
+        if self.face.sure > 0.5 {
+            keep_face(mask, self.face)
+        }
         &self.mask
     }
 
@@ -112,6 +115,23 @@ impl Finder {
         self.face = Face::default();
         self.before.clear();
         self.mask.part = [0.0; 4]
+    }
+}
+
+/// Where a face was found there is a person, whatever the outline says. So no hole ever opens in it.
+fn keep_face(mask: &mut Mask, f: Face) {
+    let [left, top, width, height] = mask.inside.map(|v| v as f32);
+    let place = |v: f32, axis: usize, low: f32, size: f32| (v - mask.part[axis]) / mask.part[axis + 2] * size + low;
+    let (cx, cy) = (place(f.x, 0, left, width), place(f.y + f.size * 0.06, 1, top, height));
+    // The mask has the same scale both ways, so the height serves for both.
+    let each = f.size / mask.part[3] * height;
+    let (rx, ry) = (each * 0.27, each * 0.38);
+    for y in (cy - ry).max(0.0) as usize..((cy + ry).max(0.0) as usize).min(mask.height) {
+        for x in (cx - rx).max(0.0) as usize..((cx + rx).max(0.0) as usize).min(mask.width) {
+            let far = ((x as f32 + 0.5 - cx) / rx).powi(2) + ((y as f32 + 0.5 - cy) / ry).powi(2);
+            let byte = &mut mask.bytes[y * mask.width + x];
+            *byte = (*byte).max(((1.0 - far) * 3.0).clamp(0.0, 1.0).mul_add(255.0, 0.0) as u8)
+        }
     }
 }
 

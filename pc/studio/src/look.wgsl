@@ -15,7 +15,7 @@ struct Told {
   tone: vec4f,    // exposure, contrast, colour, warmth
   light: vec4f,   // key light, its side, soft skin, sharpness
   style: vec4f,   // which, how much, dark corners, grain
-  edge: vec4f,    // which, how much, 1 when the picture is too narrow and something stands beside it, unused
+  edge: vec4f,    // which, how much, 1 when the picture is too narrow and something stands beside it, how dark the room is
   air: vec4f,     // which, how much, 1 when also in front, unused
   frame: vec4f,   // which, unused, unused, unused
   first: vec4f,   // the two colours of this look
@@ -87,11 +87,32 @@ fn cloud(p: vec2f) -> f32 {
   return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), 1.0);
 }
 
+//@ calm: told
+// A dark room without its grain: what stays where it was is averaged over time, what moves only with its neighbours.
+// t0: upright picture, t1: what this pass made of the picture before.
+fn around(t: texture_2d<f32>, p: vec2f, r: vec2f) -> vec3f {
+  return (look(t, p + r).rgb + look(t, p - r).rgb + look(t, p + vec2f(r.x, -r.y)).rgb + look(t, p + vec2f(-r.x, r.y)).rgb + look(t, p).rgb) * 0.2;
+}
+@fragment fn calm(s: Spot) -> @location(0) vec4f {
+  let o = told.source.zw * told.source.y / 1080.0; let dark = told.edge.w;
+  let here = look(t0, s.uv).rgb; let old = look(t1, s.uv);
+  var sum = here; var weight = 1.0;
+  for (var i = 0; i < 8; i++) {
+    let a = f32(i) * 0.7854 + 0.4; let n = look(t0, s.uv + vec2f(cos(a), sin(a)) * o * (1.5 + f32(i & 1) * 1.5)).rgb;
+    let d = n - here; let w = exp(-dot(d, d) * 220.0) * dark; sum += n * w; weight += w;
+  }
+  let moved = around(t0, s.uv, o * 3.0) - around(t1, s.uv, o * 3.0);
+  let still = exp(-dot(moved, moved) * 500.0) * 0.86 * dark * old.a;
+  return vec4f(mix(sum / weight, old.rgb, still), 1.0);
+}
+
 //@ matte: told
 // A sharp edge from the small mask. t0: upright picture, t1: mask, t2: the picture as small as the mask.
 @fragment fn matte(s: Spot) -> @location(0) vec4f {
   let size = vec2f(textureDimensions(t1));
-  let here = look(t0, s.uv).rgb;
+  let o = told.source.zw * 1.5; let dark = told.edge.w;
+  var here = look(t0, s.uv).rgb;
+  if (dark > 0.0) { here = mix(here, (look(t0, s.uv + o).rgb + look(t0, s.uv - o).rgb + here * 2.0) * 0.25, dark); }
   let at = s.uv * told.mask.xy + told.mask.zw;
   let near = floor(at * size - 0.5) + 0.5;
   var sum = 0.0; var weight = 0.0001;
@@ -100,7 +121,7 @@ fn cloud(p: vec2f) -> f32 {
     let apart = here - look(t2, p).rgb;
     let away = (p - at) * size;
     // What has the same colour as this pixel is probably the same thing.
-    let w = exp(-dot(away, away) * 0.45 - dot(apart, apart) * 45.0) + 0.0005;
+    let w = exp(-dot(away, away) * 0.45 - dot(apart, apart) * (45.0 + dark * 90.0)) + 0.0005 + dark * 0.004;
     sum += w * look(t1, p).r; weight += w;
   } }
   return vec4f(smoothstep(0.32, 0.72, sum / weight), 0.0, 0.0, 1.0);
@@ -347,7 +368,7 @@ fn retouch(s: vec2f, c: vec3f) -> vec3f {
 }
 
 fn tone(c0: vec3f) -> vec3f {
-  var c = max(c0, vec3f(0.0)) * exp2(told.tone.x * 1.2);
+  var c = max(c0, vec3f(0.0)) * exp2(told.tone.x * 1.2 + told.edge.w * 0.6);
   c *= vec3f(1.0 + told.tone.w * 0.16, 1.0 + told.tone.w * 0.02, 1.0 - told.tone.w * 0.16);
   c = c / (1.0 + max(c - 0.85, vec3f(0.0)) * 0.9);
   let k = told.tone.y; c = mix(vec3f(0.46), c, 1.0 + k * 0.55);

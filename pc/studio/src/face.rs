@@ -101,7 +101,7 @@ impl FaceFinder {
         let lift = lift(&self.small, SIDE, inside);
         for (to, from) in self.net.picture().chunks_exact_mut(3).zip(self.small.chunks_exact(4)) {
             for i in 0..3 {
-                to[i] = lift.of(from[i]) * 2.0 - 1.0
+                to[i] = lift.of(from[i], i) * 2.0 - 1.0
             }
         }
     }
@@ -127,35 +127,44 @@ fn best(fine: &[f32], coarse: &[f32]) -> Option<(usize, f32)> {
     Some((at, 1.0 / (1.0 + (-raw).exp())))
 }
 
-/// Makes a dark picture lighter for the networks. They have mostly seen people in daylight.
+/// Makes a dark or coloured picture look like daylight to the networks, because that is how they have seen people.
 #[derive(Clone, Copy, Debug)]
 pub struct Lift {
-    gain: f32,
+    gain: [f32; 3],
 }
 
 impl Lift {
-    pub fn of(self, v: u8) -> f32 {
-        (v as f32 / 255.0 * self.gain).min(1.0)
+    /// Red, green or blue.
+    pub fn of(self, v: u8, colour: usize) -> f32 {
+        (v as f32 / 255.0 * self.gain[colour]).min(1.0)
     }
 }
 
-/// Goes by the lighter tenth of the picture, so one lamp doesn't count.
+/// Goes by the lighter tenth of each colour, so one lamp doesn't count.
 pub fn lift(small: &[u8], width: usize, inside: [usize; 4]) -> Lift {
-    let mut counts = [0usize; 256];
+    let mut counts = [[0usize; 256]; 3];
     let [left, top, w, h] = inside;
     for y in top..top + h {
         for pixel in small[(y * width + left) * 4..][..w * 4].chunks_exact(4) {
-            counts[pixel[0].max(pixel[1]).max(pixel[2]) as usize] += 1
+            for (count, v) in counts.iter_mut().zip(pixel) {
+                count[*v as usize] += 1
+            }
         }
     }
-    let mut left_over = w * h / 10;
-    let light = (0..256).rev().find(|i| {
-        let enough = counts[*i] > left_over;
-        left_over = left_over.saturating_sub(counts[*i]);
-        enough
+    let light = counts.map(|count| {
+        let mut rest = w * h / 10;
+        let found = (0..256).rev().find(|i| {
+            let enough = count[*i] > rest;
+            rest = rest.saturating_sub(count[*i]);
+            enough
+        });
+        found.unwrap_or(255).max(1) as f32 / 255.0
     });
-    let light = light.unwrap_or(255).max(1) as f32 / 255.0;
-    Lift { gain: (0.7 / light).clamp(1.0, 4.0) }
+    let most = light.into_iter().fold(0.0, f32::max);
+    let gain = (0.75 / most).clamp(1.0, 5.0);
+    // By daylight the colours stay as they are. The darker it is, the more a coloured lamp is taken out.
+    let even = ((gain - 1.0) / 1.5).clamp(0.0, 0.8);
+    Lift { gain: light.map(|l| gain * (most / l).min(3.0).powf(even)) }
 }
 
 #[cfg(test)]
@@ -166,8 +175,11 @@ mod tests {
     fn a_dark_picture_is_lifted_and_a_light_one_is_not() {
         let dark = lift(&[30u8; 16 * 16 * 4], 16, [0, 0, 16, 16]);
         let light = lift(&[200u8; 16 * 16 * 4], 16, [0, 0, 16, 16]);
-        assert!(dark.of(30) > 0.4 && dark.of(30) < 0.75, "{dark:?}");
-        assert_eq!(light.gain, 1.0);
+        assert!(dark.of(30, 0) > 0.4 && dark.of(30, 0) < 0.8, "{dark:?}");
+        assert_eq!(light.gain, [1.0; 3]);
+        let blue: Vec<u8> = [20, 26, 60, 255].repeat(16 * 16);
+        let even = lift(&blue, 16, [0, 0, 16, 16]);
+        assert!(even.of(60, 2) / even.of(20, 0) < 1.8, "{even:?}");
     }
 
     #[test]
