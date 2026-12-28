@@ -19,6 +19,13 @@ jobs:
         run: |
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks
           $t = Get-Date; pc/target/release/examples/looks.exe speed looks 2>&1 | Select-String -NotMatch ready
+  card:
+    if: ${{ contains(github.event.head_commit.message, '[only card]') }}
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks && pc/target/release/examples/looks speed looks
   build:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only windows]') }}
     runs-on: windows-latest

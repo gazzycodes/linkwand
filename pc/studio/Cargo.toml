@@ -16,5 +16,9 @@ wgpu = { version = "31", default-features = false, features = ["std", "wgsl"] }
 [target.'cfg(windows)'.dependencies]
 wgpu = { version = "31", default-features = false, features = ["std", "wgsl", "dx12"] }
 
-[target.'cfg(not(windows))'.dependencies]
+[target.'cfg(not(any(windows, target_os = "macos")))'.dependencies]
 wgpu = { version = "31", default-features = false, features = ["std", "wgsl", "vulkan"] }
+
+# The Macs among the test machines are the only ones with a real graphics chip, so times are taken there.
+[target.'cfg(target_os = "macos")'.dependencies]
+wgpu = { version = "31", default-features = false, features = ["std", "wgsl", "metal"] }
