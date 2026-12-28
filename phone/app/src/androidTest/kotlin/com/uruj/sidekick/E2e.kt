@@ -158,6 +158,7 @@ class E2e : Instrumentation() {
         check("Face is back", scene("face"))
         val looks = cam().getJSONArray("looks")
         val second = looks.getJSONObject(1)
+        reach(second.getString("name"))
         tap(second.getString("name"))
         check("a look picked here is on the PC", until { cam().getJSONObject("book").getJSONObject("studio").getString("from") == second.getString("id") })
         SystemClock.sleep(2500)

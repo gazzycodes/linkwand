@@ -293,6 +293,7 @@ function watchView() {
   follow(turn, () => '/cam.raw', (picture) => draw($('#camview'), picture.frame, 0, 0, picture.frame.codedWidth, picture.frame.codedHeight));
   follow(turn, looksInView, showLooks);
   watchSound(turn);
+  call('cam:outlets').catch(() => { });
 }
 
 async function follow(turn, where, show) {
