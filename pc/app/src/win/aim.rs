@@ -5,8 +5,9 @@ use serde_json::{json, Value};
 use sidekick_core::marks;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex, OnceLock};
-use windows::core::{w, Interface, BSTR};
-use windows::Win32::{Foundation::*, Graphics::Gdi::*, System::{Com::*, LibraryLoader::GetModuleHandleW, Ole::*, Threading::*, Variant::*}, UI::{Accessibility::*, Shell::*, WindowsAndMessaging::*}};
+use std::time::{Duration, SystemTime};
+use windows::core::{w, Interface};
+use windows::Win32::{Foundation::*, Graphics::Gdi::*, System::{Com::*, LibraryLoader::GetModuleHandleW, Threading::*, Variant::*}, UI::{Accessibility::*, Shell::*, WindowsAndMessaging::*}};
 
 // ---- the markers ----
 
@@ -86,67 +87,87 @@ fn com<T>(f: impl FnOnce() -> Result<T> + Send) -> Result<T> where T: Send { std
 
 fn file(p: &Path) -> Value { json!({"kind": if p.is_dir() { "folder" } else { "file" }, "path": p, "name": p.file_name().map(|n| n.to_string_lossy()), "size": std::fs::metadata(p).map(|m| m.len()).unwrap_or(0)}) }
 
-/// The folder an Explorer window shows, and what is selected in it.
-fn explorer(h: HWND) -> Option<(PathBuf, Vec<PathBuf>)> {
-    unsafe {
-        let ws: IShellWindows = CoCreateInstance(&ShellWindows, None, CLSCTX_ALL).ok()?; let n = ws.Count().ok()?; let mut found = vec![];
-        for i in 0..n {
-            let Ok(d) = ws.Item(&VARIANT::from(i)) else { continue }; let Ok(b) = d.cast::<IWebBrowserApp>() else { continue }; if b.HWND().ok().map(|x| x.0) != Some(h.0 as isize) { continue }
-            let Ok(sp) = d.cast::<IServiceProvider>() else { continue }; let Ok(sb) = sp.QueryService::<IShellBrowser>(&SID_STopLevelBrowser) else { continue }; let Ok(view) = sb.QueryActiveShellView() else { continue };
-            let shown = view.GetWindow().map(|w| IsWindowVisible(w).as_bool()).unwrap_or(false); let Ok(fv) = view.cast::<IFolderView2>() else { continue };
-            let folder = fv.GetFolder::<IPersistFolder2>().ok().and_then(|p| p.GetCurFolder().ok()).and_then(|id| { let mut b = [0u16; 1024]; let ok = SHGetPathFromIDListEx(id, &mut b, GPFIDL_DEFAULT).as_bool(); CoTaskMemFree(Some(id as _)); ok.then(|| PathBuf::from(String::from_utf16_lossy(&b[..b.iter().position(|c| *c == 0).unwrap_or(0)]))) }).filter(|p| p.is_dir());
-            let mut sel = vec![]; if let Ok(items) = fv.Items::<IShellItemArray>(SVGIO_SELECTION) { for k in 0..items.GetCount().unwrap_or(0).min(200) { if let Ok(p) = items.GetItemAt(k).and_then(|i| i.GetDisplayName(SIGDN_FILESYSPATH)) { if let Ok(s) = p.to_string() { sel.push(PathBuf::from(s)) } CoTaskMemFree(Some(p.0 as _)) } } }
-            if let Some(f) = folder { found.push((shown, f, sel)) }
-        }
-        // Windows 11 tabs share one window. The visible one is meant.
-        found.sort_by_key(|f| !f.0); found.into_iter().next().map(|f| (f.1, f.2))
-    }
+/// One place Explorer shows: a window on Windows 10, a tab of a window on Windows 11, or the desktop.
+struct Tab { own: HWND, view: IFolderView2 }
+fn text(p: windows::core::PWSTR) -> Option<String> { unsafe { let s = p.to_string().ok(); CoTaskMemFree(Some(p.0 as _)); s } }
+/// Drives and places without a file behind them are not something to hand over.
+fn real(i: &IShellItem) -> Option<PathBuf> { unsafe { i.GetDisplayName(SIGDN_FILESYSPATH).ok().and_then(text).map(PathBuf::from).filter(|p| p.file_name().is_some() && p.exists()) } }
+impl Tab {
+    fn of(d: &IDispatch) -> Option<Tab> { unsafe {
+        let sb = d.cast::<IServiceProvider>().ok()?.QueryService::<IShellBrowser>(&SID_STopLevelBrowser).ok()?; let v = sb.QueryActiveShellView().ok()?;
+        Some(Tab { own: sb.GetWindow().ok()?, view: v.cast().ok()? })
+    } }
+    /// Nothing for Home, This PC, a search and the like: those are not a folder on the disk.
+    fn folder(&self) -> Option<PathBuf> { unsafe { let id = self.view.GetFolder::<IPersistFolder2>().ok()?.GetCurFolder().ok()?; let mut b = [0u16; 1024]; let ok = SHGetPathFromIDListEx(id, &mut b, GPFIDL_DEFAULT).as_bool(); CoTaskMemFree(Some(id as _)); ok.then(|| PathBuf::from(String::from_utf16_lossy(&b[..b.iter().position(|c| *c == 0).unwrap_or(0)]))).filter(|p| p.is_dir()) } }
+    fn selected(&self) -> Vec<PathBuf> { unsafe { let Ok(l) = self.view.Items::<IShellItemArray>(SVGIO_SELECTION) else { return vec![] }; (0..l.GetCount().unwrap_or(0).min(200)).filter_map(|k| real(&l.GetItemAt(k).ok()?)).collect() } }
+    /// The file behind an icon or row. Asks Explorer itself, since `Report` can be Report.pdf or Report.docx, and a search shows files from many folders.
+    fn file(&self, hit: &Hit) -> Option<PathBuf> { unsafe {
+        let at = |i: i32| self.view.GetItem::<IShellItem>(i).ok(); let called = |i: &IShellItem| i.GetDisplayName(SIGDN_NORMALDISPLAY).ok().and_then(text).is_some_and(|n| n == hit.name);
+        if let Some(i) = hit.id.parse().ok().and_then(at).filter(called) { return real(&i) }
+        let n = self.view.ItemCount(SVGIO_ALLVIEW).unwrap_or(0); if n <= 3000 { let v: Vec<_> = (0..n).filter_map(at).filter(called).take(2).collect(); if v.len() == 1 { return real(&v[0]) } if v.len() > 1 { return None } }
+        named(&[self.folder()?], &hit.name)
+    } }
 }
+
+/// Everything Explorer shows inside this window. Windows 11 lists each tab as if it were a window of its own.
+fn tabs(h: HWND) -> Vec<Tab> { unsafe { let Ok(ws) = CoCreateInstance::<_, IShellWindows>(&ShellWindows, None, CLSCTX_ALL) else { return vec![] }; (0..ws.Count().unwrap_or(0)).filter_map(|i| Tab::of(&ws.Item(&VARIANT::from(i)).ok()?)).filter(|t| GetAncestor(t.own, GA_ROOT) == h).collect() } }
+/// The windows that hold the tabs, the one in front first. None on Windows 10.
+fn holders(h: HWND) -> Vec<HWND> { let mut v = vec![]; let mut last = None; while let Ok(w) = unsafe { FindWindowExW(Some(h), last, w!("ShellTabWindowClass"), None) } { if w.is_invalid() || v.len() > 500 { break } v.push(w); last = Some(w) } v }
+
+/// The tab a person sees. When that can't be told there is no answer: another tab's folder would be a wrong one.
+fn open_tab(h: HWND) -> Option<Tab> {
+    let front = holders(h).into_iter().next(); let mut t: Vec<Tab> = tabs(h).into_iter().filter(|t| front.is_none_or(|f| f == t.own)).collect(); if t.len() == 1 { t.pop() } else { None }
+}
+fn desktop_view() -> Option<Tab> { unsafe { let ws: IShellWindows = CoCreateInstance(&ShellWindows, None, CLSCTX_ALL).ok()?; let mut h = 0; let v = VARIANT::default(); Tab::of(&ws.FindWindowSW(&v, &v, SWC_DESKTOP, &mut h, SWFO_NEEDDISPATCH).ok()?) } }
 
 fn uia() -> Result<IUIAutomation> { unsafe { Ok(CoCreateInstance(&CUIAutomation, None, CLSCTX_ALL)?) } }
 
-/// The name of the icon or row at a place.
-fn item_at(x: i32, y: i32) -> Option<String> {
+/// An icon or row: the words under it, and the number Explorer gives it.
+struct Hit { name: String, id: String }
+/// The icon or row at a place. The tree on the left doesn't count: its names have nothing to do with the open folder.
+fn item_at(x: i32, y: i32) -> Option<Hit> {
     unsafe {
         let a = uia().ok()?; let mut e = a.ElementFromPoint(POINT { x, y }).ok()?; let w = a.ControlViewWalker().ok()?;
-        for _ in 0..6 { let t = e.CurrentControlType().ok()?; if t == UIA_ListItemControlTypeId || t == UIA_DataItemControlTypeId || t == UIA_TreeItemControlTypeId { return e.CurrentName().ok().map(|n| n.to_string()).filter(|n| !n.is_empty()) } e = w.GetParentElement(&e).ok()? }
+        for _ in 0..6 { let t = e.CurrentControlType().ok()?; if t == UIA_ListItemControlTypeId || t == UIA_DataItemControlTypeId { return Some(Hit { name: e.CurrentName().ok()?.to_string(), id: e.CurrentAutomationId().map(|i| i.to_string()).unwrap_or_default() }).filter(|h| !h.name.is_empty()) } e = w.GetParentElement(&e).ok()? }
         None
     }
 }
 
-/// Explorer may hide endings, so `Report` can mean `Report.pdf`.
+/// Explorer may hide endings, so `Report` can mean `Report.pdf`, but only when no other file could be meant.
 fn named(dirs: &[PathBuf], n: &str) -> Option<PathBuf> {
-    for d in dirs { let p = d.join(n); if p.exists() { return Some(p) } }
-    let l = n.to_lowercase(); for d in dirs { for e in std::fs::read_dir(d).into_iter().flatten().flatten() { let p = e.path(); if p.file_stem().is_some_and(|s| s.to_string_lossy().to_lowercase() == l) { return Some(p) } } } None
+    let l = n.to_lowercase(); let v: Vec<PathBuf> = dirs.iter().flat_map(|d| std::fs::read_dir(d).into_iter().flatten().flatten()).map(|e| e.path()).filter(|p| p.file_name().is_some_and(|s| s.to_string_lossy().to_lowercase() == l) || p.file_stem().is_some_and(|s| s.to_string_lossy().to_lowercase() == l)).take(2).collect();
+    if v.len() == 1 { v.into_iter().next() } else { None }
 }
 
 const BROWSERS: [&str; 9] = ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "zen", "chromium"];
 
-/// The address in a browser's address bar, read the way a screen reader would.
-fn address(h: HWND) -> Option<String> {
+/// The address of the page at a place, read the way a screen reader would. Two pages can stand side by side, and what is in the address bar may be half typed, so the page itself is asked first.
+fn address(h: HWND, x: i32, y: i32) -> Option<String> {
     unsafe {
-        let a = uia().ok()?; let root = a.ElementFromHandle(h).ok()?;
-        // Pages bring their own text fields, so look for the first one that holds an address, near the top.
-        let c = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_EditControlTypeId.0)).ok()?; let top = shot::bounds(h).y; let list = root.FindAll(TreeScope_Descendants, &c).ok()?;
+        let a = uia().ok()?; let value = |e: &IUIAutomationElement| e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string().trim().to_string()).unwrap_or_default();
+        let page = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_DocumentControlTypeId.0)).ok()?; let up = a.CreateTreeWalker(&page).ok()?;
+        if GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) == h {
+            // A page can hold other pages. The outermost one is what the address bar would say.
+            let mut e = a.ElementFromPoint(POINT { x, y }).and_then(|e| up.NormalizeElement(&e)).ok(); let mut found = None;
+            for _ in 0..12 { let Some(d) = e else { break }; let v = value(&d); if v.contains("://") && sidekick_core::engine::web(&v) { found = Some(v) } e = up.GetParentElement(&d).ok() }
+            if found.is_some() { return found }
+        }
+        let root = a.ElementFromHandle(h).ok()?; let c = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_EditControlTypeId.0)).ok()?; let top = shot::bounds(h).y; let list = root.FindAll(TreeScope_Descendants, &c).ok()?;
         for i in 0..list.Length().ok()?.min(12) {
-            let e = list.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().unwrap_or_default(); if r.top - top > 220 { continue }
-            let Ok(p) = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) else { continue }; let v = p.CurrentValue().ok()?.to_string(); let v = v.trim();
+            // The page's own text fields are not the address bar.
+            let e = list.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().unwrap_or_default(); if r.top - top > 220 || up.GetParentElement(&e).is_ok() { continue } let v = value(&e);
             if v.is_empty() || v.contains(' ') || !v.contains('.') && !v.contains("localhost") { continue }
-            let u = if v.contains("://") { v.to_string() } else { format!("https://{v}") }; if sidekick_core::engine::web(&u) { return Some(u) }
+            let u = if v.contains("://") { v } else { format!("https://{v}") }; if sidekick_core::engine::web(&u) { return Some(u) }
         }
         None
     }
 }
 
-/// Word, Excel and PowerPoint tell where the open document lives.
-fn office(exe: &str) -> Option<PathBuf> {
-    let (id, doc) = match exe { "winword" => (w!("Word.Application"), "ActiveDocument"), "excel" => (w!("Excel.Application"), "ActiveWorkbook"), "powerpnt" => (w!("PowerPoint.Application"), "ActivePresentation"), _ => return None };
-    unsafe {
-        let c = CLSIDFromProgID(id).ok()?; let mut u = None; GetActiveObject(&c, None, &mut u).ok()?; let d: IDispatch = u?.cast().ok()?;
-        let get = |d: &IDispatch, n: &str| -> Option<VARIANT> { let w = front::wide(n); let mut id = 0; d.GetIDsOfNames(&windows::core::GUID::zeroed(), &windows::core::PCWSTR(w.as_ptr()), 1, 0x0400, &mut id).ok()?; let mut r = VARIANT::default(); let p = DISPPARAMS::default(); d.Invoke(id, &windows::core::GUID::zeroed(), 0x0400, DISPATCH_PROPERTYGET, &p, Some(&mut r), None, None).ok()?; Some(r) };
-        let doc = get(&d, doc)?; let doc: IDispatch = IDispatch::try_from(&doc).ok()?; let n: BSTR = BSTR::try_from(&get(&doc, "FullName")?).ok()?; let p = PathBuf::from(n.to_string()); p.is_file().then_some(p)
-    }
-}
+/// Office and others tell Windows which documents they have open.
+fn running() -> Vec<PathBuf> { unsafe {
+    let (Ok(t), Ok(c)) = (GetRunningObjectTable(0), CreateBindCtx(0)) else { return vec![] }; let Ok(all) = t.EnumRunning() else { return vec![] }; let mut v = vec![];
+    for _ in 0..500 { let mut m = [None]; let mut n = 0; if all.Next(&mut m, Some(&mut n)).is_err() || n == 0 { break } if let Some(p) = m[0].take().and_then(|m| m.GetDisplayName(&c, None).ok()).and_then(text).map(PathBuf::from) { if p.is_absolute() && p.is_file() { v.push(p) } } } v
+} }
 
 /// Many apps are started with the file they show.
 fn started_with(h: HWND) -> Vec<PathBuf> {
@@ -161,11 +182,44 @@ fn started_with(h: HWND) -> Vec<PathBuf> {
     unsafe { let a = CommandLineToArgvW(windows::core::PCWSTR(l.as_ptr()), &mut n); if a.is_null() { return vec![] } let v = (1..n as usize).filter_map(|i| (*a.add(i)).to_string().ok()).map(PathBuf::from).filter(|p| p.is_absolute() && p.is_file()).collect(); LocalFree(Some(HLOCAL(a as _))); v }
 }
 
-/// Windows keeps a shortcut to every file opened lately. A title like "Report.pdf - Reader" leads to the right one.
-fn recent(title: &str) -> Option<PathBuf> {
-    let dir = shell::known("recent")?; let t = title.to_lowercase(); let mut all: Vec<_> = std::fs::read_dir(dir).ok()?.flatten().filter_map(|e| { let n = e.file_name().to_string_lossy().to_string(); let n = n.strip_suffix(".lnk")?.to_string(); Some((e.metadata().ok()?.modified().ok()?, n, e.path())) }).collect(); all.sort_by(|a, b| b.0.cmp(&a.0));
-    all.into_iter().take(150).filter(|(_, n, _)| n.len() > 2 && t.contains(&n.to_lowercase())).find_map(|(_, _, p)| shell::target(&p).filter(|p| p.is_file()))
+/// Windows keeps a shortcut to every file opened lately: the file, and whether that was since `start`.
+fn recent(title: &str, start: Option<SystemTime>) -> Vec<(PathBuf, bool)> {
+    let Some(dir) = shell::known("recent") else { return vec![] }; let mut all: Vec<_> = std::fs::read_dir(dir).into_iter().flatten().flatten().filter_map(|e| { let n = e.file_name().to_string_lossy().to_string(); Some((e.metadata().ok()?.modified().ok()?, PathBuf::from(plain(n.strip_suffix(".lnk")?)), e.path())) }).collect(); all.sort_by(|a, b| b.0.cmp(&a.0));
+    all.into_iter().take(150).filter(|(_, n, _)| tells(title, n) > 0).filter_map(|(t, _, p)| shell::target(&p).filter(|p| p.is_file()).map(|p| (p, start.is_some_and(|s| t + Duration::from_secs(10) >= s)))).collect()
 }
+/// A second file of the same name gets a shortcut called "name (2)".
+fn plain(n: &str) -> &str { n.strip_suffix(')').and_then(|r| r.rsplit_once(" (")).filter(|(a, k)| !a.is_empty() && !k.is_empty() && k.bytes().all(|c| c.is_ascii_digit())).map(|x| x.0).unwrap_or(n) }
+
+/// How sure a window's title is about a file: nothing, or more the more of it stands there. "Catalog.txt" says nothing about log.txt.
+fn tells(title: &str, file: &Path) -> usize {
+    let tidy = |s: &str| s.chars().filter(|c| !matches!(c, '\u{200b}' | '\u{200e}' | '\u{200f}')).collect::<String>().to_lowercase().split_whitespace().collect::<Vec<_>>().join(" ");
+    let t = tidy(title); let t = t.trim_start_matches(['*', '●', '•', ' ']); let Some(name) = file.file_name().map(|n| tidy(&n.to_string_lossy())).filter(|n| !n.is_empty()) else { return 0 };
+    let whole = tidy(&file.to_string_lossy()); if file.is_absolute() && t.contains(&whole) { return 1000 + whole.len() }
+    let ends = |r: &str| r.is_empty() || [" - ", " – ", " — ", " | ", " (", " [", " @", " •", " ●", " *", "*", "\"", "”", "]", ")", ","].iter().any(|e| r.starts_with(e));
+    if file.extension().is_some() && t.match_indices(&name).any(|(i, _)| (i == 0 || [" - ", " – ", " — ", " | ", "\\", "/", "[", "(", "\"", "“", ": "].iter().any(|b| t[..i].ends_with(b))) && ends(&t[i + name.len()..])) { return 500 + name.len() }
+    // Endings can be hidden. Then only the very start of the title counts, with no more than the app's name behind it.
+    let stem = file.file_stem().map(|n| tidy(&n.to_string_lossy())).unwrap_or_default(); let Some(r) = t.strip_prefix(&stem).filter(|r| !stem.is_empty() && ends(r)) else { return 0 };
+    let more = r.replace(['–', '—'], "-"); if more.split(" - ").map(str::trim).filter(|p| !matches!(*p, "" | "saved" | "read-only" | "compatibility mode" | "protected view")).count() <= 1 { stem.len() } else { 0 }
+}
+#[cfg(test)] #[test] fn titles_and_files() {
+    let best = |t: &str, l: &[&str]| { let mut v: Vec<_> = l.iter().map(|f| (tells(t, Path::new(f)), *f)).filter(|x| x.0 > 0).collect(); v.sort(); v.last().map(|x| x.1.to_string()) };
+    for (t, l, want) in [
+        ("*Plan.txt - Notepad", &["Plan.txt", "Other.txt"][..], Some("Plan.txt")), ("Catalog.txt - Notepad", &["log.txt"], None), ("My log.txt - Notepad", &["log.txt"], None), ("Report - Word", &["Report.docx"], Some("Report.docx")), ("Report.docx - Word", &["Report.pdf"], None),
+        ("Report - Q3.docx - Word", &["Report.docx", "Report - Q3.docx"], Some("Report - Q3.docx")), ("Report - Q3 - Word", &["Report.docx"], None), ("Letter.docx - Word", &["Word.docx"], None), ("Report.docx  -  Compatibility Mode - Word", &["Report.docx"], Some("Report.docx")), ("Report  -  Compatibility Mode - Word", &["Report.docx"], Some("Report.docx")),
+        ("main.rs - project - Visual Studio Code", &["main.rs"], Some("main.rs")), ("\u{200e}clip.mp4 - Player", &["clip.mp4"], Some("clip.mp4")), ("face.psd @ 100% (RGB/8)", &["face.psd"], Some("face.psd")), ("Untitled - Notepad", &["Notes.txt"], None), ("Inbox - Mail", &["box.txt"], None),
+    ] { assert_eq!(best(t, l).as_deref(), want, "{t}") }
+    assert_eq!((plain("a.txt (2)"), plain("a (b)"), plain("(2)")), ("a.txt", "a (b)", "(2)"));
+}
+
+/// The document a window shows. The title belongs to the open tab; files of the same name that can't be told apart give no answer.
+fn document(h: HWND, title: &str) -> Option<PathBuf> {
+    let start = began(h); let mut all: Vec<(PathBuf, bool)> = running().into_iter().chain(started_with(h)).map(|p| (p, true)).collect(); all.extend(recent(title, start));
+    let sure = |p: &Path| tells(title, p); let top = all.iter().map(|x| sure(&x.0)).max().filter(|n| *n > 0)?; let mut v: Vec<(PathBuf, bool)> = vec![];
+    for (p, now) in all.into_iter().filter(|x| sure(&x.0) == top) { match v.iter_mut().find(|x| x.0.to_string_lossy().to_lowercase() == p.to_string_lossy().to_lowercase()) { Some(x) => x.1 |= now, None => v.push((p, now)) } }
+    if v.len() > 1 { v.retain(|x| x.1) } if v.len() == 1 { v.pop().map(|x| x.0) } else { None }
+}
+/// When the app of this window was started.
+fn began(h: HWND) -> Option<SystemTime> { unsafe { let mut pid = 0; GetWindowThreadProcessId(h, Some(&mut pid)); let p = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?; let mut t = [FILETIME::default(); 4]; let [a, b, c, d] = &mut t; let r = GetProcessTimes(p, a, b, c, d); let _ = CloseHandle(p); r.ok()?; let n = (t[0].dwHighDateTime as u64) << 32 | t[0].dwLowDateTime as u64; Some(SystemTime::UNIX_EPOCH + Duration::from_nanos(n.checked_sub(116_444_736_000_000_000)? * 100)) } }
 
 /// The page's own title, without the browser's name and, in Edge, without the profile and the count of other tabs.
 fn page_name(t: &str) -> String {
@@ -180,34 +234,53 @@ pub fn grab(v: &Value) -> Result<Value> {
     let (x, y, area) = spot(v)?; com(move || {
         let Some(h) = under(x, y) else {
             // Nothing but the desktop there: an icon, or the wallpaper.
-            if let Some(p) = item_at(x, y).and_then(|n| named(&shell::desktops(), &n)) { return Ok(json!({"title": p.file_name().map(|n| n.to_string_lossy()), "app": "Desktop", "items": [file(&p)]})) }
+            if let Some(p) = item_at(x, y).and_then(|n| match desktop_view() { Some(d) => d.file(&n), None => named(&shell::desktops(), &n.name) }) { return Ok(json!({"title": p.file_name().map(|n| n.to_string_lossy()), "app": "Desktop", "items": [file(&p)]})) }
             return Ok(json!({"title": "Desktop", "app": "Desktop", "items": [], "shot": {"m": v["m"], "x": 0, "y": 0, "w": area.w, "h": area.h}}))
         };
         let (exe, app) = front::app(h); let title = shot::title(h); let mut items: Vec<Value> = vec![];
         if exe == "explorer" {
-            if let Some((dir, sel)) = explorer(h) {
-                match item_at(x, y).and_then(|n| named(&[dir.clone()], &n)) {
-                    // Pointing at one of several selected files means all of them.
-                    Some(p) if sel.len() > 1 && sel.contains(&p) => items.extend(sel.iter().map(|p| file(p))),
-                    Some(p) => items.push(file(&p)), None if !sel.is_empty() => items.extend(sel.iter().map(|p| file(p))), None => items.push(file(&dir)),
+            if let Some(t) = open_tab(h) {
+                let sel = t.selected(); match item_at(x, y) {
+                    Some(n) => if let Some(p) = t.file(&n) {
+                        // Pointing at one of several selected files means all of them.
+                        if sel.len() > 1 && sel.contains(&p) { items.extend(sel.iter().map(|p| file(p))) } else { items.push(file(&p)) }
+                    },
+                    None if !sel.is_empty() => items.extend(sel.iter().map(|p| file(p))), None => items.extend(t.folder().map(|d| file(&d))),
                 }
             }
-        } else if BROWSERS.contains(&exe.as_str()) { if let Some(u) = address(h) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
-        else {
-            let mut f: Vec<PathBuf> = office(&exe).into_iter().collect(); let t = title.to_lowercase();
-            if f.is_empty() { f.extend(started_with(h).into_iter().filter(|p| p.file_stem().is_some_and(|s| t.contains(&s.to_string_lossy().to_lowercase())))) }
-            if f.is_empty() { f.extend(recent(&title)) }
-            items.extend(f.iter().take(1).map(|p| file(p)));
-        }
+        } else if BROWSERS.contains(&exe.as_str()) { if let Some(u) = address(h, x, y) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
+        else { items.extend(document(h, &title).map(|p| file(&p))) }
         Ok(json!({"title": title, "app": app, "exe": exe, "items": items, "window": h.0 as isize}))
     })
 }
 
 /// Where a thrown file should land: the Explorer window or the desktop at that place.
-pub fn folder_at(v: &Value) -> Option<PathBuf> { let (x, y, _) = spot(v).ok()?; com(move || Ok(match under(x, y) { Some(h) if front::app(h).0 == "explorer" => explorer(h).map(|e| e.0), Some(_) => None, None => shell::known("desktop") })).ok()? }
+pub fn folder_at(v: &Value) -> Option<PathBuf> { let (x, y, _) = spot(v).ok()?; com(move || Ok(match under(x, y) { Some(h) if front::app(h).0 == "explorer" => open_tab(h).and_then(|t| t.folder()), Some(_) => None, None => shell::known("desktop") })).ok()? }
 
 /// The picture of one window from the list, or of a part of a monitor.
 pub fn portrait(v: &Value) -> Result<(Value, Vec<u8>)> {
     let i = match v["window"].as_i64() { Some(h) => { let h = HWND(h as _); if !shot::windows().contains(&h) { bail!("That window is gone") } shot::window(h)? } None => { let m = shot::monitors(); let a = m.get(v["m"].as_u64().unwrap_or(0) as usize).context("No such monitor")?; shot::screen(*a)? } };
     Ok((json!({"w": i.width(), "h": i.height()}), shot::jpeg(&i, v["max"].as_u64().unwrap_or(4000) as u32, 90)?))
+}
+
+/// For tests: every sign that could tell the open tab apart.
+#[cfg(feature = "lab")] pub fn tell(v: &Value) -> Value {
+    com(move || Ok(Value::Array(shot::windows().into_iter().filter(|h| front::app(*h).0 == "explorer").map(|h| unsafe {
+        let l: Vec<Value> = tabs(h).iter().map(|t| json!({"own": t.own.0 as isize, "class": shot::class(t.own), "own_seen": IsWindowVisible(t.own).as_bool(), "view_seen": t.view.cast::<IShellView>().and_then(|w| w.GetWindow()).map(|w| IsWindowVisible(w).as_bool()).unwrap_or(false), "folder": t.folder(), "selected": t.selected().len(), "count": t.view.ItemCount(SVGIO_ALLVIEW).ok()})).collect();
+        let (mut all, n): (Vec<Value>, _) = (vec![], CoCreateInstance::<_, IShellWindows>(&ShellWindows, None, CLSCTX_ALL).and_then(|w| Ok((w.Count()?, w)))); if let Ok((n, w)) = n { for i in 0..n { if let Ok(d) = w.Item(&VARIANT::from(i)) { all.push(json!(d.cast::<IWebBrowserApp>().and_then(|b| b.HWND()).map(|x| x.0).ok())) } } }
+        json!({"id": h.0 as isize, "title": shot::title(h), "holders": holders(h).iter().map(|w| json!([w.0 as isize, IsWindowVisible(*w).as_bool()])).collect::<Vec<_>>(), "tabs": l, "listed": all, "open": open_tab(h).map(|t| t.folder())})
+    }).chain([v["x"].as_i64().zip(v["y"].as_i64()).and_then(|(x, y)| item_at(x as i32, y as i32)).map(|i| json!({"name": i.name, "id": i.id})).unwrap_or(Value::Null)]).collect()))).unwrap_or(Value::Null)
+}
+/// For tests: where something with this name is inside a window.
+#[cfg(feature = "lab")] pub fn find(v: &Value) -> Value {
+    com(move || unsafe {
+        let a = uia()?; let c = a.CreatePropertyConditionEx(UIA_NamePropertyId, &VARIANT::from(v["name"].as_str().unwrap_or("")), PropertyConditionFlags_IgnoreCase)?; let l = a.ElementFromHandle(HWND(v["id"].as_i64().unwrap_or(0) as _))?.FindAll(TreeScope_Descendants, &c)?;
+        Ok(Value::Array((0..l.Length()?.min(20)).filter_map(|i| { let e = l.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().ok()?; Some(json!({"kind": e.CurrentControlType().ok()?.0, "x": r.left, "y": r.top, "w": r.right - r.left, "h": r.bottom - r.top, "auto": e.CurrentAutomationId().ok()?.to_string()})) }).collect()))
+    }).unwrap_or_else(|e| json!(e.to_string()))
+}
+/// For tests: puts a window somewhere, in front of the others.
+#[cfg(feature = "lab")] pub fn put(v: &Value) -> Value { let n = |k: &str| v[k].as_i64().unwrap_or(0) as i32; unsafe { let h = HWND(v["id"].as_i64().unwrap_or(0) as _); let _ = ShowWindow(h, SW_RESTORE); let r = SetWindowPos(h, Some(HWND_TOP), n("x"), n("y"), n("w"), n("h"), SWP_SHOWWINDOW); json!([r.is_ok(), SetForegroundWindow(h).as_bool()]) } }
+#[cfg(test)] #[test] fn documents_that_are_open() {
+    let p = std::env::temp_dir().join("sidekick open document.txt"); std::fs::write(&p, "x").unwrap(); let q = p.clone();
+    com(move || unsafe { let o: IShellLinkW = CoCreateInstance(&ShellLink, None, CLSCTX_ALL)?; let t = GetRunningObjectTable(0)?; let k = t.Register(ROTFLAGS_REGISTRATIONKEEPSALIVE, &o.cast::<windows::core::IUnknown>()?, &CreateFileMoniker(&windows::core::HSTRING::from(q.as_os_str()))?)?; let l = running(); t.Revoke(k)?; assert!(l.iter().any(|x| x.to_string_lossy().to_lowercase() == q.to_string_lossy().to_lowercase()), "{l:?}"); Ok(()) }).unwrap(); let _ = std::fs::remove_file(p);
 }
