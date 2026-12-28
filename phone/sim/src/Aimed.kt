@@ -80,10 +80,15 @@ class Aimed(val dir: File, val phone: Folder, val link: Link, val pc: String, va
     private fun tabX(id: Long, n: String) = find(id, n).firstOrNull { it.getInt("kind") == 50019 }?.getInt("x") ?: -1
     private fun drag(from: Long, tab: String, to: Long) { val t = find(from, tab).firstOrNull { it.getInt("kind") == 50019 } ?: return; val b = box(to); slide(t.getInt("x") + 40, t.getInt("y") + t.getInt("h") / 2, b.getInt("x") + b.getInt("w") * 55 / 100, b.getInt("y") + 22) }
 
+    private fun title(id: Long) = windows().firstOrNull { it.optLong("id") == id }?.getString("title").orEmpty()
+
     fun documents() {
         val d = folder("papers", "log.txt", "Catalog.txt"); val other = folder("more papers", "log.txt"); val n = ProcessBuilder("notepad.exe", File(d, "log.txt").path).start(); val w = win { it.startsWith("log", true) } ?: return check("Notepad opened", false, fake("windows")); put(w, 100, 100, 700, 450); val at = { grab(400, 350) }
-        check("the document it was started with", paths(at()).let { it.size == 1 && same(it[0], File(d, "log.txt")) }, at()); keys(17, 79); Thread.sleep(2000); text(File(d, "Catalog.txt").path); Thread.sleep(400); keys(13); Thread.sleep(2000); val g = at(); picture("28-another document"); check("another one opened since then, never the first", paths(g).none { it.endsWith("\\log.txt", true) } && g.getString("title").contains("Catalog"), g); println("  what it offers: ${paths(g)}")
-        keys(17, 79); Thread.sleep(2000); text(File(other, "log.txt").path); Thread.sleep(400); keys(13); Thread.sleep(2000); val h = at(); check("one of two files with the same name: the right one or none", paths(h).all { same(it, File(other, "log.txt")) } && h.getString("title").contains("log"), h); println("  what it offers: ${paths(h)}"); n.destroy(); ProcessBuilder("taskkill", "/im", "notepad.exe", "/f").start().waitFor()
+        check("the document it was started with", paths(at()).let { it.size == 1 && same(it[0], File(d, "log.txt")) }, at());
+        // Notepad's own window for opening files can take many seconds here, and while it is up there is no file to offer: least of all the one behind it.
+        fun openIt(f: File, was: String) { keys(17, 79); until(15000) { windows().any { it.getString("title") == "Open" } }; Thread.sleep(1200); val q = at(); check("while a file is being chosen: none is offered", paths(q).isEmpty(), q); text(f.path); Thread.sleep(400); keys(13); check("the chosen one opens", until(30000) { windows().none { it.getString("title") == "Open" } && windows().any { it.optLong("id") == w && it.getString("title") != was } }, windows().map { it.getString("title") }.take(5)); Thread.sleep(700) }
+        openIt(File(d, "Catalog.txt"), title(w)); val g = at(); picture("28-another document"); check("another one opened since then, never the first", paths(g).none { it.endsWith("\\log.txt", true) } && g.getString("title").contains("Catalog"), g); println("  what it offers: ${paths(g)}")
+        openIt(File(other, "log.txt"), title(w)); val h = at(); check("one of two files with the same name: the right one or none", paths(h).all { same(it, File(other, "log.txt")) } && h.getString("title").contains("log"), h); println("  what it offers: ${paths(h)}"); n.destroy(); ProcessBuilder("taskkill", "/im", "notepad.exe", "/f").start().waitFor()
     }
 
     fun browser(exe: File) {
