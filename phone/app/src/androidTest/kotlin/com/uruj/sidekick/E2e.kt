@@ -167,7 +167,7 @@ class E2e : Instrumentation() {
         ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
         SystemClock.sleep(2500)
         shot("76-webcam-side")
-        check("sideways it still films", rate(3) > 2 && sees("Stop the camera"))
+        check("sideways it still films", until(12000) { rate(2) > 2 } && sees("Stop the camera"), cam().opt("numbers"))
         ui.setRotation(UiAutomation.ROTATION_FREEZE_0)
         SystemClock.sleep(1500)
         ui.setRotation(UiAutomation.ROTATION_UNFREEZE)

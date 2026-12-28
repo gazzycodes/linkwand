@@ -455,7 +455,9 @@ impl Gpu {
         c.back.slice(..).map_async(wgpu::MapMode::Read, move |r| {
             let _ = tell.send(r);
         });
-        self.device.poll(wgpu::PollType::Wait { submission_index: sent, timeout: Some(std::time::Duration::from_secs(2)) })?;
+        // A graphics card that takes this long hangs. The stand-in for one can really need it.
+        let most = std::time::Duration::from_secs(if self.pretend { 10 } else { 2 });
+        self.device.poll(wgpu::PollType::Wait { submission_index: sent, timeout: Some(most) })?;
         told.recv().context("the graphics card gave nothing back")??;
         {
             let bytes = c.back.slice(..).get_mapped_range()?;
