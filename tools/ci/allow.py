@@ -158,6 +158,8 @@ def update():
     if sees(*YES, s=5): tap(*YES)
     # What the user had allowed by hand, the way the old version made them.
     for p in (["READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO"] if api >= 33 else ["READ_EXTERNAL_STORAGE"] + (["WRITE_EXTERNAL_STORAGE"] if api < 30 else [])) + ["CAMERA"]: sh(f"pm grant {PKG} android.permission.{p}")
+    # Up to 0.26 it asked for this one at the start, since 0.41 in the setup, which this test doesn't walk through on the old version.
+    if api >= 33: sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     if api >= 30: sh(f"appops set {PKG} MANAGE_EXTERNAL_STORAGE allow")
     start(); shot("10-old"); print("        " + adb("install", "-r", new, t=120).strip()[-60:]); check("still paired after the update", until(lambda: phone().get("on"), 60)); start(); check("only what is missing is offered", has("One thing is still off") and has("Stay awake for your PC", 2)); shot("10-new"); check("and what was allowed still is", may("photos") == "yes" and may("files") in ("yes", None) and may("camera") == "yes", phone().get("may")); tap("Set up"); check("one question", ask_name() == "Stay awake for your PC"); tap("Not now"); tap("Done"); check("after a no it stays quiet", not has("still off", 2)); tap("Settings"); check("and waits in Settings", has("Android may cut the link")); shot("10-settings")
 

@@ -112,14 +112,17 @@ class Dome private constructor(private val p: DoubleArray, private val cx: Doubl
             var c1 = col(0); var c2 = col(1); var t = col(2); fun len(v: DoubleArray) = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
             val g = (if (t[2] < 0) -2 else 2) / (len(c1) + len(c2)); c1 = DoubleArray(3) { c1[it] * g }; c2 = DoubleArray(3) { c2[it] * g }; t = DoubleArray(3) { t[it] * g }
             val l1 = len(c1); c1 = DoubleArray(3) { c1[it] / l1 }; val dot = c1[0] * c2[0] + c1[1] * c2[1] + c1[2] * c2[2]; c2 = DoubleArray(3) { c2[it] - dot * c1[it] }; val l2 = len(c2); if (l2 < 1e-6) return null; c2 = DoubleArray(3) { c2[it] / l2 }; val c3 = doubleArrayOf(c1[1] * c2[2] - c1[2] * c2[1], c1[2] * c2[0] - c1[0] * c2[2], c1[0] * c2[1] - c1[1] * c2[0])
-            // The turn as an axis and an angle.
+            // The turn as an axis and an angle, with the monitor turned by [by] on top.
+            fun axis(by: Double): DoubleArray { val a1 = c1; val a3 = c3; val c1 = DoubleArray(3) { a1[it] * cos(by) - a3[it] * sin(by) }; val c3 = DoubleArray(3) { a1[it] * sin(by) + a3[it] * cos(by) }
             val cs = ((c1[0] + c2[1] + c3[2] - 1) / 2).coerceIn(-1.0, 1.0); val th = acos(cs); val ax = doubleArrayOf(c2[2] - c3[1], c3[0] - c1[2], c1[1] - c2[0]); val al = len(ax)
-            val rot = when { th < 1e-6 -> DoubleArray(3); al > 1e-6 -> DoubleArray(3) { ax[it] / al * th } else -> { val d = doubleArrayOf(c1[0], c2[1], c3[2]); val v = DoubleArray(3) { sqrt(((d[it] + 1) / 2).coerceAtLeast(0.0)) }; if (c1[1] + c2[0] < 0) v[1] = -v[1]; if (c1[2] + c3[0] < 0) v[2] = -v[2]; DoubleArray(3) { v[it] * th } } }
+            return when { th < 1e-6 -> DoubleArray(3); al > 1e-6 -> DoubleArray(3) { ax[it] / al * th } else -> { val d = doubleArrayOf(c1[0], c2[1], c3[2]); val v = DoubleArray(3) { sqrt(((d[it] + 1) / 2).coerceAtLeast(0.0)) }; if (c1[1] + c2[0] < 0) v[1] = -v[1]; if (c1[2] + c3[0] < 0) v[2] = -v[2]; DoubleArray(3) { v[it] * th } } } }
             val n = pic.size / 2; var best: DoubleArray? = null; var bestE = Double.MAX_VALUE; val o = DoubleArray(2)
             fun miss(p: DoubleArray, out: DoubleArray): Double { val r = turn(p); var e = 0.0; for (i in 0 until n) { see(p, r, cx, cy, (mon[2 * i] - midX) / wide, (mon[2 * i + 1] - midY) / wide, o); out[2 * i] = o[0] - pic[2 * i]; out[2 * i + 1] = o[1] - pic[2 * i + 1] }
                 // What is known of phones and monitors anyway, held loosely: it only decides where the markers leave it open.
                 out[2 * n] = (p[6] - ln(f0)) * .6; out[2 * n + 1] = if (known != null) (p[7] - known) * 40 else (p[7] - .3) * .3; for (v in out) e += v * v; return e }
-            for (k0 in if (known != null) doubleArrayOf(known) else doubleArrayOf(.1, .7)) {
+            val firm = if (known != null) doubleArrayOf(known) else doubleArrayOf(.1, .7, 1.2)
+            // From far to the side, a strong curve looks much like a flat monitor turned the other way, and the search ends there. So when nothing fits, it begins again from both sides.
+            for (by in doubleArrayOf(0.0, .6, -.6)) { if (bestE < 2 * n) break; val rot = axis(by); for (k0 in firm) {
                 var p = doubleArrayOf(rot[0], rot[1], rot[2], t[0], t[1], t[2], ln(f0), k0); var r = DoubleArray(2 * n + 2); val r2 = DoubleArray(r.size); var e = miss(p, r); var lam = 1e-3
                 for (round in 0 until 30) {
                     val j = Array(8) { c -> val h = 1e-5; val q = p.copyOf(); q[c] += h; val x = DoubleArray(r.size); miss(q, x); DoubleArray(r.size) { (x[it] - r[it]) / h } }; val m = Array(8) { a1 -> DoubleArray(9) { b1 -> var s = 0.0; for (i in r.indices) s += j[a1][i] * (if (b1 == 8) -r[i] else j[b1][i]); s } }; var better = false
@@ -127,7 +130,7 @@ class Dome private constructor(private val p: DoubleArray, private val cx: Doubl
                     if (!better) break
                 }
                 if (e < bestE) { bestE = e; best = p }
-            }
+            } }
             val p = best ?: return null; val x = DoubleArray(2 * n + 2); miss(p, x); var worst = 0.0; for (i in 0 until n) worst = max(worst, hypot(x[2 * i], x[2 * i + 1])); return Dome(p, cx, cy, wide, midX, midY, null, null) to worst
         }
         private fun solve(m: Array<DoubleArray>, lam: Double): DoubleArray? { val a = Array(8) { m[it].copyOf() }; for (i in 0..7) a[i][i] += lam * a[i][i] + 1e-12

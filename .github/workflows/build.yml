@@ -62,6 +62,7 @@ jobs:
         with: { gradle-version: "8.14.3" }
       - run: cargo test --manifest-path pc/Cargo.toml -p sidekick-core && cargo build --manifest-path pc/Cargo.toml -p sidekick-core --features lab --example fake_pc && gradle -q -p phone/sim installDist
       - run: phone/sim/run.sh
+      - run: phone/sim/build/install/sim/bin/sim logic
       - run: phone/sim/build/install/sim/bin/sim lens 40
   app:
     if: ${{ !startsWith(github.ref_name, 'try-windows') }}
