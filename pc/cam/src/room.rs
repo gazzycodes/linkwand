@@ -761,8 +761,11 @@ impl Drawing {
         let mut small = std::mem::take(&mut self.small);
         let drawn = self.studio(work)?.sample(&look, figure.as_ref().filter(|_| !camera), &mut small);
         (self.figure, self.small) = (figure, small);
-        drawn?;
         self.idle = Some(Instant::now());
+        // The graphics card is still getting ready for this look. The window asks again in a moment.
+        if !drawn? {
+            return Ok(());
+        }
         let jpeg = Arc::new(self.small.to_jpeg(self.small.width, 84)?);
         self.room.lock().samples.insert(id.into(), jpeg);
         Ok(())

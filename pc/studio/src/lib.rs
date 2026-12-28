@@ -4,7 +4,7 @@
 //! * `net`, `person`: tell the person from the room.
 //! * `look`: everything that can be set.
 //! * `figure`: a drawn person, for when no camera is on.
-//! * `gpu`, `look.wgsl`: the drawing, on the graphics card.
+//! * `gpu`, `passes`, `look.wgsl`: the drawing, on the graphics card.
 //! * `studio`: all of it together.
 pub mod figure;
 pub mod flight;
@@ -13,5 +13,6 @@ pub mod gpu;
 pub mod look;
 pub mod net;
 pub mod out;
+pub mod passes;
 pub mod person;
 pub mod studio;

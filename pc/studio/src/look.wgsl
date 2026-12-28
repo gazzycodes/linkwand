@@ -1,6 +1,8 @@
-// Everything that happens to a picture on the graphics card. Each entry point below is one pass over a picture; gpu.rs
-// says which passes run and what they read. Places are written from 0 to 1, from the top left.
+// Everything that happens to a picture on the graphics card, in parts. A line that starts with //@ names a part and the
+// parts it needs. passes.rs puts together the few that a pass uses, because Windows takes long to get large programs
+// ready. gpu.rs says which passes run and what they read. Places are written from 0 to 1, from the top left.
 
+//@ told:
 struct Told {
   canvas: vec4f,  // width, height, 1/width, 1/height of what goes out
   source: vec4f,  // the same of the upright picture from the phone
@@ -37,6 +39,8 @@ struct Spot { @builtin(position) at: vec4f, @location(0) uv: vec2f };
 
 fn look(t: texture_2d<f32>, uv: vec2f) -> vec4f { return textureSampleLevel(t, smooth_, uv, 0.0); }
 fn bright(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
+
+//@ noise:
 fn hash(p: vec2f) -> f32 {
   let q = fract(vec3f(p.xyx) * 0.1031);
   let r = q + dot(q, q.yzx + 33.33);
@@ -47,14 +51,16 @@ fn noise(p: vec2f) -> f32 {
   let i = floor(p); let f = fract(p); let s = f * f * (3.0 - 2.0 * f);
   return mix(mix(hash(i), hash(i + vec2f(1.0, 0.0)), s.x), mix(hash(i + vec2f(0.0, 1.0)), hash(i + 1.0), s.x), s.y);
 }
+
+//@ cloud: noise
 fn cloud(p: vec2f) -> f32 {
   var q = p; var sum = 0.0; var size = 0.5;
   for (var i = 0; i < 4; i++) { sum += size * noise(q); q = q * 2.03 + vec2f(17.0, 9.0); size *= 0.5; }
   return sum;
 }
 
-// ---- the phone's picture, upright and in colour. t0: brightness, t1: colour ----
-
+//@ upright: told
+// The phone's picture, upright and in colour. t0: brightness, t1: colour.
 @fragment fn upright(s: Spot) -> @location(0) vec4f {
   var p = s.uv;
   let turns = i32(told.colour.z);
@@ -70,8 +76,8 @@ fn cloud(p: vec2f) -> f32 {
   return vec4f(clamp(rgb, vec3f(0.0), vec3f(1.0)), 1.0);
 }
 
-// ---- a sharp edge from the small mask. t0: upright picture, t1: mask, t2: the picture as small as the mask ----
-
+//@ matte: told
+// A sharp edge from the small mask. t0: upright picture, t1: mask, t2: the picture as small as the mask.
 @fragment fn matte(s: Spot) -> @location(0) vec4f {
   let size = vec2f(textureDimensions(t1));
   let here = look(t0, s.uv).rgb;
@@ -89,8 +95,8 @@ fn cloud(p: vec2f) -> f32 {
   return vec4f(smoothstep(0.32, 0.72, sum / weight), 0.0, 0.0, 1.0);
 }
 
-// ---- the blurred backdrop, without the person smearing into it. t0: upright picture, t1: matte ----
-
+//@ lift: told
+// The blurred backdrop, without the person smearing into it. t0: upright picture, t1: matte.
 @fragment fn lift(s: Spot) -> @location(0) vec4f {
   let o = told.source.zw;
   var sum = vec4f(0.0);
@@ -104,7 +110,8 @@ fn cloud(p: vec2f) -> f32 {
   return sum * 0.25;
 }
 
-// t0: lifted
+//@ soften: told
+// t0: lifted.
 @fragment fn soften(s: Spot) -> @location(0) vec4f {
   let radius = told.back.y * 0.045;
   let shape = vec2f(told.source.y * told.source.z, 1.0);
@@ -118,7 +125,8 @@ fn cloud(p: vec2f) -> f32 {
   return sum / total;
 }
 
-// t0: softened
+//@ settle: told
+// t0: softened.
 @fragment fn settle(s: Spot) -> @location(0) vec4f {
   let r = told.back.y * 0.0065 * vec2f(told.source.y * told.source.z, 1.0);
   var sum = look(t0, s.uv) * 2.0;
@@ -127,8 +135,8 @@ fn cloud(p: vec2f) -> f32 {
   return vec4f(sqrt(sum.rgb / max(sum.a, 0.004)), 1.0);
 }
 
-// ---- backdrops made of nothing but numbers ----
-
+//@ scene_aurora: told cloud
+// Backdrops made of nothing but numbers. Each is a pass of its own.
 fn aurora(p: vec2f, t: f32) -> vec3f {
   let sky = mix(vec3f(0.015, 0.03, 0.08), vec3f(0.03, 0.09, 0.16), p.y);
   var out = sky;
@@ -142,7 +150,9 @@ fn aurora(p: vec2f, t: f32) -> vec3f {
   }
   return out;
 }
+@fragment fn scene_aurora(s: Spot) -> @location(0) vec4f { return vec4f(aurora(s.uv, told.clock.x), 1.0); }
 
+//@ scene_dusk: told cloud
 fn dusk(p: vec2f, t: f32, wide: f32) -> vec3f {
   var c = mix(vec3f(0.13, 0.08, 0.27), vec3f(0.98, 0.52, 0.34), pow(p.y, 1.5));
   c = mix(c, vec3f(1.0, 0.78, 0.5), smoothstep(0.45, 0.8, p.y) * 0.7);
@@ -155,7 +165,9 @@ fn dusk(p: vec2f, t: f32, wide: f32) -> vec3f {
   }
   return c;
 }
+@fragment fn scene_dusk(s: Spot) -> @location(0) vec4f { return vec4f(dusk(s.uv, told.clock.x, told.canvas.x * told.canvas.w), 1.0); }
 
+//@ scene_grid: told
 fn grid(p: vec2f, t: f32, wide: f32) -> vec3f {
   let sky = p.y < 0.55;
   if (sky) {
@@ -171,7 +183,9 @@ fn grid(p: vec2f, t: f32, wide: f32) -> vec3f {
   let l = abs(fract(q) - 0.5); let line = max(smoothstep(0.5 - w.x, 0.5, l.x), smoothstep(0.5 - w.y, 0.5, l.y));
   return vec3f(0.02, 0.005, 0.06) + told.first.rgb * line * exp(-depth * 0.35) + told.second.rgb * exp(-(p.y - 0.55) * 14.0) * 0.4;
 }
+@fragment fn scene_grid(s: Spot) -> @location(0) vec4f { return vec4f(grid(s.uv, told.clock.x, told.canvas.x * told.canvas.w), 1.0); }
 
+//@ scene_stars: told cloud
 fn stars(p: vec2f, t: f32, wide: f32) -> vec3f {
   let q = p * vec2f(wide, 1.0);
   let gas = cloud(q * 2.2 + vec2f(t * 0.008, 0.0)); let veil = cloud(q * 3.1 - vec2f(0.0, t * 0.006) + 11.0);
@@ -183,14 +197,18 @@ fn stars(p: vec2f, t: f32, wide: f32) -> vec3f {
   }
   return c;
 }
+@fragment fn scene_stars(s: Spot) -> @location(0) vec4f { return vec4f(stars(s.uv, told.clock.x, told.canvas.x * told.canvas.w), 1.0); }
 
+//@ scene_softbox: told
 fn softbox(p: vec2f, t: f32, wide: f32) -> vec3f {
   let q = p * vec2f(wide, 1.0);
   let a = exp(-length(q - vec2f(0.35 + 0.05 * sin(t * 0.11), 0.25)) * 1.7); let b = exp(-length(q - vec2f(wide - 0.3, 0.85)) * 2.0);
   let base = mix(vec3f(0.16, 0.18, 0.23), vec3f(0.07, 0.08, 0.11), p.y);
   return base + mix(told.first.rgb, vec3f(1.0), 0.45) * a * 0.42 + told.second.rgb * b * 0.28;
 }
+@fragment fn scene_softbox(s: Spot) -> @location(0) vec4f { return vec4f(softbox(s.uv, told.clock.x, told.canvas.x * told.canvas.w), 1.0); }
 
+//@ scene_waves: told
 fn waves(p: vec2f, t: f32, wide: f32) -> vec3f {
   var c = mix(told.second.rgb * 0.16, vec3f(0.02, 0.025, 0.06), p.y);
   for (var i = 0; i < 9; i++) {
@@ -201,7 +219,9 @@ fn waves(p: vec2f, t: f32, wide: f32) -> vec3f {
   }
   return c;
 }
+@fragment fn scene_waves(s: Spot) -> @location(0) vec4f { return vec4f(waves(s.uv, told.clock.x, told.canvas.x * told.canvas.w), 1.0); }
 
+//@ scene_city: told noise
 fn city(p: vec2f, t: f32, wide: f32) -> vec3f {
   let q = p * vec2f(wide, 1.0);
   // Water on the glass bends what is behind it.
@@ -217,42 +237,53 @@ fn city(p: vec2f, t: f32, wide: f32) -> vec3f {
   }
   return c + drop * 0.05;
 }
+@fragment fn scene_city(s: Spot) -> @location(0) vec4f { return vec4f(city(s.uv, told.clock.x, told.canvas.x * told.canvas.w), 1.0); }
 
-fn made(p: vec2f) -> vec3f {
-  let t = told.clock.x; let wide = told.canvas.x * told.canvas.w;
-  switch i32(told.back.z) {
-    case 0: { return aurora(p, t); }
-    case 1: { return dusk(p, t, wide); }
-    case 2: { return grid(p, t, wide); }
-    case 3: { return stars(p, t, wide); }
-    case 4: { return softbox(p, t, wide); }
-    case 5: { return waves(p, t, wide); }
-    case 6: { return city(p, t, wide); }
-    case 7: { return vec3f(0.0, 0.694, 0.251); }
-    default: { return mix(told.first.rgb, told.second.rgb, clamp(p.x * 0.5 + p.y * 0.5, 0.0, 1.0)); }
-  }
+//@ scene_green: told
+@fragment fn scene_green(s: Spot) -> @location(0) vec4f { return vec4f(0.0, 0.694, 0.251, 1.0); }
+
+//@ scene_colours: told
+@fragment fn scene_colours(s: Spot) -> @location(0) vec4f {
+  return vec4f(mix(told.first.rgb, told.second.rgb, clamp(s.uv.x * 0.5 + s.uv.y * 0.5, 0.0, 1.0)), 1.0);
 }
 
-// ---- the finished picture. t0: upright, t1: matte, t2: soft backdrop, t3: own picture, t4: overlay, t5: the scene before ----
+//@ air: told noise
+// What falls or rises: snow, embers, rain or bubbles, behind the person or in front.
+fn weather(p: vec2f) -> vec3f {
+  let kind = KIND; let near = NEAR;
+  let t = told.clock.x; let wide = told.canvas.x * told.canvas.w; var out = vec3f(0.0);
+  for (var l = 0; l < 3; l++) {
+    let k = f32(l) + select(0.0, 3.0, near); let s = select(16.0 - k * 2.5, 7.0 - f32(l) * 1.3, near);
+    var q = p * vec2f(wide, 1.0) * s; var tint = vec3f(1.0); var stretch = vec2f(1.0); var size = 0.1;
+    if (kind == 1) { q += vec2f(sin(t * 0.5 + k + q.y * 0.5) * 0.35, -t * (0.9 + k * 0.12)); }
+    if (kind == 2) { q += vec2f(sin(t * 0.9 + k * 2.0 + q.y * 0.8) * 0.4, t * (0.8 + k * 0.15)); size = 0.055; }
+    if (kind == 3) { q = q * vec2f(3.0, 0.55) + vec2f(0.0, -t * (5.0 + k)); stretch = vec2f(1.0, 0.09); size = 0.05; tint = vec3f(0.7, 0.8, 1.0) * 0.6; }
+    if (kind == 4) { q += vec2f(sin(t * 0.3 + k * 1.7) * 0.6, t * (0.25 + k * 0.05)); size = 0.3; }
+    let id = floor(q); let r = hash2(id + k * 31.0); let f = (fract(q) - 0.5 - (r - 0.5) * 0.55) * stretch; let d = length(f);
+    let here = step(1.0 - told.air.y * 0.75, hash(id * 1.31 + k * 7.0)); let big = size * (0.5 + r.x * 0.8);
+    if (kind == 2) { tint = mix(vec3f(1.0, 0.45, 0.12), vec3f(1.0, 0.8, 0.35), r.y) * (0.6 + 0.4 * sin(t * 5.0 + r.x * 40.0)); }
+    if (kind == 4) { out += mix(told.first.rgb, told.second.rgb, r.y) * here * smoothstep(big, big * 0.82, d) * (0.13 + 0.25 * smoothstep(big * 0.6, big, d)); }
+    else { out += tint * here * smoothstep(big, big * select(0.25, 0.0, near), d) * select(0.8, 0.55, near); }
+  }
+  return out;
+}
+@fragment fn air(s: Spot) -> @location(0) vec4f { return vec4f(weather(s.uv), 1.0); }
 
+//@ place: told
 fn to_source(p: vec2f) -> vec2f {
   let q = vec2f(select(p.x, 1.0 - p.x, told.colour.w > 0.5), p.y);
   return told.view.xy + (q * 2.0 - 1.0) * told.view.zw;
 }
+fn box_edge(p: vec2f, half1: vec2f, r: f32) -> f32 { let q = abs(p) - half1 + r; return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - r; }
 
-fn backdrop(p: vec2f, s: vec2f) -> vec3f {
-  let kind = i32(told.back.x);
-  if (kind == 1) { return look(t2, s).rgb; }
-  if (kind == 2) {
-    // Fills the canvas and keeps its shape.
-    let k = told.back.w * told.canvas.y * told.canvas.z;
-    let scale = select(vec2f(1.0, k), vec2f(1.0 / k, 1.0), k > 1.0);
-    return look(t3, (p - 0.5) * scale + 0.5).rgb;
-  }
-  if (kind == 3) { return made(p); }
-  return look(t0, s).rgb;
+/// Where the camera's picture goes on the canvas. The rounded card is a little smaller.
+fn inner(uv: vec2f) -> vec2f {
+  if (i32(told.frame.x) != 1) { return uv; }
+  return (uv - 0.5) / vec2f(1.0 - 0.14 / (told.canvas.x * told.canvas.w), 0.86) + 0.5;
 }
 
+//@ compose: place
+// Person, light, edge and backdrop. t0: upright, t1: matte, t2: the backdrop, t3: what falls behind the person.
 fn skin(c: vec3f) -> f32 {
   let y = bright(c); let cb = (c.b - y) * 0.54; let cr = (c.r - y) * 0.64;
   let d = vec2f((cb + 0.08) / 0.09, (cr - 0.1) / 0.09);
@@ -286,86 +317,164 @@ fn tone(c0: vec3f) -> vec3f {
   return mix(vec3f(bright(c)), c, 1.0 + told.tone.z);
 }
 
+fn backdrop(p: vec2f, s: vec2f) -> vec3f {
+  let kind = i32(told.back.x);
+  if (kind == 1) { return look(t2, s).rgb; }
+  if (kind == 3) { return look(t2, p).rgb; }
+  // An own picture fills the canvas and keeps its shape.
+  let k = told.back.w * told.canvas.y * told.canvas.z;
+  let scale = select(vec2f(1.0, k), vec2f(1.0 / k, 1.0), k > 1.0);
+  return look(t2, (p - 0.5) * scale + 0.5).rgb;
+}
+
 fn outline(s: vec2f, r: f32) -> f32 {
   let shape = vec2f(told.source.y * told.source.z, 1.0); var sum = 0.0;
   for (var i = 0; i < 16; i++) { let a = f32(i) * 0.392699; sum += look(t1, s + vec2f(cos(a), sin(a)) * r * shape).r; }
   return sum / 16.0;
 }
 
-fn weather(p: vec2f, near: bool) -> vec3f {
-  let kind = i32(told.air.x); if (kind == 0) { return vec3f(0.0); }
-  let t = told.clock.x; let wide = told.canvas.x * told.canvas.w; var out = vec3f(0.0);
-  for (var l = 0; l < 3; l++) {
-    let k = f32(l) + select(0.0, 3.0, near); let s = select(16.0 - k * 2.5, 7.0 - f32(l) * 1.3, near);
-    var q = p * vec2f(wide, 1.0) * s; var tint = vec3f(1.0); var stretch = vec2f(1.0); var size = 0.1;
-    if (kind == 1) { q += vec2f(sin(t * 0.5 + k + q.y * 0.5) * 0.35, -t * (0.9 + k * 0.12)); }
-    if (kind == 2) { q += vec2f(sin(t * 0.9 + k * 2.0 + q.y * 0.8) * 0.4, t * (0.8 + k * 0.15)); size = 0.055; }
-    if (kind == 3) { q = q * vec2f(3.0, 0.55) + vec2f(0.0, -t * (5.0 + k)); stretch = vec2f(1.0, 0.09); size = 0.05; tint = vec3f(0.7, 0.8, 1.0) * 0.6; }
-    if (kind == 4) { q += vec2f(sin(t * 0.3 + k * 1.7) * 0.6, t * (0.25 + k * 0.05)); size = 0.3; }
-    let id = floor(q); let r = hash2(id + k * 31.0); let f = (fract(q) - 0.5 - (r - 0.5) * 0.55) * stretch; let d = length(f);
-    let here = step(1.0 - told.air.y * 0.75, hash(id * 1.31 + k * 7.0)); let big = size * (0.5 + r.x * 0.8);
-    if (kind == 2) { tint = mix(vec3f(1.0, 0.45, 0.12), vec3f(1.0, 0.8, 0.35), r.y) * (0.6 + 0.4 * sin(t * 5.0 + r.x * 40.0)); }
-    if (kind == 4) { out += mix(told.first.rgb, told.second.rgb, r.y) * here * smoothstep(big, big * 0.82, d) * (0.13 + 0.25 * smoothstep(big * 0.6, big, d)); }
-    else { out += tint * here * smoothstep(big, big * select(0.25, 0.0, near), d) * select(0.8, 0.55, near); }
-  }
-  return out;
-}
-
-// `own`: how much of what is here comes from the camera. The rest has no lines of its own to draw.
-fn styled(c0: vec3f, p: vec2f, s: vec2f, own: f32) -> vec3f {
-  let kind = i32(told.style.x); let t = told.clock.x; let y = bright(c0); var c = c0;
-  switch kind {
-    case 1: { c = pow(max(c0, vec3f(0.0)), vec3f(0.94, 1.0, 1.08)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.45); c += vec3f(-0.02, 0.012, 0.035) * (1.0 - y) + vec3f(0.045, 0.018, -0.035) * y; c = 0.035 + c * 0.95; }
-    case 2: { let k = clamp((y - 0.06) * 1.18, 0.0, 1.0); c = vec3f(mix(k, k * k * (3.0 - 2.0 * k), 0.8)); }
-    case 3: { let side = smoothstep(0.15, 0.85, p.x + (y - 0.5) * 0.25); let lit = mix(told.first.rgb, told.second.rgb, side); c = mix(vec3f(0.02, 0.01, 0.06), lit, smoothstep(0.02, 0.62, y)); c = mix(c, vec3f(1.0), smoothstep(0.62, 1.0, y) * 0.85); c = mix(c, c0, 0.22); }
-    case 4: { var g = vec3f(0.0); for (var i = 1; i < 17; i++) { let a = f32(i) * 2.39996; let r = sqrt(f32(i) / 16.0) * 0.035; let n = look(t0, s + vec2f(cos(a) * told.source.y * told.source.z, sin(a)) * r).rgb; g += n * n; } g = g / 16.0 * own; c = 1.0 - (1.0 - c0) * (1.0 - g * 0.7); c = mix(c, vec3f(1.0, 0.86, 0.9) * bright(c), 0.18); }
-    case 5: { let line = 0.78 + 0.22 * sin(p.y * told.canvas.y * 1.05); let roll = smoothstep(0.03, 0.0, abs(fract(p.y - t * 0.13) - 0.5)); let k = pow(y, 0.85); c = told.first.rgb * k * 1.25 * line + vec3f(1.0) * pow(k, 5.0) * 0.6 + told.first.rgb * roll * 0.22; c *= 0.95 + 0.05 * sin(t * 31.0); }
-    case 6: { let o = told.source.zw * 1.6; let gx = bright(look(t0, s + vec2f(o.x, 0.0)).rgb) - bright(look(t0, s - vec2f(o.x, 0.0)).rgb); let gy = bright(look(t0, s + vec2f(0.0, o.y)).rgb) - bright(look(t0, s - vec2f(0.0, o.y)).rgb); let ink = smoothstep(0.1, 0.3, length(vec2f(gx, gy)) * 1.5) * own; let step1 = floor(y * 5.0 + 0.5) / 5.0; c = c0 / max(y, 0.04) * mix(step1, y, 0.2); c = mix(vec3f(bright(c)), c, 1.55); let dot1 = length(fract(p * told.canvas.xy / 7.0) - 0.5); c *= mix(1.0, smoothstep(0.1, 0.45, dot1 + y * 0.9), 0.3); c = mix(c, vec3f(0.04, 0.03, 0.08), ink); }
-    case 7: { let k = clamp(y * 1.12, 0.0, 1.0); c = clamp(vec3f(k * 3.0 - 0.75, sin(k * 3.1416) * 1.05 * smoothstep(0.25, 0.9, k) + smoothstep(0.75, 1.0, k), sin(k * 6.2832) * 0.75 * step(k, 0.5) + smoothstep(0.82, 1.0, k)), vec3f(0.0), vec3f(1.0)); }
-    case 8: { let beat = step(0.72, noise(vec2f(t * 2.3, 1.0))); let band = floor(p.y * 26.0); let shift = (hash(vec2f(band, floor(t * 11.0))) - 0.5) * 0.09 * beat * step(0.6, hash(vec2f(band, floor(t * 7.0) + 3.0))) + 0.0028; c = mix(c0, vec3f(look(t0, s + vec2f(shift, 0.0)).r, c0.g, look(t0, s - vec2f(shift, 0.0)).b), own); c = mix(c, c * (0.88 + 0.12 * sin(p.y * told.canvas.y * 2.0)), 0.8) + (hash(p * 900.0 + t) - 0.5) * 0.07; }
-    default: {}
-  }
-  return mix(c0, c, told.style.y);
-}
-
-fn box_edge(p: vec2f, half1: vec2f, r: f32) -> f32 { let q = abs(p) - half1 + r; return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - r; }
-
+// The transparency carries how much of a place comes from the camera. What a style draws along its lines needs that.
 @fragment fn compose(sp: Spot) -> @location(0) vec4f {
-  let wide = told.canvas.x * told.canvas.w; let kind = i32(told.frame.x); let t = told.clock.x;
-  var p = sp.uv; var hole = -1.0;
-  let q = (p - 0.5) * vec2f(wide, 1.0);
-  if (kind == 1) { hole = box_edge(q, vec2f(wide * 0.5 - 0.07, 0.43), 0.06); p = (p - 0.5) / vec2f(1.0 - 0.14 / wide, 0.86) + 0.5; }
-  if (kind == 2) { hole = length(q) - 0.42; }
-  var out: vec3f;
-  if (told.clock.w > 0.5) { out = made(p); out = out * 0.72 + weather(p, false) * 0.5; }
-  else {
-    let s = to_source(p); let raw = look(t0, s).rgb; let cut = told.clock.z > 0.5;
-    var m = 1.0; if (cut) { m = look(t1, s).r; }
-    var back = raw; let changed = cut && (told.back.x > 0.5);
-    if (changed) { back = backdrop(p, s); }
-    if (told.back.x < 1.5) { back = tone(back); }
-    var person = tone(retouch(s, raw));
-    if (told.head.w > 0.0 && told.light.x > 0.01) {
-      let reach = (s - told.head.xy - vec2f(told.light.y * told.head.z * 1.3, -told.head.z * 0.35)) * vec2f(told.source.x * told.source.w, 1.0);
-      let lit = exp(-dot(reach, reach) / max(told.head.z * told.head.z * 5.0, 0.01)) * told.light.x * told.head.w;
-      person = 1.0 - (1.0 - min(person, vec3f(1.0))) * (1.0 - person * lit * vec3f(0.62, 0.56, 0.48));
-      if (!changed) { back = mix(back, back * (1.0 - told.light.x * 0.18), told.head.w); }
-    }
-    let edge = i32(told.edge.x);
-    if (cut && edge > 0) {
-      let flow = mix(told.first.rgb, told.second.rgb, 0.5 + 0.5 * sin(p.y * 5.0 + p.x * 3.0 - t * 1.4));
-      if (edge == 1) { let near = outline(s, 0.012) * 0.55 + outline(s, 0.032) * 0.3 + outline(s, 0.06) * 0.22; back += flow * near * told.edge.y * 1.25; person += flow * (1.0 - outline(s, 0.018)) * told.edge.y * 0.7; }
-      if (edge == 2) { let line = smoothstep(0.12, 0.35, outline(s, 0.004 + told.edge.y * 0.006)); back = mix(back, flow, line); }
-      if (edge == 3) { let line = smoothstep(0.1, 0.22, outline(s, 0.006 + told.edge.y * 0.009)); let shade = outline(s - vec2f(0.008, 0.012), 0.02); back = mix(back * (1.0 - shade * 0.55), vec3f(1.0), line); }
-    }
-    if (told.air.x > 0.5) { back += weather(p, false); }
-    out = mix(back, person, m);
-    out = styled(clamp(out, vec3f(0.0), vec3f(1.0)), p, s, select(1.0, m, changed && told.back.x > 1.5));
-    if (told.air.z > 0.5) { out += weather(p, true); }
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let raw = look(t0, s).rgb; let cut = told.clock.z > 0.5; let changed = cut && told.back.x > 0.5;
+  var m = 1.0; if (cut) { m = look(t1, s).r; }
+  var back = raw;
+  if (changed) { back = backdrop(p, s); }
+  if (told.back.x < 1.5) { back = tone(back); }
+  var person = tone(retouch(s, raw));
+  if (told.head.w > 0.0 && told.light.x > 0.01) {
+    let reach = (s - told.head.xy - vec2f(told.light.y * told.head.z * 1.3, -told.head.z * 0.35)) * vec2f(told.source.x * told.source.w, 1.0);
+    let lit = exp(-dot(reach, reach) / max(told.head.z * told.head.z * 5.0, 0.01)) * told.light.x * told.head.w;
+    person = 1.0 - (1.0 - min(person, vec3f(1.0))) * (1.0 - person * lit * vec3f(0.62, 0.56, 0.48));
+    if (!changed) { back = mix(back, back * (1.0 - told.light.x * 0.18), told.head.w); }
   }
+  if (cut) {
+    let flow = mix(told.first.rgb, told.second.rgb, 0.5 + 0.5 * sin(p.y * 5.0 + p.x * 3.0 - t * 1.4)); let size = told.edge.y;
+    //! glow
+    let near = outline(s, 0.012) * 0.55 + outline(s, 0.032) * 0.3 + outline(s, 0.06) * 0.22;
+    back += flow * near * size * 1.25;
+    person += flow * (1.0 - outline(s, 0.018)) * size * 0.7;
+    //! line
+    back = mix(back, flow, smoothstep(0.12, 0.35, outline(s, 0.004 + size * 0.006)));
+    //! sticker
+    let line = smoothstep(0.1, 0.22, outline(s, 0.006 + size * 0.009)); let shade = outline(s - vec2f(0.008, 0.012), 0.02);
+    back = mix(back * (1.0 - shade * 0.55), vec3f(1.0), line);
+    //! end
+  }
+  back += look(t3, p).rgb;
+  let out = clamp(mix(back, person, m), vec3f(0.0), vec3f(1.0));
+  return vec4f(out, select(1.0, m, changed && told.back.x > 1.5));
+}
+
+//@ away: told
+// The card for a break. t0: a scene, t1: what falls.
+@fragment fn away(s: Spot) -> @location(0) vec4f { return vec4f(look(t0, s.uv).rgb * 0.72 + look(t1, s.uv).rgb * 0.5, 1.0); }
+
+//@ style_film: place
+// Styles. t0: upright, t1: the picture so far, with how much of each place comes from the camera.
+@fragment fn style_film(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  c = pow(max(c0, vec3f(0.0)), vec3f(0.94, 1.0, 1.08));
+  c = mix(c, c * c * (3.0 - 2.0 * c), 0.45);
+  c += vec3f(-0.02, 0.012, 0.035) * (1.0 - y) + vec3f(0.045, 0.018, -0.035) * y;
+  c = 0.035 + c * 0.95;
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ style_noir: place
+@fragment fn style_noir(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  let k = clamp((y - 0.06) * 1.18, 0.0, 1.0);
+  c = vec3f(mix(k, k * k * (3.0 - 2.0 * k), 0.8));
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ style_neon: place
+@fragment fn style_neon(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  let side = smoothstep(0.15, 0.85, p.x + (y - 0.5) * 0.25);
+  let lit = mix(told.first.rgb, told.second.rgb, side);
+  c = mix(vec3f(0.02, 0.01, 0.06), lit, smoothstep(0.02, 0.62, y));
+  c = mix(c, vec3f(1.0), smoothstep(0.62, 1.0, y) * 0.85);
+  c = mix(c, c0, 0.22);
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ style_dream: place
+@fragment fn style_dream(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  var g = vec3f(0.0);
+  for (var i = 1; i < 17; i++) { let a = f32(i) * 2.39996; let r = sqrt(f32(i) / 16.0) * 0.035; let n = look(t0, s + vec2f(cos(a) * told.source.y * told.source.z, sin(a)) * r).rgb; g += n * n; } g = g / 16.0 * own;
+  c = 1.0 - (1.0 - c0) * (1.0 - g * 0.7);
+  c = mix(c, vec3f(1.0, 0.86, 0.9) * bright(c), 0.18);
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ style_hologram: place
+@fragment fn style_hologram(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  let line = 0.78 + 0.22 * sin(p.y * told.canvas.y * 1.05);
+  let roll = smoothstep(0.03, 0.0, abs(fract(p.y - t * 0.13) - 0.5));
+  let k = pow(y, 0.85);
+  c = told.first.rgb * k * 1.25 * line + vec3f(1.0) * pow(k, 5.0) * 0.6 + told.first.rgb * roll * 0.22;
+  c *= 0.95 + 0.05 * sin(t * 31.0);
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ style_comic: place
+@fragment fn style_comic(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  let o = told.source.zw * 1.6;
+  let gx = bright(look(t0, s + vec2f(o.x, 0.0)).rgb) - bright(look(t0, s - vec2f(o.x, 0.0)).rgb);
+  let gy = bright(look(t0, s + vec2f(0.0, o.y)).rgb) - bright(look(t0, s - vec2f(0.0, o.y)).rgb);
+  let ink = smoothstep(0.1, 0.3, length(vec2f(gx, gy)) * 1.5) * own;
+  let step1 = floor(y * 5.0 + 0.5) / 5.0;
+  c = c0 / max(y, 0.04) * mix(step1, y, 0.2);
+  c = mix(vec3f(bright(c)), c, 1.55);
+  let dot1 = length(fract(p * told.canvas.xy / 7.0) - 0.5);
+  c *= mix(1.0, smoothstep(0.1, 0.45, dot1 + y * 0.9), 0.3);
+  c = mix(c, vec3f(0.04, 0.03, 0.08), ink);
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ style_heat: place
+@fragment fn style_heat(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  let k = clamp(y * 1.12, 0.0, 1.0);
+  c = clamp(vec3f(k * 3.0 - 0.75, sin(k * 3.1416) * 1.05 * smoothstep(0.25, 0.9, k) + smoothstep(0.75, 1.0, k), sin(k * 6.2832) * 0.75 * step(k, 0.5) + smoothstep(0.82, 1.0, k)), vec3f(0.0), vec3f(1.0));
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ style_glitch: place noise
+@fragment fn style_glitch(sp: Spot) -> @location(0) vec4f {
+  let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
+  let was = look(t1, sp.uv); let c0 = was.rgb; let own = was.a; let y = bright(c0); var c = c0;
+  let beat = step(0.72, noise(vec2f(t * 2.3, 1.0)));
+  let band = floor(p.y * 26.0);
+  let shift = (hash(vec2f(band, floor(t * 11.0))) - 0.5) * 0.09 * beat * step(0.6, hash(vec2f(band, floor(t * 7.0) + 3.0))) + 0.0028;
+  c = mix(c0, vec3f(look(t0, s + vec2f(shift, 0.0)).r, c0.g, look(t0, s - vec2f(shift, 0.0)).b), own);
+  c = mix(c, c * (0.88 + 0.12 * sin(p.y * told.canvas.y * 2.0)), 0.8) + (hash(p * 900.0 + t) - 0.5) * 0.07;
+  return vec4f(clamp(mix(c0, c, told.style.y), vec3f(0.0), vec3f(1.0)), 1.0);
+}
+
+//@ finish: place noise
+// Frame, dark corners, grain, words and the change of scene. t0: the picture so far, t1: a scene, t2: what falls in front, t3: words, t4: the scene before.
+@fragment fn finish(sp: Spot) -> @location(0) vec4f {
+  let wide = told.canvas.x * told.canvas.w; let kind = i32(told.frame.x); let t = told.clock.x;
+  let p = inner(sp.uv); let q = (sp.uv - 0.5) * vec2f(wide, 1.0);
+  var out = look(t0, sp.uv).rgb + look(t2, p).rgb;
   let corner = (p - 0.5) * vec2f(1.1, 1.25); out *= 1.0 - told.style.z * smoothstep(0.12, 0.62, dot(corner, corner)) * 0.85;
   if (kind == 1 || kind == 2) {
-    let around = made(sp.uv); let soft = told.canvas.w * 1.2; let shade = exp(-max(hole, 0.0) * 22.0) * 0.45;
+    var hole = length(q) - 0.42;
+    if (kind == 1) { hole = box_edge(q, vec2f(wide * 0.5 - 0.07, 0.43), 0.06); }
+    let around = look(t1, sp.uv).rgb; let soft = told.canvas.w * 1.2; let shade = exp(-max(hole, 0.0) * 22.0) * 0.45;
     out = mix(out, around * (1.0 - shade), smoothstep(-soft, soft, hole));
     out += mix(told.first.rgb, told.second.rgb, sp.uv.x) * smoothstep(0.0045, 0.0015, abs(hole));
   }
@@ -375,18 +484,18 @@ fn box_edge(p: vec2f, half1: vec2f, r: f32) -> f32 { let q = abs(p) - half1 + r;
   }
   if (kind == 4) { let bar = (1.0 - wide / 2.39) * 0.5; out *= smoothstep(0.0, 0.001, sp.uv.y - bar) * smoothstep(0.0, 0.001, 1.0 - bar - sp.uv.y); }
   out += (hash(sp.uv * told.canvas.xy + fract(t) * 311.0) - 0.5) * told.style.w * 0.16;
-  let over = look(t4, sp.uv); out = out * (1.0 - over.a) + over.rgb;
+  let over = look(t3, sp.uv); out = out * (1.0 - over.a) + over.rgb;
   // A change of scene sweeps across with a thin line of light.
   if (told.clock.y < 1.0) {
     let f = told.clock.y; let e = f * f * (3.0 - 2.0 * f) * 1.3 - 0.15; let along = sp.uv.x + (sp.uv.y - 0.5) * 0.18;
-    out = mix(look(t5, sp.uv).rgb, out, smoothstep(e + 0.05, e - 0.05, along));
+    out = mix(look(t4, sp.uv).rgb, out, smoothstep(e + 0.05, e - 0.05, along));
     out += mix(told.first.rgb, told.second.rgb, sp.uv.y) * exp(-abs(along - e) * 60.0) * 0.8 * (1.0 - f);
   }
   return vec4f(clamp(out, vec3f(0.0), vec3f(1.0)), 1.0);
 }
 
-// ---- things that fly by: hearts, confetti and so on ----
-
+//@ fly: told
+// Things that fly by: hearts, confetti and so on.
 struct Flying { place: vec4f, tint: vec4f }; // x, y, size, angle; then colour and kind, where a fraction of the kind is how faint it is
 @group(1) @binding(0) var<uniform> flying: array<Flying, 64>;
 struct Bit { @builtin(position) at: vec4f, @location(0) uv: vec2f, @location(1) @interpolate(flat) which: u32 };
@@ -418,13 +527,17 @@ fn star(p0: vec2f) -> f32 {
   let a = smoothstep(0.04, -0.04, d) * clear; return vec4f(clamp(c, vec3f(0.0), vec3f(1.0)) * a, a);
 }
 
-// ---- the way out: the layout that every camera program understands. t0: finished picture ----
-
+//@ plane_light: told
+// The way out: the layout that every camera program understands. t0: finished picture.
 @fragment fn plane_light(s: Spot) -> @location(0) vec4f {
   let c = look(t0, s.uv).rgb; return vec4f((16.0 + 219.0 * bright(c)) / 255.0, 0.0, 0.0, 1.0);
 }
+
+//@ plane_tint: told
 @fragment fn plane_tint(s: Spot) -> @location(0) vec4f {
   let c = look(t0, s.uv).rgb; let y = bright(c);
   return vec4f((128.0 + 224.0 * (c.b - y) / 1.8556) / 255.0, (128.0 + 224.0 * (c.r - y) / 1.5748) / 255.0, 0.0, 1.0);
 }
+
+//@ plain: told
 @fragment fn plain(s: Spot) -> @location(0) vec4f { return look(t0, s.uv); }

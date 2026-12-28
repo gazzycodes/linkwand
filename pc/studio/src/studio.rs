@@ -2,7 +2,7 @@
 use crate::figure::Figure;
 use crate::flight::Flight;
 use crate::frame::{Colours, Frame};
-use crate::gpu::{For, Gpu, Needs, Told};
+use crate::gpu::{Behind, For, Gpu, Plan, Told};
 use crate::person::Mask;
 use crate::look::{colour, number, Backdrop, Look, Scene, Settings, AIR, EDGES, FRAMES, MADE, STYLES};
 use crate::out::Out;
@@ -92,6 +92,11 @@ impl Studio {
         };
         studio.set(settings);
         Ok(studio)
+    }
+
+    /// Waits until each look is complete before drawing it, for pictures that are kept.
+    pub fn patient(&mut self) {
+        self.gpu.patient(true)
     }
 
     pub fn card(&self) -> &str {
@@ -193,9 +198,9 @@ impl Studio {
         if let Some(d) = drawn {
             told.mask = place(&d.mask)
         }
-        let needs = Needs { cut, blur: cut && look.backdrop == Backdrop::Blur };
+        let plan = plan(&told, &look);
         let flying = self.flight.now(size.0 as f32 / size.1 as f32);
-        self.gpu.draw(For::Out, &told, needs, &flying);
+        self.gpu.draw(For::Out, &told, &plan, &flying);
         self.gpu.fetch(For::Out, &mut out.bytes)?;
         (out.width, out.height) = size;
         self.took.draw = began.elapsed().as_secs_f32() * 1000.0 - self.took.find;
@@ -209,8 +214,8 @@ impl Studio {
     }
 
     /// Draws a small picture of the latest frame in another look, to choose from. With `figure` it's drawn from that
-    /// instead, for when there is no camera yet.
-    pub fn sample(&mut self, look: &Look, figure: Option<&Figure>, out: &mut Out) -> Result<()> {
+    /// instead, for when there is no camera yet. False when the graphics card is still getting ready for this look.
+    pub fn sample(&mut self, look: &Look, figure: Option<&Figure>, out: &mut Out) -> Result<bool> {
         let size = (320, 180);
         let (scene, face, view) = (self.scene, self.face, self.view);
         let changed = self.changed.take();
@@ -233,14 +238,17 @@ impl Studio {
         if let Some(figure) = figure {
             told.mask = place(&figure.mask);
         }
-        let needs = Needs { cut, blur: cut && look.backdrop == Backdrop::Blur };
+        let plan = plan(&told, look);
         // The words on top would only be in the way.
         let words = self.gpu.overlay.take();
-        self.gpu.draw(For::Choosing, &told, needs, &[]);
+        let drawn = self.gpu.draw(For::Choosing, &told, &plan, &[]);
         self.gpu.overlay = words;
         (self.scene, self.face, self.view, self.changed) = (scene, face, view, changed);
-        (out.width, out.height) = size;
-        self.gpu.fetch(For::Choosing, &mut out.bytes)
+        if drawn {
+            (out.width, out.height) = size;
+            self.gpu.fetch(For::Choosing, &mut out.bytes)?
+        }
+        Ok(drawn)
     }
 
     fn told(&mut self, live: Option<&Frame>, look: &Look, size: (u32, u32), cut: bool, view: [f32; 4]) -> Told {
@@ -342,6 +350,31 @@ impl Studio {
         self.face = Face::default();
         self.view = None;
         self.latest = None
+    }
+}
+
+/// What has to be drawn, going by the numbers for the graphics card.
+fn plan(told: &Told, look: &Look) -> Plan {
+    let (away, cut) = (told.clock[3] > 0.5, told.clock[2] > 0.5);
+    let behind = match told.back[0] as u32 {
+        _ if !cut => Behind::Room,
+        0 => Behind::Room,
+        1 => Behind::Blur,
+        2 => Behind::Own,
+        _ => Behind::Scene,
+    };
+    let framed = matches!(told.frame[0] as u32, 1 | 2);
+    let scene = away || framed || behind == Behind::Scene;
+    let (kind, edge) = (told.style[0] as usize, told.edge[0] as usize);
+    Plan {
+        away,
+        cut,
+        behind,
+        scene: scene.then(|| MADE[told.back[2] as usize].into()),
+        edge: EDGES[edge].into(),
+        style: if look.strength > 0.0 { STYLES[kind].into() } else { "none".into() },
+        air: told.air[0] as usize,
+        front: told.air[2] > 0.5,
     }
 }
 

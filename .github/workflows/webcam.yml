@@ -18,7 +18,7 @@ jobs:
         timeout-minutes: 12
         run: |
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks
-          $t = Get-Date; pc/target/release/examples/looks.exe figure looks 2>&1; "all: $((Get-Date) - $t)"
+          $t = Get-Date; pc/target/release/examples/looks.exe figure looks 2>&1; "all: $((Get-Date) - $t)"; pc/target/release/examples/looks.exe speed looks 2>&1 | Select-String -NotMatch ready
   build:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only windows]') }}
     runs-on: windows-latest

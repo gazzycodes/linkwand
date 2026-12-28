@@ -1,5 +1,6 @@
 //! The graphics card: textures, passes and the way back. What the passes do is in `look.wgsl`.
 use crate::frame::Frame;
+use crate::passes::{Layouts, Passes, COLOUR, DEEP, ONE, TWO};
 use crate::person::Mask;
 use anyhow::{Context, Result};
 use bytemuck::{Pod, Zeroable};
@@ -43,19 +44,6 @@ struct Picture {
     view: wgpu::TextureView,
     width: u32,
     height: u32,
-}
-
-struct Passes {
-    upright: wgpu::RenderPipeline,
-    matte: wgpu::RenderPipeline,
-    lift: wgpu::RenderPipeline,
-    soften: wgpu::RenderPipeline,
-    settle: wgpu::RenderPipeline,
-    compose: wgpu::RenderPipeline,
-    fly: wgpu::RenderPipeline,
-    light: wgpu::RenderPipeline,
-    tint: wgpu::RenderPipeline,
-    plain: wgpu::RenderPipeline,
 }
 
 pub struct Gpu {
@@ -102,6 +90,14 @@ struct Source {
 
 /// Everything that has the size of what goes out.
 struct Canvas {
+    /// The scene behind the person or around the frame.
+    made: Picture,
+    /// What falls behind the person, and what falls in front.
+    far: Picture,
+    near: Picture,
+    /// Before and after the style.
+    mid: Picture,
+    styled: Picture,
     done: Picture,
     before: Picture,
     light: Picture,
@@ -109,17 +105,39 @@ struct Canvas {
     back: wgpu::Buffer,
 }
 
-/// Which passes a picture needs.
-#[derive(Clone, Copy, Default, Debug)]
-pub struct Needs {
-    pub cut: bool,
-    pub blur: bool,
+/// What is behind the person.
+#[derive(Clone, Copy, Default, PartialEq, Debug)]
+pub enum Behind {
+    #[default]
+    Room,
+    Blur,
+    Own,
+    Scene,
 }
 
-const COLOUR: wgpu::TextureFormat = wgpu::TextureFormat::Rgba8Unorm;
-const ONE: wgpu::TextureFormat = wgpu::TextureFormat::R8Unorm;
-const TWO: wgpu::TextureFormat = wgpu::TextureFormat::Rg8Unorm;
-const DEEP: wgpu::TextureFormat = wgpu::TextureFormat::Rgba16Float;
+/// Which passes a picture needs. Names are the ones in `look`, and "none" means none.
+#[derive(Clone, Default, Debug)]
+pub struct Plan {
+    pub away: bool,
+    pub cut: bool,
+    pub behind: Behind,
+    /// Drawn behind the person, around a frame, or under the words of the away card.
+    pub scene: Option<String>,
+    pub edge: String,
+    pub style: String,
+    /// The number of the weather, 0 for none, and whether it also falls in front.
+    pub air: usize,
+    pub front: bool,
+}
+
+/// The passes that were ready.
+struct Chosen {
+    scene: Option<String>,
+    edge: String,
+    style: Option<String>,
+    far: Option<String>,
+    near: Option<String>,
+}
 
 fn padded(bytes: u32) -> u32 {
     bytes.next_multiple_of(wgpu::COPY_BYTES_PER_ROW_ALIGNMENT)
@@ -146,7 +164,6 @@ impl Gpu {
             label: Some("flying"),
             entries: &[numbers(0)],
         });
-        let passes = passes(&device, &layout, &flying_layout);
         let uniform = wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST;
         let buffer = |label, size: usize| {
             let size = size as u64;
@@ -165,6 +182,7 @@ impl Gpu {
             ..Default::default()
         });
         let empty = picture(&device, 1, 1, COLOUR);
+        let passes = Passes::new(&device, Layouts { all: layout.clone(), flying: flying_layout });
         Ok(Gpu {
             name: info.name,
             pretend: info.device_type == wgpu::DeviceType::Cpu,
@@ -264,6 +282,11 @@ impl Gpu {
         let usage = wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ;
         let back = self.device.create_buffer(&wgpu::BufferDescriptor { label: Some("back"), size, usage, mapped_at_creation: false });
         self.canvases[to as usize] = Some(Canvas {
+            made: make(width, height, DEEP),
+            far: make(width, height, COLOUR),
+            near: make(width, height, COLOUR),
+            mid: make(width, height, DEEP),
+            styled: make(width, height, DEEP),
             done: make(width, height, COLOUR),
             before: make(width, height, COLOUR),
             light: make(width, height, ONE),
@@ -282,58 +305,120 @@ impl Gpu {
         self.device.create_bind_group(&wgpu::BindGroupDescriptor { label: None, layout: &self.layout, entries: &entries })
     }
 
-    fn pass(&self, to: &mut wgpu::CommandEncoder, pipeline: &wgpu::RenderPipeline, from: &[&Picture], onto: &Picture) {
+    fn pass(&self, to: &mut wgpu::CommandEncoder, name: &str, from: &[&Picture], onto: &Picture) {
         let group = self.group(from);
         let mut pass = begin(to, onto, wgpu::LoadOp::Clear(wgpu::Color::BLACK));
-        pass.set_pipeline(pipeline);
+        pass.set_pipeline(self.passes.get(name));
         pass.set_bind_group(0, &group, &[]);
         pass.draw(0..3, 0..1);
     }
 
-    /// Draws one picture. It stays on the graphics card until `fetch`.
-    pub fn draw(&mut self, to: For, told: &Told, needs: Needs, flying: &[Flying]) {
+    /// Has every pass finished before it's used, even if that takes a while.
+    pub fn patient(&mut self, on: bool) {
+        self.passes.patient = on
+    }
+
+    /// Finds the passes for this plan. What isn't ready yet is left out or stands in for something close, but the room
+    /// is never shown in place of what should hide it. False when something is missing.
+    fn choose(&mut self, plan: &Plan) -> (Chosen, bool) {
+        let mut all = true;
+        let mut want = |name: String| {
+            let ready = self.passes.want(&name);
+            all &= ready;
+            ready.then_some(name)
+        };
+        let some = |kind: &str, name: &str| (!name.is_empty() && name != "none").then(|| format!("{kind}_{name}"));
+        let chosen = Chosen {
+            scene: plan.scene.as_ref().map(|n| want(format!("scene_{n}")).unwrap_or("scene_colours".into())),
+            edge: some("compose", &plan.edge).filter(|_| plan.cut).and_then(&mut want).unwrap_or("compose".into()),
+            style: some("style", &plan.style).and_then(&mut want),
+            far: (plan.air > 0).then(|| format!("air_{}", plan.air)).and_then(&mut want),
+            near: (plan.air > 0 && plan.front).then(|| format!("near_{}", plan.air)).and_then(&mut want),
+        };
+        (chosen, all)
+    }
+
+    /// Draws one picture. It stays on the graphics card until `fetch`. False when a part of it wasn't ready yet: then a
+    /// small picture isn't drawn at all, and a large one without that part.
+    pub fn draw(&mut self, to: For, told: &Told, plan: &Plan, flying: &[Flying]) -> bool {
+        let (chosen, all) = self.choose(plan);
+        if !all && to == For::Choosing {
+            return false;
+        }
         let (width, height) = (told.canvas[0] as u32, told.canvas[1] as u32);
         self.prepare_canvas(to, width, height);
         self.queue.write_buffer(&self.told, 0, bytemuck::bytes_of(told));
         let canvas = self.canvases[to as usize].as_ref().unwrap();
         let mut work = self.device.create_command_encoder(&Default::default());
         let empty = &self.empty;
-        let (mut upright, mut matte, mut soft) = (empty, empty, empty);
-        if let Some(s) = &self.source {
-            self.pass(&mut work, &self.passes.upright, &[&s.light, &s.tint], &s.upright);
-            upright = &s.upright;
-            if let (true, Some((mask, small))) = (needs.cut, &s.mask) {
-                self.pass(&mut work, &self.passes.matte, &[&s.upright, mask, small], &s.matte);
-                matte = &s.matte;
-                if needs.blur {
-                    self.pass(&mut work, &self.passes.lift, &[&s.upright, &s.matte], &s.half[0]);
-                    self.pass(&mut work, &self.passes.soften, &[&s.half[0]], &s.half[1]);
-                    self.pass(&mut work, &self.passes.settle, &[&s.half[1]], &s.soft);
-                    soft = &s.soft;
-                }
+        let mut maybe = |name: &Option<String>, onto| match name {
+            Some(n) => {
+                self.pass(&mut work, n, &[], onto);
+                onto
+            }
+            None => empty,
+        };
+        let made = maybe(&chosen.scene, &canvas.made);
+        let far = maybe(&chosen.far, &canvas.far);
+        let near = maybe(&chosen.near, &canvas.near);
+        if plan.away {
+            self.pass(&mut work, "away", &[made, far], &canvas.mid)
+        } else {
+            let (upright, matte, soft) = self.prepare(&mut work, plan);
+            let behind = match plan.behind {
+                Behind::Room => empty,
+                Behind::Blur => soft,
+                Behind::Own => self.own.as_ref().map_or(made, |o| &o.0),
+                Behind::Scene => made,
+            };
+            self.pass(&mut work, &chosen.edge, &[upright, matte, behind, far], &canvas.mid);
+            if let Some(style) = &chosen.style {
+                self.pass(&mut work, style, &[upright, &canvas.mid], &canvas.styled)
             }
         }
-        let own = self.own.as_ref().map_or(empty, |o| &o.0);
+        let styled = chosen.style.is_some() && !plan.away;
+        let last = if styled { &canvas.styled } else { &canvas.mid };
         let over = self.overlay.as_ref().map_or(empty, |o| &o.0);
-        self.pass(&mut work, &self.passes.compose, &[upright, matte, soft, own, over, &canvas.before], &canvas.done);
+        self.pass(&mut work, "finish", &[last, made, near, over, &canvas.before], &canvas.done);
         if !flying.is_empty() {
-            let count = flying.len().min(MOST_FLYING);
-            self.queue.write_buffer(&self.flying, 0, bytemuck::cast_slice(&flying[..count]));
-            let group = self.group(&[]);
-            let mut pass = begin(&mut work, &canvas.done, wgpu::LoadOp::Load);
-            pass.set_pipeline(&self.passes.fly);
-            pass.set_bind_group(0, &group, &[]);
-            pass.set_bind_group(1, &self.flying_group, &[]);
-            pass.draw(0..4, 0..count as u32);
+            self.fly(&mut work, flying, &canvas.done)
         }
         self.queue.submit([work.finish()]);
+        all
+    }
+
+    /// The phone's picture upright, a sharp edge around the person, and the room blurred.
+    fn prepare(&self, work: &mut wgpu::CommandEncoder, plan: &Plan) -> (&Picture, &Picture, &Picture) {
+        let empty = &self.empty;
+        let Some(s) = &self.source else { return (empty, empty, empty) };
+        self.pass(work, "upright", &[&s.light, &s.tint], &s.upright);
+        let Some((mask, small)) = s.mask.as_ref().filter(|_| plan.cut) else { return (&s.upright, empty, empty) };
+        self.pass(work, "matte", &[&s.upright, mask, small], &s.matte);
+        if plan.behind != Behind::Blur {
+            return (&s.upright, &s.matte, empty);
+        }
+        self.pass(work, "lift", &[&s.upright, &s.matte], &s.half[0]);
+        self.pass(work, "soften", &[&s.half[0]], &s.half[1]);
+        self.pass(work, "settle", &[&s.half[1]], &s.soft);
+        (&s.upright, &s.matte, &s.soft)
+    }
+
+    fn fly(&self, work: &mut wgpu::CommandEncoder, flying: &[Flying], onto: &Picture) {
+        let count = flying.len().min(MOST_FLYING);
+        self.queue.write_buffer(&self.flying, 0, bytemuck::cast_slice(&flying[..count]));
+        let group = self.group(&[]);
+        let mut pass = begin(work, onto, wgpu::LoadOp::Load);
+        pass.set_pipeline(self.passes.get("fly"));
+        pass.set_bind_group(0, &group, &[]);
+        pass.set_bind_group(1, &self.flying_group, &[]);
+        pass.draw(0..4, 0..count as u32);
     }
 
     /// Keeps the finished picture, so the next scene can sweep over it.
     pub fn remember(&mut self) {
         let Some(c) = &self.canvases[For::Out as usize] else { return };
         let mut work = self.device.create_command_encoder(&Default::default());
-        self.pass(&mut work, &self.passes.plain, &[&c.done], &c.before);
+        self.pass(&mut work, "plain", &[&c.done], &c.before);
         self.queue.submit([work.finish()]);
     }
 
@@ -341,8 +426,8 @@ impl Gpu {
     pub fn fetch(&mut self, from: For, out: &mut Vec<u8>) -> Result<()> {
         let c = self.canvases[from as usize].as_ref().context("nothing was drawn")?;
         let mut work = self.device.create_command_encoder(&Default::default());
-        self.pass(&mut work, &self.passes.light, &[&c.done], &c.light);
-        self.pass(&mut work, &self.passes.tint, &[&c.done], &c.tint);
+        self.pass(&mut work, "plane_light", &[&c.done], &c.light);
+        self.pass(&mut work, "plane_tint", &[&c.done], &c.tint);
         let (width, height) = (c.done.width, c.done.height);
         let stride = padded(width);
         let copy = |work: &mut wgpu::CommandEncoder, from: &Picture, offset: u32| {
@@ -413,58 +498,4 @@ fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
     let mut entries = vec![numbers(0), fragment(1, wgpu::BindingType::Sampler(wgpu::SamplerBindingType::Filtering))];
     entries.extend((2..8).map(|i| fragment(i, texture)));
     device.create_bind_group_layout(&wgpu::BindGroupLayoutDescriptor { label: None, entries: &entries })
-}
-
-fn passes(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, flying: &wgpu::BindGroupLayout) -> Passes {
-    let source = wgpu::ShaderSource::Wgsl(include_str!("look.wgsl").into());
-    let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some("look"), source });
-    let lay = |groups: &[Option<&wgpu::BindGroupLayout>]| {
-        let what = wgpu::PipelineLayoutDescriptor { label: None, bind_group_layouts: groups, immediate_size: 0 };
-        device.create_pipeline_layout(&what)
-    };
-    let (one, two) = (lay(&[Some(layout)]), lay(&[Some(layout), Some(flying)]));
-    let make = |vertex: &str, fragment: &str, format: wgpu::TextureFormat| {
-        let quad = vertex == "fly";
-        let blend = quad.then_some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
-        let target = wgpu::ColorTargetState { format, blend, write_mask: wgpu::ColorWrites::ALL };
-        let topology = if quad { wgpu::PrimitiveTopology::TriangleStrip } else { wgpu::PrimitiveTopology::TriangleList };
-        let began = std::time::Instant::now();
-        let made = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
-            label: Some(fragment),
-            layout: Some(if quad { &two } else { &one }),
-            vertex: wgpu::VertexState {
-                module: &module,
-                entry_point: Some(vertex),
-                compilation_options: Default::default(),
-                buffers: &[],
-            },
-            primitive: wgpu::PrimitiveState { topology, ..Default::default() },
-            depth_stencil: None,
-            multisample: Default::default(),
-            fragment: Some(wgpu::FragmentState {
-                module: &module,
-                entry_point: Some(fragment),
-                compilation_options: Default::default(),
-                targets: &[Some(target)],
-            }),
-            multiview_mask: None,
-            cache: None,
-        });
-        if std::env::var_os("SIDEKICK_TIMES").is_some() {
-            eprintln!("  {fragment}: ready after {:?}", began.elapsed())
-        }
-        made
-    };
-    Passes {
-        upright: make("whole", "upright", COLOUR),
-        matte: make("whole", "matte", ONE),
-        lift: make("whole", "lift", DEEP),
-        soften: make("whole", "soften", DEEP),
-        settle: make("whole", "settle", COLOUR),
-        compose: make("whole", "compose", COLOUR),
-        fly: make("fly", "bit", COLOUR),
-        light: make("whole", "plane_light", ONE),
-        tint: make("whole", "plane_tint", TWO),
-        plain: make("whole", "plain", COLOUR),
-    }
 }

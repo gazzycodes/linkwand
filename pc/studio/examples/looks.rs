@@ -1,4 +1,5 @@
 //! `looks <picture or "figure"> <folder> [look]`: every ready made look on one picture, and how long each takes.
+//! `looks speed <folder>`: only how long, on the drawn person, in both sizes.
 use sidekick_studio::frame::{Colours, Frame};
 use sidekick_studio::look::{ready_made, Scene, Settings};
 use sidekick_studio::figure::Figure;
@@ -14,12 +15,16 @@ fn main() -> anyhow::Result<()> {
     if args[1] == "figure" {
         return figure(folder);
     }
+    if args[1] == "speed" {
+        return speed(folder);
+    }
     let picture = image::open(&args[1])?.to_rgb8();
     let (w, h) = (picture.width() as usize / 2 * 2, picture.height() as usize / 2 * 2);
     let (light, tint) = planes(&picture, w, h);
     let frame = Frame { width: w, height: h, stride: w, light: &light, tint: &tint, turn: 0, colours: Colours { hd: true, full: false } };
     let began = std::time::Instant::now();
     let mut studio = Studio::new(folder, Settings::default(), false)?;
+    studio.patient();
     println!("{}, ready after {} ms", studio.card(), began.elapsed().as_millis());
     let mut out = Out::default();
     for named in ready_made() {
@@ -71,10 +76,31 @@ fn save(out: &Out, to: &Path) -> anyhow::Result<()> {
 fn figure(folder: &Path) -> anyhow::Result<()> {
     let figure = Figure::new(1280, 720);
     let mut studio = Studio::new(folder, Settings::default(), false)?;
+    studio.patient();
     let mut out = Out::default();
     for named in ready_made() {
         studio.sample(&named.look, Some(&figure), &mut out)?;
         save(&out, &folder.join(format!("{}.jpg", named.id)))?;
+    }
+    Ok(())
+}
+
+fn speed(folder: &Path) -> anyhow::Result<()> {
+    let figure = Figure::new(1920, 1080);
+    let mut out = Out::default();
+    let mut studio = Studio::new(folder, Settings::default(), false)?;
+    studio.patient();
+    println!("{}", studio.card());
+    studio.go(Scene::Face);
+    for named in ready_made() {
+        let times = [1080, 720].map(|lines| {
+            studio.set(Settings { look: named.look.clone(), lines, ..Default::default() });
+            let _ = studio.picture(Source::Drawn(&figure), &mut out);
+            let began = std::time::Instant::now();
+            let went = (0..5).filter(|_| studio.picture(Source::Drawn(&figure), &mut out).is_ok()).count();
+            format!("{:.0} ms ({went} of 5)", began.elapsed().as_secs_f32() * 200.0)
+        });
+        println!("{:10} 1080: {}, 720: {}", named.id, times[0], times[1])
     }
     Ok(())
 }
