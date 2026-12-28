@@ -80,7 +80,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val cam = CamView(a, w)
     private val result = ImageView(a).apply { scaleType = ImageView.ScaleType.FIT_CENTER; setBackgroundColor(Color.BLACK); visibility = View.GONE; contentDescription = "The picture others get" }
     private val badge = a.label("", 13f, Color.WHITE, true, 1).apply { background = shape(0xAA000000.toInt(), a.dp(20).toFloat()); pad(12, 6) }
-    private val veil = a.label("", 15f, Color.WHITE).apply { gravity = Gravity.CENTER; setBackgroundColor(0xCC070A13.toInt()); pad(28, 20) }
+    private val veil = a.label("", 15f, Color.WHITE).apply { gravity = Gravity.CENTER; setBackgroundColor(0xFF070A13.toInt()); pad(28, 20) }
     private val flip = a.square("switch-camera", "Other camera") { other() }
     private val frame = FrameLayout(a).apply {
         background = shape(look.low, a.dp(22).toFloat(), look.line, a.dp(1))

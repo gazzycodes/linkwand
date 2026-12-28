@@ -206,6 +206,13 @@ class E2e : Instrumentation() {
         SystemClock.sleep(1500)
         check("it goes on under other apps", until(12000) { rate(2) > 2 }, cam().opt("numbers"))
         open("webcam")
+        for (round in 1..2) {
+            sh("input keyevent 223")
+            check("dark at once, round $round", cameraOff())
+            sh("input keyevent 224")
+            sh("wm dismiss-keyguard")
+            check("and on again, round $round", until(20000) { cam().getBoolean("flows") })
+        }
         sh("input keyevent 223")
         check("with the screen off the camera is off", cameraOff(), sh("dumpsys power").lines().filter { "mWakefulness=" in it || "mLastWakeUp" in it || "mLastSleep" in it }.joinToString("; ") { it.trim() })
         check("the PC shows the away card", scene("away"))

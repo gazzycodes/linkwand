@@ -73,7 +73,11 @@ def fresh():
     time.sleep(1); sh(f"pm clear {PKG}; appops reset {PKG}; dumpsys deviceidle whitelist -{PKG}; dumpsys battery reset"); time.sleep(1); adb("forward", "tcp:47111", "tcp:47111")
 def pair():
     pc("addrs", list=["127.0.0.1:47111"]); pc("pair", on=True); link = pc("state")["pairing"]["link"]
-    sh(f"am start -a android.intent.action.VIEW -d '{link}' {PKG}"); tap("Pair"); check("the PC asks", until(lambda: pc("state")["pairing"]["asking"], 25)); pc("answer", yes=True); return check("paired", until(lambda: phone().get("on"), 25))
+    # Up to 0.63 the question went away when the phone found its network in that very second, so there it's asked again.
+    for _ in range(3):
+        sh(f"am start -a android.intent.action.VIEW -d '{link}' {PKG}")
+        if sees("Pair", s=8): break
+    tap("Pair"); check("the PC asks", until(lambda: pc("state")["pairing"]["asking"], 25)); pc("answer", yes=True); return check("paired", until(lambda: phone().get("on"), 25))
 def ask_name(): l = texts(); return next((t for t in ("All set", "Ready to use", "Photos and videos", "All files", "Notifications", "Camera", "Stay awake for your PC", "One more step on this phone") if t in l), l[:6])
 
 def yes_to_all():

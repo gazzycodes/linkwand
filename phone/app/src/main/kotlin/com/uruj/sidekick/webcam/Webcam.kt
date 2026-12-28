@@ -13,6 +13,7 @@ import android.os.HandlerThread
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.util.Log
 import android.util.Size
 import android.view.Surface
 import com.uruj.sidekick.app.Sidekick
@@ -78,7 +79,20 @@ class Webcam(private val s: Sidekick) : CamEars {
     fun hear(f: () -> Unit) { ears.add(f) }
     fun deaf(f: () -> Unit) { ears.remove(f) }
     private fun news() { main.post { for (f in ears) f(); WebcamService.refresh(s) } }
-    private fun become(p: Phase) { if (phase != p) { phase = p; news() } }
+
+    /** What the camera's own thread found out. It never undoes what somebody or the dark has ended meanwhile. */
+    private fun become(p: Phase) {
+        synchronized(this) {
+            if (phase == p || phase == Phase.OFF || phase == Phase.PAUSED) return
+            turn(p, "")
+        }
+        news()
+    }
+
+    private fun turn(p: Phase, why: String) {
+        Log.i("sidekick", "webcam $phase to $p $why")
+        phase = p
+    }
 
     // ---- on and off, always by someone at the phone ----
 
@@ -86,7 +100,7 @@ class Webcam(private val s: Sidekick) : CamEars {
     fun start() {
         if (on && phase != Phase.PAUSED) return
         trouble = ""
-        phase = Phase.STARTING
+        synchronized(this) { turn(Phase.STARTING, "") }
         WebcamService.start(s.c)
         h.post { begin() }
         news()
@@ -94,15 +108,17 @@ class Webcam(private val s: Sidekick) : CamEars {
 
     fun stop(why: String = "") {
         trouble = why
-        phase = Phase.OFF
+        synchronized(this) { turn(Phase.OFF, why) }
         h.post { end() }
         news()
     }
 
     /** The screen went dark. The camera is off until someone is back at the phone. */
     private fun pause() {
-        if (!on || phase == Phase.PAUSED) return
-        phase = Phase.PAUSED
+        synchronized(this) {
+            if (!on || phase == Phase.PAUSED) return
+            turn(Phase.PAUSED, "in the dark")
+        }
         h.post { halt() }
         news()
     }
@@ -114,7 +130,9 @@ class Webcam(private val s: Sidekick) : CamEars {
         feel(true)
         warm(true)
         watch(true)
-        began = SystemClock.elapsedRealtime()
+        began = now()
+        guard.run()
+        if (showing) film()
         connect(++run)
     }
 
@@ -131,8 +149,9 @@ class Webcam(private val s: Sidekick) : CamEars {
         warm(false)
         s.quickWifi(false)
         h.removeCallbacks(beat)
+        h.removeCallbacks(guard)
         // The page still shows a picture before it goes live.
-        if (showing) film() else lens.close()
+        if (showing && lit) film() else lens.close()
     }
 
     private fun end() {
@@ -150,6 +169,15 @@ class Webcam(private val s: Sidekick) : CamEars {
     private val light = object : BroadcastReceiver() {
         override fun onReceive(c: Context, i: Intent) {
             if (i.action == Intent.ACTION_SCREEN_ON) { lit = true; news() } else darkened()
+        }
+    }
+
+    /** Looks for itself, too: a busy phone can take many seconds to tell its apps that the screen went off. */
+    private val guard = object : Runnable {
+        override fun run() {
+            h.removeCallbacks(this)
+            if (!power.isInteractive && !s.store.on("cam.dark")) return darkened()
+            h.postDelayed(this, 1000)
         }
     }
 
@@ -333,7 +361,7 @@ class Webcam(private val s: Sidekick) : CamEars {
             if (screen === on && showing == (on != null)) return@post
             screen = on
             showing = on != null
-            if (this.on && phase != Phase.PAUSED || showing) film() else lens.close()
+            if (this.on && phase != Phase.PAUSED || showing && lit) film() else lens.close()
         }
     }
 
