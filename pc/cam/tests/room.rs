@@ -253,13 +253,29 @@ fn a_second_phone_takes_over_and_the_first_is_told() {
 #[test]
 fn the_window_gets_its_pictures_with_and_without_a_phone() {
     let s = set();
-    assert!(s.room.file("/cam.jpg").is_none(), "nothing yet, but now it's wanted");
-    soon("a preview of the drawn person", || s.room.file("/cam.jpg").is_some());
-    soon("a sample of a look", || s.room.file("/look/aurora.jpg").is_some());
-    let picture = |path: &str| image::load_from_memory(&s.room.file(path).unwrap().0).unwrap();
-    assert_eq!(picture("/cam.jpg").width(), 640);
-    assert_eq!(picture("/look/aurora.jpg").width(), 320);
-    for bad in ["/own/../studio.json", "/own/studio.json", "/look/", "/etc/passwd"] {
+    let file = |path: &str| s.room.file(path).unwrap().0;
+    let number = |bytes: &[u8], at: usize| u16::from_le_bytes([bytes[at], bytes[at + 1]]) as usize;
+    assert!(file("/cam.raw").is_empty(), "nothing yet, but now it's wanted");
+    let mut newest = vec![];
+    let mut newer = |path: &str| {
+        newest = file(path);
+        newest.clone()
+    };
+    soon("a preview of the drawn person", || newer("/cam.raw").len() == 6 + 960 * 540 * 3 / 2);
+    soon("a sheet of looks, all of them drawn", || {
+        let next = newer("/looks/aurora,noir!,made-stars,natural,film");
+        next.get(4) == Some(&5) && next[6..11] == [1; 5]
+    });
+    assert_eq!((number(&newest, 0), number(&newest, 2)), (1280, 360), "four abreast");
+    assert_eq!(newest.len(), 11 + 1280 * 360 * 3 / 2);
+    assert!(file("/looks/noir,nonsense").is_empty(), "other looks have to be drawn first");
+    let mut newest = vec![];
+    soon("only what there is", || {
+        newest = file("/looks/noir,nonsense");
+        !newest.is_empty()
+    });
+    assert_eq!(newest[6..8], [1, 0]);
+    for bad in ["/own/../studio.json", "/own/studio.json", "/etc/passwd"] {
         assert!(s.room.file(bad).is_none(), "{bad}");
     }
     assert_eq!(s.shown(), 0, "no program looked");

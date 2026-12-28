@@ -3,6 +3,7 @@
 //! One thread draws. It sleeps for as long as there is nothing to do, and after a while without work it gives the
 //! graphics card back. A second one waits for programs that open or close the camera.
 use crate::book::Book;
+use crate::chooser::Chooser;
 use crate::ends::{Eyes, Picture, Show, Watcher};
 use crate::scene::{Allowed, Director};
 use anyhow::Result;
@@ -12,7 +13,7 @@ use sidekick_studio::figure::Figure;
 use sidekick_studio::look::Scene;
 use sidekick_studio::out::Out;
 use sidekick_studio::studio::{Source, Studio};
-use std::collections::{HashMap, VecDeque};
+use std::collections::VecDeque;
 use std::path::PathBuf;
 use std::panic::{catch_unwind, AssertUnwindSafe};
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
@@ -31,7 +32,11 @@ const REST: Duration = Duration::from_secs(3);
 /// After this long without work the graphics card is let go.
 const IDLE: Duration = Duration::from_secs(20);
 const SAVE: Duration = Duration::from_millis(400);
-const PREVIEW: u32 = 640;
+/// How wide the preview is, about, and how wide on the phone.
+const PREVIEW: u32 = 960;
+const PEEK: u32 = 320;
+/// So many looks fit on one sheet.
+const LOOKS: usize = 40;
 
 pub type Tell = Box<dyn Fn(Value) + Send + Sync>;
 
@@ -91,9 +96,9 @@ pub(crate) struct Inner {
     invited: bool,
     /// When the window last asked for the preview.
     page: Option<Instant>,
-    preview: Option<Arc<Vec<u8>>>,
-    samples: HashMap<String, Arc<Vec<u8>>>,
-    wanted: VecDeque<String>,
+    /// Gone once the window has it.
+    preview: Option<Vec<u8>>,
+    sheet: Sheet,
     needed: Option<Instant>,
     news: bool,
     numbers: Numbers,
@@ -101,6 +106,23 @@ pub(crate) struct Inner {
     card: String,
     /// No usable graphics card, so the processor draws. That is only quick enough for the smaller picture.
     slow: bool,
+}
+
+/// The small looks that the window shows.
+#[derive(Default)]
+struct Sheet {
+    names: Vec<String>,
+    /// The one somebody points at.
+    first: Option<usize>,
+    asked: Option<Instant>,
+    /// Gone once the window has it.
+    ready: Option<Vec<u8>>,
+}
+
+impl Sheet {
+    fn is_open(&self) -> bool {
+        self.asked.is_some_and(|t| t.elapsed() < PAGE)
+    }
 }
 
 /// How it's going, measured over the last second or so.
@@ -113,6 +135,7 @@ struct Numbers {
     rate: f32,
     megabits: f32,
     delay: f32,
+    looks: f32,
 }
 
 impl Numbers {
@@ -135,7 +158,6 @@ impl Numbers {
 struct Work {
     coded: VecDeque<Coded>,
     jobs: Vec<Job>,
-    sample: Option<String>,
     book: Book,
     draw: bool,
     news: bool,
@@ -234,21 +256,15 @@ impl Room {
         }
     }
 
-    /// Pictures for the window: the preview, small samples of every look, one's own backgrounds.
+    /// Pictures for the window: the preview and the looks as `raw` has them, and one's own backgrounds.
     pub fn file(&self, path: &str) -> Option<(Vec<u8>, &'static str)> {
-        let bytes = if path == "/cam.jpg" {
-            let (woke, preview) = {
-                let mut i = self.lock();
-                let woke = !i.page_is_open();
-                i.page = Some(Instant::now());
-                (woke, i.preview.clone())
-            };
-            if woke {
-                self.bell.notify_all()
-            }
-            preview?.to_vec()
-        } else if let Some(id) = path.strip_prefix("/look/").and_then(|p| p.strip_suffix(".jpg")) {
-            self.sample(id)?.to_vec()
+        const RAW: &str = "application/octet-stream";
+        let bytes = if path == "/cam.raw" {
+            let mut i = self.lock();
+            self.page_asks(&mut i);
+            return Some((i.preview.take().unwrap_or_default(), RAW));
+        } else if let Some(names) = path.strip_prefix("/looks/") {
+            return Some((self.sheet(names), RAW));
         } else {
             let file = crate::book::picture(&self.parts.folder, path.strip_prefix("/own/")?)?;
             std::fs::read(file).ok()?
@@ -256,14 +272,28 @@ impl Room {
         Some((bytes, "image/jpeg"))
     }
 
-    /// The last drawn sample of a look. Asking for it has it drawn afresh.
-    fn sample(&self, id: &str) -> Option<Arc<Vec<u8>>> {
-        self.change(|i| {
-            if !i.wanted.iter().any(|w| w == id) && i.wanted.len() < 80 {
-                i.wanted.push_back(id.into())
-            }
-            i.samples.get(id).cloned()
-        })
+    /// As long as the window asks, there is something to draw for.
+    fn page_asks(&self, i: &mut Inner) {
+        if !i.page_is_open() {
+            self.bell.notify_all()
+        }
+        i.page = Some(Instant::now())
+    }
+
+    /// The newest sheet of these looks, four abreast. Names stand between commas, and the one somebody points at has a
+    /// `!` behind it. Nothing at all when the window has the newest one already. Asking keeps them moving.
+    fn sheet(&self, names: &str) -> Vec<u8> {
+        let mut i = self.lock();
+        self.page_asks(&mut i);
+        let sheet = &mut i.sheet;
+        let given: Vec<&str> = names.split(',').filter(|n| !n.is_empty()).take(LOOKS).collect();
+        sheet.first = given.iter().position(|n| n.ends_with('!'));
+        let names: Vec<String> = given.iter().map(|n| n.trim_end_matches('!').into()).collect();
+        if sheet.names != names {
+            (sheet.names, sheet.ready) = (names, None)
+        }
+        sheet.asked = Some(Instant::now());
+        sheet.ready.take().unwrap_or_default()
     }
 
     /// Sleeps until there is something to do.
@@ -298,7 +328,7 @@ impl Room {
             if i.live.as_ref().is_some_and(|l| !l.resting) && !needed {
                 until.extend(i.needed.map(|t| t + REST))
             }
-            let busy = !i.coded.is_empty() || !i.jobs.is_empty() || !i.wanted.is_empty();
+            let busy = !i.coded.is_empty() || !i.jobs.is_empty();
             if busy || draw || i.news || save || rest {
                 if save {
                     i.unsaved = None
@@ -306,7 +336,6 @@ impl Room {
                 return Work {
                     coded: std::mem::take(&mut i.coded),
                     jobs: std::mem::take(&mut i.jobs),
-                    sample: i.wanted.pop_front(),
                     book: i.book.clone(),
                     news: std::mem::take(&mut i.news),
                     draw,
@@ -493,7 +522,7 @@ impl Cam for Room {
             "looks": i.book.looks(),
             "pictures": crate::book::pictures(&self.parts.folder),
             "words": {"tag": words("tag.png"), "away": words("away.png")},
-            "numbers": {"rate": n.rate, "megabits": n.megabits, "delay": n.delay},
+            "numbers": {"looks": n.looks, "rate": n.rate, "megabits": n.megabits, "delay": n.delay},
             "problem": i.problem,
             "card": i.card,
             "slow": i.slow,
@@ -531,7 +560,7 @@ struct Drawing {
     out: Out,
     small: Out,
     last_drawn: Option<Instant>,
-    last_preview: Option<Instant>,
+    last_peek: Option<Instant>,
     last_told: Option<Instant>,
     idle: Option<Instant>,
     /// A picture went missing, so nothing can be read until one comes that stands for itself.
@@ -539,6 +568,7 @@ struct Drawing {
     turn: u8,
     /// More turns, for the desk.
     over: u8,
+    chooser: Chooser,
     /// Has the graphics card failed before? Then the slow stand-in is used.
     pretend: bool,
 }
@@ -546,6 +576,7 @@ struct Drawing {
 impl Drawing {
     fn new(room: Arc<Room>) -> Drawing {
         Drawing {
+            chooser: Chooser::default(),
             room,
             studio: None,
             eyes: None,
@@ -554,7 +585,7 @@ impl Drawing {
             out: Out::default(),
             small: Out::default(),
             last_drawn: None,
-            last_preview: None,
+            last_peek: None,
             last_told: None,
             idle: None,
             wants_key: true,
@@ -586,7 +617,7 @@ impl Drawing {
             if work.rest {
                 (self.studio, self.eyes, self.figure, self.idle) = (None, None, None, None);
                 self.wants_key = true;
-                self.room.lock().samples.clear()
+                self.chooser = Chooser::default()
             }
             self.tell(work.news);
         }
@@ -603,15 +634,14 @@ impl Drawing {
     }
 
     fn work(&mut self, work: &Work) -> Result<()> {
+        let began = Instant::now();
         for job in &work.jobs {
             self.job(job, work)
         }
         let read = self.read(&work.coded)?;
         if read || work.draw {
-            self.draw(read, work)?
-        }
-        if let Some(id) = &work.sample {
-            self.sample(id, work)?
+            self.draw(read, work)?;
+            self.choose(began, work)?
         }
         Ok(())
     }
@@ -682,14 +712,15 @@ impl Drawing {
             let mut i = self.room.lock();
             (i.card, i.slow, i.news) = (studio.card().into(), studio.slow(), true);
             drop(i);
-            self.studio = Some(studio)
+            self.studio = Some(studio);
+            self.chooser = Chooser::default()
         }
         Ok(self.studio.as_mut().expect("just made"))
     }
 
     fn draw(&mut self, new: bool, work: &Work) -> Result<()> {
         let dark = new && self.picture.is_dark();
-        let (scene, flows, watched, page, peeks) = {
+        let (scene, flows, watched, page, peeks, choosing) = {
             let mut i = self.room.lock();
             if new {
                 let before = i.scene();
@@ -700,7 +731,7 @@ impl Drawing {
             // Standing across the desk and leaning over it, the phone sees everything upside down.
             let over = i.scene() == Scene::Desk && i.director.looks_down();
             self.over = if over { i.book.studio.desk.turn } else { 0 };
-            (i.scene(), i.flows(), !i.watching.is_empty(), i.page_is_open(), peeks)
+            (i.scene(), i.flows(), !i.watching.is_empty(), i.page_is_open(), peeks, i.sheet.is_open())
         };
         if watched || page || peeks {
             let stand_in = !flows && !watched && scene != Scene::Away;
@@ -712,7 +743,7 @@ impl Drawing {
             let mut out = std::mem::take(&mut self.out);
             let studio = self.studio(work)?;
             studio.go(if stand_in { Scene::Face } else { scene });
-            studio.choosing = work.sample.is_some();
+            studio.choosing = choosing;
             let frame = picture.frame(turn);
             let source = match &figure {
                 Some(f) if stand_in => Source::Drawn(f),
@@ -733,18 +764,15 @@ impl Drawing {
         Ok(())
     }
 
+    /// The window sees every picture. The phone gets fewer and smaller ones, because they go over the Wi-Fi.
     fn preview(&mut self, page: bool, peeks: bool) -> Result<()> {
-        let due = self.last_preview.is_none_or(|t| t.elapsed() > Duration::from_millis(45));
-        if !due || !page && !peeks {
-            return Ok(());
-        }
-        self.last_preview = Some(Instant::now());
         if page {
-            let jpeg = Arc::new(self.out.to_jpeg(PREVIEW, 82)?);
-            self.room.lock().preview = Some(jpeg)
+            let raw = raw(&self.out.smaller(self.out.width / PREVIEW), &[]);
+            self.room.lock().preview = Some(raw)
         }
-        if peeks {
-            let jpeg = self.out.to_jpeg(PREVIEW / 2, 70)?;
+        if peeks && self.last_peek.is_none_or(|t| t.elapsed() > Duration::from_millis(45)) {
+            self.last_peek = Some(Instant::now());
+            let jpeg = self.out.to_jpeg(PEEK, 70)?;
             if let Some(l) = &self.room.lock().live {
                 (l.back)(json!({"t": "peek"}), jpeg)
             }
@@ -764,23 +792,50 @@ impl Drawing {
         }
     }
 
-    fn sample(&mut self, id: &str, work: &Work) -> Result<()> {
-        let Some(look) = work.book.look_for_sample(id) else { return Ok(()) };
-        let camera = self.room.lock().flows() && self.studio.as_ref().is_some_and(|s| s.has_picture());
+    /// Draws some of the small looks that the window shows, in the time that is left until the next picture.
+    fn choose(&mut self, began: Instant, work: &Work) -> Result<()> {
+        let (names, first, camera) = {
+            let i = self.room.lock();
+            if !i.sheet.is_open() || i.sheet.ready.is_some() {
+                return Ok(());
+            }
+            (i.sheet.names.clone(), i.sheet.first, i.flows())
+        };
+        let room = if camera { Duration::from_secs_f32(1.0 / work.book.studio.rate as f32) } else { SLOW };
+        let turn = self.chooser.turn(&names, first, room.saturating_sub(began.elapsed()));
+        if turn.is_empty() {
+            return Ok(());
+        }
+        let started = Instant::now();
+        let camera = camera && self.studio.as_ref().is_some_and(|s| s.has_picture());
         if !camera && self.figure.is_none() {
             self.figure = Some(Figure::new(1280, 720))
         }
-        let figure = self.figure.take();
-        let mut small = std::mem::take(&mut self.small);
-        let drawn = self.studio(work)?.sample(&look, figure.as_ref().filter(|_| !camera), &mut small);
-        (self.figure, self.small) = (figure, small);
-        self.idle = Some(Instant::now());
-        // The graphics card is still getting ready for this look. The window asks again in a moment.
-        if !drawn? {
-            return Ok(());
+        let (figure, mut small) = (self.figure.take(), std::mem::take(&mut self.small));
+        let studio = self.studio(work)?;
+        studio.pose(figure.as_ref().filter(|_| !camera));
+        let mut done = vec![];
+        for at in &turn {
+            // A look that isn't ready on the graphics card yet has its turn again soon.
+            let look = work.book.look_for_sample(&names[*at]);
+            if look.is_some_and(|l| studio.sample(&l, *at as u32, names.len() as u32)) {
+                done.push(*at)
+            }
         }
-        let jpeg = Arc::new(self.small.to_jpeg(self.small.width, 84)?);
-        self.room.lock().samples.insert(id.into(), jpeg);
+        let brought = if done.is_empty() { Ok(()) } else { studio.sheet(&mut small) };
+        self.figure = figure;
+        self.idle = Some(Instant::now());
+        brought?;
+        if !done.is_empty() {
+            done.iter().for_each(|at| self.chooser.drawn[*at] = true);
+            self.chooser.took(done.len(), started.elapsed());
+            let mut i = self.room.lock();
+            i.numbers.looks = self.chooser.rate;
+            if i.sheet.names == names {
+                i.sheet.ready = Some(raw(&small, &self.chooser.drawn))
+            }
+        }
+        self.small = small;
         Ok(())
     }
 
@@ -801,4 +856,16 @@ impl Drawing {
             }
         }
     }
+}
+
+/// A picture as the window reads it: width, height and how many marks as two bytes each, the marks, and then the picture
+/// as it is. Making a JPEG of each would cost more than all the drawing.
+fn raw(out: &Out, marks: &[bool]) -> Vec<u8> {
+    let mut all = Vec::with_capacity(6 + marks.len() + out.bytes.len());
+    for number in [out.width, out.height, marks.len() as u32] {
+        all.extend((number as u16).to_le_bytes())
+    }
+    all.extend(marks.iter().map(|m| *m as u8));
+    all.extend(&out.bytes);
+    all
 }

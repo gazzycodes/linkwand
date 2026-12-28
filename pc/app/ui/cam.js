@@ -19,9 +19,9 @@ const EDGES = { none: 'None', glow: 'Glow', line: 'Line', sticker: 'Sticker' };
 const AIR = { none: 'None', snow: 'Snow', embers: 'Embers', rain: 'Rain', bubbles: 'Bubbles' };
 const FRAMES = { none: 'None', card: 'Rounded card', circle: 'Circle', neon: 'Neon', cinema: 'Cinema bars' };
 const REACTIONS = [['hearts', 'heart', 'Hearts'], ['confetti', 'party-popper', 'Confetti'], ['stars', 'star', 'Stars'], ['fireworks', 'rocket', 'Fireworks']];
-const SCENES = [['face', 'user', 'Face'], ['desk', 'square', 'Desk'], ['away', 'coffee', 'Away']];
+const SCENES = [['face', 'user', 'Face', 'Shows you'], ['desk', 'square', 'Desk', 'Shows your table'], ['away', 'coffee', 'Away', 'Hides you']];
 
-const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, turn: 0, wordsFor: '' };
+const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, turn: 0, small: new Map(), wordsFor: '' };
 const book = () => Cam.state.book;
 const lookOf = () => book().studio.look;
 
@@ -62,7 +62,7 @@ const slider = (path, name, least = 0, most = 1) => `<label class="line"><span>$
 const chips = (path, all) => `<div class="chips" role="group">${Object.entries(all).map(([k, n]) => `<button data-pick="${path}" data-v="${k}">${n}</button>`).join('')}</div>`;
 const toggle = (path, name, more = '') => `<div class="tog"><div class="t">${name}${more ? `<small>${more}</small>` : ''}</div><button class="sw" role="switch" data-sw="${path}" aria-label="${name}"></button></div>`;
 const part = (title, ...inside) => `<section class="card part">${title ? `<h3>${title}</h3>` : ''}${inside.join('')}</section>`;
-const shot = (id, name, pressed, remove) => `<div class="cell"><button class="shot" data-look="${esc(id)}" aria-pressed="${pressed}"><span class="im"><img alt="" data-src="/look/${esc(id)}.jpg"></span><b>${esc(name)}</b></button>${remove ? `<button class="rm" data-rm="${esc(id)}" title="Delete this look" aria-label="Delete ${esc(name)}">${I('x')}</button>` : ''}</div>`;
+const shot = (id, name, pressed, remove) => `<div class="cell"><button class="shot" data-look="${esc(id)}" aria-pressed="${pressed}"><span class="im" data-small="${esc(id)}"></span><b>${esc(name)}</b></button>${remove ? `<button class="rm" data-rm="${esc(id)}" title="Delete this look" aria-label="Delete ${esc(name)}">${I('x')}</button>` : ''}</div>`;
 
 const PARTS = {
   looks() {
@@ -75,7 +75,7 @@ const PARTS = {
   back() {
     const l = lookOf(), own = Cam.state.pictures;
     const kinds = { real: 'My room', blur: 'Blur', made: 'A scene', picture: 'My picture' };
-    const scenes = Object.entries(MADE).map(([k, n]) => `<button class="shot" data-made="${k}" aria-pressed="${l.made === k}"><span class="im"><img alt="" data-src="/look/made-${k}.jpg"></span><b>${n}</b></button>`).join('');
+    const scenes = Object.entries(MADE).map(([k, n]) => `<button class="shot" data-made="${k}" aria-pressed="${l.made === k}"><span class="im" data-small="made-${k}"></span><b>${n}</b></button>`).join('');
     const pictures = own.map((n) => `<div class="cell"><button class="shot" data-own="${n}" aria-pressed="${l.picture === n}"><span class="im"><img alt="" src="/own/${n}"></span></button><button class="rm" data-rmown="${n}" title="Delete this picture" aria-label="Delete this picture">${I('x')}</button></div>`).join('');
     return part('', chips('studio.look.backdrop', kinds), l.backdrop === 'blur' ? slider('studio.look.blur', 'How much') : '') +
       (l.backdrop === 'made' ? part('', `<div class="two"><label><input type="color" data-c="studio.look.first" aria-label="First colour">First colour</label><label><input type="color" data-c="studio.look.second" aria-label="Second colour">Second colour</label></div><div class="shots">${scenes}</div>`) : '') +
@@ -122,8 +122,10 @@ function camPage(m) {
 }
 
 function paintCam(m) {
-  const shell = `<div class="cam"><div class="stage"><div class="screen" id="screen"><img id="view" alt="What others see"><div class="pill l" id="who"></div><div class="pill r" id="eyes" hidden></div></div>
-    <div class="bar2"><div class="tabs" role="group" aria-label="Scene">${SCENES.map(([k, i, n]) => `<button data-scene="${k}">${I(i)}${n}</button>`).join('')}</div><div class="sp"></div>${REACTIONS.map(([k, i, n]) => `<button class="b sq" data-react="${k}" title="${n}" aria-label="${n}">${I(i)}</button>`).join('')}</div>
+  const shell = `<div class="cam"><div class="stage"><div class="screen" id="screen"><canvas id="camview" width="960" height="540" role="img" aria-label="What others see"></canvas><div class="pill l" id="who"></div><div class="pill r" id="eyes" hidden></div></div>
+    <div class="scenes" role="group" aria-label="What others see">${SCENES.map(([k, i, n, what]) => `<button data-scene="${k}">${I(i)}<span><b>${n}</b><small>${what}</small></span></button>`).join('')}</div>
+    <p class="dim small" id="scenehint" role="status"></p>
+    <div class="bar2"><span class="dim small sp">Reactions</span>${REACTIONS.map(([k, i, n]) => `<button class="b sq" data-react="${k}" title="${n}" aria-label="${n}">${I(i)}</button>`).join('')}</div>
     <div id="notes" class="col" style="gap:12px"></div></div>
     <div><div class="kinds" role="group" aria-label="What to change">${TOOLS.map(([k, i, n]) => `<button data-kind="${k}">${I(i)}${n}</button>`).join('')}</div><div id="group"></div></div></div>`;
   put(m, 'cam', shell, () => { Cam.drawn = ''; m.onclick = camClick; m.oninput = camInput; m.onchange = () => { Cam.held = null; }; watchView(); });
@@ -141,13 +143,15 @@ function drawGroup() {
   g.innerHTML = html;
   Cam.drawn = shape;
   if (focus) $(`[data-w="${focus}"]`, g)?.focus();
-  g.querySelectorAll('img[data-src]').forEach((i) => load(i));
+  g.querySelectorAll('[data-small]').forEach((x) => x.append(smallOf(x.dataset.small)));
 }
 
 function syncCam() {
   const s = Cam.state, live = !!s.live;
   $('#screen').classList.toggle('live', live && s.flows);
   $('#who').innerHTML = `<i></i>${live ? s.flows ? `Live from ${esc(s.live)}` : s.resting ? 'Ready, nobody is looking' : 'Waiting for the picture' : s.watching.length ? 'Your camera is off' : 'Preview without a camera'}`;
+  $('#camview').style.visibility = s.problem ? 'hidden' : '';
+  $('#scenehint').textContent = sceneHint(s);
   $('#eyes').hidden = !s.watching.length;
   $('#eyes').textContent = s.watching.map((w) => w.name).join(', ');
   document.querySelectorAll('.cam [data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === Cam.kind));
@@ -162,6 +166,16 @@ function syncCam() {
   document.querySelectorAll('.cam [data-c]').forEach((c) => { if (Cam.held !== c) c.value = read(c.dataset.c); });
   document.querySelectorAll('.cam [data-w]').forEach((w) => { if (document.activeElement !== w) w.value = read(w.dataset.w); });
   document.querySelectorAll('.cam [data-n]').forEach((b) => { b.textContent = s.numbers[b.dataset.n].toFixed(b.dataset.n === 'megabits' ? 1 : 0); });
+}
+
+/** What the scene of the moment means, and the way back from it. */
+function sceneHint(s) {
+  const { tilt, cover } = s.book;
+  if (s.scene === 'desk') return `Others see your table, without effects. ${tilt ? 'Tip the phone back up, or press Face,' : 'Press Face'} to show yourself again.`;
+  if (s.scene === 'face') return tilt && cover ? 'Tip the phone down for your desk, or put a hand over its lens for a break.' : tilt ? 'Tip the phone down for your desk.' : cover ? 'Put a hand over the phone\'s lens for a break.' : 'Others see you, with your look.';
+  if (s.chosen) return 'You\'re hidden. Others see your away card until you press Face or Desk.';
+  if (s.covered) return 'You\'re hidden while the lens is covered. Take your hand away to come back.';
+  return s.live ? 'Others see your away card until the phone\'s picture arrives.' : 'Your camera is off, so others see your away card.';
 }
 
 /** What still has to be done, and how the camera reaches other programs. */
@@ -242,40 +256,61 @@ function dropLook(id) {
 }
 
 // ---- pictures ----
-/** Loads the preview again and again, each time the last one is in. It stops by itself when the page is left. */
+/** Keeps asking for the newest pictures for as long as the page is open. The engine draws no faster than they are taken. */
 function watchView() {
   const turn = ++Cam.turn;
-  let old = 0;
-  const next = () => {
-    const v = $('#view');
-    if (!v || turn !== Cam.turn) return;
-    if (document.hidden || page !== 'cam') { setTimeout(next, 400); return; }
-    v.src = `/cam.jpg?${++old}`;
-  };
-  const v = $('#view');
-  v.onload = () => { v.style.visibility = 'visible'; setTimeout(next, 30); };
-  v.onerror = () => { v.style.visibility = 'hidden'; setTimeout(next, 120); };
-  next();
-  refreshShots(turn);
+  follow(turn, () => '/cam.raw', (picture) => draw($('#camview'), picture.frame, 0, 0, picture.frame.codedWidth, picture.frame.codedHeight));
+  follow(turn, looksInView, showLooks);
 }
-function load(img, again = 0) {
-  const fresh = new Image();
-  fresh.onload = () => { if (img.isConnected) img.src = fresh.src; };
-  fresh.onerror = () => { if (img.isConnected && again < 40) setTimeout(() => load(img, again + 1), 150); };
-  fresh.src = `${img.dataset.src}?${Date.now()}`;
-}
-/** Keeps the small pictures up to date, one after another, so choosing costs next to nothing. */
-function refreshShots(turn) {
-  let i = 0;
-  const step = () => {
-    if (turn !== Cam.turn) return;
-    if (!document.hidden && page === 'cam') {
-      const all = [...document.querySelectorAll('#group img[data-src]')].filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
-      if (all.length) load(all[i++ % all.length], 40);
+
+async function follow(turn, where, show) {
+  while (turn === Cam.turn) {
+    let rest = 12;
+    const from = !document.hidden && page === 'cam' && where();
+    if (!from) rest = 250;
+    else {
+      try {
+        const picture = unpack(await (await fetch(from)).arrayBuffer());
+        if (picture && turn === Cam.turn) show(picture, from);
+        picture?.frame.close();
+      } catch (e) { Cam.trouble = String(e); rest = 500; }
     }
-    setTimeout(step, 260);
-  };
-  step();
+    await new Promise((done) => setTimeout(done, rest));
+  }
+}
+
+/** Width, height, how many marks, the marks, and the picture just as the graphics card gave it: see `raw` in room.rs. */
+function unpack(data) {
+  if (data.byteLength < 6) return null;
+  const [codedWidth, codedHeight, count] = new Uint16Array(data.slice(0, 6));
+  const colorSpace = { matrix: 'bt709', primaries: 'bt709', transfer: 'iec61966-2-1', fullRange: false };
+  const frame = new VideoFrame(new Uint8Array(data, 6 + count), { format: 'NV12', codedWidth, codedHeight, timestamp: 0, colorSpace });
+  return { frame, marks: new Uint8Array(data, 6, count) };
+}
+
+function draw(canvas, frame, x, y, w, h) {
+  if (!canvas) return;
+  if (canvas.width !== w || canvas.height !== h) { canvas.width = w; canvas.height = h; }
+  canvas.getContext('2d').drawImage(frame, x, y, w, h, 0, 0, w, h);
+}
+
+/** The small picture of a look. It's kept, so coming back to a group shows it at once. */
+function smallOf(id) {
+  if (!Cam.small.has(id)) Cam.small.set(id, document.createElement('canvas'));
+  return Cam.small.get(id);
+}
+
+/** Only the looks that can be seen are drawn. The one under the pointer comes first when there is no time for all. */
+function looksInView() {
+  const seen = [...document.querySelectorAll('#group [data-small]')].filter((x) => { const r = x.getBoundingClientRect(); return r.bottom > 0 && r.top < innerHeight; });
+  const first = $('.cam .shot:hover [data-small]') || $('.cam .shot:focus-visible [data-small]');
+  return seen.length && `/looks/${seen.slice(0, 40).map((x) => x.dataset.small + (x === first ? '!' : '')).join(',')}`;
+}
+
+function showLooks({ frame, marks }, from) {
+  const names = from.slice(7).replace('!', '').split(','), abreast = Math.min(4, names.length);
+  const w = frame.codedWidth / abreast, h = frame.codedHeight / Math.ceil(names.length / 4);
+  names.forEach((id, i) => { if (marks[i]) draw(smallOf(id), frame, (i % 4) * w, Math.floor(i / 4) * h, w, h); });
 }
 
 // ---- words: drawn here, because a browser knows every script and font ----

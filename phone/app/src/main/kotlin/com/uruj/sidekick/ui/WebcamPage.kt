@@ -96,6 +96,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val stop = Btn(a, "Stop the camera", "circle-stop", Kind.BAD, 58) { w.stop() }
     private val status = a.label("", 14f, look.dim).apply { gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
     private val scenes = Pick(a, listOf(Triple("face", "user", "Face"), Triple("desk", "square", "Desk"), Triple("away", "coffee", "Away")), "face") { w.scene(it) }
+    private val meaning = a.label("", 14f, look.dim)
     private val torch = a.square("flashlight", "Light", 52) { w.torch(!w.torch) }
     private val lock = a.square("lock", "Lock focus and light", 52) { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
     private val mine = a.square("monitor", "Show what others see", 52) { peek(!peeking) }
@@ -135,7 +136,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         val key = "$wide ${c.screenWidthDp}"
         if (key == built) return
         built = key
-        for (v in listOf(frame, go, stop, status, scenes, tools, zoom, lookBox, reactions, first, more)) (v.parent as? ViewGroup)?.removeView(v)
+        for (v in listOf(frame, go, stop, status, scenes, meaning, tools, zoom, lookBox, reactions, first, more)) (v.parent as? ViewGroup)?.removeView(v)
         body.removeAllViews()
         body.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         val side = col(a) {
@@ -145,6 +146,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             addView(status, lp(MATCH_PARENT, t = a.dp(8), b = a.dp(12)))
             addView(first, lp(MATCH_PARENT))
             addView(scenes, lp(MATCH_PARENT))
+            addView(meaning, lp(MATCH_PARENT, l = a.dp(4), t = a.dp(6), r = a.dp(4)))
             addView(tools, lp(MATCH_PARENT, t = a.dp(12)))
             addView(zoom, lp(MATCH_PARENT))
             addView(lookBox, lp(MATCH_PARENT))
@@ -227,7 +229,8 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         veil.text = if (over) "The camera is off. Tap here to see yourself, or go live again." else if (w.glass == null && a.has(Manifest.permission.CAMERA)) "This phone has no camera that Sidekick can use" else "Tap Go live, and Android asks once whether Sidekick may use the camera"
         val scene = w.pc.optString("scene", "face")
         if (live && scenes.now != scene) scenes.choose(scene)
-        for (v in listOf(scenes, reactions, lookBox)) v.visibility = if (live) View.VISIBLE else View.GONE
+        meaning.text = meaning(scene)
+        for (v in listOf(scenes, meaning, reactions, lookBox)) v.visibility = if (live) View.VISIBLE else View.GONE
         torch.isEnabled = w.glass?.torch == true && on
         lock.isEnabled = on
         mine.isEnabled = live
@@ -247,6 +250,14 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         w.result?.takeIf { peeking && live }?.let { jpeg -> BitmapFactory.decodeByteArray(jpeg, 0, jpeg.size)?.let { result.setImageBitmap(it); result.visibility = View.VISIBLE } } ?: run { result.visibility = View.GONE }
     }
 
+    /** What the three buttons do, and once one of them hides the face, the way back. */
+    private fun meaning(scene: String) = when {
+        scene == "desk" -> "Others see your table. Tap Face to show yourself again."
+        scene == "away" && w.pc.optBoolean("covered") -> "You're hidden. Take your hand off the lens to come back."
+        scene == "away" -> "You're hidden behind your away card. Tap Face to come back."
+        else -> "Face shows you, Desk shows your table, Away hides you behind a card."
+    }
+
     private fun mark(b: Btn, on: Boolean) { b.pic?.color = if (on) look.a else look.text; b.isSelected = on }
 
     private fun words(): String {
@@ -264,6 +275,8 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
                 w.hot -> "The phone is hot, so the picture is lighter for a while"
                 w.pc.optBoolean("covered") -> "The lens is covered, so others see your away card"
                 who.isEmpty() -> "On $pc"
+                w.pc.optString("scene") == "away" -> "Your away card is what $who shows"
+                w.pc.optString("scene") == "desk" -> "$who can see your table"
                 else -> "$who can see you"
             }
         }
@@ -446,6 +459,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             "Go live" to "Only a tap on this phone turns the camera on. While it's live, a notification says so, and one tap there stops it.",
             "In your call" to "Choose Sidekick Webcam as the camera in Zoom, Meet, Teams, OBS or a browser.",
             "Face to desk" to "Tip the phone until the camera looks down: others see your desk. Tip it back: your face. The buttons do the same.",
+            "Face, Desk and Away" to "What others see: you, your table, or a card that hides you. After Away, tap Face to come back.",
             "A short break" to "Put a hand over the lens, or tap Away. Others see your away card.",
             "Battery" to "The heavy work happens on the PC. After a minute the screen here goes nearly black, and while no program looks, the camera sends nothing. For long calls, plug the phone in.",
             "Steadiest picture" to "Stay near the router, or connect a USB cable and switch on USB tethering.",

@@ -57,6 +57,22 @@ const FAULTS = `(() => {
 })()`;
 const faults = async (where) => { const f = await js(FAULTS); check(`${where}: everything fits and has a name`, f?.length === 0, f?.slice(0, 6).join('; ')); };
 
+/** How many colours there are where this is on the screen. A picture that is hidden, covered or black has next to none. */
+async function colours(which) {
+  const clip = await js(`(() => { const r = document.querySelector(${JSON.stringify(which)})?.getBoundingClientRect(); return r?.width ? { x: r.x + r.width * .3, y: r.y + r.height * .3, width: r.width * .4, height: r.height * .4, scale: .5 } : null; })()`);
+  if (!clip) return 0;
+  const { data } = await send('Page.captureScreenshot', { format: 'png', clip });
+  return js(`(async () => { const p = await createImageBitmap(await (await fetch('data:image/png;base64,${data}')).blob()); const c = new OffscreenCanvas(p.width, p.height).getContext('2d'); c.drawImage(p, 0, 0); const d = c.getImageData(0, 0, p.width, p.height).data, all = new Set(); for (let i = 0; i < d.length; i += 4) all.add((d[i] >> 4) << 8 | (d[i + 1] >> 4) << 4 | d[i + 2] >> 4); return all.size; })()`);
+}
+const visible = async (which, ms) => { for (const end = Date.now() + ms; Date.now() < end; await wait(200)) if (await colours(which) > 20) return true; return false; };
+const smallOnes = (ms) => until(`(() => { const all = [...document.querySelectorAll('#group [data-small]')].filter((x) => x.getBoundingClientRect().top < innerHeight - 20); return all.length > 0 && all.every((x) => { const c = x.firstChild; if (!c?.width || c.width < 300) return false; const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; return d.some((v, i) => i % 4 < 3 && v > 60); }); })()`, ms);
+
+/** Counts how often the pictures change in two seconds. */
+async function moves() {
+  const n = await js(`(async () => { const old = draw; let large = 0, small = 0; draw = (c, ...rest) => { c?.id === 'camview' ? large++ : small++; old(c, ...rest); }; await new Promise((r) => setTimeout(r, 2000)); draw = old; return [large / 2, small / 2 / looksInView().split(',').length]; })()`);
+  check('both keep moving', n[0] > 1 && n[1] > .2, `large ${n[0]} a second, each small one ${n[1].toFixed(1)}`);
+}
+
 try {
   await send('Runtime.enable');
   await send('Page.enable');
@@ -64,9 +80,11 @@ try {
   await send('Page.navigate', { url: address });
   await until(`typeof go === 'function' && !!S`);
   await js(`go('cam')`);
-  check('the page opens', await until(`!!document.querySelector('#view')?.naturalWidth`), await js(`document.querySelector('#page').innerText.slice(0, 80)`));
-  await until(`[...document.querySelectorAll('#group img')].every((i) => i.naturalWidth)`, 15000);
+  check('the page opens', await until(`!!document.querySelector('#camview')`), await js(`document.querySelector('#page').innerText.slice(0, 80)`));
+  check('the large picture is there to be seen', await visible('#camview', 15000), await js(`Cam.trouble`));
+  check('and so is every small one', await smallOnes(20000));
   await shot('01-looks');
+  await moves();
   await faults('looks');
   await click('#metcam');
   check('the first words go away', await until(`!document.querySelector('#metcam')`));
@@ -74,7 +92,7 @@ try {
   check('a tapped look is used', await until(`call('cam:state').then((s) => s.book.studio.from === 'aurora')`));
   for (const kind of ['back', 'light', 'style', 'frame', 'words', 'phone']) {
     await click(`[data-kind=${kind}]`);
-    await until(`[...document.querySelectorAll('#group img')].every((i) => i.naturalWidth)`, 9000);
+    if (kind === 'back') check('every scene shows', await smallOnes(20000));
     await wait(300);
     await shot(`02-${kind}`);
     await faults(kind);
@@ -93,6 +111,7 @@ try {
   await shot('03-name');
   await click('[data-scene=away]');
   check('the away card', await until(`call('cam:state').then((s) => s.scene === 'away')`));
+  check('it says how to come back', await until(`document.querySelector('#scenehint').innerText.includes('press Face')`));
   await wait(900);
   await shot('04-away');
   await click('[data-scene=face]');

@@ -78,8 +78,10 @@ fn figure(folder: &Path) -> anyhow::Result<()> {
     let mut studio = Studio::new(folder, Settings::default(), false)?;
     studio.patient();
     let mut out = Out::default();
+    studio.pose(Some(&figure));
     for named in ready_made() {
-        studio.sample(&named.look, Some(&figure), &mut out)?;
+        studio.sample(&named.look, 0, 1);
+        studio.sheet(&mut out)?;
         save(&out, &folder.join(format!("{}.jpg", named.id)))?;
     }
     // Once more as large as programs get it, which takes other parts of the drawing.

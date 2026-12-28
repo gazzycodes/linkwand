@@ -36,7 +36,21 @@ pub struct Studio {
     pub took: Took,
     slow: bool,
     smaller: Smaller,
+    /// Stands in for the camera's picture while a look is chosen.
+    pose: Option<Pose>,
 }
+
+/// The drawn person, already on the graphics card.
+#[derive(Clone, Copy)]
+struct Pose {
+    kind: Kind,
+    face: Face,
+    mask: [f32; 4],
+}
+
+/// The size of a small picture to choose a look by, and how many of them stand side by side on a sheet.
+pub const SMALL: (u32, u32) = (320, 180);
+pub const ABREAST: u32 = 4;
 
 /// The shape of the latest picture. Its pixels are on the graphics card already.
 #[derive(Clone, Copy)]
@@ -48,6 +62,10 @@ struct Kind {
 }
 
 impl Kind {
+    fn of(f: &Frame) -> Kind {
+        Kind { width: f.width, height: f.height, turn: f.turn, colours: f.colours }
+    }
+
     fn frame(self) -> Frame<'static> {
         let Kind { width, height, turn, colours } = self;
         Frame { width, height, stride: width, light: &[], tint: &[], turn, colours }
@@ -83,6 +101,7 @@ impl Studio {
         let mut studio = Studio {
             slow: gpu.pretend && slow(),
             smaller: Smaller::default(),
+            pose: None,
             gpu,
             finder: Finder::new()?,
             folder: folder.into(),
@@ -191,7 +210,8 @@ impl Studio {
         let live = frame.filter(|_| self.scene != Scene::Away);
         let cut = self.scene == Scene::Face && look.cuts();
         let mut mask = None;
-        if let Some(f) = live {
+        // Looks can be chosen during a break, too, and only the window sees them.
+        if let Some(f) = live.or(frame.filter(|_| self.choosing)) {
             let wanted = cut || self.choosing || self.settings.framing.follow && self.scene == Scene::Face;
             if let Some(d) = drawn {
                 self.face = d.face;
@@ -202,9 +222,8 @@ impl Studio {
                 mask = Some(m)
             }
             self.gpu.take(f, mask);
-            // The drawn person isn't worth choosing looks by a second time: `sample` brings its own.
-            let kind = Kind { width: f.width, height: f.height, turn: f.turn, colours: f.colours };
-            self.latest = drawn.is_none().then_some(kind)
+            // The drawn person isn't worth choosing looks by a second time: `pose` brings its own.
+            self.latest = drawn.is_none().then(|| Kind::of(f))
         }
         self.took.find = began.elapsed().as_secs_f32() * 1000.0;
         let view = self.view(live, size);
@@ -229,30 +248,34 @@ impl Studio {
         Ok(())
     }
 
-    /// Draws a small picture of the latest frame in another look, to choose from. With `figure` it's drawn from that
-    /// instead, for when there is no camera yet. False when the graphics card is still getting ready for this look.
-    pub fn sample(&mut self, look: &Look, figure: Option<&Figure>, out: &mut Out) -> Result<bool> {
-        let size = (320, 180);
+    /// What the small pictures show from now on: this drawn person, or the camera's latest picture.
+    pub fn pose(&mut self, figure: Option<&Figure>) {
+        self.pose = figure.map(|f| {
+            self.gpu.take(&f.frame(), Some(&f.mask));
+            self.latest = None;
+            Pose { kind: Kind::of(&f.frame()), face: f.face, mask: place(&f.mask) }
+        })
+    }
+
+    /// Draws a small picture in another look onto the sheet, as number `at` of `all`. False when the graphics card is
+    /// still getting ready for this look.
+    pub fn sample(&mut self, look: &Look, at: u32, all: u32) -> bool {
         let (scene, face, view) = (self.scene, self.face, self.view);
         let changed = self.changed.take();
         self.scene = Scene::Face;
-        if let Some(figure) = figure {
-            self.gpu.take(&figure.frame(), Some(&figure.mask));
-            self.face = figure.face;
-            self.latest = None
+        if let Some(p) = &self.pose {
+            self.face = p.face
         }
-        let frame = figure.map(|f| f.frame()).or(self.latest.map(|l| l.frame()));
-        let shown = match (figure, view) {
-            (None, Some(v)) => v,
-            _ => [0.5, 0.5, 0.5],
-        };
+        let frame = self.pose.map(|p| p.kind).or(self.latest).map(|k| k.frame());
+        let shown = view.filter(|_| self.pose.is_none()).unwrap_or([0.5, 0.5, 0.5]);
         let shape = frame.map_or(16.0 / 9.0, |f| f.upright().0 as f32 / f.upright().1 as f32);
         let across = 16.0 / 9.0 / shape;
         let view_now = [shown[0], shown[1], shown[2] * across, shown[2]];
-        let cut = look.cuts();
-        let mut told = self.told(frame.as_ref(), look, size, cut, view_now);
-        if let Some(figure) = figure {
-            told.mask = place(&figure.mask);
+        let mut told = self.told(frame.as_ref(), look, SMALL, look.cuts(), view_now);
+        // It is drawn from a picture of half the size.
+        told.source = [told.source[0] / 2.0, told.source[1] / 2.0, told.source[2] * 2.0, told.source[3] * 2.0];
+        if let Some(p) = &self.pose {
+            told.mask = p.mask
         }
         let plan = plan(&told, look);
         // The words on top would only be in the way.
@@ -261,10 +284,17 @@ impl Studio {
         self.gpu.overlay = words;
         (self.scene, self.face, self.view, self.changed) = (scene, face, view, changed);
         if drawn {
-            (out.width, out.height) = size;
-            self.gpu.fetch(For::Choosing, &mut out.bytes)?
+            let abreast = all.min(ABREAST);
+            let sheet = (SMALL.0 * abreast, SMALL.1 * all.div_ceil(ABREAST));
+            self.gpu.lay((at % ABREAST * SMALL.0, at / ABREAST * SMALL.1), sheet)
         }
-        Ok(drawn)
+        drawn
+    }
+
+    /// Brings the sheet back with everything drawn onto it so far.
+    pub fn sheet(&mut self, out: &mut Out) -> Result<()> {
+        (out.width, out.height) = self.gpu.fetch(For::Choosing, &mut out.bytes)?;
+        Ok(())
     }
 
     fn told(&mut self, live: Option<&Frame>, look: &Look, size: (u32, u32), cut: bool, view: [f32; 4]) -> Told {

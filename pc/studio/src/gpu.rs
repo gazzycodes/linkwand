@@ -4,6 +4,7 @@ use crate::passes::{Layouts, Passes, COLOUR, DEEP, ONE, TWO};
 use crate::person::Mask;
 use anyhow::{Context, Result};
 use bytemuck::{Pod, Zeroable};
+use std::cell::Cell;
 use std::sync::mpsc::channel;
 
 /// The numbers every pass can read. `look.wgsl` explains each of them.
@@ -63,6 +64,7 @@ pub struct Gpu {
     pub overlay: Option<Overlay>,
     source: Option<Source>,
     canvases: [Option<Canvas>; 2],
+    sheet: Option<Drawn>,
 }
 
 /// What a picture is drawn for: the way out, or a small one to choose a look by.
@@ -77,15 +79,64 @@ pub struct Own(Picture);
 /// The words on top.
 pub struct Overlay(Picture);
 
-/// Everything that has the size of the phone's picture.
+/// The phone's picture as it came, and what is made of it.
 struct Source {
     light: Picture,
     tint: Picture,
-    upright: Picture,
+    mask: Option<(Picture, Picture)>,
+    full: Upright,
+    /// Half the size. All the small pictures to choose from share it, so many of them cost little.
+    small: Upright,
+    /// The small one is still that of the picture before.
+    stale: Cell<bool>,
+}
+
+/// The phone's picture upright, a sharp edge around the person, and the room blurred.
+struct Upright {
+    picture: Picture,
     matte: Picture,
     half: [Picture; 2],
     soft: Picture,
-    mask: Option<(Picture, Picture)>,
+}
+
+impl Upright {
+    fn new(device: &wgpu::Device, width: u32, height: u32, pretend: bool) -> Upright {
+        let make = |w: u32, h: u32, f| picture(device, w, h, f);
+        let (w, h) = (width.div_ceil(2), height.div_ceil(2));
+        // Without a real graphics card the blur is worked out on a quarter of the size. It's soft anyway.
+        let (sw, sh) = if pretend { (w.div_ceil(2), h.div_ceil(2)) } else { (w, h) };
+        Upright {
+            picture: make(width, height, COLOUR),
+            matte: make(w, h, ONE),
+            half: [make(sw, sh, DEEP), make(sw, sh, DEEP)],
+            soft: make(sw, sh, COLOUR),
+        }
+    }
+}
+
+/// A finished picture and its way back from the graphics card.
+struct Drawn {
+    picture: Picture,
+    light: Picture,
+    tint: Picture,
+    back: wgpu::Buffer,
+}
+
+impl Drawn {
+    fn new(device: &wgpu::Device, width: u32, height: u32) -> Drawn {
+        let size = (padded(width) * height + padded(width) * height / 2) as u64;
+        let usage = wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ;
+        Drawn {
+            picture: picture(device, width, height, COLOUR),
+            light: picture(device, width, height, ONE),
+            tint: picture(device, width / 2, height / 2, TWO),
+            back: device.create_buffer(&wgpu::BufferDescriptor { label: Some("back"), size, usage, mapped_at_creation: false }),
+        }
+    }
+
+    fn measures(&self) -> (u32, u32) {
+        (self.picture.width, self.picture.height)
+    }
 }
 
 /// Everything that has the size of what goes out.
@@ -98,11 +149,8 @@ struct Canvas {
     /// Before and after the style.
     mid: Picture,
     styled: Picture,
-    done: Picture,
+    done: Drawn,
     before: Picture,
-    light: Picture,
-    tint: Picture,
-    back: wgpu::Buffer,
 }
 
 /// What is behind the person.
@@ -199,6 +247,7 @@ impl Gpu {
             overlay: None,
             source: None,
             canvases: [None, None],
+            sheet: None,
             device,
             queue,
         })
@@ -246,23 +295,19 @@ impl Gpu {
     pub fn take(&mut self, frame: &Frame, mask: Option<&Mask>) {
         let (w, h) = (frame.width as u32, frame.height as u32);
         let (uw, uh) = (frame.upright().0 as u32, frame.upright().1 as u32);
-        let fits = |s: &Source| (s.light.width, s.light.height, s.upright.width) == (w, h, uw);
+        let fits = |s: &Source| (s.light.width, s.light.height, s.full.picture.width) == (w, h, uw);
         if !self.source.as_ref().is_some_and(fits) {
-            let make = |w: u32, h: u32, f| picture(&self.device, w, h, f);
-            let (hw, hh) = (uw.div_ceil(2), uh.div_ceil(2));
-            // Without a real graphics card the blur is worked out on a quarter of the size. It's soft anyway.
-            let (sw, sh) = if self.pretend { (hw.div_ceil(2), hh.div_ceil(2)) } else { (hw, hh) };
             self.source = Some(Source {
-                light: make(w, h, ONE),
-                tint: make(w / 2, h / 2, TWO),
-                upright: make(uw, uh, COLOUR),
-                matte: make(hw, hh, ONE),
-                half: [make(sw, sh, DEEP), make(sw, sh, DEEP)],
-                soft: make(sw, sh, COLOUR),
+                light: picture(&self.device, w, h, ONE),
+                tint: picture(&self.device, w / 2, h / 2, TWO),
                 mask: None,
+                full: Upright::new(&self.device, uw, uh, self.pretend),
+                small: Upright::new(&self.device, uw.div_ceil(2), uh.div_ceil(2), self.pretend),
+                stale: Cell::new(true),
             });
         }
         let source = self.source.as_ref().unwrap();
+        source.stale.set(true);
         self.fill(&source.light, frame.light, frame.stride as u32);
         self.fill(&source.tint, frame.tint, frame.stride as u32);
         if let Some(m) = mask {
@@ -278,24 +323,18 @@ impl Gpu {
     }
 
     fn prepare_canvas(&mut self, to: For, width: u32, height: u32) {
-        if self.canvases[to as usize].as_ref().is_some_and(|c| (c.done.width, c.done.height) == (width, height)) {
+        if self.canvases[to as usize].as_ref().is_some_and(|c| c.done.measures() == (width, height)) {
             return;
         }
         let make = |w: u32, h: u32, f| picture(&self.device, w, h, f);
-        let size = (padded(width) * height + padded(width) * height / 2) as u64;
-        let usage = wgpu::BufferUsages::COPY_DST | wgpu::BufferUsages::MAP_READ;
-        let back = self.device.create_buffer(&wgpu::BufferDescriptor { label: Some("back"), size, usage, mapped_at_creation: false });
         self.canvases[to as usize] = Some(Canvas {
             made: make(width, height, DEEP),
             far: make(width, height, COLOUR),
             near: make(width, height, COLOUR),
             mid: make(width, height, DEEP),
             styled: make(width, height, DEEP),
-            done: make(width, height, COLOUR),
+            done: Drawn::new(&self.device, width, height),
             before: make(width, height, COLOUR),
-            light: make(width, height, ONE),
-            tint: make(width / 2, height / 2, TWO),
-            back,
         });
     }
 
@@ -368,7 +407,7 @@ impl Gpu {
         if plan.away {
             self.pass(&mut work, "away", &[made, far], &canvas.mid)
         } else {
-            let (upright, matte, soft) = self.prepare(&mut work, plan);
+            let (upright, matte, soft) = self.prepare(&mut work, plan, to);
             let behind = match plan.behind {
                 Behind::Room => empty,
                 Behind::Blur => soft,
@@ -383,28 +422,38 @@ impl Gpu {
         let styled = chosen.style.is_some() && !plan.away;
         let last = if styled { &canvas.styled } else { &canvas.mid };
         let over = self.overlay.as_ref().map_or(empty, |o| &o.0);
-        self.pass(&mut work, "finish", &[last, made, near, over, &canvas.before], &canvas.done);
+        self.pass(&mut work, "finish", &[last, made, near, over, &canvas.before], &canvas.done.picture);
         if !flying.is_empty() {
-            self.fly(&mut work, flying, &canvas.done)
+            self.fly(&mut work, flying, &canvas.done.picture)
         }
         self.queue.submit([work.finish()]);
         all
     }
 
-    /// The phone's picture upright, a sharp edge around the person, and the room blurred.
-    fn prepare(&self, work: &mut wgpu::CommandEncoder, plan: &Plan) -> (&Picture, &Picture, &Picture) {
+    fn prepare(&self, work: &mut wgpu::CommandEncoder, plan: &Plan, to: For) -> (&Picture, &Picture, &Picture) {
         let empty = &self.empty;
         let Some(s) = &self.source else { return (empty, empty, empty) };
-        self.pass(work, "upright", &[&s.light, &s.tint], &s.upright);
-        let Some((mask, small)) = s.mask.as_ref().filter(|_| plan.cut) else { return (&s.upright, empty, empty) };
-        self.pass(work, "matte", &[&s.upright, mask, small], &s.matte);
-        if plan.behind != Behind::Blur {
-            return (&s.upright, &s.matte, empty);
+        let small = to == For::Choosing;
+        let u = if small { &s.small } else { &s.full };
+        let anew = !small || s.stale.replace(false);
+        if anew {
+            self.pass(work, "upright", &[&s.light, &s.tint], &u.picture)
         }
-        self.pass(work, "lift", &[&s.upright, &s.matte], &s.half[0]);
-        self.pass(work, "soften", &[&s.half[0]], &s.half[1]);
-        self.pass(work, "settle", &[&s.half[1]], &s.soft);
-        (&s.upright, &s.matte, &s.soft)
+        // The next small picture may need the edge even when this one doesn't.
+        let mask = s.mask.as_ref().filter(|_| plan.cut || small);
+        if let (Some((mask, tiny)), true) = (mask, anew) {
+            self.pass(work, "matte", &[&u.picture, mask, tiny], &u.matte)
+        }
+        if mask.is_none() || !plan.cut {
+            return (&u.picture, empty, empty);
+        }
+        if plan.behind != Behind::Blur {
+            return (&u.picture, &u.matte, empty);
+        }
+        self.pass(work, "lift", &[&u.picture, &u.matte], &u.half[0]);
+        self.pass(work, "soften", &[&u.half[0]], &u.half[1]);
+        self.pass(work, "settle", &[&u.half[1]], &u.soft);
+        (&u.picture, &u.matte, &u.soft)
     }
 
     fn fly(&self, work: &mut wgpu::CommandEncoder, flying: &[Flying], onto: &Picture) {
@@ -422,26 +471,46 @@ impl Gpu {
     pub fn remember(&mut self) {
         let Some(c) = &self.canvases[For::Out as usize] else { return };
         let mut work = self.device.create_command_encoder(&Default::default());
-        self.pass(&mut work, "plain", &[&c.done], &c.before);
+        self.pass(&mut work, "plain", &[&c.done.picture], &c.before);
         self.queue.submit([work.finish()]);
     }
 
-    /// Brings the finished picture back in the layout that camera programs use.
-    pub fn fetch(&mut self, from: For, out: &mut Vec<u8>) -> Result<()> {
-        let done = self.bring(from, out);
+    /// Puts the small picture that was just drawn onto the sheet of this size, its upper left corner at `at`.
+    pub fn lay(&mut self, at: (u32, u32), size: (u32, u32)) {
+        let Some(c) = &self.canvases[For::Choosing as usize] else { return };
+        if !self.sheet.as_ref().is_some_and(|s| s.measures() == size) {
+            self.sheet = Some(Drawn::new(&self.device, size.0, size.1))
+        }
+        let from = &c.done.picture.texture;
+        let mut to = self.sheet.as_ref().unwrap().picture.texture.as_image_copy();
+        to.origin = wgpu::Origin3d { x: at.0, y: at.1, z: 0 };
+        let mut work = self.device.create_command_encoder(&Default::default());
+        work.copy_texture_to_texture(from.as_image_copy(), to, from.size());
+        self.queue.submit([work.finish()]);
+    }
+
+    /// Brings the finished picture back in the layout that camera programs use. For choosing it's the whole sheet.
+    pub fn fetch(&mut self, from: For, out: &mut Vec<u8>) -> Result<(u32, u32)> {
+        let drawn = match from {
+            For::Out => self.canvases[0].as_ref().map(|c| &c.done),
+            For::Choosing => self.sheet.as_ref(),
+        };
+        let done = drawn.context("nothing was drawn").and_then(|d| self.bring(d, out).map(|_| d.measures()));
         if done.is_err() {
             // Its way back may be stuck half way, and using it once more would be an error. The next picture gets a new one.
-            self.canvases[from as usize] = None
+            match from {
+                For::Out => self.canvases[0] = None,
+                For::Choosing => self.sheet = None,
+            }
         }
         done
     }
 
-    fn bring(&self, from: For, out: &mut Vec<u8>) -> Result<()> {
-        let c = self.canvases[from as usize].as_ref().context("nothing was drawn")?;
+    fn bring(&self, c: &Drawn, out: &mut Vec<u8>) -> Result<()> {
         let mut work = self.device.create_command_encoder(&Default::default());
-        self.pass(&mut work, "plane_light", &[&c.done], &c.light);
-        self.pass(&mut work, "plane_tint", &[&c.done], &c.tint);
-        let (width, height) = (c.done.width, c.done.height);
+        self.pass(&mut work, "plane_light", &[&c.picture], &c.light);
+        self.pass(&mut work, "plane_tint", &[&c.picture], &c.tint);
+        let (width, height) = c.measures();
         let stride = padded(width);
         let copy = |work: &mut wgpu::CommandEncoder, from: &Picture, offset: u32| {
             let layout = wgpu::TexelCopyBufferLayout { offset: offset as u64, bytes_per_row: Some(stride), rows_per_image: None };
