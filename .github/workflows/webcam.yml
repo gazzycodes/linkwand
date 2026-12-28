@@ -6,6 +6,19 @@ on:
 permissions: { contents: write }
 concurrency: { group: "webcam-${{ github.ref }}", cancel-in-progress: true }
 jobs:
+  shader:
+    if: ${{ contains(github.event.head_commit.message, '[only shader]') }}
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: "~/.cargo/registry\npc/target", key: "shader-${{ github.run_number }}", restore-keys: "shader-" }
+      - env: { SIDEKICK_TIMES: 1, CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
+        timeout-minutes: 12
+        run: |
+          cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks
+          $t = Get-Date; pc/target/release/examples/looks.exe figure looks 2>&1; "all: $((Get-Date) - $t)"
   build:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only windows]') }}
     runs-on: windows-latest

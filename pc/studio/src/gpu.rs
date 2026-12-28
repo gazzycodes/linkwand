@@ -428,7 +428,8 @@ fn passes(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, flying: &wgpu::
         let blend = quad.then_some(wgpu::BlendState::PREMULTIPLIED_ALPHA_BLENDING);
         let target = wgpu::ColorTargetState { format, blend, write_mask: wgpu::ColorWrites::ALL };
         let topology = if quad { wgpu::PrimitiveTopology::TriangleStrip } else { wgpu::PrimitiveTopology::TriangleList };
-        device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
+        let began = std::time::Instant::now();
+        let made = device.create_render_pipeline(&wgpu::RenderPipelineDescriptor {
             label: Some(fragment),
             layout: Some(if quad { &two } else { &one }),
             vertex: wgpu::VertexState {
@@ -448,7 +449,11 @@ fn passes(device: &wgpu::Device, layout: &wgpu::BindGroupLayout, flying: &wgpu::
             }),
             multiview_mask: None,
             cache: None,
-        })
+        });
+        if std::env::var_os("SIDEKICK_TIMES").is_some() {
+            eprintln!("  {fragment}: ready after {:?}", began.elapsed())
+        }
+        made
     };
     Passes {
         upright: make("whole", "upright", COLOUR),

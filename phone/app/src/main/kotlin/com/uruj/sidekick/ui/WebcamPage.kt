@@ -206,6 +206,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         go.visibility = if (on) View.GONE else View.VISIBLE
         stop.visibility = if (on) View.VISIBLE else View.GONE
         status.text = words()
+        status.setTextColor(if (!on && w.trouble.isNotEmpty()) (if (look.light) 0xFF8F5A00.toInt() else Look.WARN) else look.dim)
         badge.text = when (w.phase) {
             Webcam.Phase.LIVE -> if (w.delay > 0) "Live, ${w.delay} ms" else "Live"
             Webcam.Phase.RESTING -> "Ready"
