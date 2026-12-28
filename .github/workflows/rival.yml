@@ -1,7 +1,6 @@
 name: rival-check
 on: { push: { branches: [rival-check] } }
 permissions: { contents: read }
-concurrency: { group: rival-check, cancel-in-progress: true }
 env: { GH_TOKEN: "${{ github.token }}" }
 jobs:
   phone:
