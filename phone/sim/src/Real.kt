@@ -29,6 +29,8 @@ fun real(dir: File) {
     val f = JFrame("Target window"); SwingUtilities.invokeAndWait { f.contentPane.layout = java.awt.BorderLayout(); f.add(field, java.awt.BorderLayout.NORTH); f.add(scroll); f.setSize(500, 400); f.setLocation(60, 60); f.isAlwaysOnTop = true; f.isVisible = true }; Thread.sleep(1500)
     fun place(c: JComponent) { val p = c.locationOnScreen; val k = f.graphicsConfiguration.defaultTransform.scaleX; val x = ((p.x + c.width / 2) * k * 65536 / mw).toInt(); val y = ((p.y + c.height / 2) * k * 65536 / mh).toInt(); input(6, 0, x shr 8, x, y shr 8, y) }
 
+    // While one thing is being worked on, a run can keep to the steps with these words in their name. It never counts as the full test.
+    val only = System.getenv("ONLY").orEmpty().split("|").filter { it.isNotBlank() }; fun step(n: String, f: () -> Unit) { if (only.isEmpty() || only.any { it in n }) com.uruj.sidekick.sim.step(n, f) else println("LEFT OUT: $n") }
     step("Mouse") {
         fake("place", "x" to 300, "y" to 300); Thread.sleep(100); input(1, 80 * 8 shr 8, 80 * 8 and 255, (-40 * 8 shr 8) and 255, -40 * 8 and 255); check("moves exactly", until(2000) { cursor() == 380 to 260 }, cursor())
         repeat(16) { input(1, 0, 1, 0, 0) }; check("slow moves add up", until(2000) { cursor() == 382 to 260 }, cursor()); input(1, 0x80, 0, 0x80, 0); check("stops at the edge", until(2000) { cursor() == 0 to 0 }, cursor())

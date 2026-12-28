@@ -21,9 +21,11 @@ jobs:
       - name: Build what people install, and the same with a door for tests
         env: { RUSTFLAGS: "-C target-feature=+crt-static" }
         run: |
+          mkdir out
+          if ($env:GITHUB_REF_NAME -eq 'try-links') { cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/sidekick.exe out/lab.exe; exit 0 }
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick
           if ($LASTEXITCODE) { exit 1 }
-          mkdir out; copy pc/target/release/sidekick.exe out/Sidekick.exe
+          copy pc/target/release/sidekick.exe out/Sidekick.exe
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab
           if ($LASTEXITCODE) { exit 1 }
           copy pc/target/release/sidekick.exe out/lab.exe
@@ -35,15 +37,16 @@ jobs:
         with: { name: windows, path: out/Sidekick.exe, retention-days: 7 }
       - name: Use it
         timeout-minutes: 30
+        env: { ONLY: "${{ github.ref_name == 'try-links' && 'Links and words|Cards and boxes' || '' }}" }
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Put the pictures and the report on a branch
         if: always()
         shell: bash
         run: |
           cp out/Sidekick.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ github.ref_name == 'try-links' && 'links' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   link:
-    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') }}
+    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && github.ref_name != 'try-links' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:

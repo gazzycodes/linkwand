@@ -12,6 +12,7 @@ $env:JAVA_OPTS = "-Dshots=$PWD\shots"
 & phone/sim/build/install/sim/bin/sim.bat http://127.0.0.1:47180 "$env:RUNNER_TEMP\phone" windows | Out-Host
 if ($LASTEXITCODE) { $bad++ }
 Say (!$p.HasExited) 'still running after all that'
+if ($env:ONLY) { "ONLY A PART WAS TESTED: $env:ONLY"; "$bad problems"; Stop-Process -Id $p.Id -Force; Stop-Transcript | Out-Null; if ($bad) { exit 1 }; exit 0 }
 Stop-Process -Id $p.Id -Force; Start-Sleep 1
 $p = Start-Process out/lab.exe '--portable','--lab','47180' -PassThru; Start-Sleep 4; $s = Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47180/do -Body '{"do":"state"}'
 Say ($s.settings.clip_in -eq $false -and $s.settings.clip_out -eq $true) 'the clipboard is as it was left after a new start' "$($s.settings.clip_in) $($s.settings.clip_out)"
