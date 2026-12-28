@@ -58,6 +58,28 @@ class E2e : Instrumentation() {
     /** Scrolls down until something is on the screen. */
     private fun reach(t: String) { val d = targetContext.resources.displayMetrics; repeat(6) { if (find(t) != null) return; slide(1, d.widthPixels * .5f, d.heightPixels * .75f, 0f, -d.heightPixels * .3f, hold = 0); SystemClock.sleep(700) } }
     private fun back() { sh("input keyevent 4"); SystemClock.sleep(500) }
+    private fun shade() { sh("cmd statusbar collapse"); SystemClock.sleep(700); sh("cmd statusbar expand-notifications"); until(5000) { find("Manage", "Clear all", "No notifications", "History") != null }; SystemClock.sleep(1200) }
+    /** A notification with these words, brought into view in the open shade. */
+    private fun inShade(words: String): Rect? { for (k in 0..4) { nodes().firstOrNull { it.isVisibleToUser && it.text?.toString()?.startsWith(words) == true }?.let { return box(it) }; slide(1, 500f, targetContext.resources.displayMetrics.heightPixels * .75f, 0f, -500f); SystemClock.sleep(700) }; return null }
+    /** Takes a notification away as people do: a drag right across, one to the left, a flick, and then the way a screen reader does it. True once it is gone. [seen] says whether it was there at all. */
+    private fun away(id: Int, words: String, tries: Int = 4): Pair<Boolean, Boolean> {
+        val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); shade(); var seen = false
+        val was = nm.activeNotifications.firstOrNull { n -> n.id == id }?.postTime ?: return false to false
+        val w = targetContext.resources.displayMetrics.widthPixels.toFloat(); val how = listOf("a drag to the right", "a drag to the left", "a flick", "the screen reader's way")
+        for (k in 0 until tries) {
+            val b = inShade(words) ?: return seen to false; seen = true; if (k == 0) shot("60-shade"); val y = b.exactCenterY()
+            when (k) {
+                0 -> slide(1, w * .14f, y, w * .8f, 6f, steps = 22, gap = 0f)
+                1 -> slide(1, w * .86f, y, -w * .8f, 6f, steps = 22, gap = 0f)
+                2 -> slide(1, w * .25f, y, w * .7f, 4f, steps = 7, gap = 0f)
+                else -> { var n = nodes().firstOrNull { it.isVisibleToUser && it.text?.toString()?.startsWith(words) == true }; while (n != null && n.actionList.none { it.id == android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS }) n = n.parent; say("        asked for: ${n?.className}, ${n?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS)}") }
+            }
+            // It may be back already: a new one has a new time.
+            if (until(1500) { nm.activeNotifications.firstOrNull { n -> n.id == id }?.postTime != was }) { say("        gone with ${how[k]}"); return true to true }
+            SystemClock.sleep(500); shot("60-not-gone-$k")
+        }
+        return seen to false
+    }
     private fun open(page: String = "") { targetContext.startActivity(Intent().setClassName(pkg, "$pkg.ui.MainActivity").setAction("open.$page").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("page", page)); SystemClock.sleep(900) }
     private val board get() = targetContext.getSystemService(ClipboardManager::class.java)
     private fun <T> main(f: () -> T): T { var r: Result<T>? = null; runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
@@ -83,7 +105,7 @@ class E2e : Instrumentation() {
     /** Who looks at the camera on the PC, and what has been shown there so far. */
     private fun look(vararg who: String) = pc("cam:show", "v" to JSONObject(mapOf("watch" to JSONArray(who.toList())))) as JSONObject
     private fun cameraOff(ms: Long = 9000) = until(ms) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }
-    private fun shade() = sh("dumpsys notification --noredact").substringBefore("mArchive")
+    private fun posted() = sh("dumpsys notification --noredact").substringBefore("mArchive")
 
     private fun shown() = look("Meetings").getInt("count")
 
@@ -100,10 +122,10 @@ class E2e : Instrumentation() {
         if (Build.VERSION.SDK_INT >= 33) ui.grantRuntimePermission(pkg, "android.permission.POST_NOTIFICATIONS")
         sh("input keyevent 3")
         look("Meetings")
-        check("the phone says who wants a camera", until(15000) { "Meetings wants a camera" in shade() })
+        check("the phone says who wants a camera", until(15000) { "Meetings wants a camera" in posted() })
         check("and its camera is off", cameraOff(1000))
         look()
-        check("the word goes away when nobody wants it", until { "Meetings wants a camera" !in shade() })
+        check("the word goes away when nobody wants it", until { "Meetings wants a camera" !in posted() })
 
         open()
         tap("Webcam")
@@ -122,7 +144,9 @@ class E2e : Instrumentation() {
         SystemClock.sleep(3000)
         shot("72-webcam-live")
         check("the preview outlines what others see", has("Others see the bright part"))
-        check("Android shows that the camera is live", "Your camera is live" in shade())
+        check("Android shows that the camera is live", "Your camera is live" in posted())
+        if (Build.VERSION.SDK_INT >= 34) { val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun live() = nm.activeNotifications.any { it.id == 11 }
+            val (seen, gone) = away(11, "Your camera is live"); check("its notification is in the shade", seen); check("swiped away", gone); check("and back by itself, because the camera goes on", until(5000) { live() }); sh("cmd statusbar collapse"); SystemClock.sleep(900) }
         check("as a service of the camera kind", "sidekick/.webcam.WebcamService" in sh("dumpsys activity services $pkg"))
         val before = ticks()
         val count = shown()
@@ -250,7 +274,7 @@ class E2e : Instrumentation() {
         val stop = notes.activeNotifications.firstNotNullOfOrNull { n -> n.notification.actions?.firstOrNull { it.title == "Stop the camera" } }
         stop?.actionIntent?.send()
         check("Stop in the notification ends it", stop != null && cameraOff() && until { cam().isNull("live") })
-        check("and the notification goes", until { "Your camera is" !in shade() })
+        check("and the notification goes", until { "Your camera is" !in posted() })
         look()
     }
 
@@ -334,7 +358,7 @@ class E2e : Instrumentation() {
             repeat(15) { k -> log(true); var s = System.nanoTime(); log(); q += (System.nanoTime() - s) / 1_000_000; s = System.nanoTime(); ev(t1, 2, listOf(PointF(a.x + 72 + 14 * (k + 1), a.y))); while (System.nanoTime() - s < 1_500_000_000) if ("Move" in log()) { l += (System.nanoTime() - s) / 1_000_000; break } }; ev(t1, 1, listOf(a)); l.sort(); q.sort()
             check("the pointer answers quickly", l.size >= 13 && l[l.size / 2] - q[q.size / 2] < 60, "middle ${l.getOrNull(l.size / 2)} ms, and asking alone takes ${q[q.size / 2]} ms"); SystemClock.sleep(600)
             // The same again by the clock, so that slow asking can't hide or fake anything: when the finger moved here, when the move arrived there. The two clocks are lined up by the quickest of many questions.
-            var good3 = 0; var round = 0; while (good3 < 3 && round < 8) { round++; var best = Long.MAX_VALUE; var off = 0L; /* The emulator's way to this computer sometimes takes 250 or 500 ms for minutes. Clocks lined up then are worth nothing, so wait for a quick answer. */ val end = SystemClock.uptimeMillis() + 60_000; var asked = 0; while (asked++ < 60 || best > 20_000 && SystemClock.uptimeMillis() < end) { val s = System.currentTimeMillis() * 1000 + 500; val n0 = System.nanoTime(); val there = (fake("now") as Number).toLong(); val took = (System.nanoTime() - n0) / 1000; if (took < best) { best = took; off = there - (s + took / 2) } }
+            var good3 = 0; var round = 0; while (good3 < 3 && round < 30) { round++; var best = Long.MAX_VALUE; var off = 0L; /* The emulator's way to this computer sometimes takes 250 or 500 ms for minutes. Clocks lined up then are worth nothing, so wait for a quick answer. */ val end = SystemClock.uptimeMillis() + 60_000; var asked = 0; while (asked++ < 60 || best > 20_000 && SystemClock.uptimeMillis() < end) { val s = System.currentTimeMillis() * 1000 + 500; val n0 = System.nanoTime(); val there = (fake("now") as Number).toLong(); val took = (System.nanoTime() - n0) / 1000; if (took < best) { best = took; off = there - (s + took / 2) } }
                 val t2 = SystemClock.uptimeMillis(); ev(t2, 0, listOf(a)); for (k in 1..6) { SystemClock.sleep(8); ev(t2, 2, listOf(PointF(a.x + 12 * k, a.y))) }; SystemClock.sleep(700); log(true); val sent = ArrayList<Long>(); repeat(30) { k -> sent += System.currentTimeMillis() * 1000 + 500 + off; ev(t2, 2, listOf(PointF(a.x + 72 + 10 * (k + 1), a.y))); SystemClock.sleep(110) }; SystemClock.sleep(1500)
                 val got = JSONArray(log()).let { j -> (0 until j.length()).map { j.getJSONObject(it) } }.filter { "Move" in it.optString("input") }.map { it.getLong("us") }; ev(t2, 1, listOf(a)); val d = sent.mapNotNull { s -> got.firstOrNull { it >= s - best / 2 - 1000 }?.let { (it - s) / 1000 } }.sorted()
                 val what = if (d.isEmpty()) "nothing arrived" else "middle ${d[15.coerceAtMost(d.size - 1)]} ms, slowest in ten ${d[d.size * 9 / 10]} ms, worst ${d.last()} ms, ${got.size} of 30 arrived, clocks within ${best / 2000.0} ms"
@@ -395,6 +419,19 @@ class E2e : Instrumentation() {
         }
         step("Webcam") { webcam() }
         step("Ring") { pc("find_phone", "on" to true); check("it rings", until { "Here I am" in sh("dumpsys notification --noredact") }); pc("find_phone", "on" to false); check("and stops", until { "Here I am" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
+        step("Swiping the notification away") {
+            val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun note(id: Int) = nm.activeNotifications.firstOrNull { it.id == id }
+            fun one(k: String) = state().getJSONObject("settings").getBoolean(k)
+            sh("input keyevent 3"); SystemClock.sleep(1500); check("it is there", until { note(1) != null }); val pc = state().getJSONArray("phones").getJSONObject(0); val t = note(1)!!.postTime; val live = Build.VERSION.SDK_INT >= 34; val (seen, gone) = away(1, "Connected to", if (live) 4 else 2); check("it is in the shade", seen, texts().joinToString("|").take(300))
+            if (live) { check("it can be taken away, by a finger or the way a screen reader does it", gone); check("and it comes back by itself", until(5000) { note(1) != null }); check("where one can see it, with the shade still open", until(6000) { nodes().any { it.isVisibleToUser && it.text?.toString()?.startsWith("Connected to") == true } }); shot("61-back"); shade(); check("and in a shade opened anew", inShade("Connected to") != null); shot("62-anew"); check("with both buttons for the clipboard", (note(1)?.notification?.actions?.size ?: 0) >= 3, note(1)?.notification?.actions?.size) } else check("this Android doesn't let go of it", !gone && note(1)?.postTime == t)
+            check("without a sound", nm.getNotificationChannel("link").let { it.sound == null && it.importance <= android.app.NotificationManager.IMPORTANCE_LOW }); check("the link never stopped", state().getJSONArray("phones").getJSONObject(0).getBoolean("on") && state().getJSONArray("phones").getJSONObject(0).getString("id") == pc.getString("id"))
+            // The button is there only while something else can be cleared.
+            sh("cmd notification post -t Other other Something_to_clear"); shade(); inShade("Connected to"); val had = note(1)?.postTime; if (find("Clear all", "Clear all notifications", "Clear all silent notifications", "Clear") == null) { slide(1, 500f, targetContext.resources.displayMetrics.heightPixels * .75f, 0f, -600f); SystemClock.sleep(900) }; shot("62-clear-all")
+            find("Clear all", "Clear all notifications", "Clear all silent notifications", "Clear")?.let { n -> touch(box(n).exactCenterX(), box(n).exactCenterY()); SystemClock.sleep(3500); say("        Clear all ${if (note(1)?.postTime == had) "left it alone" else "took it, too"}"); shot("62-cleared"); check("after Clear all it is there too", until(5000) { note(1) != null }) } ?: say("        no Clear all here"); sh("cmd statusbar collapse"); SystemClock.sleep(600)
+            log(true); val was = one("clip_in"); note(1)!!.notification.actions.first { it.title.toString().startsWith("To PC") }.actionIntent.send(); check("its buttons work", until { one("clip_in") != was }); note(1)!!.notification.actions.first { it.title.toString().startsWith("To PC") }.actionIntent.send(); until { one("clip_in") == was }
+            // Someone who switched Stay connected off doesn't want it back.
+            if (Build.VERSION.SDK_INT >= 34) { val kept = targetContext.getSharedPreferences("sidekick", 0); kept.edit().putBoolean("stay", false).commit(); val again = away(1, "Connected to"); shot("63-second-swipe"); if (!again.second) say("        second swipe: seen ${again.first}, " + texts().joinToString("|").take(300)); val left = again.second; SystemClock.sleep(3500); check("with Stay connected off it stays away", left && note(1) == null, left); kept.edit().putBoolean("stay", true).commit() }; sh("cmd statusbar collapse"); open(); check("opening the app brings it again", until { note(1) != null })
+        }
         step("Asleep") {
             sh("input keyevent 3"); SystemClock.sleep(1000); sh("input keyevent 223"); SystemClock.sleep(3000); sh("cmd deviceidle force-idle"); SystemClock.sleep(8000); log(true); fake("text", "text" to "while asleep"); SystemClock.sleep(1500); val on = linked(); say("        in deep sleep the link is ${if (on) "still there" else "gone"}"); sh("cmd deviceidle unforce"); sh("input keyevent 224"); sh("wm dismiss-keyguard"); check("awake it is connected again", until(20000) { linked() }); open(); check("and shows it", has("Connected")); fake("text", "text" to "after sleep"); check("copies work again", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "after sleep" })
         }

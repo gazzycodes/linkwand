@@ -64,7 +64,7 @@ class WebcamService : Service() {
             }
             val stop = PendingIntent.getService(c, LIVE, Intent(c, WebcamService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
             return Notification.Builder(c, "webcam").setSmallIcon(R.drawable.ic_note).setContentTitle(title).setContentText(text)
-                .setContentIntent(page(c, "webcam")).setOngoing(true).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC)
+                .setContentIntent(page(c, "webcam")).setOngoing(true).setOnlyAlertOnce(true).setDeleteIntent(com.uruj.sidekick.app.Swept.intent(c, "webcam")).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC)
                 .addAction(Notification.Action.Builder(null, "Stop the camera", stop).build()).build()
         }
 
@@ -75,6 +75,9 @@ class WebcamService : Service() {
             last = now
             if (s.webcam.on) try { man(s.c).notify(LIVE, live(s)) } catch (_: Exception) { }
         }
+
+        /** Swiped away while the camera goes on: this is the sign that it does, so it comes back. */
+        fun again(s: Sidekick) { if (s.webcam.on) try { man(s.c).notify(LIVE, live(s)) } catch (_: Exception) { } }
 
         /** A program on the PC looks for a camera. The phone only says so. Starting it takes a tap here. */
         fun wanted(s: Sidekick, who: String?) {

@@ -73,12 +73,12 @@ class MainActivity : Activity() {
 
     override fun onStart() { super.onStart(); s.allow.tidy(); s.shown(true); now?.show(); s.wished()?.let { wanted(it) } }
     override fun onResume() { super.onResume(); val f = later; if (f != null && left) { later = null; left = false; f() } }
-    override fun onPause() { super.onPause(); if (later != null) left = true }
+    override fun onPause() { super.onPause(); (now as? ControlPage)?.drop(); if (later != null) left = true }
     override fun onStop() { super.onStop(); now?.hide(); s.hidden() }
     override fun onDestroy() { s.deaf(ear); super.onDestroy() }
     override fun onConfigurationChanged(n: android.content.res.Configuration) { super.onConfigurationChanged(n); (now as? ControlPage)?.turned(); (now as? WebcamPage)?.turned() }
-    override fun dispatchTouchEvent(e: MotionEvent): Boolean { (now as? WebcamPage)?.touch(e); return super.dispatchTouchEvent(e) }
-    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (f && s.store.on("clip.open") && s.link.now != null) frame.postDelayed({ if (hasWindowFocus() && s.sendClip(false) == Sidekick.Copied.SENT) toast("What you copied is on ${s.link.now?.name}") }, 250) }
+    override fun dispatchTouchEvent(e: MotionEvent): Boolean { (now as? WebcamPage)?.touch(e); (now as? ControlPage)?.touched(); return super.dispatchTouchEvent(e) }
+    override fun onWindowFocusChanged(f: Boolean) { super.onWindowFocusChanged(f); if (!f) (now as? ControlPage)?.drop(); if (f && s.store.on("clip.open") && s.link.now != null) frame.postDelayed({ if (hasWindowFocus() && s.sendClip(false) == Sidekick.Copied.SENT) toast("What you copied is on ${s.link.now?.name}") }, 250) }
 
     // ---- asking Android ----
     private var after: (() -> Unit)? = null; private var picked: ((List<Uri>) -> Unit)? = null
