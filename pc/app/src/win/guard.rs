@@ -104,6 +104,21 @@ fn mark() {
         _ => String::new() } }; let _ = GetThreadDpiAwarenessContext; let _ = GetDC;
     std::thread::sleep(Duration::from_millis(40)); let b = at(); serde_json::json!({"from": [a.0, a.1], "to": [b.0, b.1], "moved": a != b, "said": r})
 }
+/// Tries one way of bringing an ordinary window to the front while a shielded one is there.
+#[cfg(feature = "lab")] pub fn regain(how: &str, title: &str) -> serde_json::Value {
+    use windows::{core::*, Win32::{System::{Com::*, Threading::*}, UI::{Accessibility::*, Shell::*}}}; let front = || { let h = unsafe { GetForegroundWindow() }; format!("{} ({})", shot::title(h), front::app(h).1) }; let a = front();
+    let t = HSTRING::from(title); let h = unsafe { FindWindowW(PCWSTR::null(), &t) }.unwrap_or_default(); let how = how.to_string(); let hh = h.0 as isize; let said = |r: windows::core::Result<()>| r.map(|_| "ok".to_string()).unwrap_or_else(|e| format!("{:x}", e.code().0));
+    let r = std::thread::spawn(move || unsafe { let h = HWND(hh as _); let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED); let shell = || CoCreateInstance::<_, IShellDispatch5>(&Shell, None, CLSCTX_ALL);
+        let r = match how.as_str() {
+            "set" => SetForegroundWindow(h).as_bool().to_string(), "switch" => { SwitchToThisWindow(h, true); "asked".into() }
+            "own" => match Sprite::new(0, 0, 60, 60) { Ok(w) => { let _ = w.draw(0, 0, 60, 60, &[200; 14400]); w.show(); let r = SetForegroundWindow(w.h).as_bool(); let end = Instant::now() + Duration::from_millis(300); let mut m = MSG::default(); while Instant::now() < end { while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { DispatchMessageW(&m); } std::thread::sleep(Duration::from_millis(4)) } format!("{r}, ours in front: {}", GetForegroundWindow() == w.h) } Err(e) => e.to_string() },
+            "attach" => { let f = GetWindowThreadProcessId(GetForegroundWindow(), None); let r = AttachThreadInput(GetCurrentThreadId(), f, true).as_bool(); let s = SetForegroundWindow(h).as_bool(); let _ = AttachThreadInput(GetCurrentThreadId(), f, false); format!("attached {r}, {s}") }
+            "raise" => said(BringWindowToTop(h)), "desktop" => said(shell().and_then(|s| s.ToggleDesktop())), "switcher" => said(shell().and_then(|s| s.WindowSwitcher())), "minimize" => said(shell().and_then(|s| s.MinimizeAll())),
+            "focus" => said(CoCreateInstance::<_, IUIAutomation>(&CUIAutomation, None, CLSCTX_ALL).and_then(|u| u.ElementFromHandle(h)).and_then(|e| e.SetFocus())),
+            "restore" => { let _ = ShowWindow(h, SW_MINIMIZE); std::thread::sleep(Duration::from_millis(300)); let _ = ShowWindow(h, SW_RESTORE); "asked".into() }
+            _ => String::new() }; CoUninitialize(); r }).join().unwrap_or_default();
+    std::thread::sleep(Duration::from_millis(900)); serde_json::json!({"before": a, "after": front(), "said": r})
+}
 #[cfg(feature = "lab")] pub fn marked() -> bool { SHOWN.load(Relaxed) }
 
 #[cfg(test)] mod tests { use super::*;
