@@ -127,7 +127,7 @@ function paintCam(m) {
     <p class="dim small" id="scenehint" role="status"></p>
     <div class="bar2"><span class="dim small sp">Reactions</span>${REACTIONS.map(([k, i, n]) => `<button class="b sq" data-react="${k}" title="${n}" aria-label="${n}">${I(i)}</button>`).join('')}</div>
     <div id="notes" class="col" style="gap:12px"></div></div>
-    <div><div class="kinds" role="group" aria-label="What to change">${TOOLS.map(([k, i, n]) => `<button data-kind="${k}">${I(i)}${n}</button>`).join('')}</div><div id="group"></div></div></div>`;
+    <div><div id="firstcam"></div><div class="kinds" role="group" aria-label="What to change">${TOOLS.map(([k, i, n]) => `<button data-kind="${k}">${I(i)}${n}</button>`).join('')}</div><div id="group"></div></div></div>`;
   put(m, 'cam', shell, () => { Cam.drawn = ''; m.onclick = camClick; m.oninput = camInput; m.onchange = () => { Cam.held = null; }; watchView(); });
   drawGroup();
   drawNotes();
@@ -186,10 +186,12 @@ function drawNotes() {
   if (s.slow) notes.push(`<div class="card hint"><span class="ic">${I('triangle-alert')}</span><div class="t">This PC draws without a graphics card<small>Sidekick found none it can use, so the picture is smaller and may be less smooth. A newer graphics driver often helps.</small></div></div>`);
   if (s.live) notes.push(`<div class="card hint"><span class="ic">${I('video')}</span><div class="t">${s.flows || s.resting ? 'Your phone is the camera' : 'The phone is starting'}<small>${s.resting ? 'It rests until a program or this page looks.' : s.watching.length ? `${esc(s.watching.map((x) => x.name).join(' and '))} can see this picture.` : 'Pick Sidekick Webcam in your call.'}</small></div><button class="b stop" id="stopcam">${I('circle-stop')}Stop</button></div>`);
   else notes.push(`<div class="card hint"><span class="ic">${I('smartphone')}</span><div class="t">${s.watching.length ? `${esc(s.watching[0].name)} is waiting for your camera` : 'Start it on the phone'}<small>${p?.on ? 'Open Sidekick there and tap Webcam, or send a reminder. Only a tap on the phone turns its camera on.' : p ? 'The phone isn\'t here right now. Open Sidekick on it.' : 'Pair your phone first, on the Home page.'}</small></div>${p?.on ? `<button class="b go" id="askphone">${I('bell-ring')}Remind my phone</button>` : ''}</div>`);
-  if (!s.book.met) notes.push(`<div class="card part first"><h2>Your phone, as this PC's camera</h2><ol><li>Pick a look here. The drawn person stands in for you.</li><li>On the phone, tap Webcam and then Go live.</li><li>In Zoom, Meet, Teams or any other call, choose <b>Sidekick Webcam</b> as the camera.</li></ol><div class="row"><button class="b go" id="metcam">${I('check')}Got it</button></div></div>`);
+  const first = s.book.met ? '' : `<div class="card part first"><h2>Your phone, as this PC's camera</h2><ol><li>Pick a look here. The drawn person stands in for you.</li><li>On the phone, tap Webcam and then Go live.</li><li>In Zoom, Meet, Teams or any other call, choose <b>Sidekick Webcam</b> as the camera.</li></ol><div class="row"><button class="b go" id="metcam">${I('check')}Got it</button></div></div>`;
   if (w.built_in !== false && 'older' in w) notes.push(reachCard(w));
-  const html = notes.join(''), n = $('#notes');
-  if (n.dataset.h !== html) { n.innerHTML = html; n.dataset.h = html; }
+  for (const [box, html] of [['#notes', notes.join('')], ['#firstcam', first]]) {
+    const n = $(box);
+    if (n.dataset.h !== html) { n.innerHTML = html; n.dataset.h = html; }
+  }
 }
 
 function reachCard(w) {
