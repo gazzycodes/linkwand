@@ -92,13 +92,25 @@ try {
   check('the first words go away', await until(`!document.querySelector('#metcam')`));
   await click('[data-look=aurora]');
   check('a tapped look is used', await until(`call('cam:state').then((s) => s.book.studio.from === 'aurora')`));
-  for (const kind of ['back', 'light', 'style', 'frame', 'words', 'phone']) {
+  for (const kind of ['back', 'light', 'style', 'frame', 'words', 'phone', 'sound']) {
     await click(`[data-kind=${kind}]`);
     if (kind === 'back') check('every scene shows', await smallOnes(45000));
     await wait(300);
     await shot(`02-${kind}`);
     await faults(kind);
   }
+  check('with a cable, Microphone says what to choose', await js(`document.querySelector('#group').innerText.includes('CABLE Output') && !!document.querySelector('#micto')`));
+  await js(`Cam.state.live = 'My phone'; Cam.state.mic.on = true; Cam.state.flows = true; paintCam(document.querySelector('#page'))`);
+  check('while it is on, that can\'t be missed, and Mute is beside it', await js(`document.querySelector('#micon').getBoundingClientRect().top < innerHeight && !!document.querySelector('#mutemic')`));
+  await shot('02-sound-on');
+  await js(`call('cam:show', { v: { watch: [], cable: false } })`);
+  await wait(4500);
+  await js(`call('cam:state').then(camNews)`);
+  check('without a cable it says what is missing, and that nothing has to be done', await until(`document.querySelector('#group').innerText.includes('virtual audio cable') && document.querySelector('#group').innerText.includes('own microphone')`));
+  await wait(300);
+  await shot('02-sound-none');
+  await faults('sound without a cable');
+  await js(`call('cam:show', { v: { watch: [], cable: true } })`);
   await click('[data-kind=light]');
   await js(`(() => { const r = document.querySelector('[data-r="studio.look.lamp"]'); r.value = .8; r.dispatchEvent(new Event('input', { bubbles: true })); r.dispatchEvent(new Event('change', { bubbles: true })); })()`);
   check('a slider reaches the picture', await until(`call('cam:state').then((s) => Math.abs(s.book.studio.look.lamp - .8) < .01)`));
