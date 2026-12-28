@@ -1,4 +1,9 @@
 //! Everything the PC side does that isn't Windows itself. Runs and is tested on any system.
+
+/// What the window may load: its own files and pictures, and nothing from anywhere else. Tests use the same rule.
+pub const WINDOW_MAY: &str =
+    "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'";
+
 pub mod cam;
 pub mod config;
 pub mod desk;

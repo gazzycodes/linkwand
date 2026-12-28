@@ -6,7 +6,7 @@ use std::time::{Duration, Instant};
 const SHARE: f32 = 0.5;
 /// When not even one fits, they become stills: after each there is a pause this many times as long, up to a limit.
 const PAUSE: f32 = 7.0;
-const LONGEST: f32 = 700.0;
+const LONGEST: f32 = 400.0;
 
 #[derive(Default)]
 pub struct Chooser {
@@ -40,7 +40,9 @@ impl Chooser {
             Some(cost) => (spare.as_secs_f32() * 1000.0 * SHARE / cost) as usize,
             None => 1,
         };
-        let pause = Duration::from_secs_f32((self.cost.unwrap_or(0.0) * PAUSE).min(LONGEST) / 1000.0);
+        // An empty place is worse than an old picture, so until all have been drawn once the pauses are short.
+        let patience = if self.drawn.contains(&false) { 1.0 } else { PAUSE };
+        let pause = Duration::from_secs_f32((self.cost.unwrap_or(0.0) * patience).min(LONGEST) / 1000.0);
         if many == 0 && self.last.is_some_and(|t| t.elapsed() < pause) {
             return vec![];
         }
@@ -114,6 +116,12 @@ mod tests {
         c.turn(&all, None, Duration::ZERO);
         c.took(1, 20 * MS);
         assert!(c.turn(&all, Some(2), Duration::ZERO).is_empty(), "the call comes first");
+        std::thread::sleep(30 * MS);
+        assert_eq!(c.turn(&all, None, Duration::ZERO), [1], "empty places don't wait for long");
+        c.took(1, 20 * MS);
+        c.drawn.fill(true);
+        std::thread::sleep(30 * MS);
+        assert!(c.turn(&all, None, Duration::ZERO).is_empty(), "old ones do");
         std::thread::sleep(170 * MS);
         assert_eq!(c.turn(&all, None, Duration::ZERO).len(), 1, "but they don't stop");
     }

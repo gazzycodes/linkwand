@@ -31,7 +31,7 @@ async fn one(c: TcpStream, e: Arc<Engine>, tx: UnboundedSender<Event>, page: fn(
         }
         p => match page(p) { Some((b, k)) => (200, k, b), None => (404, "text/plain", b"no".to_vec()) },
     };
-    c.write_all(format!("HTTP/1.1 {code} x\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", body.len()).as_bytes()).await?; c.write_all(&body).await?; c.flush().await?; Ok(())
+    c.write_all(format!("HTTP/1.1 {code} x\r\nContent-Type: {kind}\r\nContent-Security-Policy: {}\r\nContent-Length: {}\r\nConnection: close\r\n\r\n", crate::WINDOW_MAY, body.len()).as_bytes()).await?; c.write_all(&body).await?; c.flush().await?; Ok(())
 }
 
 /// The time on this computer, in millionths of a second.
