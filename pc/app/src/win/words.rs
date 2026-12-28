@@ -11,6 +11,7 @@ const MOST: i32 = 60_000;
 pub fn read(v: &Value) -> Result<Value> {
     let (h, at) = match v["window"].as_i64() { Some(w) => { let h = HWND(w as _); if !shot::windows().contains(&h) { bail!("That window is gone") } (h, spot(v).ok().map(|s| (s.0, s.1))) } None => { let (x, y, _) = spot(v)?; (under(x, y).context("No window there")?, Some((x, y))) } };
     if shot::shut(h) { bail!(shot::SHUT) } let w = h.0 as isize;
+    if v["how"] == "points" { return com(move || Ok(between(HWND(w as _)))).map(|t| json!({"text": t.unwrap_or_default(), "how": "points"})) }
     // Some apps need many seconds to say what they show. Windows reads the picture meanwhile, so nobody waits for them.
     let (tx, rx) = std::sync::mpsc::channel(); let seen = { let p = shot::window(h)?; std::thread::spawn(move || see(p)) };
     if v["how"] != "seen" { std::thread::spawn(move || { let _ = tx.send(edit(HWND(w as _), at).or_else(|| com(move || Ok(told(HWND(w as _), at))).ok().flatten())); }); if let Ok(Some(a)) = rx.recv_timeout(Duration::from_millis(1800)) { return Ok(a) } }
@@ -55,11 +56,22 @@ fn told(h: HWND, at: Option<(i32, i32)>) -> Option<Value> {
         let hidden = first.iter().any(secret);
         for e in first { let mut e = Some(e); for _ in 0..14 { let Some(x) = e else { break }; if secret(&x) { break } if text(&x).is_some() { from.push(x.clone()) } e = up.GetParentElement(&x).ok() } }
         for e in from.iter().filter(|_| !hidden) { if let Some(t) = text(e).and_then(|t| t.GetSelection().ok()).map(|l| joined(&l)).filter(|t| !t.is_empty()) { return Some(json!({"text": t, "how": "selected"})) } }
+        // Chrome, Edge and all apps built from them go through the whole page for this, and stand still meanwhile, up to 20 seconds. Their picture is read instead.
+        let mut n = [0u16; 32]; let k = GetClassNameW(h, &mut n) as usize; if String::from_utf16_lossy(&n[..k]).starts_with("Chrome_WidgetWin") { return None }
         if from.is_empty() { let c = a.CreatePropertyCondition(UIA_IsTextPatternAvailablePropertyId, &windows::Win32::System::Variant::VARIANT::from(true)).ok()?; if let Ok(e) = a.ElementFromHandle(h).and_then(|r| r.FindFirst(TreeScope_Descendants, &c)) { if !secret(&e) { from.push(e) } } }
         // The largest of them that is on the screen, so a small field doesn't stand for the whole window.
         let b = shot::bounds(h); let big = |e: &IUIAutomationElement| e.CurrentBoundingRectangle().map(|r| (r.right - r.left).max(0) as i64 * (r.bottom - r.top).max(0) as i64).unwrap_or(0);
         let e = from.iter().max_by_key(|e| big(e))?; if big(e) * 4 < b.w as i64 * b.h as i64 { return None }
         let t = joined(&text(e)?.GetVisibleRanges().ok()?); if t.chars().filter(|c| c.is_alphanumeric()).count() < 3 { None } else { Some(json!({"text": t, "how": "app"})) }
+    }
+}
+
+/// What lies between the first and the last thing on the screen of a page, in the page's own order.
+fn between(h: HWND) -> Option<String> {
+    unsafe {
+        let a = uia().ok()?; let c = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &windows::Win32::System::Variant::VARIANT::from(UIA_DocumentControlTypeId.0)).ok()?; let d = a.ElementFromHandle(h).ok()?.FindFirst(TreeScope_Descendants, &c).ok()?; let r = d.CurrentBoundingRectangle().ok()?;
+        let t = d.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId).ok()?; let from = t.RangeFromPoint(POINT { x: r.left + 4, y: r.top + 4 }).ok()?; let to = t.RangeFromPoint(POINT { x: r.right - 24, y: r.bottom - 6 }).ok()?;
+        from.MoveEndpointByRange(TextPatternRangeEndpoint_End, &to, TextPatternRangeEndpoint_End).ok()?; Some(clean(from.GetText(MOST).ok()?.to_string()))
     }
 }
 
