@@ -25,7 +25,7 @@ import java.io.FileOutputStream
 import java.io.InputStream
 
 /** Photos and files on this phone: what the PC may look at, and where things from the PC go. */
-class Things(private val c: Context) {
+class Things(private val c: Context, val folders: Folders) {
     val allFiles: Boolean get() = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else c.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED && c.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
     private fun may(p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     val photos: Boolean get() = allFiles || when { Build.VERSION.SDK_INT >= 34 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO) || may("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"); Build.VERSION.SDK_INT >= 33 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO); else -> may(Manifest.permission.READ_EXTERNAL_STORAGE) }
@@ -79,13 +79,17 @@ class Things(private val c: Context) {
         if (s >= 0) Item(name, s, m) { c.contentResolver.openInputStream(u) ?: throw Refused("$name can't be read") } else { val b = c.contentResolver.openInputStream(u)!!.use { it.readBytes() }; Item(name, b.size.toLong(), m) { b.inputStream() } }
     } catch (_: Exception) { null }
 
-    fun sink(op: JSONObject, photosApart: Boolean): Sink = op.optString("to").takeIf { it.isNotEmpty() && allFiles }?.let { DirSink(open(it)) } ?: Shelf(photosApart)
+    fun sink(op: JSONObject, photosApart: Boolean): Sink = op.optString("to").takeIf { it.isNotEmpty() && allFiles }?.let { DirSink(open(it)) } ?: Shelf(photosApart, op.optString("tree").ifEmpty { null }?.let(Uri::parse))
 
-    /** Android's own shelves: pictures go where the gallery looks, everything else to Download/Sidekick. No permission needed. */
-    private inner class Shelf(private val apart: Boolean) : Sink {
-        override fun room() = StatFs(Environment.getExternalStorageDirectory().path).availableBytes
+    /** Where things go: the folder asked for [once], else the folders chosen in Settings, else Android's own shelves. There pictures go where the gallery looks and everything else to Download/Sidekick, which needs no permission. */
+    private inner class Shelf(private val apart: Boolean, once: Uri?) : Sink {
+        private val lost = ArrayList<String>(); private fun see(u: Uri?) = u?.takeIf { folders.works(it).also { ok -> if (!ok) folders.name(it).let { n -> if (n !in lost) lost.add(n) } } }
+        private val one = see(once); private val files = one ?: see(folders.chosen(Folders.FILES)); private val pics = one ?: see(folders.chosen(Folders.PHOTOS))
+        override val note = if (lost.isEmpty()) "" else "The folder ${lost.joinToString(" and ")} couldn't be used, so this went to ${if (files != null) folders.name(files) else "the usual place"}"
+        override fun room() = minOf(StatFs(Environment.getExternalStorageDirectory().path).availableBytes, listOfNotNull(files, pics).minOfOrNull { folders.room(it) } ?: Long.MAX_VALUE)
         override fun open(path: String, size: Long, mtime: Long, key: String): Slot {
             val name = path.substringAfterLast('/'); val dir = path.substringBeforeLast('/', ""); val mime = mime(name)
+            (if (dir.isEmpty() && (mime.startsWith("image/") || mime.startsWith("video/"))) pics ?: files.takeIf { !apart } else files)?.let { return folders.open(it, path, size, key) }
             val (table, base) = when { apart && dir.isEmpty() && mime.startsWith("image/") -> MediaStore.Images.Media.getContentUri("external_primary") to "Pictures/Sidekick"; apart && dir.isEmpty() && mime.startsWith("video/") -> MediaStore.Video.Media.getContentUri("external_primary") to "Movies/Sidekick"; else -> MediaStore.Downloads.getContentUri("external_primary") to "Download/Sidekick" + if (dir.isEmpty()) "" else "/$dir" }
             val r = c.contentResolver; val kept = PENDING[key]?.takeIf { u -> try { r.openFileDescriptor(u, "r")?.use { true } ?: false } catch (_: Exception) { false } }
             val u = kept ?: r.insert(table, ContentValues().apply { put("_display_name", name); put("mime_type", mime); put("relative_path", base); put("is_pending", 1) })?.also { PENDING[key] = it } ?: throw Refused("The phone couldn't make $name")

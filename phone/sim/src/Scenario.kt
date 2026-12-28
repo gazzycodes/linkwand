@@ -87,6 +87,18 @@ fun scenario(dir: File, real: Boolean) {
         check("no leftovers", inbox.walk().none { it.name.endsWith(".sidekick-part") && it.path.contains("trip") })
     }
 
+    step("Folders chosen on the PC") {
+        fun item(n: String) = ByteArray(5000) { 7 }.let { b -> Item(n, b.size.toLong(), 1_700_000_000_000) { b.inputStream() } }
+        val usual = state().getString("inbox"); val a = File(dir, "chosen/files").apply { mkdirs() }; val b = File(dir, "chosen/album").apply { mkdirs() }; val once = File(dir, "chosen/once").apply { mkdirs() }
+        fun set(k: String, f: File?) = ui("set", "key" to k, "value" to (f?.path ?: JSONObject.NULL))
+        fun put(vararg n: String): Move { val m = link.put(pc.id, n.map { item(it) }); check("${n.joinToString()} sent", until(20000) { m.state == "done" }, m.err); return m }
+        check("nothing chosen: one usual place for all", state().getString("album") == usual && state().getString("usual") == usual); set("inbox", a); put("first.pdf", "one.jpg"); check("a folder for files takes photos too", File(a, "first.pdf").exists() && File(a, "one.jpg").exists())
+        set("photos", b); val m = put("second.pdf", "TWO.JPG", "clip.mp4", "trip/three.jpg"); check("photos and videos go to their own", File(b, "TWO.JPG").exists() && File(b, "clip.mp4").exists() && File(a, "second.pdf").exists()); check("a folder stays together", File(a, "trip/three.jpg").exists()); check("nothing to explain", m.p.note.isEmpty(), m.p.note); check("the phone knows both names", until { s().place(false) == "chosen, files" && s().place(true) == "chosen, album" }, "${s().place(false)}; ${s().place(true)}")
+        File(phone.photos, "saved.jpg").writeBytes(ByteArray(3000)); ui("fetch", "items" to JSONArray(listOf("saved.jpg")), "title" to "saved.jpg", "dir" to once.path); check("Save to: this one time elsewhere", until { File(once, "saved.jpg").exists() }); ui("fetch", "items" to JSONArray(listOf("saved.jpg")), "title" to "saved.jpg"); check("the next one where Settings say", until { File(b, "saved.jpg").exists() }); File(phone.photos, "saved.jpg").delete()
+        b.renameTo(File(dir, "chosen/away")); val g = put("four.jpg"); check("its folder is gone: it lands with the files", File(a, "four.jpg").exists()); check("and both sides say so", b.path in g.p.note && a.path in g.p.note && until { state().getJSONArray("moves").getJSONObject(0).optString("note") == g.p.note }, g.p.note)
+        check("a folder that can't be written is refused", try { set("inbox", File("/proc")); false } catch (e: Exception) { println("        ${e.message}"); true }); set("inbox", null); set("photos", null); put("five.pdf"); check("back to the usual place", File(usual, "five.pdf").exists() && until { s().place(false) == "Downloads" || s().place(false).endsWith("Downloads") || s().place(false).endsWith("From phone") }, s().place(false))
+    }
+
     step("Files to the phone") {
         val src = File(dir, "pcfiles/Trip").apply { mkdirs() }; val f = File(src, "a.bin").apply { writeBytes(Random(3).nextBytes(50_000_000)) }; File(src, "sub").mkdirs(); File(src, "sub/b é.txt").writeText("b")
         ui("send", "paths" to JSONArray(listOf(src.path))); val e = phone.next<Event.Arrived>(20000); check("a folder with a folder in it", e?.move?.got?.size == 2 && File(phone.inbox, "Trip/a.bin").readBytes().contentEquals(f.readBytes()) && File(phone.inbox, "Trip/sub/b é.txt").readText() == "b", e?.move?.let { "${it.p.total / 1_000_000} MB" })

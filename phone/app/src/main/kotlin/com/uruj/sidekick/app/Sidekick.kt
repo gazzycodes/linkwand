@@ -20,7 +20,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 /** The one place that holds the link. Screens and the background service both look here. */
 class Sidekick private constructor(val c: Context) : Host {
-    val store = Store(c); val things = Things(c); val allow = Allow(c, things, store); private val id by lazy { Identity() }
+    val store = Store(c); val things = Things(c, Folders(c, store)); val allow = Allow(c, things, store); private val id by lazy { Identity() }
     val link = Link(this)
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var list = store.pcs()

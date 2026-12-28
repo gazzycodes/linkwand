@@ -32,10 +32,11 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
             Tip("sliders-horizontal", "Switches in Quick Settings", "Settings, Clipboard, Add puts them there. Then it's one pull down and one tap from any app.", settings()),
             Tip("lock", "Passwords", "What a password manager marks as private is never sent by itself.")),
         "Files" to listOf(
-            Tip("send", "Send something to the PC", "Tap Share in any app and choose Sidekick, or Send files on the first page. Links open on the PC, everything else lands in its Downloads, in From phone."),
+            Tip("send", "Send something to the PC", "Tap Share in any app and choose Sidekick, or Send files on the first page. Links open on the PC, everything else lands in its Downloads, in the folder From phone, unless another folder was chosen in the PC's Settings."),
             Tip("folder", "Look around your PC", "Open PC files, tap a folder, tap files to choose them, then Get. All takes the whole folder's files, and the cross none. You can search, and add, rename or bin things if the PC allows it.", page("Open PC files") { BrowsePage(it) }),
             Tip("images", "Photos on the PC", "On the PC, Browse phone shows this phone's photos and folders. New photos show up there by themselves."),
-            Tip("download", "Where things land here", "Photos and videos go to your gallery, in an album called Sidekick. Everything else goes to Download, Sidekick. A transfer that is cut off goes on by itself when the two meet again. What failed or was stopped has Try again.", page("Open transfers") { MovesPage(it) })),
+            Tip("download", "Where things land here", "Photos and videos go to your gallery, in an album called Sidekick. Everything else goes to Download, Sidekick. That works without any choice. A transfer that is cut off goes on by itself when the two meet again. What failed or was stopped has Try again.", page("Open transfers") { MovesPage(it) }),
+            Tip("folder", "Your own folders", "In Settings, Where things from the PC go, pick one folder for photos and videos and one for everything else, also on a memory card. Android shows its own window for that, so Sidekick needs no permission. Back to the usual place undoes it. In Open PC files the folder button beside Get asks for a folder just this once. If a chosen folder is gone, things go to the usual place and the list says so.", settings())),
         "Control" to listOf(
             Tip("touchpad", "Trackpad", "Slide to move, tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps.", page("Open the trackpad") { ControlPage(it, "pad") }),
             Tip("keyboard", "Typing on the PC", "Tap Type, and this phone's keyboard opens. What you type appears on the PC, in any language."),
@@ -46,7 +47,7 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
         "Grab" to listOf(
             Tip("scan-line", "Point to grab", "Hold the phone up at the monitor. Small squares appear there and the windows light up in the picture. Tap one: its file, or the page in the browser, comes over.", page("Try it") { ControlPage(it, "aim") }),
             Tip("folder", "In File Explorer", "Aim at a file to get that file, or select several first and aim at the window to get them all. On an empty spot you're offered the whole folder. It's always the tab you see."),
-            Tip("arrow-up", "Throw something back", "Swipe the card at the bottom up, and the photo or file on it lands on the PC: in the folder you aim at, or in Downloads."),
+            Tip("arrow-up", "Throw something back", "Swipe the card at the bottom up, and the photo or file on it lands on the PC: in the folder you aim at, or in the usual one."),
             Tip("image", "Rather not aim?", "Tap Picture. You see the PC's screen here and tap on that instead. This needs no camera.")),
         "Connected" to listOf(
             Tip("wifi", "Staying connected", "With Stay connected on, copies and files arrive while the app is closed, and a quiet notification says so. Nothing is sent and hardly any battery is used while nothing happens.", settings()),

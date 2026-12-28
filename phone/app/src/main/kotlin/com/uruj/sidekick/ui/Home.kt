@@ -45,7 +45,7 @@ class HomePage(a: MainActivity) : Page(a) {
         body.addView(offer, lp(MATCH_PARENT)); body.addView(todo, lp(MATCH_PARENT))
         // The first time, three things worth trying. One tap and they are gone for good; the guide keeps them.
         if (!s.store.on("seen")) { val box = col(a); box.addView(row(a) { addView(a.section("Try these first"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Got it", tall = 40) { s.store.set("seen", true); body.removeView(box) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) })
-            box.addView(a.group(Line(a, "clipboard-copy", "Copy something on the PC", "Then paste it here. It's already on this phone.").apply { more.maxLines = 3 }, Line(a, "send", "Share a photo to Sidekick", "From your gallery. It lands in the PC's Downloads.").apply { more.maxLines = 3 }, Line(a, "scan-line", "Point at a window", "Open Point to grab, aim at the monitor, tap.").apply { more.maxLines = 3 })); body.addView(box, lp(MATCH_PARENT)) }
+            box.addView(a.group(Line(a, "clipboard-copy", "Copy something on the PC", "Then paste it here. It's already on this phone.").apply { more.maxLines = 3 }, Line(a, "send", "Share a photo to Sidekick", "From your gallery. It lands on the PC, in Downloads.").apply { more.maxLines = 3 }, Line(a, "scan-line", "Point at a window", "Open Point to grab, aim at the monitor, tap.").apply { more.maxLines = 3 })); body.addView(box, lp(MATCH_PARENT)) }
         body.addView(row(a) { addView(a.section("Lately"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "All", "", tall = 40) { a.open(MovesPage(a)) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) }); body.addView(lately, lp(MATCH_PARENT))
     }
 
@@ -82,7 +82,7 @@ class Tile(c: MainActivity, icon: String, title: String, sub: String, click: () 
 }
 
 object Moves {
-    fun words(m: Move) = when (m.state) { "go" -> { val r = m.rate(); val left = if (r > 1000) (m.p.total - m.p.done) / r else 0; "${bytes(m.p.done)} of ${bytes(m.p.total)}" + (if (r > 0) ", ${bytes(r)}/s" else "") + if (left > 2) ", ${if (left < 90) "$left s" else "${left / 60 + 1} min"} left" else "" }; "wait" -> "Waiting for the PC, goes on by itself"; "done" -> "${if (m.out) "Sent" else "Arrived"} ${ago(m.at)}, ${bytes(m.p.total)}"; "failed" -> m.err.ifEmpty { "Didn't work" }; else -> "Stopped" }
+    fun words(m: Move) = when (m.state) { "go" -> { val r = m.rate(); val left = if (r > 1000) (m.p.total - m.p.done) / r else 0; "${bytes(m.p.done)} of ${bytes(m.p.total)}" + (if (r > 0) ", ${bytes(r)}/s" else "") + if (left > 2) ", ${if (left < 90) "$left s" else "${left / 60 + 1} min"} left" else "" }; "wait" -> "Waiting for the PC, goes on by itself"; "done" -> "${if (m.out) "Sent" else "Arrived"} ${ago(m.at)}, ${bytes(m.p.total)}${if (m.p.note.isEmpty()) "" else ". ${m.p.note}"}"; "failed" -> m.err.ifEmpty { "Didn't work" }; else -> "Stopped" }
     fun fill(a: MainActivity, box: LinearLayout, l: List<Move>, empty: String) {
         val k = l.joinToString { it.id + it.state } + "."; if (box.tag != k) { box.tag = k; box.removeAllViews()
             if (l.isEmpty()) box.addView(a.group(a.label(empty, 15f, look.dim).apply { pad(16, 20); gravity = Gravity.CENTER })) else box.addView(a.group(*l.map { m -> val got = m.got.firstOrNull(); Line(a, if (m.state == "failed") "triangle-alert" else if (m.out) "arrow-up-right" else "arrow-down-left", m.title, "", if (m.state == "failed") Look.BAD else if (m.out) look.a else look.b,

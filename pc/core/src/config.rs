@@ -23,13 +23,13 @@ pub struct Settings {
     /// switches, so each also remembers when it was last turned.
     pub clip_out: bool, pub clip_in: bool, pub clip_out_at: i64, pub clip_in_at: i64, pub clip_pictures: bool,
     pub control: bool, pub browse: bool, pub change: bool, pub grab: bool, pub shots: bool, pub links: bool,
-    pub inbox: Option<PathBuf>, pub hidden: bool,
+    pub inbox: Option<PathBuf>, pub photos: Option<PathBuf>, pub hidden: bool,
     pub start: bool, pub glow: bool, pub notes: bool, pub stop_key: bool,
     pub theme: String, pub motion: String, pub seen_guide: bool,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, inbox: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false }
+        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false }
     }
 }
 

@@ -54,7 +54,7 @@ impl Desk for Windows {
         Ok(json!({}))
     }
     fn steering(&self, on: bool) { if on { self.light(glow::Kind::Steer) } (self.tell)("steering", if on { "1" } else { "" }) }
-    fn landed(&self, p: &[PathBuf], _: &Value) { self.light(glow::Kind::Landed); (self.tell)("landed", &p.first().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()) }
+    fn landed(&self, p: &[PathBuf], h: &Value) { self.light(glow::Kind::Landed); if let Some(n) = h["note"].as_str() { (self.tell)("astray", n) } (self.tell)("landed", &p.first().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()) }
     fn note(&self, k: &str, w: &str) { if k == "clip" { self.light(glow::Kind::Copied) } if k == "gone" { front::AWAKE.store(false, Relaxed) } (self.tell)(k, w) }
     fn awake(&self, on: bool) { front::AWAKE.store(on, Relaxed) }
 }
