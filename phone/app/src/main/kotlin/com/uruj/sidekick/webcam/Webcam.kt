@@ -113,7 +113,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         s.quickWifi(true)
         feel(true)
         warm(true)
-        s.c.registerReceiver(dark, IntentFilter(Intent.ACTION_SCREEN_OFF))
+        watch(true)
         began = SystemClock.elapsedRealtime()
         connect(++run)
     }
@@ -130,7 +130,6 @@ class Webcam(private val s: Sidekick) : CamEars {
         feel(false)
         warm(false)
         s.quickWifi(false)
-        try { s.c.unregisterReceiver(dark) } catch (_: IllegalArgumentException) { }
         h.removeCallbacks(beat)
         // The page still shows a picture before it goes live.
         if (showing) film() else lens.close()
@@ -138,17 +137,35 @@ class Webcam(private val s: Sidekick) : CamEars {
 
     private fun end() {
         halt()
+        watch(false)
         main.post { WebcamService.stop(s.c) }
     }
 
     private fun broke(why: String) { if (on) stop(why) else { trouble = why; news() } }
 
-    private val dark = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) = darkened()
+    /** Whether the screen has come on again since it went off. The camera waits for that, whatever else happens. */
+    @Volatile var lit = true; private set
+    private var watching = false
+
+    private val light = object : BroadcastReceiver() {
+        override fun onReceive(c: Context, i: Intent) {
+            if (i.action == Intent.ACTION_SCREEN_ON) { lit = true; news() } else darkened()
+        }
+    }
+
+    private fun watch(on: Boolean) {
+        if (watching == on) return
+        watching = on
+        lit = true
+        if (!on) return s.c.unregisterReceiver(light)
+        s.c.registerReceiver(light, IntentFilter(Intent.ACTION_SCREEN_OFF).apply { addAction(Intent.ACTION_SCREEN_ON) })
     }
 
     /** The screen is off. Without the owner's word the camera doesn't go on in the dark. */
-    fun darkened() { if (!s.store.on("cam.dark")) pause() }
+    fun darkened() {
+        lit = false
+        if (!s.store.on("cam.dark")) pause()
+    }
 
     // ---- the line to the PC ----
 

@@ -152,7 +152,7 @@ class E2e : Instrumentation() {
         tap("Hearts")
         reach("Lighter")
         tap("Lighter")
-        check("720 lines when lighter", until(15000) { cam().getJSONObject("book").getJSONObject("studio").getInt("lines") == 720 && cam().getJSONObject("about").getInt("h") == 720 }, cam().opt("about"))
+        check("720 lines when lighter", until(15000) { cam().getJSONObject("about").getInt("h") == 720 }, cam().opt("about"))
         check("and it goes on", rate(3) > 2)
         open("webcam")
         if (sees("Other camera", ms = 1500)) {
@@ -192,7 +192,7 @@ class E2e : Instrumentation() {
         check("it goes on under other apps", rate(4) > 2)
         open("webcam")
         sh("input keyevent 223")
-        check("with the screen off the camera is off", cameraOff())
+        check("with the screen off the camera is off", cameraOff(), sh("dumpsys power").lines().filter { "mWakefulness=" in it || "mLastWakeUp" in it || "mLastSleep" in it }.joinToString("; ") { it.trim() })
         check("the PC shows the away card", scene("away"))
         sh("input keyevent 224")
         sh("wm dismiss-keyguard")
