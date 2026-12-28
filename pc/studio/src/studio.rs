@@ -111,12 +111,13 @@ impl Studio {
     /// `folder` holds own pictures and the drawn words.
     pub fn new(folder: &Path, settings: Settings, pretend: bool) -> Result<Studio> {
         let gpu = Gpu::new(pretend)?;
+        let slow = gpu.pretend && slow();
         let mut studio = Studio {
-            slow: gpu.pretend && slow(),
+            slow,
             smaller: Smaller::default(),
             pose: None,
             gpu,
-            finder: Finder::new()?,
+            finder: Finder::new(slow)?,
             folder: folder.into(),
             settings: Settings::default(),
             scene: Scene::Away,
@@ -425,6 +426,8 @@ impl Studio {
                     1
                 }
             }
+            // Without a graphics card there is no time to spare, and the glide hides that it's seen a little later.
+            (true, _) if self.slow => 4,
             (true, _) if self.aim.is_moving() => 1,
             (true, _) => 2,
             (_, true) => 8,
