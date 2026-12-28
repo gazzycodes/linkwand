@@ -191,7 +191,7 @@ thread_local! { static HOW: std::cell::RefCell<String> = const { std::cell::RefC
 /// place, until they had a moment without a question. So one place is asked, then it goes up to the part that holds the whole circle, and from there down
 /// again through everything that reaches into the circle. Where a page has so many pieces side by side that listing them takes long, only the neighbours
 /// of what is found are asked, to both sides for as long as they reach into the circle, and the long way only now and then, so that it stays a small part
-/// of the time. `sure` always takes the long way: for a grab, which happens once. Every link counts by its own box, never by an answer from memory.
+/// of the time. `sure` always takes the long way: for a grab that found nothing right under the aim. Every link counts by its own box, never by an answer from memory.
 fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: bool) -> Vec<(i32, String, String, RECT)> {
     static LONG: Mutex<Option<(isize, std::time::Instant, Duration)>> = Mutex::new(None); let long = || !sure && LONG.lock().unwrap().is_some_and(|(w, t, d)| w == h.0 as isize && t.elapsed() < d * 8);
     let start = std::time::Instant::now(); let end = std::cell::Cell::new(Duration::from_millis(ms)); let late = || start.elapsed() > end.get(); let q = r as i32; let mut out: Vec<(i32, String, String, RECT)> = vec![];
@@ -220,7 +220,7 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: boo
             dig(vec![e], &mut new, &mut out); return Ok(())
         }
         // Here only neighbours are asked.
-        let Some(mut e) = ask() else { return Ok(()) }; for wait in [14, 24, 30] { nap(wait); if let Some(b) = ask() { e = b } if !page(&e) { break } }
+        let Some(mut e) = ask() else { return Ok(()) }; for wait in [14, 24, 30, 40, 50] { nap(wait); if let Some(b) = ask() { e = b } if !page(&e) { break } }
         let mut found = vec![];
         for _ in 0..40 {
             if top(&e) || !new(&e) || late() { break } if far(&place(&e)) <= q { found.push(e.clone()) }
@@ -265,7 +265,8 @@ fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
             seen.push(u.clone()); out.push((far, json!({"kind": "link", "url": u, "name": name.chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32})));
         }
     }
-    if web && chromy(h, x, y) { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500, true) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
+    // With a link right under the aim the others are only an extra. Without one, a grab is worth the long way.
+    if web && chromy(h, x, y) { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500, out.is_empty()) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
     out.sort_by_key(|l| l.0); out.into_iter().take(3).map(|l| l.1).collect()
 }
 
