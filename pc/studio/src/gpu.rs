@@ -179,6 +179,8 @@ pub struct Plan {
     pub behind: Behind,
     /// The picture is too narrow, and a blurred room goes on beside it.
     pub sides: bool,
+    /// The person was looked for in this very picture, so what depends on them is drawn anew.
+    pub fresh: bool,
     /// It's dark, so the grain is worth taking out.
     pub calm: bool,
     /// Drawn behind the person, around a frame, or under the words of the away card.
@@ -301,6 +303,11 @@ impl Gpu {
             let bytes: Vec<u8> = i.pixels().flat_map(clear).collect();
             Overlay(self.upload(&bytes, i.width(), i.height()))
         })
+    }
+
+    /// Whether it is known where the person is in a picture of this size.
+    pub fn has_mask(&self) -> bool {
+        self.source.as_ref().is_some_and(|s| s.mask.is_some())
     }
 
     /// Takes over the next picture from the phone.
@@ -480,13 +487,17 @@ impl Gpu {
         };
         // The next small picture may need the edge even when this one doesn't.
         let mask = s.mask.as_ref().filter(|_| plan.cut || small);
-        if let (Some((mask, tiny)), true) = (mask, anew) {
+        let fresh = plan.fresh || small;
+        if let (Some((mask, tiny)), true) = (mask, anew && fresh) {
             self.pass(work, "matte", &[seen, mask, tiny], &u.matte)
         }
         let matte = if mask.is_some() && plan.cut { &u.matte } else { empty };
         let blurred = plan.behind == Behind::Blur && mask.is_some() && plan.cut || plan.behind == Behind::Room && plan.sides;
         if !blurred {
             return (seen, matte, empty);
+        }
+        if !fresh {
+            return (seen, matte, &u.soft);
         }
         self.pass(work, "lift", &[seen, matte], &u.half[0]);
         self.pass(work, "soften", &[&u.half[0]], &u.half[1]);

@@ -234,13 +234,36 @@ fn edges(folder: &Path) -> anyhow::Result<usize> {
     Ok(failed)
 }
 
+/// What a picture costs this computer, for each way to stand the phone.
+fn cost(folder: &Path) -> anyhow::Result<usize> {
+    let framing = Framing { follow: true, ..Default::default() };
+    for (name, size) in [("on its side", (1920, 1080)), ("upright", (1080, 1440))] {
+        for (who, look, nobody, dim) in [("somebody", "natural", false, false), ("in the dark", "natural", false, true), ("nobody", "natural", true, false), ("with a blur", "soft", false, false), ("with a scene", "aurora", false, false)] {
+            let mut room = Room::new(folder, size, look, framing.clone())?;
+            let figure = Figure::posed(size.0, size.1, Stance { nobody, dim, ..Default::default() });
+            for _ in 0..40 {
+                room.studio.picture(Source::Camera(&figure.frame()), &mut room.out)?
+            }
+            let began = std::time::Instant::now();
+            let (mut find, mut draw) = (0.0, 0.0);
+            for _ in 0..60 {
+                room.studio.picture(Source::Camera(&figure.frame()), &mut room.out)?;
+                find += room.studio.took.find / 60.0;
+                draw += room.studio.took.draw / 60.0
+            }
+            println!("  {name}, {who}: {:.1} ms, {find:.1} to look and {draw:.1} to draw", began.elapsed().as_secs_f32() * 1000.0 / 60.0)
+        }
+    }
+    Ok(0)
+}
+
 fn main() -> anyhow::Result<()> {
     let folder = std::env::args().nth(1).unwrap_or("/tmp/follow".into());
     let folder = Path::new(&folder);
     std::fs::create_dir_all(folder)?;
     let only = std::env::args().nth(2).unwrap_or_default();
     let mut failed = 0;
-    for (name, part) in [("still", still as fn(&Path) -> anyhow::Result<usize>), ("moves", moves), ("calm", calm), ("edges", edges)] {
+    for (name, part) in [("still", still as fn(&Path) -> anyhow::Result<usize>), ("moves", moves), ("calm", calm), ("edges", edges), ("cost", cost)] {
         if only.is_empty() || only == name {
             println!("{name}");
             failed += part(folder)?

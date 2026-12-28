@@ -42,6 +42,8 @@ pub struct Studio {
     /// Counts pictures, because on slow PCs the person is looked for only every other time.
     count: u64,
     every: u64,
+    /// How often in a row no face was found.
+    missed: u32,
     /// Somebody is choosing a look, so the person is needed even when the current look leaves the room alone.
     pub choosing: bool,
     pub took: Took,
@@ -131,6 +133,7 @@ impl Studio {
             lying: None,
             count: 0,
             every: 1,
+            missed: 0,
             choosing: false,
             took: Took::default(),
         };
@@ -242,11 +245,15 @@ impl Studio {
         }
         let view = self.view(live, size);
         cut |= self.scene == Scene::Face && beyond(view);
+        // When only the sides are to be filled, the person hardly matters: once in a while is enough.
+        let sides = cut && !look.cuts() && !self.choosing;
+        let every = if !sides { self.every } else if self.slow { 4 } else { 2 };
+        let fresh = drawn.is_some() || self.count % every == 0 || !self.gpu.has_mask();
         if let Some(f) = seen {
             let shown = self.shown();
             let mask = match drawn {
                 Some(d) => Some(&d.mask),
-                None if (cut || self.choosing) && self.count % self.every == 0 => Some(self.finder.find(f, shown)),
+                None if (cut || self.choosing) && fresh => Some(self.finder.find(f, shown)),
                 None => None,
             };
             self.gpu.take(f, mask);
@@ -258,7 +265,7 @@ impl Studio {
         if let Some(d) = drawn {
             told.mask = place(&d.mask)
         }
-        let plan = plan(&told, &look);
+        let plan = Plan { fresh: fresh || !sides, ..plan(&told, &look) };
         let flying = self.flight.now(size.0 as f32 / size.1 as f32);
         self.gpu.draw(For::Out, &told, &plan, &flying);
         self.gpu.fetch(For::Out, &mut out.bytes)?;
@@ -410,14 +417,22 @@ impl Studio {
         // Where the whole picture fits exactly, there is nothing to place.
         let some = face && (framing.close > 0.0 || w * 9 != h * 16);
         let every = match (often, some) {
-            _ if self.face.sure < 0.6 && (often || some) => 1,
+            // Nobody is there, or it's hard to tell. After a while it only looks up now and then.
+            _ if self.face.sure < 0.6 && (often || some) => {
+                if self.missed > 45 {
+                    6
+                } else {
+                    1
+                }
+            }
             (true, _) if self.aim.is_moving() => 1,
             (true, _) => 2,
             (_, true) => 8,
             _ => return,
         };
         if self.count % every == 0 {
-            self.face = self.finder.face(frame)
+            self.face = self.finder.face(frame);
+            self.missed = if self.face.sure < 0.6 { self.missed + 1 } else { 0 }
         }
     }
 
@@ -474,6 +489,7 @@ fn plan(told: &Told, look: &Look) -> Plan {
         cut,
         behind,
         sides: told.edge[2] > 0.5,
+        fresh: true,
         calm: told.edge[3] > 0.0,
         scene: scene.then(|| MADE[told.back[2] as usize].into()),
         edge: EDGES[edge].into(),
