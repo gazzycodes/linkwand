@@ -37,7 +37,7 @@ impl Desk for Windows {
     fn trash(&self, p: &Path) -> Result<()> { shell::trash(p) }
     fn open(&self, u: &str) -> Result<()> { shell::open(u) }
     fn reveal(&self, p: &Path) -> Result<()> { shell::reveal(p) }
-    fn shot(&self, v: &Value) -> Result<(Value, Vec<u8>)> { if v["window"].is_i64() || v["whole"] == true { aim::portrait(v) } else { shot::shot(v) } }
+    fn shot(&self, v: &Value) -> Result<(Value, Vec<u8>)> { if v["window"].is_i64() || v["whole"] == true { aim::portrait(v) } else { aim::warm(); shot::shot(v) } }
     fn icon(&self, p: &Path, n: u32) -> Result<Vec<u8>> { shell::icon(p, n) }
     fn aim(&self, on: bool) -> Result<Value> { aim::aim(on) }
     fn windows(&self) -> Result<Value> { Ok(shot::list()) }
