@@ -213,7 +213,10 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i
         } };
         // The middle first, then around it.
         let around = std::iter::once((0.0, 0.0)).chain([0.45, 0.9].into_iter().flat_map(|k| (0..8).map(move |n| { let t = n as f64 * std::f64::consts::FRAC_PI_4 + k; (k * r * t.cos(), k * r * t.sin()) })));
-        for (n, (dx, dy)) in around.enumerate() {
+        let around: Vec<(f64, f64)> = around.collect();
+        // A browser that is just busy says for all of them that there is only the page. Then once more, a moment later.
+        for round in 0..2 { if round == 1 { if !out.is_empty() || late() { break } std::thread::sleep(Duration::from_millis(15)); }
+        for (n, (dx, dy)) in around.iter().enumerate() {
             if late() { break } let p = POINT { x: x + dx as i32, y: y + dy as i32 }; if out.iter().any(|o| p.x >= o.3.left && p.x < o.3.right && p.y >= o.3.top && p.y < o.3.bottom) || GetAncestor(WindowFromPoint(p), GA_ROOT) != h { continue }
             hit += 1; let Ok(mut e) = a.ElementFromPointBuildCache(p, &c) else { continue };
             // For as long as the last answer was the page itself, every place inside it is said to be the page. Asked again a moment later, it knows better.
@@ -230,7 +233,7 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i
             found.sort_by_key(|e| far(&place(e))); dig(found, &mut new, &mut out);
         }
         // Last into all pieces of the part that holds the circle, unless those are too many.
-        if let Some(e) = whole { if out.is_empty() || start.elapsed() < Duration::from_millis(ms / 2) { dig(vec![e], &mut new, &mut out) } }
+        if let Some(e) = whole.take() { if out.is_empty() || start.elapsed() < Duration::from_millis(ms / 2) { dig(vec![e], &mut new, &mut out) } } }
         HITS.with(|n| n.set(hit));
         Ok(()) } })();
     out.sort_by_key(|o| o.0); out
