@@ -409,6 +409,28 @@ class E2e : Instrumentation() {
             log(true); tap("Grab the middle"); check("Grab takes what is under the cross", until { "\"grab\"" in log() }, log().take(200)); SystemClock.sleep(1500); shot("30-grabbed"); if (sees("Close", ms = 1500)) tap("Close")
             tap("Picture"); SystemClock.sleep(1500); shot("31-picture"); val w = targetContext.resources.displayMetrics; log(true); touch(w.widthPixels * .3f, w.heightPixels * .47f); check("a tap in the picture grabs", until { "grab" in log() }); SystemClock.sleep(1200); shot("32-grabbed"); back(); back(); SystemClock.sleep(800); sh("input keyevent 3"); check("the camera is off again", until { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }, Regex("Active Camera Clients:[\\s\\S]{0,120}").find(sh("dumpsys media.camera"))?.value)
         }
+        step("Tuning the aim") {
+            fun cams(v: android.view.View): android.view.TextureView? = (v as? android.view.TextureView) ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { cams(g.getChildAt(it)) } }
+            fun cam() = main { android.view.inspector.WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { cams(it) } }
+            fun stamp() = cam().let { c -> main { c?.surfaceTexture?.timestamp ?: 0L } }
+            /** Pictures come, new ones all the time, and they show something. */
+            fun live(): String? { var a = stamp(); var fresh = 0; repeat(8) { SystemClock.sleep(150); val b = stamp(); if (b != a) fresh++; a = b }; val px = cam().let { c -> main { c?.getBitmap(36, 48)?.let { b -> IntArray(36 * 48).also { b.getPixels(it, 0, 36, 0, 0, 36, 48) } } } }?.map { android.graphics.Color.green(it) } ?: return "no camera view"
+                val mid = px.average(); val spread = kotlin.math.sqrt(px.sumOf { (it - mid) * (it - mid) } / px.size); return if (fresh >= 3 && spread > 5) null else "$fresh of 8 looks were new, spread ${spread.toInt()}, middle ${mid.toInt()}" }
+            fun off() = until(6000) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }
+            fun slide(name: String, to: Float) { nodes().first { it.className == "android.widget.SeekBar" && it.contentDescription == name }.let { box(it) }.let { b -> touch(b.left + b.width() * to, b.exactCenterY()) }; SystemClock.sleep(150) }
+            open("aim"); check("the camera shows the monitor", has("Aim at something", 15000) && live() == null, live()); val first = cam()!!.surfaceTexture; val bad = ArrayList<String>()
+            for (k in 1..10) { tap("Tune"); if (!sees("Magnetic pull")) bad += "$k no sliders"; live()?.let { bad += "$k open: $it" }; if (k == 1) shot("33-tune-aim"); slide("Magnetic pull", if (k % 2 == 0) .9f else .2f); slide("Calm a shaky hand", if (k % 2 == 0) .1f else .8f); live()?.let { bad += "$k tuned: $it" }; tap("Done"); live()?.let { bad += "$k done: $it" }; if (k == 1) shot("33-tune-done")
+                ui.setRotation(UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(900); live()?.let { bad += "$k sideways: $it" }; ui.setRotation(UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(900); live()?.let { bad += "$k upright: $it" } }
+            check("ten times Tune, both sliders, Done, sideways and back: the camera runs on", bad.isEmpty(), bad.take(6)); check("without losing its picture for a moment", cam()?.surfaceTexture === first); check("and finds the monitor", has("Aim at something", 12000))
+            tap("Tune"); tap("Reset"); tap("Done")
+            // Whatever takes the surface away, the camera comes back by itself.
+            cam()!!.let { c -> main { val g = c.parent as android.view.ViewGroup; g.removeView(c); g.addView(c, 0) } }; check("a lost surface: it comes back by itself", until(8000) { live() == null } && has("Aim at something", 12000), live())
+            // No pictures, as when the camera hangs.
+            cam()!!.let { c -> c.javaClass.getDeclaredMethod("stop").apply { isAccessible = true }.let { m -> val h = c.javaClass.getDeclaredMethod("getH").apply { isAccessible = true }.invoke(c) as android.os.Handler; h.post { m.invoke(c) } } }
+            check("no pictures: it says so", has("Waiting for the camera", 5000)); check("and Grab can't be pressed", find("Grab the middle")?.isEnabled == false && find("Window: ") == null); shot("34-waiting"); check("then it starts again by itself", until(12000) { live() == null } && has("Aim at something", 12000) && find("Grab the middle")?.isEnabled == true, live())
+            tap("Picture"); check("Picture closes the camera", off()); tap("Camera"); check("and Camera opens it", until(8000) { live() == null }, live()); tap("Pad"); check("another tab closes it", off()); tap("Grab"); check("back on Grab it runs", until(8000) { live() == null }, live())
+            repeat(6) { tap("Picture"); tap("Camera") }; check("quickly back and forth, it still runs", until(8000) { live() == null } && has("Aim at something", 12000), live()); sh("input keyevent 3"); check("leaving the app closes it", off()); ui.setRotation(UiAutomation.ROTATION_UNFREEZE)
+        }
         step("Webcam") { webcam() }
         step("Ring") { pc("find_phone", "on" to true); check("it rings", until { "Here I am" in sh("dumpsys notification --noredact") }); pc("find_phone", "on" to false); check("and stops", until { "Here I am" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
         step("Swiping the notification away") {
