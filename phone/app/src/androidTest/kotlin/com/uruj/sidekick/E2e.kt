@@ -11,6 +11,10 @@ import android.provider.MediaStore
 import android.view.InputDevice
 import android.view.MotionEvent
 import android.view.accessibility.AccessibilityNodeInfo
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.max
+import kotlin.math.sin
 import org.json.*
 import java.io.File
 import java.net.Socket
@@ -338,7 +342,7 @@ class E2e : Instrumentation() {
             pick("Photos and videos"); check("and the other one's", has("Movies, Trips")); shot("46-both"); send("note2.txt", "photo.png"); check("a file lands in the chosen folder", until { "note2.txt" in ls("Documents/Letters") }, ls("Documents/Letters")); check("a photo in its own", until { "photo.png" in ls("Movies/Trips") }, ls("Movies/Trips")); check("nothing to explain now", note().isEmpty(), note())
             send("note2.txt"); check("the same name twice keeps both", ls("Documents/Letters").count { it.startsWith("note2") && it.endsWith(".txt") } == 2, ls("Documents/Letters")); val big = "$home/big.bin"; val t = System.nanoTime(); send("big.bin"); check("150 MB arrive whole", until(60000) { sh("sha256sum $here/Documents/Letters/big.bin").substringBefore(' ') == (fake("x", "hash" to big) as String) }, "${150_000_000_000 / ((System.nanoTime() - t) / 1000) / 1000} MB/s"); check("no leftovers", ls("Documents/Letters").none { "sidekick-part" in it }, ls("Documents/Letters"))
             home(); check("the list shows it", has("big.bin")); sh("rm -r $here/Movies/Trips"); val shelf = rows(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "relative_path LIKE ? and _display_name LIKE 'photo%'", "Pictures/Sidekick/%").size; send("photo.png"); check("the folder is gone: said on the PC", "Trips" in note(), note()); check("and in the gallery again", until { rows(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "relative_path LIKE ? and _display_name LIKE 'photo%'", "Pictures/Sidekick/%").size > shelf }); home(); check("and said here", has("couldn't be used")); shot("47-gone")
-            places(); repeat(2) { if (sees("Back to the usual place", ms = 1500)) { show("Back to the usual place"); tap("Back to the usual place") } }; check("one tap goes back to the usual", !kept.contains("to.files") && !kept.contains("to.photos")); check("Android's permission is given back too", targetContext.contentResolver.persistedUriPermissions.isEmpty(), targetContext.contentResolver.persistedUriPermissions); back(); sh("rm -r $here/Documents/Letters")
+            places(); repeat(2) { show("Back to the usual place"); if (sees("Back to the usual place", ms = 1500)) tap("Back to the usual place") }; check("one tap goes back to the usual", !kept.contains("to.files") && !kept.contains("to.photos")); check("Android's permission is given back too", targetContext.contentResolver.persistedUriPermissions.isEmpty(), targetContext.contentResolver.persistedUriPermissions); back(); sh("rm -r $here/Documents/Letters")
         }
         step("Control") {
             open("control"); check("the trackpad opens", sees("Right click")); fake("front", "app" to JSONObject(mapOf("app" to "Browser", "exe" to "chrome", "title" to "x"))); check("its buttons follow the PC's app", sees("New tab", "Reload", "Close tab", ms = 5000), texts().joinToString("|").take(300)); shot("10-pad")
@@ -361,6 +365,15 @@ class E2e : Instrumentation() {
             fake("media", "media" to JSONObject(mapOf("title" to "Night drive", "artist" to "Some band", "playing" to true, "vol" to 40, "mute" to false))); check("what plays is shown", has("Night drive")); shot("14-remote"); log(true); tap("Next"); check("next", until { "Key(176" in log() }, log().take(200)); log(true); find("Volume")!!.let { box(it) }.let { touch(it.left + it.width() * .8f, it.exactCenterY()) }; check("volume", until { "volume" in log() })
             pc("pause", "on" to true); check("Pause on the PC stops it", has("Paused")); log(true); tap("Next"); SystemClock.sleep(800); check("nothing gets through", "Key" !in log()); shot("15-paused"); pc("pause", "on" to false); check("and it comes back", until { find("Paused on the PC") == null })
             ui.setRotation(UiAutomation.ROTATION_UNFREEZE); back()
+        }
+        step("Setting off") {
+            open("control"); check("the trackpad opens", sees("Tune")); val d = targetContext.resources.displayMetrics; val u = d.density; val x0 = d.widthPixels * .4f; val y0 = d.heightPixels * .4f
+            /** Down, a short rest, then this many dp a second for so long, in this direction: what the PC gets, in pixels along the way. */
+            fun go(v: Float, ms: Int, a: Double): List<Double> { log(true); val t = SystemClock.uptimeMillis(); ev(t, 0, listOf(PointF(x0, y0)), t); var p = PointF(x0, y0); for (k in 1..(ms / 8)) { SystemClock.sleep(7); val w = max(0, k * 8 - 40) * v / 1000 * u; p = PointF(x0 + (cos(a) * w).toFloat(), y0 + (sin(a) * w).toFloat()); ev(t, 2, listOf(p), t + 8L * k) }; ev(t, 1, listOf(p), t + ms + 8L); SystemClock.sleep(700)
+                return Regex("Move\\((-?\\d+), (-?\\d+)\\)").findAll(log()).map { (it.groupValues[1].toInt() * cos(a) + it.groupValues[2].toInt() * sin(a)) / 8 }.toList() }
+            for ((name, v) in listOf("slowly" to 40f, "at medium speed" to 250f, "fast" to 700f)) { val l = (0..7).map { go(v, 420, it * PI / 4) }; val full = l.map { it.takeLast(8).average() }; val worst = l.maxOf { it.firstOrNull() ?: 99.0 }; val leap = l.indices.maxOf { i -> (listOf(0.0) + l[i]).zipWithNext { p, q -> q - p }.max() / full[i].coerceAtLeast(1.0) }
+                check("$name in eight directions: it sets off from the spot, without a skip", l.all { it.isNotEmpty() } && worst <= max(1.0, full.average() * .3) && leap < .5, "first step %.2f px at most, a full one %.1f, the longest growth %.2f of that".format(worst, full.average(), leap)) }
+            val nudge = (0..7).map { go(10f, 440, it * PI / 4).sum() }; check("a nudge of 4 dp is a pixel or two", nudge.all { it in .5..4.0 }, nudge.map { "%.1f".format(it) }); log(true); repeat(5) { touch(x0 + it * 3, y0); SystemClock.sleep(450) }; SystemClock.sleep(400); check("taps don't move it", "Move" !in log() && "Button" in log(), log().take(200)); back()
         }
         step("Tuning") {
             open("control"); tap("Tune"); check("the pad and the sliders are both there", sees("Usual") && sees("Pointer speed"), texts().joinToString("|").take(300)); shot("16-tune"); val top = box(find("Reset")!!).top; val y = top * .7f
@@ -409,12 +422,36 @@ class E2e : Instrumentation() {
             log(true); tap("Grab the middle"); check("Grab takes what is under the cross", until { "\"grab\"" in log() }, log().take(200)); SystemClock.sleep(1500); shot("30-grabbed"); if (sees("Close", ms = 1500)) tap("Close")
             tap("Picture"); SystemClock.sleep(1500); shot("31-picture"); val w = targetContext.resources.displayMetrics; log(true); touch(w.widthPixels * .3f, w.heightPixels * .47f); check("a tap in the picture grabs", until { "grab" in log() }); SystemClock.sleep(1200); shot("32-grabbed"); back(); back(); SystemClock.sleep(800); sh("input keyevent 3"); check("the camera is off again", until { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }, Regex("Active Camera Clients:[\\s\\S]{0,120}").find(sh("dumpsys media.camera"))?.value)
         }
+        step("Tuning the aim") {
+            fun cams(v: android.view.View): android.view.TextureView? = (v as? android.view.TextureView) ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { cams(g.getChildAt(it)) } }
+            fun cam() = main { android.view.inspector.WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { cams(it) } }
+            fun stamp() = cam().let { c -> main { c?.surfaceTexture?.timestamp ?: 0L } }
+            /** Pictures come, new ones all the time, and they show something. */
+            fun live(): String? { var a = stamp(); var fresh = 0; repeat(8) { SystemClock.sleep(150); val b = stamp(); if (b != a) fresh++; a = b }; val px = cam().let { c -> main { c?.getBitmap(36, 48)?.let { b -> IntArray(36 * 48).also { b.getPixels(it, 0, 36, 0, 0, 36, 48) } } } }?.map { android.graphics.Color.green(it) } ?: return "no camera view"
+                val mid = px.average(); val spread = kotlin.math.sqrt(px.sumOf { (it - mid) * (it - mid) } / px.size); return if (fresh >= 3 && spread > 5) null else "$fresh of 8 looks were new, spread ${spread.toInt()}, middle ${mid.toInt()}" }
+            fun off() = until(6000) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }
+            fun slide(name: String, to: Float) { nodes().first { it.className == "android.widget.SeekBar" && it.contentDescription == name }.let { box(it) }.let { b -> touch(b.left + b.width() * to, b.exactCenterY()) }; SystemClock.sleep(150) }
+            ui.grantRuntimePermission(pkg, "android.permission.CAMERA"); open("aim"); check("the camera shows the monitor", has("Aim at something", 15000) && live() == null, live()); val first = cam()!!.surfaceTexture; val bad = ArrayList<String>()
+            for (k in 1..10) { tap("Tune"); if (!sees("Magnetic pull")) bad += "$k no sliders"; live()?.let { bad += "$k open: $it" }; if (k == 1) shot("33-tune-aim"); slide("Magnetic pull", if (k % 2 == 0) .9f else .2f); slide("Calm a shaky hand", if (k % 2 == 0) .1f else .8f); live()?.let { bad += "$k tuned: $it" }; tap("Done"); live()?.let { bad += "$k done: $it" }; if (k == 1) shot("33-tune-done")
+                ui.setRotation(UiAutomation.ROTATION_FREEZE_90); SystemClock.sleep(900); live()?.let { bad += "$k sideways: $it" }; ui.setRotation(UiAutomation.ROTATION_FREEZE_0); SystemClock.sleep(900); live()?.let { bad += "$k upright: $it" } }
+            check("ten times Tune, both sliders, Done, sideways and back: the camera runs on", bad.isEmpty(), bad.take(6)); check("without losing its picture for a moment", cam()?.surfaceTexture === first); check("and finds the monitor", has("Aim at something", 12000))
+            tap("Tune"); tap("Reset"); tap("Done")
+            // Whatever takes the surface away, the camera comes back by itself.
+            cam()!!.let { c -> main { val g = c.parent as android.view.ViewGroup; g.removeView(c); g.addView(c, 0) } }; check("a lost surface: it comes back by itself", until(8000) { live() == null } && has("Aim at something", 12000), live())
+            // No pictures, as when the camera hangs.
+            cam()!!.let { c -> c.javaClass.getDeclaredMethod("stop").apply { isAccessible = true }.let { m -> val h = c.javaClass.getDeclaredMethod("getH").apply { isAccessible = true }.invoke(c) as android.os.Handler; h.post { m.invoke(c) } } }
+            check("no pictures: it says so", has("Waiting for the camera", 5000)); check("and Grab can't be pressed", find("Grab the middle")?.isEnabled == false && find("Window: ") == null); shot("34-waiting"); check("then it starts again by itself", until(12000) { live() == null } && has("Aim at something", 12000) && find("Grab the middle")?.isEnabled == true, live())
+            tap("Picture"); check("Picture closes the camera", off()); tap("Camera"); check("and Camera opens it", until(8000) { live() == null }, live()); tap("Pad"); check("another tab closes it", off()); tap("Grab"); check("back on Grab it runs", until(8000) { live() == null }, live())
+            repeat(6) { tap("Picture"); tap("Camera") }; check("quickly back and forth, it still runs", until(8000) { live() == null } && has("Aim at something", 12000), live()); sh("input keyevent 3"); check("leaving the app closes it", off()); ui.setRotation(UiAutomation.ROTATION_UNFREEZE)
+        }
         step("Webcam") { webcam() }
         step("Ring") { pc("find_phone", "on" to true); check("it rings", until { "Here I am" in sh("dumpsys notification --noredact") }); pc("find_phone", "on" to false); check("and stops", until { "Here I am" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
         step("Swiping the notification away") {
             val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun note(id: Int) = nm.activeNotifications.firstOrNull { it.id == id }
             fun one(k: String) = state().getJSONObject("settings").getBoolean(k)
-            sh("input keyevent 3"); SystemClock.sleep(1500); check("it is there", until { note(1) != null }); val pc = state().getJSONArray("phones").getJSONObject(0); val t = note(1)!!.postTime; val live = Build.VERSION.SDK_INT >= 34; val (seen, gone) = away(1, "Connected to", if (live) 4 else 2); check("it is in the shade", seen, texts().joinToString("|").take(300))
+            // Files that came leave notifications of their own, enough for Android to fold them together. This one has to stand beside them.
+            say("        beside it: " + nm.activeNotifications.count { it.id != 1 } + " others")
+            sh("input keyevent 3"); SystemClock.sleep(1500); check("it is there", until { note(1) != null }); val pc = state().getJSONArray("phones").getJSONObject(0); val t = note(1)!!.postTime; val live = Build.VERSION.SDK_INT >= 34; val (seen, gone) = away(1, "Connected to", if (live) 4 else 2); check("it is in the shade, beside those of the files", seen, texts().joinToString("|").take(300))
             if (live) { check("it can be taken away, by a finger or the way a screen reader does it", gone); check("and it comes back by itself", until(5000) { note(1) != null }); check("where one can see it, with the shade still open", until(6000) { nodes().any { it.isVisibleToUser && it.text?.toString()?.startsWith("Connected to") == true } }); shot("61-back"); shade(); check("and in a shade opened anew", inShade("Connected to") != null); shot("62-anew"); check("with both buttons for the clipboard", (note(1)?.notification?.actions?.size ?: 0) >= 3, note(1)?.notification?.actions?.size) } else check("this Android doesn't let go of it", !gone && note(1)?.postTime == t)
             check("without a sound", nm.getNotificationChannel("link").let { it.sound == null && it.importance <= android.app.NotificationManager.IMPORTANCE_LOW }); check("the link never stopped", state().getJSONArray("phones").getJSONObject(0).getBoolean("on") && state().getJSONArray("phones").getJSONObject(0).getString("id") == pc.getString("id"))
             // The button is there only while something else can be cleared.

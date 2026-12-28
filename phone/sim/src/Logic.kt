@@ -23,6 +23,7 @@ object Logic {
         }
         fun play2(ms: Long, tap: Long): String { val l = ArrayList<String>(); val g = Fingers(object : Fingers.Out { override fun move(dx: Float, dy: Float, ms: Float) {}; override fun button(b: Int, down: Boolean) { l.add(if (down) "down" else "up") }; override fun scroll(dx: Float, dy: Float) {}; override fun fling(vx: Float, vy: Float) {}; override fun zoom(steps: Int) {}; override fun swipe(dir: Char) {}; override fun feel() {} }); g.tap = tap; g.down(0, 50f, 50f, 0); g.up(0, ms); g.tick(ms + 300); return l.joinToString(" ") }
         step("Clicking and dragging while the phone itself points") { Hands.run() }
+        step("The Pad: setting off from where the pointer is") { Setoff.run() }
         step("Pointer") {
             val p = Pointer(); var x = 0; repeat(100) { x += p.move(0.1f, 0f, 8f).first }; check("slow and exact", abs(x / 8.0 - 10 * Pointer.gain(0.0125f)) < 0.2, "10 dp make ${x / 8} px"); var f = 0; repeat(12) { f += p.move(20f, 0f, 8f).first }; check("a fast swipe crosses the screen", f / 8 in 1000..2200, "240 dp make ${f / 8} px")
             val g = Glide(); g.start(1.5f); var t = 0; var sum = 0; while (g.moving && t < 10000) { sum += g.step(16f); t += 16 }; check("scrolling glides and stops", t in 600..2500 && sum in 200..900, "$sum in $t ms")

@@ -63,13 +63,15 @@ class PadView(c: Context, val fingers: Fingers) : Alive(c) {
 
     override fun onSizeChanged(w: Int, h: Int, ow: Int, oh: Int) { fingers.width = w / d; still = null; val g = 22 * d; val nx = (w / g).toInt() + 1; val ny = (h / g).toInt() + 1; pts = FloatArray(nx * ny * 2); val ox = (w - (nx - 1) * g) / 2; val oy = (h - (ny - 1) * g) / 2; for (i in 0 until nx * ny) { pts[2 * i] = ox + i % nx * g; pts[2 * i + 1] = oy + i / nx * g } }
 
+    /** A finger comes down on an empty pad. */
+    var begin: () -> Unit = {}
     private val beat = Runnable { fingers.tick(android.os.SystemClock.uptimeMillis()); plan() }
     private fun plan() { removeCallbacks(beat); if (fingers.wake >= 0) postDelayed(beat, (fingers.wake - android.os.SystemClock.uptimeMillis()).coerceAtLeast(1)) }
     override fun onTouchEvent(e: android.view.MotionEvent): Boolean {
         // From the screen's own corner: if the page around the pad moves, the finger didn't.
         if (e.actionMasked == 0) { ox = e.rawX - e.x; oy = e.rawY - e.y }
         val i = e.actionIndex; when (e.actionMasked) {
-            0, 5 -> { parent.requestDisallowInterceptTouchEvent(true); used = true; fingers.down(e.getPointerId(i), (e.getRawX(i) - ox) / d, (e.getRawY(i) - oy) / d, e.eventTime); if (e.actionMasked == 0 && Build.VERSION.SDK_INT >= 30) requestUnbufferedDispatch(e) }
+            0, 5 -> { parent.requestDisallowInterceptTouchEvent(true); used = true; if (e.actionMasked == 0) begin(); fingers.down(e.getPointerId(i), (e.getRawX(i) - ox) / d, (e.getRawY(i) - oy) / d, e.eventTime); if (e.actionMasked == 0 && Build.VERSION.SDK_INT >= 30) requestUnbufferedDispatch(e) }
             2 -> fingers.move(IntArray(e.pointerCount) { e.getPointerId(it) }, FloatArray(e.pointerCount) { (e.getRawX(it) - ox) / d }, FloatArray(e.pointerCount) { (e.getRawY(it) - oy) / d }, e.eventTime)
             1, 6 -> fingers.up(e.getPointerId(i), e.eventTime); 3 -> fingers.cancel()
         }
