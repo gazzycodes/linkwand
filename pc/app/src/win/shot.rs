@@ -79,3 +79,6 @@ pub fn shot(v: &Value) -> Result<(Value, Vec<u8>)> {
     let m = monitors(); let n = v["m"].as_u64().unwrap_or(0) as usize; let Some(a) = m.get(n).copied() else { bail!("No such monitor") };
     let i = screen(a)?; Ok((json!({"m": n, "count": m.len(), "w": a.w, "h": a.h, "windows": list()}), jpeg(&i, v["max"].as_u64().unwrap_or(1600).clamp(200, 4000) as u32, 72)?))
 }
+
+/// For tests: a window of this app that nobody may take a picture of.
+#[cfg(feature = "lab")] pub fn close_to_pictures(v: &Value) -> Value { unsafe { let h = HWND(v["id"].as_i64().unwrap_or(0) as _); json!(SetWindowDisplayAffinity(h, if v["on"] == true { WDA_EXCLUDEFROMCAPTURE } else { WDA_NONE }).is_ok()) } }
