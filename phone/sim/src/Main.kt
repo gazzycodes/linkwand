@@ -56,6 +56,9 @@ fun refused(f: () -> Unit) = try { f(); null } catch (e: Refused) { e.message }
 
 fun main(a: Array<String>) {
     if (a[0] == "logic") { Logic.run(); webcamLogic(); step("Curved monitors") { Curve.run() }; step("A shaking hand") { Shake.check() }; println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1) }
+    // Gravity as a phone gave it, "seconds x y z;" each: when does the screen follow?
+    if (a[0] == "hold") { val l = readln().split(";").mapNotNull { q -> q.trim().split(Regex("\\s+")).mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 4 } }.sortedBy { it[0] }; val p = com.uruj.sidekick.core.Posture(); val t0 = (l[0][0] * 1000).toLong(); fun go(v: List<Double>, t: Long) = p.feel(v[1].toFloat(), v[2].toFloat(), v[3].toFloat(), t)
+        for (k in 60 downTo 1) go(l[0], 100_000 - k * 66L); println("at first: ${p.now}"); var flat = -1L; for (v in l) { val t = 100_000 + (v[0] * 1000).toLong() - t0; val tip = Math.toDegrees(kotlin.math.acos((v[3] / kotlin.math.sqrt(v[1] * v[1] + v[2] * v[2] + v[3] * v[3])).coerceIn(-1.0, 1.0))); if (tip < 10 && flat < 0) { flat = t; println("the values say flat after ${t - 100_000} ms") }; go(v, t)?.let { println("$it after ${t - 100_000} ms" + (if (flat >= 0) ", ${t - flat} ms after that" else "")) } }; println("values: ${l.size}, over ${((l.last()[0] - l[0][0]) * 1000).toLong()} ms, the last one ${l.last().drop(1)}"); exitProcess(0) }
     if (a[0] == "brief") { for (c in a.drop(1)) Shake.brief(c.substringBefore(",").toFloat(), c.substringAfter(",").toFloat()); exitProcess(0) }
     if (a[0] == "shake") { Shake.table(a.getOrNull(1)?.toFloat() ?: .5f, a.getOrNull(2)?.toFloat() ?: .4f); exitProcess(0) }
     if (a[0] == "code") { for (l in com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.values()) { println(l); Lens.code(a[1].toInt(), l) }; exitProcess(0) }
