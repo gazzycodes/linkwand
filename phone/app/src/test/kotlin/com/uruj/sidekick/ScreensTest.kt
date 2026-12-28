@@ -90,6 +90,6 @@ class ScreensTest {
 
     /** What the camera screen draws, with a made-up monitor behind it, seen from the side. */
     private fun live(a: MainActivity, n: String) { val o = AimView(a, object : AimView.Out { override fun tap(m: Int, x: Double, y: Double) {}; override fun zoom(k: Float) {} }); o.monitors(JSONArray("[{\"n\":0,\"w\":1920,\"h\":1080}]")); o.windows(JSONArray("[{\"m\":0,\"x\":100,\"y\":80,\"w\":900,\"h\":700,\"app\":\"Reader\"},{\"m\":0,\"x\":1040,\"y\":60,\"w\":800,\"h\":900,\"app\":\"Browser\"}]"))
-        (a.window.decorView as android.view.ViewGroup).addView(o); o.setBackgroundColor(0xFF1B2030.toInt()); o.found(0, com.uruj.sidekick.core.Warp.fit(doubleArrayOf(0.0, 0.0, 1920.0, 0.0, 1920.0, 1080.0, 0.0, 1080.0), doubleArrayOf(60.0, 700.0, 1010.0, 760.0, 1000.0, 1330.0, 70.0, 1300.0))!!); Rig.shoot(o, "28-live-$n"); (o.parent as android.view.ViewGroup).removeView(o) }
+        (a.window.decorView as android.view.ViewGroup).addView(o); o.setBackgroundColor(0xFF1B2030.toInt()); o.found(0, com.uruj.sidekick.core.Warp.fit(doubleArrayOf(0.0, 0.0, 1920.0, 0.0, 1920.0, 1080.0, 0.0, 1080.0), doubleArrayOf(60.0, 700.0, 1010.0, 760.0, 1000.0, 1330.0, 70.0, 1300.0))!!.let { com.uruj.sidekick.core.Face.Flat(it.back()!!, it) }); Rig.shoot(o, "28-live-$n"); (o.parent as android.view.ViewGroup).removeView(o) }
     private fun shotPad(v: View) { Rig.idle(60) }
 }
