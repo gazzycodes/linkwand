@@ -61,9 +61,25 @@ class E2e : Instrumentation() {
     private fun shade() { sh("cmd statusbar collapse"); SystemClock.sleep(700); sh("cmd statusbar expand-notifications"); until(5000) { find("Manage", "Clear all", "No notifications", "History") != null }; SystemClock.sleep(1200) }
     /** A notification with these words, brought into view in the open shade. */
     private fun inShade(words: String): Rect? { for (k in 0..4) { nodes().firstOrNull { it.isVisibleToUser && it.text?.toString()?.startsWith(words) == true }?.let { return box(it) }; slide(1, 500f, targetContext.resources.displayMetrics.heightPixels * .75f, 0f, -500f); SystemClock.sleep(700) }; return null }
-    /** Pushes a notification aside with a flick, up to four times. True once it is gone. [seen] says whether it was there at all. */
-    private fun away(id: Int, words: String, tries: Int = 4): Pair<Boolean, Boolean> { val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); shade(); var seen = false; val was = nm.activeNotifications.firstOrNull { n -> n.id == id }?.postTime ?: return false to false
-        repeat(tries) { val b = inShade(words) ?: return seen to false; seen = true; if (it == 0) shot("60-shade"); val w = targetContext.resources.displayMetrics.widthPixels; if (it % 2 == 0) sh("input swipe ${(w * .25f).toInt()} ${b.centerY()} ${(w * .97f).toInt()} ${b.centerY()} 140") else slide(1, w * .25f, b.exactCenterY(), w * .7f, 0f, steps = 7, gap = 0f); /* the shell answers late, and then it may be back already: a new one has a new time */ if (until(1000) { nm.activeNotifications.firstOrNull { n -> n.id == id }?.postTime != was }) return true to true; SystemClock.sleep(500); shot("60-not-gone-$it") }; return seen to false }
+    /** Takes a notification away as people do: a drag right across, one to the left, a flick, and then the way a screen reader does it. True once it is gone. [seen] says whether it was there at all. */
+    private fun away(id: Int, words: String, tries: Int = 4): Pair<Boolean, Boolean> {
+        val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); shade(); var seen = false
+        val was = nm.activeNotifications.firstOrNull { n -> n.id == id }?.postTime ?: return false to false
+        val w = targetContext.resources.displayMetrics.widthPixels.toFloat(); val how = listOf("a drag to the right", "a drag to the left", "a flick", "the screen reader's way")
+        for (k in 0 until tries) {
+            val b = inShade(words) ?: return seen to false; seen = true; if (k == 0) shot("60-shade"); val y = b.exactCenterY()
+            when (k) {
+                0 -> slide(1, w * .14f, y, w * .8f, 6f, steps = 22, gap = 0f)
+                1 -> slide(1, w * .86f, y, -w * .8f, 6f, steps = 22, gap = 0f)
+                2 -> slide(1, w * .25f, y, w * .7f, 4f, steps = 7, gap = 0f)
+                else -> { var n = nodes().firstOrNull { it.isVisibleToUser && it.text?.toString()?.startsWith(words) == true }; while (n != null && n.actionList.none { it.id == android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS }) n = n.parent; say("        asked for: ${n?.className}, ${n?.performAction(android.view.accessibility.AccessibilityNodeInfo.ACTION_DISMISS)}") }
+            }
+            // It may be back already: a new one has a new time.
+            if (until(1500) { nm.activeNotifications.firstOrNull { n -> n.id == id }?.postTime != was }) { say("        gone with ${how[k]}"); return true to true }
+            SystemClock.sleep(500); shot("60-not-gone-$k")
+        }
+        return seen to false
+    }
     private fun open(page: String = "") { targetContext.startActivity(Intent().setClassName(pkg, "$pkg.ui.MainActivity").setAction("open.$page").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("page", page)); SystemClock.sleep(900) }
     private val board get() = targetContext.getSystemService(ClipboardManager::class.java)
     private fun <T> main(f: () -> T): T { var r: Result<T>? = null; runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
