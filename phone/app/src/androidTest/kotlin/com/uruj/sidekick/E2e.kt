@@ -174,6 +174,8 @@ class E2e : Instrumentation() {
     }
 
     private fun webcamButtons() {
+        // A minute has gone by without a touch, so the screen may be resting. Then the first touch only wakes it.
+        if (sees("Live. Touch to wake.", ms = 1000)) touch(400f, 900f)
         tap("Desk")
         check("Desk cuts to the desk", scene("desk"))
         tap("Away")
