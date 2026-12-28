@@ -13,7 +13,7 @@
   background: var(--bg2);
   border: 1px solid var(--line);
 }
-.cam .screen > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam .screen > canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cam .screen.live { border-color: var(--bad); box-shadow: 0 0 0 1px var(--bad), 0 0 44px color-mix(in srgb, var(--bad) 22%, transparent); }
 .cam .pill {
   position: absolute;
@@ -38,7 +38,27 @@
 .cam .pill i { width: 9px; height: 9px; border-radius: 50%; background: #9aa; flex: none; }
 .cam .live .pill.l i { background: #ff4a5e; box-shadow: 0 0 10px #ff4a5e; }
 .cam .bar2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
-.cam .bar2 .tabs button { min-height: 36px; }
+.cam .scenes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.cam .scenes button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  padding: 8px 12px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  background: var(--card);
+  color: var(--text);
+  text-align: left;
+}
+.cam .scenes button:hover { border-color: var(--a); }
+.cam .scenes button[aria-pressed=true] { background: var(--card2); border-color: var(--a); box-shadow: 0 0 0 1px var(--a); }
+.cam .scenes button[aria-pressed=true] svg { color: var(--a); }
+.cam .scenes svg.i { width: 20px; height: 20px; flex: none; }
+.cam .scenes span { min-width: 0; }
+.cam .scenes b, .cam .scenes small { display: block; }
+.cam .scenes small { color: var(--dim); font-size: 12.5px; line-height: 1.25; }
+#scenehint { margin: -2px 2px 0; min-height: 1.4em; }
 .cam .hint { display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; }
 .cam .hint .t { flex: 1; min-width: 0; }
 .cam .hint small { display: block; color: var(--dim); font-size: 13px; }
@@ -79,7 +99,7 @@
 .cam .shot:active { transform: scale(.98); }
 .cam .shot[aria-pressed=true] { border-color: var(--a); box-shadow: 0 0 0 2px var(--a); }
 .cam .shot .im { display: block; aspect-ratio: 16 / 9; background: var(--bg2); }
-.cam .shot img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cam .shot img, .cam .shot canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
 .cam .shot b { display: block; padding: 6px 10px 7px; font-size: 13px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .cam .shot.add { display: grid; place-items: center; min-height: 92px; border-style: dashed; color: var(--a); font-weight: 600; gap: 4px; padding: 10px; text-align: center; font-size: 13px; }
 .cam .cell { position: relative; min-width: 0; }
@@ -132,7 +152,7 @@
   .cam { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .cam > .stage { display: contents; }
   .cam .screen { position: sticky; top: 0; z-index: 2; aspect-ratio: auto; height: clamp(180px, 42vh, 420px); }
-  .cam .screen > img { object-fit: contain; }
+  .cam .screen > canvas { object-fit: contain; }
 }
 @media (max-width: 560px) {
   .cam .pill.r { display: none; }

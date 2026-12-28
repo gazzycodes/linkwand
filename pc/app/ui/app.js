@@ -314,7 +314,8 @@ const TIPS = [
     ['scan-line', 'Point to grab', 'Hold the phone up at this screen and rest the crosshair on something. Its name says what you would get. Tap Grab, and it is on your phone. In a web page it finds the link you aim at. The light on the phone holds on to the nearest link, file or window while your hand shakes, and Tune on the phone says how strongly. Text gives you the words of any window, and Picture a picture of it. In File Explorer it takes the file you aim at, what is selected, or the folder of the tab you see. Swipe up to throw something back.']]],
   ['Webcam', [
     ['video', 'Phone as webcam', 'Tap Webcam on the phone, then Go live, and pick Sidekick Webcam in your call. Looks, backgrounds, light and your name are on the Webcam page here.'],
-    ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face. The Face, Desk and Away buttons do the same.'],
+    ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face.'],
+    ['user', 'Face, Desk and Away', 'Three buttons for what others see. Face shows you, with your look. Desk shows what lies in front of the phone, without effects. Away hides you behind a card with your words, until you press Face or Desk.'],
     ['coffee', 'Short break', 'Put a hand over the lens, or press Away: others see your away card instead of you. After the button only Face or Desk shows you again, so you can pick the phone up.'],
     ['power', 'When it ends', 'The phone always shows that it is live, and one tap there stops it. The Stop button here does too. The phone rests its camera while no program looks.']]],
   ['Stop and private', [

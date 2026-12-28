@@ -1,16 +1,28 @@
-// The window's scripts share one scope, so the same name in two of them breaks the whole window. Reads them as one.
+// The window's scripts and styles share one page. The same name in two scripts breaks the whole window, and the same id
+// in two pages lets the styles of one hide things in the other. Both have happened.
 import { readFileSync } from 'node:fs';
 import { Script } from 'node:vm';
 
 const folder = new URL('../pc/app/ui/', import.meta.url);
-const page = readFileSync(new URL('index.html', folder), 'utf8');
-const names = [...page.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1].replace(/^\//, ''));
-new Script(names.map((n) => readFileSync(new URL(n, folder), 'utf8')).join('\n;'));
-console.log(`ok, ${names.length} scripts fit together`);
+const read = (name) => readFileSync(new URL(name, folder), 'utf8');
+const page = read('index.html');
+const scripts = [...page.matchAll(/<script[^>]*src="([^"]+)"/g)].map((m) => m[1].replace(/^\//, ''));
+const styles = [...page.matchAll(/<link[^>]*href="([^"]+\.css)"/g)].map((m) => m[1].replace(/^\//, ''));
+new Script(scripts.map(read).join('\n;'));
 
-// The styles are shared too. An id used by two pages puts the rules of one onto the other, and can hide what is there.
-const owners = new Map();
-for (const n of [...names, 'index.html']) for (const m of readFileSync(new URL(n, folder), 'utf8').matchAll(/\bid=["']([\w-]+)["']/g)) owners.set(m[1], (owners.get(m[1]) ?? new Set()).add(n));
-const twice = [...owners].filter(([, files]) => files.size > 1).map(([id, files]) => `${id} in ${[...files].join(' and ')}`);
-if (twice.length) { console.error(`the same id in two pages: ${twice.join(', ')}`); process.exit(1); }
-console.log(`ok, ${owners.size} ids, each with one owner`);
+const ids = (text) => new Set([...text.matchAll(/\bid="([\w-]+)"/g)].map((m) => m[1]));
+const files = ['index.html', ...scripts].map((name) => [name, ids(read(name))]);
+const faults = [];
+files.forEach(([name, own], i) => files.slice(i + 1).forEach(([other, theirs]) => {
+  for (const id of own) if (theirs.has(id)) faults.push(`#${id} is in ${name} and in ${other}`);
+}));
+// A script may have styles of its own: `cam.css` belongs to `cam.js`, and `app.css` to everything else.
+for (const style of styles) for (const [name, own] of files) {
+  const theirs = scripts.includes(style.replace('.css', '.js')) && style !== 'app.css';
+  if (theirs ? name === style.replace('.css', '.js') : name !== 'cam.js') continue;
+  const text = read(style).replace(/\{[^}]*\}/g, '{}');
+  for (const [, id] of text.matchAll(/#([a-zA-Z][\w-]*)/g)) if (own.has(id)) faults.push(`${style} has a rule for #${id} of ${name}`);
+}
+if (!scripts.length || !styles.length) faults.push('found no scripts or no styles');
+console.log(faults.join('\n') || `ok, ${scripts.length} scripts and ${styles.length} styles fit together`);
+process.exit(faults.length ? 1 : 0);
