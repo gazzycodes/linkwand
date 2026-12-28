@@ -20,6 +20,8 @@ Both have to be on the same network. New versions install over the old ones. If 
 - **Remote:** hold the round pad and turn the phone to point. Media, volume, full screen, lock.
 - **Point to grab:** aim the camera at the monitor, tap a window, and its file, folder or web page is on the phone, from the tab that is open. Throw a photo back with a swipe. There is a mode without the camera as well. This part is new and still being tried out.
 
+- **Webcam:** the phone is the PC's camera in any program that has a camera list, such as a video call, a recorder or a browser. Blur, backgrounds, light, frames, your name and reactions are drawn on the PC. Tip the phone and the picture cuts from your face to your desk; hand over the lens and others see your away card. Each of these has a plain button too. Up to 1080 lines and 30 pictures a second, without a watermark.
+
 - **You decide what is allowed:** after pairing the phone asks for each thing once, with its reason and a way to skip it. What is off shows in Settings and where it is needed, and the PC can bring the question up on the phone, where only you can answer it.
 - **Always up to date:** battery, name, photos and folders change on the PC as they change on the phone.
 - **A guide in both apps**, in plain words.
@@ -32,6 +34,13 @@ Both have to be on the same network. New versions install over the old ones. If 
 - **No account, no server:** everything stays on your own network.
 - **You can stop it:** Pause on the PC or Ctrl Alt . on its keyboard, switches for each kind of access, and unpairing from either side.
 
+## The webcam, and what keeps it private
+
+- **Only a tap on the phone turns the camera on.** The PC can ask for it, and the phone then shows a notification. While it is live the phone says so, and one tap there stops it. When the screen goes off the camera does too, unless you choose otherwise.
+- **The picture takes the same link** as everything else: encrypted, to the paired PC, on your own network. When nobody looks, the camera rests.
+- **Which programs can use it:** Sidekick adds itself to the camera list that most programs read, for you alone and without an administrator. On Windows 11 a button reaches the rest, like the Camera app; for that Windows asks an administrator once. On Windows 10 the Camera app and some programs from the Microsoft Store can't show it.
+- **Picture only.** The PC keeps using its own microphone.
+
 What Windows keeps for itself: the lock screen, "allow this app to make changes", and apps that run as administrator can't be steered from the phone.
 
 ## Folders
@@ -40,6 +49,9 @@ What Windows keeps for itself: the lock screen, "allow this app to make changes"
 |---|---|
 | `pc/core` | The link, pairing, file moving and rules, without anything from Windows. Tested on any system. |
 | `pc/app` | The Windows app. |
+| `pc/studio` | The webcam's looks: finds the person and draws the picture on the graphics card. |
+| `pc/cam` | Joins the phone's video, the looks and the programs that watch. |
+| `pc/lens` | The small part that other programs load to see the camera. |
 | `phone/app` | The Android app. Plain Kotlin, with one library, for reading the pairing code. |
 | `phone/sim` | A phone made of folders, for trying the whole link on a computer. |
 | `phone/tools/local` | Draws every screen of the phone app without an Android SDK. |
