@@ -2,14 +2,11 @@ package com.uruj.sidekick.ui
 
 import android.Manifest
 import android.annotation.SuppressLint
-import android.content.Intent
 import android.graphics.BitmapFactory
 import android.graphics.Color
 import android.graphics.Matrix
 import android.graphics.SurfaceTexture
-import android.net.Uri
 import android.os.Build
-import android.provider.Settings
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.Surface
@@ -25,7 +22,8 @@ import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
-import com.uruj.sidekick.app.Sidekick
+import com.uruj.sidekick.app.Is
+import com.uruj.sidekick.app.Need
 import com.uruj.sidekick.webcam.Webcam
 import kotlin.math.max
 
@@ -290,20 +288,10 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
 
     private fun live() {
         if (s.pcs().isEmpty()) return a.toast("Pair a PC first")
-        val refused = s.store.on("cam.refused") && !a.shouldShowRequestPermissionRationale(Manifest.permission.CAMERA)
-        if (!a.has(Manifest.permission.CAMERA) && refused) {
-            // Android doesn't ask a third time. Only its settings help now.
-            a.ask("The camera is not allowed", "Android won't ask again. Allow the camera for Sidekick in its settings, then come back.", "Open settings") { a.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${a.packageName}"))) }
-            return
-        }
-        a.permit(Manifest.permission.CAMERA) {
-            val ok = a.has(Manifest.permission.CAMERA)
-            s.store.set("cam.refused", !ok)
-            if (!ok) return@permit a.toast("Without the camera there is no picture")
-            cam.show(true)
-            w.start()
-        }
+        if (s.allow.state(Need.CAMERA) == Is.ON) return begin()
+        a.allow(Need.CAMERA) { if (s.allow.state(Need.CAMERA) == Is.ON) begin() else a.toast("Without the camera there is no picture") }
     }
+    private fun begin() { cam.show(true); w.start() }
 
     private fun other() {
         val all = w.glasses
