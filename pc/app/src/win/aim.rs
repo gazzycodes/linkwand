@@ -281,12 +281,13 @@ fn began(h: HWND) -> Option<SystemTime> { unsafe { let mut pid = 0; GetWindowThr
 
 /// The page's own title, without the browser's name and, in Edge, without the profile and the count of other tabs.
 fn page_name(t: &str) -> String {
+    if let Some(n) = [" \u{2014} Mozilla Firefox", " \u{2014} Mozilla Firefox Private Browsing"].iter().find_map(|e| t.strip_suffix(e)) { return n.trim().to_string() }
     let mut n = t.rsplit_once(" - ").map(|x| x.0).unwrap_or(t); let extra = |p: &str| matches!(p, "Personal" | "Work" | "InPrivate" | "School") || p.strip_prefix("Profile ").is_some_and(|d| d.parse::<u32>().is_ok());
     if let Some((a, b)) = n.rsplit_once(" - ") { if extra(b) { n = a } }
     if let Some((a, b)) = n.rsplit_once(" and ") { if b.ends_with(" more page") || b.ends_with(" more pages") { n = a } }
     n.trim().to_string()
 }
-#[cfg(test)] #[test] fn names_of_pages() { for (t, n) in [("Example Domain - Profile 1 - Microsoft\u{200b} Edge", "Example Domain"), ("A - B - Google Chrome", "A - B"), ("News and 3 more pages - Personal - Microsoft\u{200b} Edge", "News"), ("Mail", "Mail")] { assert_eq!(page_name(t), n) } }
+#[cfg(test)] #[test] fn names_of_pages() { for (t, n) in [("Example Domain - Profile 1 - Microsoft\u{200b} Edge", "Example Domain"), ("A - B - Google Chrome", "A - B"), ("News and 3 more pages - Personal - Microsoft\u{200b} Edge", "News"), ("Mail", "Mail"), ("Links \u{2014} Mozilla Firefox", "Links")] { assert_eq!(page_name(t), n) } }
 
 pub fn grab(v: &Value) -> Result<Value> {
     let (x, y, area) = spot(v)?; com(move || {
