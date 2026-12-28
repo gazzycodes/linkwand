@@ -73,6 +73,7 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
     private val pace = Pace(bits)
     private val out = LinkedBlockingQueue<Frame>()
     @Volatile private var open = true
+    @Volatile private var left = false
     @Volatile private var dropping = false
     private var asked = false
     private var number = 0
@@ -87,7 +88,7 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
 
     /** Sends one compressed picture. [bytes] has room for the head in front. */
     fun picture(bytes: ByteArray, key: Boolean, front: Boolean, turn: Int) {
-        if (!open) return
+        if (!open || left) return
         if (dropping && !(key && pace.clear)) {
             // Once the jam is gone it goes on with a picture that needs none of those left out.
             if (pace.clear && !asked) { asked = true; ears.key() }
@@ -107,10 +108,11 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
 
     fun say(t: String, vararg kv: Pair<String, Any?>) { if (open) out.offer(Frame.msg(t, *kv)) }
 
-    /** Says goodbye and hangs up. */
+    /** Says goodbye and hangs up. From now on nothing is heard from this line, so it can't end the one after it. */
     fun close() {
-        if (!open) return
+        if (!open || left) return
         say("bye")
+        left = true
         Thread { Thread.sleep(250); end("", true) }.apply { isDaemon = true; start() }
     }
 
@@ -127,6 +129,7 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
     }
 
     private fun hear(m: Frame.Msg) {
+        if (left) return
         when (m.t) {
             "got" -> pace.got(m.json.optInt("n"), now())
             "key" -> ears.key()
@@ -138,7 +141,7 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
     private fun end(why: String, final: Boolean) {
         synchronized(this) { if (!open) return; open = false }
         try { socket.close() } catch (_: Exception) { }
-        ears.ended(why, final)
+        if (!left) ears.ended(why, final)
     }
 
     companion object {

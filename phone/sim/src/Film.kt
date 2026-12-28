@@ -150,6 +150,12 @@ fun webcam(dir: File, film: Film) {
         ui("set", "key" to "webcam", "value" to true)
         man.live()
         check("live again", until { cam().getBoolean("flows") })
+        repeat(5) {
+            man.line!!.close()
+            man.live()
+        }
+        Thread.sleep(700)
+        check("gone and back in one breath, it stays", man.why == null && man.line != null && !cam().isNull("live"), man.why)
         man.cut()
         check("the phone stops, the PC shows the away card", until { cam().isNull("live") && cam().getString("scene") == "away" })
     }
