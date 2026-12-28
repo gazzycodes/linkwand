@@ -6,7 +6,7 @@ use sidekick_core::marks;
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
-use windows::core::{w, Interface};
+use windows::core::{w, Interface, BSTR};
 use windows::Win32::{Foundation::*, Graphics::Gdi::*, System::{Com::*, LibraryLoader::GetModuleHandleW, Threading::*, Variant::*}, UI::{Accessibility::*, Shell::*, WindowsAndMessaging::*}};
 
 // ---- the markers ----
@@ -126,6 +126,8 @@ fn open_tab(h: HWND) -> Option<Tab> {
 }
 fn desktop_view() -> Option<Tab> { unsafe { let ws: IShellWindows = CoCreateInstance(&ShellWindows, None, CLSCTX_ALL).ok()?; let mut h = 0; let v = VARIANT::default(); Tab::of(&ws.FindWindowSW(&v, &v, SWC_DESKTOP, &mut h, SWFO_NEEDDISPATCH).ok()?) } }
 
+/// For questions that can wait for no one: an app that hangs is given up on after a moment.
+fn quick() -> Result<IUIAutomation> { unsafe { let Ok(a) = CoCreateInstance::<_, IUIAutomation2>(&CUIAutomation8, None, CLSCTX_ALL) else { return uia() }; let _ = a.SetConnectionTimeout(600); let _ = a.SetTransactionTimeout(900); Ok(a.cast()?) } }
 pub(super) fn uia() -> Result<IUIAutomation> { unsafe { Ok(CoCreateInstance(&CUIAutomation, None, CLSCTX_ALL)?) } }
 
 /// An icon or row: the words under it, and the number Explorer gives it.
@@ -146,6 +148,9 @@ fn named(dirs: &[PathBuf], n: &str) -> Option<PathBuf> {
 }
 
 const BROWSERS: [&str; 9] = ["chrome", "msedge", "firefox", "brave", "opera", "vivaldi", "arc", "zen", "chromium"];
+
+/// These take anyone who asks what they show for a screen reader, and offer to change how they work. So they are never asked.
+const EDITORS: [&str; 7] = ["code", "code - insiders", "vscodium", "cursor", "windsurf", "azuredatastudio", "positron"];
 
 /// The address of the page at a place, read the way a screen reader would. Two pages can stand side by side, and what is in the address bar may be half typed, so the page itself is asked first.
 fn address(h: HWND, x: i32, y: i32) -> Option<String> {
@@ -179,9 +184,29 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
     }
 }
 
+/// Chrome, Edge and all apps built from them answer "what is at this place" from memory, and only the second time surely right. So around the aim
+/// their page is walked from the outside in, only through the parts that reach into the circle. That is a handful of questions, never the whole page.
+fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i32, String, String, RECT)> {
+    let start = std::time::Instant::now(); let mut out: Vec<(i32, String, String, RECT)> = vec![]; let far = |b: &RECT| (((b.left - x).max(x - b.right).max(0) as f64).hypot((b.top - y).max(y - b.bottom).max(0) as f64)) as i32;
+    let _ = (|| -> windows::core::Result<()> { unsafe {
+        let c = a.CreateCacheRequest()?; for p in [UIA_ControlTypePropertyId, UIA_BoundingRectanglePropertyId, UIA_NamePropertyId, UIA_ValueValuePropertyId] { c.AddProperty(p)? } let any = a.ControlViewCondition()?; let up = a.ControlViewWalker()?;
+        // From what lies under the aim up to the first part that holds the whole circle.
+        let p = POINT { x, y }; let _ = a.ElementFromPoint(p); let mut e = a.ElementFromPoint(p)?; let q = r as i32; let mut top = e.clone();
+        for _ in 0..40 { let t = e.CurrentControlType()?; let b = e.CurrentBoundingRectangle().unwrap_or_default(); top = e.clone(); if t == UIA_DocumentControlTypeId || t == UIA_WindowControlTypeId { break } if t != UIA_HyperlinkControlTypeId && b.left <= x - q && b.right >= x + q && b.top <= y - q && b.bottom >= y + q { break } let Ok(n) = up.GetParentElement(&e) else { break }; if n.CurrentNativeWindowHandle().is_ok_and(|w| w == h) { break } e = n; if start.elapsed() > Duration::from_millis(ms / 2) { break } }
+        let mut todo = std::collections::VecDeque::from([top.BuildUpdatedCache(&c)?]); let mut first = true;
+        while let Some(e) = todo.pop_front() {
+            if start.elapsed() > Duration::from_millis(ms) || out.len() >= 60 { break }
+            if !first || e.CachedControlType()? == UIA_HyperlinkControlTypeId { let b = e.CachedBoundingRectangle().unwrap_or_default(); let none = b.right <= b.left || b.bottom <= b.top; if !none && far(&b) > q { continue }
+                if e.CachedControlType()? == UIA_HyperlinkControlTypeId { let u = BSTR::try_from(&e.GetCachedPropertyValue(UIA_ValueValuePropertyId)?).map(|v| v.to_string()).unwrap_or_default(); if !none && sidekick_core::engine::web(&u) && !out.iter().any(|o| o.1 == u && o.3 == b) { out.push((far(&b), u, e.CachedName().map(|n| n.to_string()).unwrap_or_default(), b)) } continue } }
+            first = false; if let Ok(l) = e.FindAllBuildCache(TreeScope_Children, &any, &c) { let n = l.Length().unwrap_or(0).min(4000); let mut v: Vec<(i32, IUIAutomationElement)> = (0..n).filter_map(|i| l.GetElement(i).ok()).filter_map(|k| { let b = k.CachedBoundingRectangle().unwrap_or_default(); let d = if b.right <= b.left || b.bottom <= b.top { q } else { far(&b) }; (d <= q).then_some((d, k)) }).collect(); v.sort_by_key(|k| k.0); todo.extend(v.into_iter().map(|k| k.1)) }
+        }
+        Ok(()) } })();
+    out.sort_by_key(|o| o.0); out
+}
+
 /// Links at a place in a page, the nearest first. Only what lies under the aim or a finger's width beside it is asked for, never the whole page.
-fn links(h: HWND, x: i32, y: i32, scale: f64) -> Vec<Value> {
-    let mut out: Vec<(i32, Value)> = vec![]; let Ok(a) = uia() else { return vec![] }; let start = std::time::Instant::now(); let end = start + Duration::from_millis(1200);
+fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
+    let mut out: Vec<(i32, Value)> = vec![]; let Ok(a) = quick() else { return vec![] }; let start = std::time::Instant::now(); 
     unsafe {
         let Ok(c) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_HyperlinkControlTypeId.0)) else { return vec![] };
         let Ok(d) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_DocumentControlTypeId.0)) else { return vec![] }; let Ok(page) = a.CreateTreeWalker(&d) else { return vec![] };
@@ -189,13 +214,16 @@ fn links(h: HWND, x: i32, y: i32, scale: f64) -> Vec<Value> {
         let Ok(both) = a.CreateOrCondition(&c, &d) else { return vec![] }; let Ok(up) = a.CreateTreeWalker(&both) else { return vec![] }; let link = |e: &IUIAutomationElement| up.NormalizeElement(e).ok().filter(|l| l.CurrentControlType().is_ok_and(|t| t == UIA_HyperlinkControlTypeId)); let Ok(all) = a.ControlViewWalker() else { return vec![] };
         if GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h { return vec![] }
         // A browser gets its page ready for reading only once someone asks. Until then the page looks empty.
-        loop {
+        let wait = if web { 1200 } else if shot::class(h).starts_with("Chrome_WidgetWin") { 700 } else { 0 };
+        while wait > 0 {
             let ready = a.ElementFromPoint(POINT { x, y }).ok().is_some_and(|e| link(&e).is_some() || page.NormalizeElement(&e).is_ok_and(|p| all.GetFirstChildElement(&p).is_ok()));
-            if ready || std::time::Instant::now() > end { break } std::thread::sleep(Duration::from_millis(60));
+            if ready || start.elapsed() > Duration::from_millis(wait) { break } std::thread::sleep(Duration::from_millis(60));
         }
+        let chrome = shot::class(h).starts_with("Chrome_WidgetWin");
+        if chrome { let _ = a.ElementFromPoint(POINT { x, y }); std::thread::sleep(Duration::from_millis(12)); }
         let mut seen: Vec<String> = vec![]; let r = |n: f64| (n * scale) as i32;
         let around = std::iter::once((0, 0)).chain([9.0, 20.0, 34.0].into_iter().flat_map(|q| (0..8).map(move |k| { let t = k as f64 * std::f64::consts::FRAC_PI_4; (r(q * t.cos()), r(q * t.sin())) })));
-        for (dx, dy) in around {
+        for (dx, dy) in around.take(if web && !chrome { 25 } else { 1 }) {
             // A browser that is busy answers late. Waiting a little longer is better than saying that there is nothing.
             if start.elapsed() > Duration::from_millis(if out.is_empty() { 2600 } else { 1200 }) { break } let p = POINT { x: x + dx, y: y + dy };
             let Some(l) = a.ElementFromPoint(p).ok().and_then(|e| link(&e)) else { continue };
@@ -206,6 +234,7 @@ fn links(h: HWND, x: i32, y: i32, scale: f64) -> Vec<Value> {
             seen.push(u.clone()); out.push((far, json!({"kind": "link", "url": u, "name": name.chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32})));
         }
     }
+    if web && shot::class(h).starts_with("Chrome_WidgetWin") { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
     out.sort_by_key(|l| l.0); out.into_iter().take(3).map(|l| l.1).collect()
 }
 
@@ -316,8 +345,12 @@ pub fn grab(v: &Value) -> Result<Value> {
                     None if !sel.is_empty() => items.extend(sel.iter().map(|p| file(p))), None => items.extend(t.folder().map(|d| file(&d))),
                 }
             }
-        } else if BROWSERS.contains(&exe.as_str()) { for mut l in links(h, x, y, shot::dpi(&area)) { if let Some(b) = l["box"].as_array_mut() { b[0] = json!(b[0].as_i64().unwrap_or(0) - area.x as i64); b[1] = json!(b[1].as_i64().unwrap_or(0) - area.y as i64) } items.push(l) }; if let Some(u) = address(h, x, y) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
-        else { items.extend(document(h, &title).map(|p| file(&p))) }
+        } else if BROWSERS.contains(&exe.as_str()) { for mut l in links(h, x, y, shot::dpi(&area), true) { if let Some(b) = l["box"].as_array_mut() { b[0] = json!(b[0].as_i64().unwrap_or(0) - area.x as i64); b[1] = json!(b[1].as_i64().unwrap_or(0) - area.y as i64) } items.push(l) }; if let Some(u) = address(h, x, y) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
+        else {
+            // Many other apps show links too, in mails, chats and documents. There only the one right under the aim counts, or else the document itself would be pushed aside.
+            if !shot::shut(h) && !EDITORS.contains(&exe.as_str()) { for mut l in links(h, x, y, shot::dpi(&area), false).into_iter().filter(|l| l["far"].as_i64().unwrap_or(99) <= 3).take(1) { if let Some(b) = l["box"].as_array_mut() { b[0] = json!(b[0].as_i64().unwrap_or(0) - area.x as i64); b[1] = json!(b[1].as_i64().unwrap_or(0) - area.y as i64) } items.push(l) } }
+            items.extend(document(h, &title).map(|p| file(&p)))
+        }
         Ok(json!({"title": title, "app": app, "exe": exe, "items": items, "window": h.0 as isize, "shut": shot::shut(h)}))
     })
 }
@@ -326,11 +359,22 @@ pub fn grab(v: &Value) -> Result<Value> {
 /// first, none twice inside something already found, and only for as long as it stays unnoticed. What is missing then comes with the next question.
 pub fn near(v: &Value) -> Result<Value> {
     let (x, y, area) = spot(v)?; com(move || unsafe {
-        let start = std::time::Instant::now(); let none = || Ok(json!({"spots": []})); let h = under(x, y); let exe = h.map(|h| front::app(h).0).unwrap_or("explorer".into()); let files = exe == "explorer";
-        if !files && !BROWSERS.contains(&exe.as_str()) { return none() } if h.is_some_and(shot::shut) { return none() } if h.is_some_and(|h| GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h) { return none() }
-        let a = uia()?; let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let stop = is(UIA_DocumentControlTypeId)?;
+        let start = std::time::Instant::now(); let h = under(x, y); let exe = h.map(|h| front::app(h).0).unwrap_or("explorer".into()); let files = exe == "explorer"; let web = BROWSERS.contains(&exe.as_str());
+        // What a grab takes here when it is none of the small things, so that the phone can say so beforehand.
+        let title = h.map(shot::title).unwrap_or_default(); let (base, name) = match h { None => ("desktop", String::new()), Some(h) if shot::shut(h) => ("shut", front::app(h).1), Some(_) if web => ("page", page_name(&title)), Some(_) if files => ("folder", title.strip_suffix(" - File Explorer").unwrap_or(&title).to_string()), Some(h) => ("window", front::app(h).1) };
+        let base = json!({"kind": base, "name": name.chars().take(120).collect::<String>(), "window": h.map(|h| h.0 as isize)}); let none = |b: Value| Ok(json!({"spots": [], "base": b}));
+        if h.is_some_and(shot::shut) || EDITORS.contains(&exe.as_str()) { return none(base) } if h.is_some_and(|h| GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h) { return none(base) }
+        let a = quick()?; let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let stop = is(UIA_DocumentControlTypeId)?;
         let what = if files { a.CreateOrCondition(&is(UIA_ListItemControlTypeId)?, &is(UIA_DataItemControlTypeId)?)? } else { a.CreateOrCondition(&is(UIA_HyperlinkControlTypeId)?, &stop)? }; let up = a.CreateTreeWalker(&what)?;
         let k = shot::dpi(&area); let r = v["r"].as_f64().unwrap_or(90.0).clamp(30.0, 260.0); let (sx, sy) = ((22.0 * k).max(r / 3.0), (9.0 * k).max(r / 9.0));
+        if h.is_some_and(|h| shot::class(h).starts_with("Chrome_WidgetWin")) {
+            let h = h.unwrap(); let l = inside(&a, h, x, y, r, 260); let v: Vec<Value> = l.into_iter().take(40).filter_map(|(_, u, n, b)| {
+                // A link over two lines has a hole in its box at the start of the first one, but never at the start of the last.
+                let tall = b.bottom - b.top > (30.0 * k) as i32; let (ax, ay) = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
+                if GetAncestor(WindowFromPoint(POINT { x: ax, y: ay }), GA_ROOT) != h { return None } // something lies over it
+                Some(json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect::<String>(), "box": [b.left - area.x, b.top - area.y, b.right - b.left, b.bottom - b.top], "at": [ax - area.x, ay - area.y]})) }).collect();
+            return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64}))
+        }
         let mut at: Vec<(f64, i32, i32)> = vec![]; for i in -9..=9 { for j in -3..=3 { let (dx, dy) = (j as f64 * sx, i as f64 * sy); let d = dx.hypot(dy); if d <= r * 1.05 { at.push((d, x + dx as i32, y + dy as i32)) } } } at.sort_by(|a, b| a.0.total_cmp(&b.0));
         let (mut out, mut boxes, mut asked): (Vec<Value>, Vec<RECT>, i32) = (vec![], vec![], 0);
         for (_, px, py) in at {
@@ -348,7 +392,7 @@ pub fn near(v: &Value) -> Result<Value> {
             if !(b.bottom - b.top > (30.0 * k) as i32 && !files) { boxes.push(b) } else if out.iter().any(|q: &Value| q["url"] == o["url"] && q["name"] == o["name"]) { continue }
             out.push(o); if out.len() >= 40 { break }
         }
-        Ok(json!({"spots": out, "ms": start.elapsed().as_millis() as u64, "asked": asked}))
+        Ok(json!({"spots": out, "base": base, "ms": start.elapsed().as_millis() as u64, "asked": asked}))
     })
 }
 
