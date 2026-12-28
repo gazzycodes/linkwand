@@ -103,8 +103,10 @@ impl Studio {
         &self.gpu.name
     }
 
-    pub fn pretend(&self) -> bool {
-        self.gpu.pretend
+    /// True without a usable graphics card. The picture is kept at 720 lines then. Test machines never have a card, and
+    /// the ones that aren't Windows leave the size alone, so that it can be tried.
+    pub fn slow(&self) -> bool {
+        self.gpu.pretend && cfg!(windows)
     }
 
     pub fn lost(&self) -> bool {
@@ -162,7 +164,7 @@ impl Studio {
 
     /// Draws the next picture.
     pub fn picture(&mut self, source: Source, out: &mut Out) -> Result<()> {
-        let size = self.settings.canvas();
+        let size = if self.slow() { (1280, 720) } else { self.settings.canvas() };
         let began = Instant::now();
         let look = self.settings.look.clone();
         let drawn = match source {

@@ -20,9 +20,10 @@ $null = Pc @{ do = 'cam:show'; v = @{ way = 'older'; on = $true } }
 $s = Pc @{ do = 'cam:state' }; Say ($s.show.older -and !$s.show.problem) 'one button adds it to the lists of programs' $s.show.problem
 
 "- The Webcam page"
-$null = Lab @{ t = 'show' }; Start-Sleep 1; $null = Lab @{ t = 'js'; js = "go('cam')" }
-Say (Until 40 { (Pc @{ do = 'cam:state' }).card }) 'it draws' (Pc @{ do = 'cam:state' }).card
-$t = Get-Date; Start-Sleep 9; Picture 'page-looks'
+$null = Lab @{ t = 'show' }; Start-Sleep 5; $t = Get-Date
+Say (Until 40 { $null = Lab @{ t = 'js'; js = "go('cam')" }; Start-Sleep -Milliseconds 300; (Pc @{ do = 'cam:state' }).card }) 'it draws' "$((Pc @{ do = 'cam:state' }).card), after $([math]::Round(((Get-Date) - $t).TotalSeconds, 1)) s"
+Start-Sleep 8; Picture 'page-looks'
+foreach ($k in 'back', 'style', 'phone') { $null = Lab @{ t = 'js'; js = "document.querySelector('[data-kind=$k]').click()" }; Start-Sleep 3; Picture "page-$k" }
 Say (!(Pc @{ do = 'cam:state' }).problem) 'without a problem' (Pc @{ do = 'cam:state' }).problem
 
 "- A phone that films, and calls that look"

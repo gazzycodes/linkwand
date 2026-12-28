@@ -98,6 +98,8 @@ pub(crate) struct Inner {
     numbers: Numbers,
     problem: Option<String>,
     card: String,
+    /// No usable graphics card, so the processor draws. That is only quick enough for the smaller picture.
+    slow: bool,
 }
 
 /// How it's going, measured over the last second or so.
@@ -345,7 +347,7 @@ impl Room {
             "watching": i.watching.iter().map(|w| w.name.clone()).collect::<Vec<_>>(),
             "look": i.book.studio.from,
             "looks": i.book.looks().iter().map(|n| json!({"id": n.id, "name": n.name})).collect::<Vec<_>>(),
-            "lines": i.book.studio.lines,
+            "lines": if i.slow { 720 } else { i.book.studio.lines },
             "tilt": i.book.tilt,
             "cover": i.book.cover,
         })
@@ -493,6 +495,7 @@ impl Cam for Room {
             "numbers": {"rate": n.rate, "megabits": n.megabits, "delay": n.delay},
             "problem": i.problem,
             "card": i.card,
+            "slow": i.slow,
             "show": show,
         })
     }
@@ -668,7 +671,9 @@ impl Drawing {
                 self.pretend = true;
                 Studio::new(folder, settings, true)
             })?;
-            self.room.lock().card = studio.card().into();
+            let mut i = self.room.lock();
+            (i.card, i.slow, i.news) = (studio.card().into(), studio.slow(), true);
+            drop(i);
             self.studio = Some(studio)
         }
         Ok(self.studio.as_mut().expect("just made"))

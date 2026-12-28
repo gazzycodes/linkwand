@@ -248,13 +248,15 @@ impl Gpu {
         if !self.source.as_ref().is_some_and(fits) {
             let make = |w: u32, h: u32, f| picture(&self.device, w, h, f);
             let (hw, hh) = (uw.div_ceil(2), uh.div_ceil(2));
+            // Without a real graphics card the blur is worked out on a quarter of the size. It's soft anyway.
+            let (sw, sh) = if self.pretend { (hw.div_ceil(2), hh.div_ceil(2)) } else { (hw, hh) };
             self.source = Some(Source {
                 light: make(w, h, ONE),
                 tint: make(w / 2, h / 2, TWO),
                 upright: make(uw, uh, COLOUR),
                 matte: make(hw, hh, ONE),
-                half: [make(hw, hh, DEEP), make(hw, hh, DEEP)],
-                soft: make(hw, hh, COLOUR),
+                half: [make(sw, sh, DEEP), make(sw, sh, DEEP)],
+                soft: make(sw, sh, COLOUR),
                 mask: None,
             });
         }
