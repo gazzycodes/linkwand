@@ -36,21 +36,14 @@ class Things(private val c: Context, val folders: Folders) {
     private val media: Uri = MediaStore.Files.getContentUri("external")
     private fun uri(id: Long, video: Boolean) = ContentUris.withAppendedId(if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
 
-    /** Newest first. Ids are `i12` for a picture and `v12` for a video. */
-    fun photos(from: Int, count: Int): JSONObject {
-        if (!photos) return obj("items" to JSONArray(), "more" to false, "denied" to true)
-        val out = JSONArray(); var more = false
-        c.contentResolver.query(media, arrayOf("_id", "_display_name", "_size", "date_added", "media_type", "duration", "datetaken"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { q ->
-            if (q.moveToPosition(from)) do { if (out.length() >= count) { more = true; break }; val v = q.getInt(4) == 3; out.put(obj("id" to (if (v) "v" else "i") + q.getLong(0), "n" to (q.getString(1) ?: "photo"), "s" to q.getLong(2), "m" to q.getLong(3) * 1000, "v" to v, "dur" to if (v) q.getLong(5) else null)) } while (q.moveToNext())
-        }
-        return obj("items" to out, "more" to more, "some" to somePhotos)
-    }
+    private val gallery = Gallery(c) { somePhotos }
+    private fun look(f: () -> JSONObject): Frame.Msg = Frame.Msg(if (photos) f() else obj("items" to JSONArray(), "albums" to JSONArray(), "ids" to JSONArray(), "months" to JSONArray(), "more" to false, "denied" to true))
     private fun byId(s: String) = uri(s.drop(1).toLong(), s.startsWith("v"))
     fun newest(): Uri? = c.contentResolver.query(media, arrayOf("_id", "media_type"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { if (it.moveToFirst()) uri(it.getLong(0), it.getInt(1) == 3) else null }
 
     fun thumb(u: Uri, n: Int): Bitmap = c.contentResolver.loadThumbnail(u, Size(n, n), null)
     fun answer(q: JSONObject): Frame.Msg = when (q.optString("t")) {
-        "photos" -> Frame.Msg(photos(q.optInt("from"), q.optInt("count", 100).coerceIn(1, 400)))
+        "photos" -> look { gallery.page(q) }; "albums" -> look { gallery.albums() }; "months" -> look { gallery.months(q) }; "ids" -> look { gallery.ids(q) }
         "thumb" -> { val o = ByteArrayOutputStream(); val n = q.optInt("size", 256).coerceIn(32, 1600); val b = if (q.has("id")) thumb(byId(q.getString("id")), n) else android.media.ThumbnailUtils.createImageThumbnail(open(q.getString("path")), Size(n, n), null); b.compress(Bitmap.CompressFormat.JPEG, 82, o); Frame.Msg(JSONObject(), o.toByteArray()) }
         "places" -> Frame.Msg(obj("all" to allFiles, "places" to JSONArray(if (allFiles) roots().map { (n, f) -> val s = StatFs(f.path); obj("name" to n, "kind" to "drive", "path" to f.path, "free" to s.availableBytes, "total" to s.totalBytes) } + listOf("DCIM" to "Camera", "Download" to "Downloads", "Documents" to "Documents", "Pictures" to "Pictures", "Movies" to "Movies", "Music" to "Music", "WhatsApp" to "WhatsApp", "Android/media/com.whatsapp/WhatsApp/Media" to "WhatsApp media").map { (d, n) -> n to File(Environment.getExternalStorageDirectory(), d) }.filter { it.second.isDirectory }.map { (n, f) -> obj("name" to n, "kind" to "folder", "path" to f.path) } else emptyList<JSONObject>())))
         "ls" -> { val d = open(q.getString("path")); val l = d.listFiles() ?: throw Refused("The phone doesn't let this folder be seen"); Frame.Msg(obj("path" to d.path, "items" to JSONArray(l.filter { !it.name.startsWith(".") }.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })).map { obj("n" to it.name, "d" to it.isDirectory, "s" to it.length(), "m" to it.lastModified()) }))) }

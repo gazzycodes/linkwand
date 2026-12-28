@@ -164,7 +164,7 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "menu" => { let _ = p.send_event(Ask::Menu); Value::Null }
         "clipboard" => json!(win::clip::describe()), "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
         "screen" => { let m = win::shot::monitors(); match win::shot::screen(m[0]).and_then(|i| Ok(i.save(v["path"].as_str().unwrap_or("screen.png"))?)) { Ok(()) => json!(true), Err(e) => json!(e.to_string()) } }
-        "tabs" => win::aim::tell(v), "find" => win::aim::find(v), "put" => win::aim::put(v), "shut" => win::shot::close_to_pictures(v),
+        "tabs" => win::aim::tell(v), "find" => win::aim::find(v), "put" => win::aim::put(v), "shut" => win::shot::close_to_pictures(v), "chain" => win::aim::chain(v),
         "markers" => match win::aim::aim(v["on"] == true) { Ok(v) => v, Err(e) => json!(e.to_string()) },
         _ => Value::Null,
     }
