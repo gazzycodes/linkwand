@@ -97,6 +97,8 @@ class Sidekick private constructor(val c: Context) : Host {
 
     /** Android says by itself when the battery changes. Listening costs nothing while nothing changes, and stops when no PC is there. */
     private var power: BroadcastReceiver? = null; @Volatile private var charge: JSONObject? = null
+    /** All files is switched on a page of Android's own, and nobody has to come back from there. */
+    private val ops = c.getSystemService(android.app.AppOpsManager::class.java); private val opened = android.app.AppOpsManager.OnOpChangedListener { _, _ -> main.postDelayed({ news() }, 300) }
     private val label = object : android.database.ContentObserver(main) { override fun onChange(self: Boolean) = news() }
     @Synchronized private fun follow() {
         val on = link.now != null
@@ -104,8 +106,9 @@ class Sidekick private constructor(val c: Context) : Host {
             power = object : BroadcastReceiver() { override fun onReceive(x: Context, i: Intent) { charge = level(i); news() } }
             charge = c.registerReceiver(power, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { level(it) }
             c.contentResolver.registerContentObserver(Settings.Global.getUriFor("device_name"), false, label)
+            if (Build.VERSION.SDK_INT >= 30) try { ops.startWatchingMode("android:manage_external_storage", c.packageName, opened) } catch (_: Exception) { }
         } else if (!on && power != null) {
-            c.unregisterReceiver(power); power = null; c.contentResolver.unregisterContentObserver(label); lookAway()
+            c.unregisterReceiver(power); power = null; c.contentResolver.unregisterContentObserver(label); ops.stopWatchingMode(opened); lookAway()
         }
         if (on) news()
     }

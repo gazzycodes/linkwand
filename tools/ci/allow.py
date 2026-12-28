@@ -62,7 +62,7 @@ def scroll_to(t, up=True):
         sh("input swipe 500 1500 500 900 250" if up else "input swipe 500 900 500 1500 250"); time.sleep(.6)
 def step(name, f):
     global bad
-    print("- " + name, flush=True)
+    print("- " + name, flush=True); sh("cmd statusbar collapse; input keyevent 224; wm dismiss-keyguard")
     try: f()
     except Exception as e: bad += 1; print(f"  FAIL  {name} broke: {e}", flush=True); shot("broke-" + re.sub(r"\W+", "-", name)[:40])
 
@@ -74,7 +74,7 @@ def fresh():
 def pair():
     pc("addrs", list=["127.0.0.1:47111"]); pc("pair", on=True); link = pc("state")["pairing"]["link"]
     sh(f"am start -a android.intent.action.VIEW -d '{link}' {PKG}"); tap("Pair"); check("the PC asks", until(lambda: pc("state")["pairing"]["asking"], 25)); pc("answer", yes=True); return check("paired", until(lambda: phone().get("on"), 25))
-def ask_name(): l = texts(); return next((t for t in ("Photos and videos", "All files", "Notifications", "Camera", "Stay awake for your PC", "One more step on this phone", "All set", "Ready to use") if t in l), l[:6])
+def ask_name(): l = texts(); return next((t for t in ("All set", "Ready to use", "Photos and videos", "All files", "Notifications", "Camera", "Stay awake for your PC", "One more step on this phone") if t in l), l[:6])
 
 def yes_to_all():
     fresh(); start(); check("a new phone is told what to do", sees("Scan the code on your PC")); tap("Scan the code on your PC"); check("the camera is asked for when the code is to be read", sees(*YES)); shot("1-camera"); tap(*YES); check("and then it looks for the code", has("Point at the code")); sh("input keyevent 4")
@@ -104,7 +104,7 @@ def live():
     level(48, "app open"); level(52, "app open"); t = time.time(); sh("dumpsys battery unplug"); check("unplugged", until(lambda: phone()["battery"]["charging"] is False, 10, .02), f"{time.time() - t:.2f} s"); t = time.time(); sh("dumpsys battery set usb 1"); check("plugged in", until(lambda: phone()["battery"]["charging"] is True, 10, .02), f"{time.time() - t:.2f} s")
     sh("input keyevent 3"); time.sleep(2); level(53, "app closed"); sh("input keyevent 223"); time.sleep(8); level(54, "screen off"); sh("cmd deviceidle force-idle"); time.sleep(4); level(55, "deep sleep, with the background allowed", 20); sh("cmd deviceidle unforce; input keyevent 224; wm dismiss-keyguard")
     old = sh("settings get global device_name").strip(); t = time.time(); sh("settings put global device_name 'Another name'"); check("a new name", until(lambda: phone()["name"] == "Another name", 10, .02), f"{time.time() - t:.2f} s"); sh(f"settings put global device_name '{old}'")
-    ask(t="photos", count=5); events.clear(); adb("push", f"{out}/allow-4-home.png", "/sdcard/Pictures/live.png"); t = time.time(); sh("content call --uri content://media --method scan_file --arg /sdcard/Pictures/live.png >/dev/null 2>&1; am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///sdcard/Pictures/live.png >/dev/null"); check("a new photo is announced while the PC looks", until(lambda: any(e.get("t") == "fresh" and e.get("what") == "photos" for e in events), 20, .05), f"{time.time() - t:.1f} s"); check("and is the first in the list", until(lambda: ask(t="photos", count=1)["items"][0]["n"] == "live.png", 5))
+    ask(t="photos", count=5); events.clear(); adb("push", f"{out}/allow-1-camera.png", "/sdcard/Pictures/live.png"); t = time.time(); sh("content call --uri content://media --method scan_file --arg /sdcard/Pictures/live.png >/dev/null 2>&1; am broadcast -a android.intent.action.MEDIA_SCANNER_SCAN_FILE -d file:///storage/emulated/0/Pictures/live.png >/dev/null"); check("a new photo is announced while the PC looks", until(lambda: any(e.get("t") == "fresh" and e.get("what") == "photos" for e in events), 20, .05), f"{time.time() - t:.1f} s"); check("and is the first in the list", until(lambda: ask(t="photos", count=1)["items"][0]["n"] == "live.png", 5))
     d = "/storage/emulated/0/Download"; ask(t="ls", path=d); events.clear(); t = time.time(); sh("echo x > /sdcard/Download/live.txt"); check("a new file in the open folder is announced", until(lambda: any(e.get("t") == "fresh" and e.get("path") == d for e in events), 10, .05), f"{time.time() - t:.1f} s"); check("and is in the folder", any(i["n"] == "live.txt" for i in ask(t="ls", path=d)["items"]))
     for k, w in (("clip_in", "Copies to the PC"), ("clip_out", "Copies from it")): pc("set", key=k, value=False); check(f"{w} off on the PC, off on the phone", until(lambda: (start() or True) and has("Only" if k == "clip_in" else "Off", 3), 12)); 
     for k in ("clip_in", "clip_out"): pc("set", key=k, value=True)
@@ -114,7 +114,7 @@ def live():
 def taken_back():
     start(); sh("input keyevent 3")
     for p in (["READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO"] + (["READ_MEDIA_VISUAL_USER_SELECTED"] if api >= 34 else []) if api >= 33 else ["READ_EXTERNAL_STORAGE", "WRITE_EXTERNAL_STORAGE"]): sh(f"pm revoke {PKG} android.permission.{p}")
-    if api >= 30: sh(f"appops set {PKG} MANAGE_EXTERNAL_STORAGE deny")
+    if api >= 30: sh(f"appops set --uid {PKG} MANAGE_EXTERNAL_STORAGE deny; appops set {PKG} MANAGE_EXTERNAL_STORAGE deny")
     # Android closes an app when something is taken away. It comes back by itself, or when it is opened.
     t = time.time(); back = until(lambda: phone().get("on") and may("photos") == "no", 40, .2); print(f"        closed by Android, back by itself: {back}, {time.time() - t:.0f} s", flush=True)
     if not back: start()
