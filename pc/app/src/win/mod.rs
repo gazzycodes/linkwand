@@ -46,6 +46,7 @@ impl Desk for Windows {
     fn aim(&self, on: bool) -> Result<Value> { aim::aim(on) }
     fn windows(&self) -> Result<Value> { Ok(shot::list()) }
     fn grab(&self, v: &Value) -> Result<Value> { aim::grab(v) }
+    fn near(&self, v: &Value) -> Result<Value> { aim::near(v) }
     fn read(&self, v: &Value) -> Result<Value> { words::read(v) }
     fn folder_at(&self, v: &Value) -> Option<PathBuf> { aim::folder_at(v) }
     fn cam(&self) -> Option<Arc<dyn Cam>> { self.cam.clone().map(|c| c as Arc<dyn Cam>) }
