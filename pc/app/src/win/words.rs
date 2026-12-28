@@ -15,7 +15,10 @@ pub fn read(v: &Value) -> Result<Value> {
     // Some apps need many seconds to say what they show. Windows reads the picture meanwhile, so nobody waits for them.
     let (tx, rx) = std::sync::mpsc::channel(); let seen = { let p = shot::window(h)?; std::thread::spawn(move || see(p)) };
     if v["how"] != "seen" { std::thread::spawn(move || { let _ = tx.send(edit(HWND(w as _), at).or_else(|| com(move || Ok(told(HWND(w as _), at))).ok().flatten())); }); if let Ok(Some(a)) = rx.recv_timeout(Duration::from_millis(1800)) { return Ok(a) } }
-    let (text, lang) = seen.join().unwrap_or_else(|_| bail!("Couldn't read that picture"))?;
+    let seen = seen.join().unwrap_or_else(|_| bail!("Couldn't read that picture"));
+    // The page's own words are exact and in any language, but can hold much that isn't on the screen. What the picture shows decides.
+    if v["how"] != "seen" { let n = |t: &str| t.chars().filter(|c| c.is_alphanumeric()).count(); if let Some(t) = com(move || Ok(between(HWND(w as _)))).ok().flatten().filter(|t| match &seen { Ok((s, _)) => n(t) * 2 >= n(s) && n(t) <= n(s) * 5 / 2 + 60, Err(_) => n(t) > 2 }) { return Ok(json!({"text": t, "how": "app"})) } }
+    let (text, lang) = seen?;
     if text.trim().is_empty() { bail!("No words found there") } Ok(json!({"text": text, "how": "seen", "lang": lang}))
 }
 
@@ -74,6 +77,7 @@ fn told(h: HWND, at: Option<(i32, i32)>) -> Option<Value> {
 /// What lies between the first and the last thing on the screen of a page, in the page's own order.
 fn between(h: HWND) -> Option<String> {
     unsafe {
+        let mut n = [0u16; 32]; let k = GetClassNameW(h, &mut n) as usize; if !String::from_utf16_lossy(&n[..k]).starts_with("Chrome_WidgetWin") { return None }
         let a = uia().ok()?; let c = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &windows::Win32::System::Variant::VARIANT::from(UIA_DocumentControlTypeId.0)).ok()?; let d = a.ElementFromHandle(h).ok()?.FindFirst(TreeScope_Descendants, &c).ok()?; let r = d.CurrentBoundingRectangle().ok()?;
         let t = d.GetCurrentPatternAs::<IUIAutomationTextPattern>(UIA_TextPatternId).ok()?; let from = t.RangeFromPoint(POINT { x: r.left + 4, y: r.top + 4 }).ok()?; let to = t.RangeFromPoint(POINT { x: r.right - 24, y: r.bottom - 6 }).ok()?;
         from.MoveEndpointByRange(TextPatternRangeEndpoint_End, &to, TextPatternRangeEndpoint_End).ok()?; Some(clean(from.GetText(MOST).ok()?.to_string()))

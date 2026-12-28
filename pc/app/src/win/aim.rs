@@ -70,9 +70,15 @@ fn painter() -> mpsc::Sender<Do> {
 }
 
 pub fn aim(on: bool) -> Result<Value> {
-    let _ = painter().send(Do::Show(on)); if !on { return Ok(json!({})) }
+    let _ = painter().send(Do::Show(on)); if !on { return Ok(json!({})) } warm();
     let m: Vec<Value> = shot::monitors().iter().enumerate().map(|(n, a)| json!({"n": n, "w": a.w, "h": a.h, "scale": shot::dpi(a), "marks": marks::place(n, a.w, a.h).iter().map(|m| json!({"id": m.id, "x": m.x + m.unit, "y": m.y + m.unit, "s": m.unit * 6})).collect::<Vec<_>>()})).collect();
     Ok(json!({"monitors": m, "windows": shot::list()}))
+}
+/// Browsers get their pages ready for reading only once somebody asks, and Firefox needs a few seconds for it. So they are asked
+/// when the phone is raised, not when it grabs. That happens once for each time of aiming, and never otherwise.
+pub fn warm() {
+    static LAST: Mutex<Option<std::time::Instant>> = Mutex::new(None); let old = LAST.lock().unwrap().replace(std::time::Instant::now()); if old.is_some_and(|t| t.elapsed() < Duration::from_secs(10)) { return }
+    std::thread::spawn(|| { let _ = com(|| unsafe { let a = uia()?; let all = a.ControlViewWalker()?; for h in shot::windows().into_iter().take(12) { if !BROWSERS.contains(&super::front::app(h).0.as_str()) { continue } let b = shot::bounds(h); let p = POINT { x: b.x + b.w / 2, y: b.y + b.h * 2 / 3 }; if GetAncestor(WindowFromPoint(p), GA_ROOT) == h { if let Ok(e) = a.ElementFromPoint(p) { let _ = all.GetFirstChildElement(&e); } } } Ok(()) }); });
 }
 #[allow(unused)] pub fn quit() { let _ = painter().send(Do::Quit); }
 
