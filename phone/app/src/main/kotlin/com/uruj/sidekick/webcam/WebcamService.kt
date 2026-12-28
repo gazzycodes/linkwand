@@ -63,7 +63,7 @@ class WebcamService : Service() {
                 else -> w.trouble
             }
             val stop = PendingIntent.getService(c, LIVE, Intent(c, WebcamService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
-            return Notification.Builder(c, "webcam").setSmallIcon(R.drawable.ic_note).setContentTitle(title).setContentText(text)
+            return Notification.Builder(c, "webcam").setGroup("webcam").setSmallIcon(R.drawable.ic_note).setContentTitle(title).setContentText(text)
                 .setContentIntent(page(c, "webcam")).setOngoing(true).setOnlyAlertOnce(true).setDeleteIntent(com.uruj.sidekick.app.Swept.intent(c, "webcam")).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC)
                 .addAction(Notification.Action.Builder(null, "Stop the camera", stop).build()).build()
         }
