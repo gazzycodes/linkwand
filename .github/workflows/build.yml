@@ -114,7 +114,7 @@ jobs:
   phone:
     needs: app
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 55
     strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[29,31,34,35]') }}", part: "${{ fromJSON(inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"allow\"]' || '[\"use\",\"allow\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
