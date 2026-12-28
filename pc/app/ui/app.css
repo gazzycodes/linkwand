@@ -48,3 +48,5 @@ kbd{font:600 12px "Segoe UI",sans-serif;border:1px solid var(--line);border-bott
 @media (max-width:620px){.hero{min-height:300px}}
 [data-motion=off] *{animation:none!important;transition:none!important}@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .set.wrap{flex-wrap:wrap}.set.wrap .t{min-width:min(240px,100%)}.set .t .path{overflow-wrap:anywhere;color:var(--text)}.set .t .warn{color:var(--warn)}
+@media(max-width:600px){#dock .wide{display:none}}
+.it .t small.warn{color:var(--warn);white-space:normal;overflow-wrap:anywhere}
