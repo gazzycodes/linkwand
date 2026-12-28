@@ -181,21 +181,24 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
 
 /// Links at a place in a page, the nearest first. Only what lies under the aim or a finger's width beside it is asked for, never the whole page.
 fn links(h: HWND, x: i32, y: i32, scale: f64) -> Vec<Value> {
-    let mut out: Vec<(i32, Value)> = vec![]; let Ok(a) = uia() else { return vec![] }; let end = std::time::Instant::now() + Duration::from_millis(1200);
+    let mut out: Vec<(i32, Value)> = vec![]; let Ok(a) = uia() else { return vec![] }; let start = std::time::Instant::now(); let end = start + Duration::from_millis(1200);
     unsafe {
-        let Ok(c) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_HyperlinkControlTypeId.0)) else { return vec![] }; let Ok(up) = a.CreateTreeWalker(&c) else { return vec![] };
-        let Ok(d) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_DocumentControlTypeId.0)) else { return vec![] }; let Ok(page) = a.CreateTreeWalker(&d) else { return vec![] }; let Ok(all) = a.ControlViewWalker() else { return vec![] };
+        let Ok(c) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_HyperlinkControlTypeId.0)) else { return vec![] };
+        let Ok(d) = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_DocumentControlTypeId.0)) else { return vec![] }; let Ok(page) = a.CreateTreeWalker(&d) else { return vec![] };
+        // Upwards to a link, or to the page itself: whatever is above the page is never a link, and each step costs a question to the browser.
+        let Ok(both) = a.CreateOrCondition(&c, &d) else { return vec![] }; let Ok(up) = a.CreateTreeWalker(&both) else { return vec![] }; let link = |e: &IUIAutomationElement| up.NormalizeElement(e).ok().filter(|l| l.CurrentControlType().is_ok_and(|t| t == UIA_HyperlinkControlTypeId)); let Ok(all) = a.ControlViewWalker() else { return vec![] };
         if GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h { return vec![] }
         // A browser gets its page ready for reading only once someone asks. Until then the page looks empty.
         loop {
-            let ready = a.ElementFromPoint(POINT { x, y }).ok().is_some_and(|e| up.NormalizeElement(&e).is_ok() || page.NormalizeElement(&e).is_ok_and(|p| all.GetFirstChildElement(&p).is_ok()));
+            let ready = a.ElementFromPoint(POINT { x, y }).ok().is_some_and(|e| link(&e).is_some() || page.NormalizeElement(&e).is_ok_and(|p| all.GetFirstChildElement(&p).is_ok()));
             if ready || std::time::Instant::now() > end { break } std::thread::sleep(Duration::from_millis(60));
         }
         let mut seen: Vec<String> = vec![]; let r = |n: f64| (n * scale) as i32;
         let around = std::iter::once((0, 0)).chain([9.0, 20.0, 34.0].into_iter().flat_map(|q| (0..8).map(move |k| { let t = k as f64 * std::f64::consts::FRAC_PI_4; (r(q * t.cos()), r(q * t.sin())) })));
         for (dx, dy) in around {
-            if std::time::Instant::now() > end { break } let p = POINT { x: x + dx, y: y + dy };
-            let Ok(l) = a.ElementFromPoint(p).and_then(|e| up.NormalizeElement(&e)) else { continue };
+            // A browser that is busy answers late. Waiting a little longer is better than saying that there is nothing.
+            if start.elapsed() > Duration::from_millis(if out.is_empty() { 2600 } else { 1200 }) { break } let p = POINT { x: x + dx, y: y + dy };
+            let Some(l) = a.ElementFromPoint(p).ok().and_then(|e| link(&e)) else { continue };
             let u = l.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); if !sidekick_core::engine::web(&u) || seen.contains(&u) { continue }
             let b = l.CurrentBoundingRectangle().unwrap_or_default(); let name = l.CurrentName().map(|n| n.to_string()).unwrap_or_default(); let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
             // How far the aim is from it, in pixels. A link that runs over two lines has a hole in its box, so the point that found it counts too.
