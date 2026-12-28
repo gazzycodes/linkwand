@@ -612,7 +612,8 @@ impl Move {
 
 /// A folder in few words, the way the phone says where things went.
 fn short(p: &Path) -> String { let n = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()); match (p.parent().and_then(n), n(p)) { (Some(a), Some(b)) => format!("{a}, {b}"), (None, Some(b)) => b, _ => p.display().to_string() } }
-fn title(l: &files::Load) -> String { let i = &l.items; if i.is_empty() { return l.empty[0].clone() } let n = i[0].name.rsplit('/').next().unwrap_or("").to_string(); if i.len() == 1 { n } else { format!("{n} and {} more", i.len() - 1) } }
+/// What was picked, as people see it: a whole folder counts as one thing and goes by its own name.
+fn title(l: &files::Load) -> String { let mut all = std::collections::HashSet::new(); let mut first = ""; for n in l.items.iter().map(|i| i.name.as_str()).chain(l.empty.iter().map(|e| e.as_str())) { let n = n.trim_start_matches('/').split('/').next().unwrap_or(n); if all.is_empty() { first = n } all.insert(n); } if all.len() < 2 { first.into() } else { format!("{first} and {} more", all.len() - 1) } }
 /// Where the phone's side of this app is.
 const APP: &str = "https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.apk";
 /// Only web pages may be opened by the other side, never programs or files.

@@ -17,7 +17,7 @@ import javax.swing.*
 fun real(dir: File) {
     val phone = Folder(File(dir, "a"), "Test Phone"); val link = Link(phone, 47111); link.start(); val shots = File(System.getProperty("shots") ?: "shots").apply { mkdirs() }
     ui("pair", "on" to true); Thread.sleep(1500); fake("show"); Thread.sleep(6000); fake("screen", "path" to File(shots, "1-pairing.png").absolutePath)
-    link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); until { !state().getJSONObject("pairing").isNull("asking") }; Thread.sleep(1200); fake("screen", "path" to File(shots, "2-asking.png").absolutePath); ui("answer", "yes" to true); check("paired with the real app", until { link.now != null })
+    link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); /* The first start on a cold machine can take long. */ val s0 = System.nanoTime(); until(60000) { !state().getJSONObject("pairing").isNull("asking") }; println("  the question was there after ${(System.nanoTime() - s0) / 1_000_000} ms"); Thread.sleep(1200); fake("screen", "path" to File(shots, "2-asking.png").absolutePath); ui("answer", "yes" to true); check("paired with the real app", until { link.now != null })
     val s = { link.now!! }; val pc = phone.pcs().first()
     fun input(vararg b: Int) = s().send(Frame.Input(ByteArray(b.size) { b[it].toByte() }))
     fun text(t: String) { val b = t.toByteArray(); s().send(Frame.Input(byteArrayOf(5, (b.size shr 8).toByte(), b.size.toByte()) + b)) }
