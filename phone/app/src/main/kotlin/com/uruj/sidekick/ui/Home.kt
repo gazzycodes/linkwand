@@ -44,11 +44,11 @@ class HomePage(a: MainActivity) : Page(a) {
         body.addView(webcam, lp(MATCH_PARENT, t = a.dp(10)))
         (ways.parent as? LinearLayout)?.removeView(ways); body.addView(ways, lp(MATCH_PARENT, t = a.dp(10)))
         body.addView(row(a) { listOf(send, copy).forEachIndexed { i, b -> (b.parent as? LinearLayout)?.removeView(b); addView(b, lp(0, a.dp(52), 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10)))
-        body.addView(todo, lp(MATCH_PARENT))
+        body.addView(offer, lp(MATCH_PARENT)); body.addView(todo, lp(MATCH_PARENT))
         // The first time, three things worth trying. One tap and they are gone for good; the guide keeps them.
         if (!s.store.on("seen")) { val box = col(a); box.addView(row(a) { addView(a.section("Try these first"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Got it", tall = 40) { s.store.set("seen", true); body.removeView(box) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) })
             box.addView(a.group(Line(a, "clipboard-copy", "Copy something on the PC", "Then paste it here. It's already on this phone.").apply { more.maxLines = 3 }, Line(a, "send", "Share a photo to Sidekick", "From your gallery. It lands in the PC's Downloads.").apply { more.maxLines = 3 }, Line(a, "scan-line", "Point at a window", "Open Point to grab, aim at the monitor, tap.").apply { more.maxLines = 3 })); body.addView(box, lp(MATCH_PARENT)) }
-        body.addView(offer, lp(MATCH_PARENT)); body.addView(row(a) { addView(a.section("Lately"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "All", "", tall = 40) { a.open(MovesPage(a)) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) }); body.addView(lately, lp(MATCH_PARENT))
+        body.addView(row(a) { addView(a.section("Lately"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "All", "", tall = 40) { a.open(MovesPage(a)) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) }); body.addView(lately, lp(MATCH_PARENT))
     }
 
     /** What is still off, once: gone after "Not now", and back only when something new is missing. */
@@ -89,7 +89,7 @@ object Moves {
     fun fill(a: MainActivity, box: LinearLayout, l: List<Move>, empty: String) {
         val k = l.joinToString { it.id + it.state } + "."; if (box.tag != k) { box.tag = k; box.removeAllViews()
             if (l.isEmpty()) box.addView(a.group(a.label(empty, 15f, look.dim).apply { pad(16, 20); gravity = Gravity.CENTER })) else box.addView(a.group(*l.map { m -> val got = m.got.firstOrNull(); Line(a, if (m.state == "failed") "triangle-alert" else if (m.out) "arrow-up-right" else "arrow-down-left", m.title, "", if (m.state == "failed") Look.BAD else if (m.out) look.a else look.b,
-                if (m.state == "go" || m.state == "wait") Btn(a, "Stop") { a.s.link.cancel(m) } else if (m.state == "done" && !m.out && got != null) Btn(a, "Open") { open(a, got) } else null).apply { tag = m } }.toTypedArray())) }
+                if (m.state == "go" || m.state == "wait") Btn(a, "Stop") { a.s.link.cancel(m) } else if (m.again) Btn(a, "Try again") { m.redo?.invoke() } else if (m.state == "done" && !m.out && got != null) Btn(a, "Open") { open(a, got) } else null).apply { tag = m } }.toTypedArray())) }
         val g = box.getChildAt(0) as? LinearLayout ?: return; for (i in 0 until g.childCount) (g.getChildAt(i) as? Line)?.let { v -> val m = v.tag as? Move ?: return@let; v.sub(words(m)); v.bar.visibility = if (m.state == "go") View.VISIBLE else View.GONE; v.bar.f = if (m.p.total > 0) m.p.done.toFloat() / m.p.total else 0f }
     }
     fun open(a: MainActivity, ref: String) { val u = Uri.parse(ref); try { if (u.scheme == "content") a.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(u, a.contentResolver.getType(u) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)) else a.toast("Saved in $ref") } catch (_: Exception) { a.toast("No app on this phone opens that. It's in Download, Sidekick.") } }

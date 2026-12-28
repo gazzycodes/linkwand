@@ -1,6 +1,6 @@
 .cam {
   display: grid;
-  grid-template-columns: minmax(0, 1.5fr) minmax(320px, 1fr);
+  grid-template-columns: minmax(0, 1.4fr) minmax(310px, 1fr);
   gap: 18px;
   align-items: start;
 }
@@ -128,7 +128,7 @@
 .cam .nums b { color: var(--text); font-weight: 650; font-variant-numeric: tabular-nums; }
 .cam .row.end { justify-content: flex-end; }
 /* One column: the picture stays in view while the settings below it scroll. */
-@media (max-width: 1040px) {
+@media (max-width: 900px) {
   .cam { grid-template-columns: minmax(0, 1fr); gap: 14px; }
   .cam > .stage { display: contents; }
   .cam .screen { position: sticky; top: 0; z-index: 2; aspect-ratio: auto; height: clamp(180px, 42vh, 420px); }

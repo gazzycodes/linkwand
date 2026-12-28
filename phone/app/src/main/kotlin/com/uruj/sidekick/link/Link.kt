@@ -65,6 +65,9 @@ sealed class Event {
 class Move(val id: String, val out: Boolean, val pc: String, val title: String) {
     val p = Progress(); @Volatile var state = "wait"; @Volatile var err = ""; @Volatile var got: List<String> = emptyList(); val at = System.currentTimeMillis(); val memo = Memo()
     @Volatile var hint: JSONObject? = null
+    /** Does the same once more, for what this phone started. */
+    @Volatile var redo: (() -> Unit)? = null
+    val again get() = (state == "failed" || state == "stopped") && redo != null
     private var t0 = System.nanoTime(); private var d0 = 0L; private var r = 0.0
     @Synchronized fun rate(): Long { val t = System.nanoTime(); val dt = (t - t0) / 1e9; if (dt > 0.4) { val v = (p.done - d0).coerceAtLeast(0) / dt; r = if (r == 0.0) v else r * 0.6 + v * 0.4; t0 = t; d0 = p.done }; return r.toLong() }
 }
@@ -290,12 +293,12 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
 
     /** Sends files. A broken link is picked up where it stopped, for up to an hour. */
     fun put(pc: String, items: List<Item>, op: JSONObject = JSONObject()): Move {
-        val m = Move(Id.hex(ByteArray(8).also { SecureRandom().nextBytes(it) }), true, pc, label(items)); m.hint = op; add(m)
+        val m = Move(Id.hex(ByteArray(8).also { SecureRandom().nextBytes(it) }), true, pc, label(items)); m.hint = op; m.redo = { moves.remove(m); put(pc, items, JSONObject(op.toString())) }; add(m)
         op.put("op", "put").put("batch", m.id).put("title", m.title); pool.execute { keepTrying(m, op) { p -> Batch.send(p, items, m.p) } }; return m
     }
 
     fun get(pc: String, op: JSONObject, title: String): Move {
-        val m = Move(Id.hex(ByteArray(8).also { SecureRandom().nextBytes(it) }), false, pc, title); m.hint = op; add(m)
+        val m = Move(Id.hex(ByteArray(8).also { SecureRandom().nextBytes(it) }), false, pc, title); m.hint = op; m.redo = { moves.remove(m); get(pc, JSONObject(op.toString()), title) }; add(m)
         op.put("op", "get").put("batch", m.id); pool.execute { val sink = host.sink(op); keepTrying(m, op) { p -> m.got = Batch.receive(p, sink, m.p, m.memo, m.id) } }; return m
     }
 
