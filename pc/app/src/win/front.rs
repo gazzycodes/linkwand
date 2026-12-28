@@ -19,6 +19,17 @@ pub fn exe(h: HWND) -> String {
     }
 }
 
+/// Does it run with more rights than this app? Then Windows ignores every key and click from here, without a word.
+pub fn above(h: HWND) -> bool {
+    use windows::Win32::Security::*;
+    unsafe fn level(p: HANDLE) -> windows::core::Result<u32> { let mut t = HANDLE::default(); OpenProcessToken(p, TOKEN_QUERY, &mut t)?; let mut b = [0u64; 16]; let mut n = 0; let r = GetTokenInformation(t, TokenIntegrityLevel, Some(b.as_mut_ptr() as _), 128, &mut n); let _ = CloseHandle(t); r?; let s = (*(b.as_ptr() as *const TOKEN_MANDATORY_LABEL)).Label.Sid; Ok(*GetSidSubAuthority(s, *GetSidSubAuthorityCount(s) as u32 - 1)) }
+    unsafe {
+        let mut pid = 0; GetWindowThreadProcessId(h, Some(&mut pid)); if pid == 0 { return false } let mine = level(GetCurrentProcess()).unwrap_or(0x2000); if mine >= 0x3000 { return false }
+        // A program with more rights doesn't even let its rights be read.
+        let Ok(p) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid) else { return GetLastError() == ERROR_ACCESS_DENIED }; let r = level(p); let _ = CloseHandle(p); match r { Ok(l) => l > mine, Err(e) => e.code() == ERROR_ACCESS_DENIED.to_hresult() }
+    }
+}
+
 /// The name a program gives itself, like "Google Chrome" for chrome.exe.
 pub fn called(path: &str) -> String {
     static KNOWN: OnceLock<Mutex<HashMap<String, String>>> = OnceLock::new(); let k = KNOWN.get_or_init(Default::default); if let Some(n) = k.lock().unwrap().get(path) { return n.clone() }
@@ -53,7 +64,7 @@ pub fn watch(tx: UnboundedSender<Event>) {
         loop {
             std::thread::sleep(std::time::Duration::from_millis(if AWAKE.load(Relaxed) { 350 } else { 2000 })); if !AWAKE.load(Relaxed) { last = Value::Null; song = Value::Null; continue }
             let h = unsafe { GetForegroundWindow() };
-            if !h.is_invalid() { let (e, a) = app(h); let v = json!({"exe": e, "app": a, "title": super::shot::title(h).chars().take(200).collect::<String>()}); if v != last { last = v.clone(); let _ = tx.send(Event::Front(v)); } }
+            if !h.is_invalid() { let (e, a) = app(h); let v = json!({"exe": e, "app": a, "title": super::shot::title(h).chars().take(200).collect::<String>(), "above": above(h)}); if v != last { last = v.clone(); let _ = tx.send(Event::Front(v)); } }
             n += 1; if n % 3 == 0 || song.is_null() { let v = playing(); if v != song { song = v.clone(); let _ = tx.send(Event::Media(v)); } }
         }
     });

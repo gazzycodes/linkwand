@@ -40,9 +40,9 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
         "Control" to listOf(
             Tip("touchpad", "Trackpad", "Slide to move, tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps.", page("Open the trackpad") { ControlPage(it, "pad") }),
             Tip("keyboard", "Typing on the PC", "Tap Type, and this phone's keyboard opens. What you type appears on the PC, in any language."),
-            Tip("tv", "Lean back", "Hold the round pad and turn the phone: the pointer follows your hand. Let go and it stays. Tap to click. Media, volume, lock and sleep are there too.", page("Open the remote") { ControlPage(it, "remote") }),
+            Tip("tv", "Lean back", "Hold the round pad and turn the phone: the pointer follows your hand. Let go and it stays. Tap to click, tap twice to open. To drag, hold Click and turn the phone, or tap the round pad and then hold it. It lights up while something is held, and letting go drops it. Media, volume, lock and sleep are there too.", page("Open the remote") { ControlPage(it, "remote") }),
             Tip("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap the pencil beside them to add your own keys or texts."),
-            Tip("compass", "It follows your hand", "On these pages, lay the phone flat for the trackpad, lean back for the remote, hold it up for the camera. The Auto switch turns that off, and every mode has its own button."),
+            Tip("compass", "It follows your hand", "Lay the phone down for the trackpad, pick it up for the remote, raise it to the monitor for the camera. It never switches while you're touching or typing, and it says so when it does: one tap brings you back and turns Auto off. The Auto button does the same, and every mode has its own button."),
             Tip("sliders-horizontal", "Make it feel right", "Tap Tune on the trackpad, the remote or while you aim. Pick Usual, Exact, Quick or Calm, or move the sliders, and try it on the pad above while you do. Reset takes you back.", page("Tune the trackpad") { ControlPage(it, "pad", true) }), Tip("move", "Gestures", "Tap to click and each gesture can be switched off in Settings.", settings())),
         "Grab" to listOf(
             Tip("scan-line", "Point to grab", "Hold the phone up at the monitor. Small squares appear there. Rest the crosshair on something and its name says what you would get: a link, a file, a page, a folder or the window. Then tap Grab.", page("Try it") { ControlPage(it, "aim") }),
@@ -73,7 +73,7 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
         "Help" to listOf(
             Tip("wifi", "They don't find each other", "Check that both are on the same Wi-Fi, not on a guest network, and that no VPN is on. If it still doesn't work, type this phone's address on the PC, under Settings. The address stands at the end of the settings here.", settings("See the address")),
             Tip("clipboard", "A copy didn't come", "Look at the two clipboard switches first. From the phone to the PC Android needs one tap, unless your keyboard helps."),
-            Tip("mouse-pointer-2", "The pointer won't click somewhere", "Windows keeps the lock screen, the question \"allow this app to make changes\" and apps run as administrator out of reach. Use the real mouse there."),
+            Tip("mouse-pointer-2", "The pointer won't click somewhere", "Windows keeps the lock screen, the question \"allow this app to make changes\" and programs run as administrator, like Task Manager, out of reach. The trackpad and the remote tell you when one of those is in front. Use the PC's own mouse there, or click another window with it first."),
             Tip("camera", "Point to grab doesn't see the monitor", "Wipe the camera, keep the small squares in the picture, and turn very bright lamps away from the screen. Or tap Picture.")))
 
     private fun brands(): List<Tip> {
