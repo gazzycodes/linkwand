@@ -26,10 +26,12 @@ pub struct Settings {
     pub inbox: Option<PathBuf>, pub photos: Option<PathBuf>, pub hidden: bool,
     pub start: bool, pub glow: bool, pub notes: bool, pub stop_key: bool,
     pub theme: String, pub motion: String, pub seen_guide: bool,
+    /// What of the phone's photos was looked at last: album, kind and order. Only the window knows what is in it.
+    pub view: serde_json::Value,
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false }
+        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false, view: serde_json::Value::Null }
     }
 }
 
