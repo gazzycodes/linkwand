@@ -322,6 +322,34 @@ pub fn grab(v: &Value) -> Result<Value> {
     })
 }
 
+/// Links and files around a place, so that the aim can hold on to one of them. The whole page or folder is never asked for: only places close by, the nearest
+/// first, none twice inside something already found, and only for as long as it stays unnoticed. What is missing then comes with the next question.
+pub fn near(v: &Value) -> Result<Value> {
+    let (x, y, area) = spot(v)?; com(move || unsafe {
+        let start = std::time::Instant::now(); let none = || Ok(json!({"spots": []})); let h = under(x, y); let exe = h.map(|h| front::app(h).0).unwrap_or("explorer".into()); let files = exe == "explorer";
+        if !files && !BROWSERS.contains(&exe.as_str()) { return none() } if h.is_some_and(shot::shut) { return none() } if h.is_some_and(|h| GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h) { return none() }
+        let a = uia()?; let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let stop = is(UIA_DocumentControlTypeId)?;
+        let what = if files { a.CreateOrCondition(&is(UIA_ListItemControlTypeId)?, &is(UIA_DataItemControlTypeId)?)? } else { a.CreateOrCondition(&is(UIA_HyperlinkControlTypeId)?, &stop)? }; let up = a.CreateTreeWalker(&what)?;
+        let c = a.CreateCacheRequest()?; for p in [UIA_ControlTypePropertyId, UIA_BoundingRectanglePropertyId, UIA_NamePropertyId, UIA_ValueValuePropertyId] { c.AddProperty(p)? }
+        let k = shot::dpi(&area); let r = v["r"].as_f64().unwrap_or(90.0).clamp(30.0, 260.0); let (sx, sy) = ((22.0 * k).max(r / 3.0), (11.0 * k).max(r / 7.0));
+        let mut at: Vec<(f64, i32, i32)> = vec![]; for i in -7..=7 { for j in -3..=3 { let (dx, dy) = (j as f64 * sx, i as f64 * sy); let d = dx.hypot(dy); if d <= r * 1.05 { at.push((d, x + dx as i32, y + dy as i32)) } } } at.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let (mut out, mut boxes, mut asked): (Vec<Value>, Vec<RECT>, i32) = (vec![], vec![], 0);
+        for (_, px, py) in at {
+            if start.elapsed() > Duration::from_millis(220) { break } if px < area.x || py < area.y || px >= area.x + area.w || py >= area.y + area.h || boxes.iter().any(|b| px >= b.left && px < b.right && py >= b.top && py < b.bottom) { continue }
+            // Another window can lie over a part of it.
+            let p = POINT { x: px, y: py }; if h.is_some_and(|h| GetAncestor(WindowFromPoint(p), GA_ROOT) != h) { continue } asked += 1;
+            let Ok(e) = a.ElementFromPoint(p).and_then(|e| up.NormalizeElementBuildCache(&e, &c)) else { continue }; if !files && e.CachedControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId) { continue }
+            let b = e.CachedBoundingRectangle().unwrap_or_default(); if b.right <= b.left || b.bottom <= b.top { continue } let name = e.CachedName().map(|n| n.to_string()).unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ");
+            let mut o = json!({"kind": "file", "name": name.chars().take(120).collect::<String>(), "box": [b.left - area.x, b.top - area.y, b.right - b.left, b.bottom - b.top], "at": [px - area.x, py - area.y]});
+            if files { if name.is_empty() { continue } } else { let u = e.GetCachedPropertyValue(UIA_ValueValuePropertyId).map(|v| v.to_string()).unwrap_or_default(); if !sidekick_core::engine::web(&u) { continue } o["kind"] = json!("link"); o["url"] = json!(u) }
+            // A link over two lines has a box with a hole in it, where others can lie.
+            if !(b.bottom - b.top > (30.0 * k) as i32 && !files) { boxes.push(b) } else if out.iter().any(|q: &Value| q["url"] == o["url"] && q["box"] == o["box"]) { continue }
+            out.push(o); if out.len() >= 40 { break }
+        }
+        Ok(json!({"spots": out, "ms": start.elapsed().as_millis() as u64, "asked": asked}))
+    })
+}
+
 /// Where a thrown file should land: the Explorer window or the desktop at that place.
 pub fn folder_at(v: &Value) -> Option<PathBuf> { let (x, y, _) = spot(v).ok()?; com(move || Ok(match under(x, y) { Some(h) if front::app(h).0 == "explorer" => open_tab(h).and_then(|t| t.folder()), Some(_) => None, None => shell::known("desktop") })).ok()? }
 

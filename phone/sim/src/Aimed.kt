@@ -4,6 +4,7 @@ import com.uruj.sidekick.core.*
 import com.uruj.sidekick.link.*
 import org.json.JSONArray
 import org.json.JSONObject
+import kotlin.math.min
 import java.io.File
 
 /** Point to grab where one window holds several things: tabs in Explorer, tabs and windows in a browser, files with nearly the same name. */
@@ -17,6 +18,8 @@ class Aimed(val dir: File, val phone: Folder, val link: Link, val pc: String, va
     private fun put(id: Long, x: Int, y: Int, w: Int, h: Int) { fake("put", "id" to id, "x" to x, "y" to y, "w" to w, "h" to h); Thread.sleep(700) }
     private fun click(x: Int, y: Int) { fake("place", "x" to x, "y" to y); Thread.sleep(120); input(intArrayOf(2, 0, 1)); input(intArrayOf(2, 0, 0)); Thread.sleep(500) }
     private fun grab(x: Int, y: Int) = ask("grab", "m" to 0, "x" to x, "y" to y)
+    private fun near(px: Int, py: Int, r: Int) = ask("near", "m" to 0, "x" to px, "y" to py, "r" to r).let { j -> list(j.getJSONArray("spots")) to "${j.optInt("ms")} ms, ${j.optInt("asked")} places, ${j.getJSONArray("spots").length()} found" }
+    private fun JSONObject.around(px: Int, py: Int) = getJSONArray("box").let { b -> px >= b.getInt(0) - 1 && px <= b.getInt(0) + b.getInt(2) + 1 && py >= b.getInt(1) - 1 && py <= b.getInt(1) + b.getInt(3) + 1 }
     private fun paths(g: JSONObject) = list(g.getJSONArray("items")).map { it.optString("path").ifEmpty { it.optString("url") } }
     private fun picture(n: String) = fake("screen", "path" to File(shots, "$n.png").absolutePath)
     private fun find(id: Long, name: String) = list(fake("find", "id" to id, "name" to name))
@@ -36,6 +39,7 @@ class Aimed(val dir: File, val phone: Folder, val link: Link, val pc: String, va
         val (ex, ey) = empty(id); keys(27); click(ex, ey); val g = grab(ex, ey); check("$what: the whole folder", paths(g).let { it.size == 1 && same(it[0], f) }, "$g ${if (paths(g).firstOrNull()?.let { same(it, f) } == true) "" else tell(id)}")
         val r = row(id, "same.txt") ?: row(id, "same"); if (r == null) check("$what: a row to point at", false, tell(id)) else {
             check("$what: one file", paths(grab(r.first, r.second)).let { it.size == 1 && same(it[0], File(f, "same.txt")) }, paths(grab(r.first, r.second)))
+            val o = near(r.first, r.second, 110); check("$what: what the aim can hold on to: every file near it", o.first.firstOrNull()?.optString("name")?.startsWith("same") == true && o.first.map { it.optString("name") + it.optJSONArray("box") }.let { it.size == it.toSet().size } && o.first.all { it.getJSONArray("at").let { a -> it.around(a.getInt(0), a.getInt(1)) } && it.optString("kind") == "file" } && o.first.size >= min(3, f.list()!!.size), "${o.second} ${o.first}")
             click(r.first, r.second); check("$what: what is selected", paths(grab(ex, ey)).let { it.size == 1 && same(it[0], File(f, "same.txt")) }, paths(grab(ex, ey)))
             keys(17, 65); val n = f.list()!!.size; check("$what: all that is selected", paths(grab(r.first, r.second)).let { l -> l.size == n && l.all { File(it).parentFile.path.equals(f.path, true) } }, paths(grab(r.first, r.second))); click(ex, ey)
         }
@@ -119,6 +123,8 @@ class Aimed(val dir: File, val phone: Folder, val link: Link, val pc: String, va
         val a = at("The first link") ?: return check("$app: the first link is there", false, find(w, "The first link")); val x = a.getInt("x"); val y = a.getInt("y"); val t1 = System.nanoTime(); val g = grab(x + 20, y + a.getInt("h") / 2); val ms = (System.nanoTime() - t1) / 1_000_000; picture("31-links $name")
         check("$app: the link under the aim comes first", links(g).firstOrNull()?.optString("url") == "$u/first" && links(g)[0].optString("name") == "The first link" && links(g)[0].optInt("far") == 0, "$ms ms, ${links(g)}"); check("$app: the page is still there after it", list(g.getJSONArray("items")).last().let { it.optString("kind") == "page" && it.optString("url").trimEnd('/') == u }, g); check("$app: the near one is offered too", links(g).any { it.optString("url") == "$u/second" }); check("$app: its place on the screen", links(g)[0].getJSONArray("box").let { kotlin.math.abs(it.getInt(0) - x) < 3 && kotlin.math.abs(it.getInt(1) - y) < 3 })
         val tn = System.nanoTime(); val near = links(grab(x + 20, y - 12)); val mn = (System.nanoTime() - tn) / 1_000_000; check("$app: aimed a little beside it, it is still found", near.firstOrNull()?.optString("url") == "$u/first" && near[0].optInt("far") > 0, "$mn ms, $near"); val p = links(grab(x + 60, y + 130)); check("$app: a picture that is a link", p.firstOrNull()?.optString("url") == "https://example.org/picture?a=1&b=2", p); check("$app: nothing that isn't a web address", links(grab(x + 30, y + 205)).none { "javascript" in it.optString("url") }, links(grab(x + 30, y + 205))); check("$app: where no link is, none is offered", links(grab(x + 60, y + 270)).isEmpty(), links(grab(x + 60, y + 270)))
+        val n1 = near(x + 20, y + 10, 90); check("$app: what the aim can hold on to: both links, once each", n1.first.count { it.optString("url") == "$u/first" } == 1 && n1.first.count { it.optString("url") == "$u/second" } == 1 && n1.first[0].optString("url") == "$u/first" && n1.first.all { it.getJSONArray("at").let { a -> it.around(a.getInt(0), a.getInt(1)) } } && n1.first.none { "javascript" in it.optString("url") }, "${n1.second} ${n1.first}")
+        val many = (1..8).map { near(x + 620, y + 60 + it * 40, 110) }; check("$app: in a long list of links most of the near ones", many.all { it.first.size >= 6 }, many.map { it.second }); val slow = (1..8).map { k -> val s = System.nanoTime(); near(x + 620, y + 40 + k * 37, 110); (System.nanoTime() - s) / 1_000_000 }.sorted(); check("$app: that takes little time", slow[4] < 300, "$slow ms")
         val times = (1..12).map { val s = System.nanoTime(); grab(x + 620, y + 40 + it * 30); (System.nanoTime() - s) / 1_000_000 }.sorted(); check("$app: quick, on a page with 1,500 links", times[6] < 700, "$times ms")
         // Words
         fun read(how: String = "") = try { ask("read", "window" to w, "m" to 0, "x" to x + 60, "y" to y + 270, "how" to how) } catch (e: Exception) { obj("err" to e.message) }

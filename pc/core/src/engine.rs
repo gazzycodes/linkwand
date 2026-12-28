@@ -317,7 +317,7 @@ impl Engine {
         if self.paused() { bail!("Paused on the PC") }
         let need = |ok: bool, w: &str| if ok { Ok(()) } else { Err(anyhow::anyhow!("{w} is switched off on the PC")) };
         let path = || v["path"].as_str().filter(|p| !p.is_empty()).map(PathBuf::from).context("no path");
-        match what { "places" | "ls" | "stamp" | "thumb" | "search" => need(s.browse, "Browsing")?, "mkdir" | "rename" | "trash" => { need(s.browse, "Browsing")?; need(s.change, "Changing files")? } "shot" => need(s.shots, "Seeing the screen")?, "aim" | "windows" | "grab" => need(s.grab, "Grabbing")?, "read" => { need(s.grab, "Grabbing")?; need(s.shots, "Seeing the screen")? } "act" => need(s.control, "Control")?, "openfile" => { need(s.browse, "Browsing")?; need(s.control, "Control")? } _ => {} }
+        match what { "places" | "ls" | "stamp" | "thumb" | "search" => need(s.browse, "Browsing")?, "mkdir" | "rename" | "trash" => { need(s.browse, "Browsing")?; need(s.change, "Changing files")? } "shot" => need(s.shots, "Seeing the screen")?, "aim" | "windows" | "grab" | "near" => need(s.grab, "Grabbing")?, "read" => { need(s.grab, "Grabbing")?; need(s.shots, "Seeing the screen")? } "act" => need(s.control, "Control")?, "openfile" => { need(s.browse, "Browsing")?; need(s.control, "Control")? } _ => {} }
         Ok(match what {
             "places" => (json!({"places": self.desk.places(), "inbox": self.inbox()}), vec![]),
             "ls" => { let p = path()?; (json!({"path": p, "items": files::list(&p, s.hidden)?, "up": p.parent()}), vec![]) }
@@ -333,6 +333,7 @@ impl Engine {
             "aim" => { let on = v["on"] == true; *self.aiming.lock().unwrap() = on.then(Instant::now); if v["keep"] == true { return Ok((json!({"windows": self.desk.windows()?}), vec![])) } (self.desk.aim(on)?, vec![]) }
             "windows" => (json!({"windows": self.desk.windows()?}), vec![]),
             "grab" => (self.desk.grab(v)?, vec![]),
+            "near" => (self.desk.near(v)?, vec![]),
             // Goes to the phone that asked and nowhere else: not kept, not logged.
             "read" => (self.desk.read(v)?, vec![]),
             "act" => (self.desk.act(v)?, vec![]),
