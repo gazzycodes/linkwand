@@ -126,13 +126,14 @@ pub fn measure(sound: &[f32]) -> serde_json::Value {
     serde_json::json!({"loud": loud, "rough": rough, "gaps": gaps, "waves": waves / seconds.max(0.01), "seconds": seconds})
 }
 
-/// How much what was heard is like a recording that went round and round, piece by piece of half a second: 1 is the
-/// same, 0 nothing like it. Silent pieces don't count. Gives the least alike one, and how many there were.
+/// How much what was heard is like a recording that went round and round, in pieces of 60 ms: 1 is the same, 0
+/// nothing like it. Longer ones would mind that it plays a little faster or slower to keep in step, which nobody hears.
+/// Silent pieces don't count. 19 of 20 pieces are at least as alike as it says, and it tells how many there were.
 pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, usize) {
     // A sixth of the samples is plenty for a voice, and far less to go through.
     let fewer = |all: &[f32]| all.chunks_exact(6).map(|c| c.iter().sum::<f32>() / 6.0).collect::<Vec<_>>();
     let (heard, mut source) = (fewer(heard), fewer(recording));
-    let piece = RATE / 6 / 2;
+    let piece = RATE / 6 / 16;
     source.extend_from_within(..piece.min(source.len()));
     let energy = |all: &[f32]| all.iter().map(|v| v * v).sum::<f32>();
     let pieces: Vec<&[f32]> = heard.chunks_exact(piece).filter(|p| energy(p) > piece as f32 * 1e-4).collect();
@@ -141,7 +142,9 @@ pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, usize) {
         let match_at = |s: &[f32]| p.iter().zip(s).map(|(a, b)| a * b).sum::<f32>() / (own * energy(s)).sqrt().max(1e-6);
         source.windows(piece).map(match_at).fold(0.0, f32::max)
     };
-    (pieces.iter().map(best).fold(1.0, f32::min), pieces.len())
+    let mut all: Vec<f32> = pieces.iter().map(best).collect();
+    all.sort_by(f32::total_cmp);
+    (all.get(all.len() / 20).copied().unwrap_or(0.0), all.len())
 }
 
 /// Something that sound can be played into.
@@ -236,6 +239,39 @@ mod tests {
         assert!(alike(&heard, &recording).0 > 0.98);
         let other: Vec<f32> = heard.iter().rev().copied().collect();
         assert!(alike(&other, &recording).0 < 0.5)
+    }
+
+    #[test]
+    fn a_voice_comes_out_as_it_went_in() {
+        let mut dice = 1u32;
+        let mut wave = 0.0;
+        let recording: Vec<f32> = (0..RATE * 4)
+            .map(|i| {
+                dice = dice.wrapping_mul(1664525).wrapping_add(1013904223);
+                wave += ((dice >> 16) as f32 / 65536.0 - 0.5 - wave) * 0.08;
+                wave * (i as f32 / 9000.0).sin()
+            })
+            .collect();
+        let bytes: Vec<u8> = recording.iter().flat_map(|v| ((v * 32767.0) as i16).to_le_bytes()).collect();
+        let mut s = Stream::default();
+        let mut heard = vec![];
+        let mut next = 0;
+        for tick in 0..900 {
+            let now = tick as f64 * 10.0;
+            while (next + 1) as f64 * 20.0 + if next % 7 == 6 { 25.0 } else { 0.0 } <= now {
+                let at = next * PIECE * 2 % bytes.len();
+                s.push(&bytes[at..at + PIECE * 2], 5_000.0 + next as f64 * 20.0, now);
+                if next % 2 == 0 {
+                    s.picture(5_000.0 + next as f64 * 20.0 - (next % 5) as f64 * 9.0, now)
+                }
+                next += 1
+            }
+            let mut out = [0.0; 480];
+            s.pull(&mut out, now + (tick % 3) as f64 * 4.0);
+            heard.extend(out)
+        }
+        let (least, pieces) = alike(&heard[RATE * 2..], &recording);
+        assert!(pieces > 50 && least > 0.9, "{least} of {pieces}")
     }
 
     #[test]

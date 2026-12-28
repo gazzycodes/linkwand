@@ -54,7 +54,7 @@ $sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47190',"$env:RUNNER_T
 Say (Until 40 { (Mic).on }) 'a phone speaks' "$((Mic).problem)"
 Start-Sleep 3
 $h = Lab @{ t = 'overhear'; id = $out.id; seconds = 6; like = 'C:\sound\voice.wav' }
-Say ($h.pieces -ge 5 -and $h.alike -gt 0.9) 'what it says comes out word for word' ($h | ConvertTo-Json -Compress)
+Say ($h.pieces -ge 40 -and $h.alike -gt 0.9) 'what it says comes out word for word' ($h | ConvertTo-Json -Compress)
 Stop-Process -Id $sim.Id -Force -ErrorAction SilentlyContinue
 if (Test-Path C:\sound\data\last-problem.txt) { Get-Content C:\sound\data\last-problem.txt; $script:bad++ }
 Stop-Process -Id $remote.Id -Force
