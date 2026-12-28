@@ -213,11 +213,13 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         go.visibility = if (on) View.GONE else View.VISIBLE
         stop.visibility = if (on) View.VISIBLE else View.GONE
         status.text = words()
-        status.setTextColor(if (!on && w.trouble.isNotEmpty()) (if (look.light) 0xFF8F5A00.toInt() else Look.WARN) else look.dim)
+        status.setTextColor(if (w.trouble.isNotEmpty()) (if (look.light) 0xFF8F5A00.toInt() else Look.WARN) else look.dim)
         badge.text = when (w.phase) {
             Webcam.Phase.LIVE -> if (w.delay > 0) "Live, ${w.delay} ms" else "Live"
             Webcam.Phase.RESTING -> "Ready"
             Webcam.Phase.OFF -> if (over) "Off" else "Only you see this"
+            Webcam.Phase.WAITING -> "Waiting"
+            Webcam.Phase.PAUSED -> "Paused"
             else -> "Starting"
         }
         badge.background = shape(if (w.phase == Webcam.Phase.LIVE) 0xFFD42A45.toInt() else 0xAA000000.toInt(), a.dp(20).toFloat())
@@ -258,6 +260,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             Webcam.Phase.PAUSED -> "Paused, because the screen went off"
             Webcam.Phase.RESTING -> "Ready. Pick Sidekick Webcam in a call on $pc."
             Webcam.Phase.LIVE -> when {
+                w.trouble.isNotEmpty() -> w.trouble
                 w.hot -> "The phone is hot, so the picture is lighter for a while"
                 w.pc.optBoolean("covered") -> "The lens is covered, so others see your away card"
                 who.isEmpty() -> "On $pc"

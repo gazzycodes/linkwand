@@ -191,10 +191,18 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
                 s.capture(r.build(), null, h)
                 r.set(CaptureRequest.CONTROL_AF_TRIGGER, CameraMetadata.CONTROL_AF_TRIGGER_IDLE)
             }
-            s.setRepeatingRequest(r.build(), null, h)
+            s.setRepeatingRequest(r.build(), Losses(), h)
         } catch (_: Exception) {
             // The camera or a surface is going away. Closing or joining again follows.
         }
+    }
+
+    /** Writes down once per request when a picture doesn't get to where it is drawn. */
+    private inner class Losses : CameraCaptureSession.CaptureCallback() {
+        private var said = false
+        override fun onCaptureBufferLost(s: CameraCaptureSession, r: CaptureRequest, to: Surface, n: Long) = say("lost picture $n for ${if (to == video) "the video chip" else "the screen"}")
+        override fun onCaptureFailed(s: CameraCaptureSession, r: CaptureRequest, f: CaptureFailure) = say("failed at picture ${f.frameNumber}, reason ${f.reason}")
+        private fun say(what: String) { if (!said) Log.w("sidekick", "camera ${glass?.id} $what"); said = true }
     }
 
     private fun wish(r: CaptureRequest.Builder, g: Glass) {

@@ -43,7 +43,7 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
                 override fun onInputBufferAvailable(c: MediaCodec, i: Int) {}
                 override fun onOutputBufferAvailable(c: MediaCodec, i: Int, info: MediaCodec.BufferInfo) = take(c, i, info)
                 override fun onError(c: MediaCodec, e: MediaCodec.CodecException) { Log.w(TAG, "video chip: $e"); if (alive) broke() }
-                override fun onOutputFormatChanged(c: MediaCodec, f: MediaFormat) {}
+                override fun onOutputFormatChanged(c: MediaCodec, f: MediaFormat) { Log.i(TAG, "video chip begins") }
             }, handler)
             val s = configure(c, size, rate, bits, level)
             Log.i(TAG, "video chip ${c.name}, $size, $level")

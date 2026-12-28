@@ -63,6 +63,10 @@ class Webcam(private val s: Sidekick) : CamEars {
     private var resting = false
     private var began = 0L
     private var run = 0
+
+    /** When the video chip last gave a picture, or was last asked for one. */
+    private var fresh = 0L
+    private var again = false
     private val ears = CopyOnWriteArraySet<() -> Unit>()
 
     val on get() = phase != Phase.OFF
@@ -188,6 +192,8 @@ class Webcam(private val s: Sidekick) : CamEars {
         l.say("tilt", "to" to stand.sight.word)
         if (peeking) l.say("peek", "on" to true)
         lens.film(true)
+        fresh = now()
+        again = false
         encoder?.key()
         become(Phase.LIVE)
         h.removeCallbacks(beat)
@@ -198,8 +204,22 @@ class Webcam(private val s: Sidekick) : CamEars {
     private val beat = object : Runnable {
         override fun run() {
             line?.say("about", *about())
+            if (now() - fresh > SILENT && !resting && line != null) silent()
             h.postDelayed(this, 1000)
         }
+    }
+
+    /** The camera runs and nothing comes out of the video chip. A new one mostly helps. If not, it says so. */
+    private fun silent() {
+        fresh = now()
+        if (again) {
+            trouble = "This camera gives no picture right now. Try the other one, or stop and go live again."
+            return news()
+        }
+        again = true
+        encoder?.close()
+        encoder = null
+        film()
     }
 
     private fun about(): Array<Pair<String, Any?>> {
@@ -225,6 +245,7 @@ class Webcam(private val s: Sidekick) : CamEars {
     private fun rest(on: Boolean) {
         if (line == null) return
         resting = on
+        fresh = now()
         lens.film(!on)
         if (!on) encoder?.key()
         become(if (on) Phase.RESTING else Phase.LIVE)
@@ -278,6 +299,11 @@ class Webcam(private val s: Sidekick) : CamEars {
 
     private fun picture(bytes: ByteArray, key: Boolean) {
         val g = lens.glass ?: return
+        fresh = now()
+        if (again) {
+            again = false
+            if (trouble.isNotEmpty()) { trouble = ""; news() }
+        }
         if (!resting) line?.picture(bytes, key, g.front, stand.upright(g.sensor, g.front))
     }
 
@@ -296,7 +322,7 @@ class Webcam(private val s: Sidekick) : CamEars {
 
     fun use(id: String) {
         s.store.set("cam.lens", id)
-        h.post { film(); encoder?.key(); line?.say("about", *about()) }
+        h.post { fresh = now(); film(); encoder?.key(); line?.say("about", *about()) }
         news()
     }
 
@@ -359,4 +385,8 @@ class Webcam(private val s: Sidekick) : CamEars {
         }
         if (!on) hot = false
     }
+
+    private fun now() = SystemClock.elapsedRealtime()
+
+    private companion object { const val SILENT = 4000L }
 }
