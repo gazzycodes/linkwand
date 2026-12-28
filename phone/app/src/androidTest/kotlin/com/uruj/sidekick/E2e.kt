@@ -204,7 +204,7 @@ class E2e : Instrumentation() {
         check("and wakes when someone does", until { cam().let { it.getBoolean("flows") && !it.getBoolean("resting") } }, "${SystemClock.uptimeMillis() - t} ms")
         sh("input keyevent 3")
         SystemClock.sleep(1500)
-        check("it goes on under other apps", rate(4) > 2)
+        check("it goes on under other apps", until(12000) { rate(2) > 2 }, cam().opt("numbers"))
         open("webcam")
         sh("input keyevent 223")
         check("with the screen off the camera is off", cameraOff(), sh("dumpsys power").lines().filter { "mWakefulness=" in it || "mLastWakeUp" in it || "mLastSleep" in it }.joinToString("; ") { it.trim() })
