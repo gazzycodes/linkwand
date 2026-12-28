@@ -83,6 +83,8 @@ fn figure(folder: &Path) -> anyhow::Result<()> {
         save(&out, &folder.join(format!("{}.jpg", named.id)))?;
     }
     // Once more as large as programs get it, which takes other parts of the drawing.
+    studio.go(Scene::Face);
+    std::thread::sleep(std::time::Duration::from_millis(900));
     for named in ready_made() {
         studio.set(Settings { look: named.look, lines: 1080, ..Default::default() });
         for _ in 0..2 {
