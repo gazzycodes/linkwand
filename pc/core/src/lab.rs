@@ -8,6 +8,8 @@ use tokio::{io::{AsyncBufReadExt, AsyncReadExt, AsyncWriteExt, BufReader}, net::
 
 pub async fn serve(port: u16, e: Arc<Engine>, tx: UnboundedSender<Event>, page: fn(&str) -> Option<(Vec<u8>, &'static str)>, probe: Arc<dyn Fn(Value) -> Value + Send + Sync>) -> Result<()> {
     let l = TcpListener::bind(("127.0.0.1", port)).await?;
+    // What went wrong on the line, for the report.
+    { let mut ev = e.listen(); tokio::spawn(async move { while let Ok(v) = ev.recv().await { if v["t"] == "log" { println!("[pc] {}", v["text"].as_str().unwrap_or("")) } } }); }
     loop { let (c, _) = l.accept().await?; let (e, tx, probe) = (e.clone(), tx.clone(), probe.clone()); tokio::spawn(async move { let _ = one(c, e, tx, page, probe).await; }); }
 }
 

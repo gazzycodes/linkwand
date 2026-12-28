@@ -13,7 +13,8 @@ use tokio_rustls::{server::TlsStream, TlsAcceptor};
 type Tls = TlsStream<TcpStream>;
 type Out = mpsc::UnboundedSender<Frame>;
 
-struct Live { tx: Out, addr: SocketAddr, name: String, model: String, awake: AtomicBool, since: i64, end: Notify, battery: Mutex<Value> }
+/// `may` is what the phone's owner allows: photos (all, some, none), files, notes, camera, background.
+struct Live { tx: Out, addr: SocketAddr, name: Mutex<String>, may: Mutex<Value>, model: String, awake: AtomicBool, since: i64, end: Notify, battery: Mutex<Value> }
 struct Side { tx: Out, wait: Mutex<HashMap<u64, oneshot::Sender<(Value, Vec<u8>)>>> }
 
 pub struct Move {
@@ -138,7 +139,7 @@ impl Engine {
         if hi["t"] != "hello" { bail!("not a greeting") }
         let (tx, mut rx) = mpsc::unbounded_channel::<Frame>();
         let name = hi["name"].as_str().filter(|n| !n.is_empty()).unwrap_or(&p.name).chars().take(60).collect::<String>();
-        let l = Arc::new(Live { tx: tx.clone(), addr, name: name.clone(), model: hi["model"].as_str().unwrap_or("").chars().take(60).collect(), awake: AtomicBool::new(false), since: now(), end: Notify::new(), battery: Mutex::new(Value::Null) });
+        let l = Arc::new(Live { tx: tx.clone(), addr, name: Mutex::new(name.clone()), may: Mutex::new(Value::Null), model: hi["model"].as_str().unwrap_or("").chars().take(60).collect(), awake: AtomicBool::new(false), since: now(), end: Notify::new(), battery: Mutex::new(Value::Null) });
         self.live.lock().unwrap().insert(p.id.clone(), l.clone());
         let _ = self.edit(|c| if let Some(x) = c.phones.iter_mut().find(|x| x.id == p.id) { x.last = Some(addr.ip().to_string()); x.name = name.clone() });
         // Told once more, because something may have been switched since the greeting was sent.
@@ -206,6 +207,14 @@ impl Engine {
                 self.poke()
             }
             "battery" => { *l.battery.lock().unwrap() = v; self.poke() }
+            // Sent on greeting and whenever one of them changes, so the window never shows an old one.
+            "facts" => {
+                let name = v["name"].as_str().unwrap_or("").chars().filter(|c| !c.is_control()).take(60).collect::<String>();
+                if !name.is_empty() && *l.name.lock().unwrap() != name { *l.name.lock().unwrap() = name.clone(); let _ = self.edit(|c| if let Some(x) = c.phones.iter_mut().find(|x| x.id == id) { x.name = name }); }
+                *l.may.lock().unwrap() = v["may"].clone(); self.poke()
+            }
+            // Photos or a folder on the phone changed while this PC was looking at them.
+            "fresh" => self.tell(json!({"t": "fresh", "what": v["what"], "path": v["path"]})),
             "share" => self.shared(&v["share"]),
             // What someone sends with a tap comes through even while copies don't come by themselves.
             "clip" => if (self.settings().clip_in || v["asked"] == true) && !self.paused() {
@@ -285,10 +294,12 @@ impl Engine {
         if self.paused() { bail!("Paused on the PC") }
         let need = |ok: bool, w: &str| if ok { Ok(()) } else { Err(anyhow::anyhow!("{w} is switched off on the PC")) };
         let path = || v["path"].as_str().filter(|p| !p.is_empty()).map(PathBuf::from).context("no path");
-        match what { "places" | "ls" | "thumb" | "search" => need(s.browse, "Browsing")?, "mkdir" | "rename" | "trash" => { need(s.browse, "Browsing")?; need(s.change, "Changing files")? } "shot" => need(s.shots, "Seeing the screen")?, "aim" | "windows" | "grab" => need(s.grab, "Grabbing")?, "act" => need(s.control, "Control")?, "openfile" => { need(s.browse, "Browsing")?; need(s.control, "Control")? } _ => {} }
+        match what { "places" | "ls" | "stamp" | "thumb" | "search" => need(s.browse, "Browsing")?, "mkdir" | "rename" | "trash" => { need(s.browse, "Browsing")?; need(s.change, "Changing files")? } "shot" => need(s.shots, "Seeing the screen")?, "aim" | "windows" | "grab" => need(s.grab, "Grabbing")?, "act" => need(s.control, "Control")?, "openfile" => { need(s.browse, "Browsing")?; need(s.control, "Control")? } _ => {} }
         Ok(match what {
             "places" => (json!({"places": self.desk.places(), "inbox": self.inbox()}), vec![]),
             "ls" => { let p = path()?; (json!({"path": p, "items": files::list(&p, s.hidden)?, "up": p.parent()}), vec![]) }
+            // When this folder last changed: a cheap question the phone repeats while it shows the folder.
+            "stamp" => { let m = std::fs::metadata(path()?)?; (json!({"at": m.modified().map(files::millis).unwrap_or(0)}), vec![]) }
             "thumb" => { let (p, n) = (path()?, v["size"].as_u64().unwrap_or(256).clamp(32, 2048) as u32); let b = match self.desk.icon(&p, n) { Ok(b) => b, Err(_) => thumb(&p, n)? }; (json!({}), b) }
             "search" => (json!({"items": self.search(v["text"].as_str().unwrap_or(""), v["path"].as_str())}), vec![]),
             "mkdir" => { let p = path()?.join(files::clean(v["name"].as_str().unwrap_or("New folder"))); std::fs::create_dir(&p)?; (json!({"path": p}), vec![]) }
@@ -503,7 +514,7 @@ impl Engine {
 
     pub fn state(&self) -> Value {
         let c = self.cfg.lock().unwrap().clone(); let live = self.live.lock().unwrap();
-        let phones: Vec<Value> = c.phones.iter().map(|p| { let l = live.get(&p.id); json!({"id": p.id, "name": l.map(|l| l.name.clone()).unwrap_or(p.name.clone()), "model": l.map(|l| l.model.clone()).unwrap_or(p.model.clone()), "on": l.is_some(), "awake": l.is_some_and(|l| l.awake.load(Relaxed)), "since": l.map(|l| l.since), "addr": l.map(|l| l.addr.to_string()), "battery": l.map(|l| l.battery.lock().unwrap().clone())}) }).collect(); drop(live);
+        let phones: Vec<Value> = c.phones.iter().map(|p| { let l = live.get(&p.id); json!({"id": p.id, "name": l.map(|l| l.name.lock().unwrap().clone()).unwrap_or(p.name.clone()), "model": l.map(|l| l.model.clone()).unwrap_or(p.model.clone()), "on": l.is_some(), "awake": l.is_some_and(|l| l.awake.load(Relaxed)), "since": l.map(|l| l.since), "addr": l.map(|l| l.addr.to_string()), "battery": l.map(|l| l.battery.lock().unwrap().clone()), "may": l.map(|l| l.may.lock().unwrap().clone())}) }).collect(); drop(live);
         let pairing = self.pairing.lock().unwrap().as_ref().map(|p| { let (n, d) = pair::picture(&p.offer.link()).unwrap_or((0, vec![])); json!({"link": p.offer.link(), "size": n, "dots": d.iter().map(|x| if *x { '1' } else { '0' }).collect::<String>(), "left": pair::LIFE.saturating_sub(p.offer.born.elapsed()).as_secs(), "asking": p.asking.as_ref().map(|a| json!({"name": a.0, "model": a.1}))}) });
         let clips: Vec<Value> = self.clips.lock().unwrap().iter().map(|(at, from, c)| match c { Clip::Text(t) => json!({"at": at, "phone": from, "kind": "text", "text": t.chars().take(400).collect::<String>(), "len": t.chars().count()}), Clip::Image(b) => json!({"at": at, "phone": from, "kind": "image", "size": b.len()}), Clip::Files(f) => json!({"at": at, "phone": from, "kind": "files", "text": f.iter().take(3).filter_map(|p| p.file_name()).map(|n| n.to_string_lossy()).collect::<Vec<_>>().join(", "), "len": f.len()}) }).collect();
         json!({"name": self.desk.name(), "version": env!("CARGO_PKG_VERSION"), "phones": phones, "pairing": pairing, "paused": self.paused(), "steering": self.steer.lock().unwrap().is_some(), "settings": c.settings, "inbox": self.inbox(), "addrs": c.addrs, "moves": self.moves_json(), "clips": clips})
