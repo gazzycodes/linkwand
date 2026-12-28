@@ -31,6 +31,8 @@ pub struct Stream {
     /// 0 when silent, 1 when playing, in between while fading.
     loud: f32,
     last: f32,
+    /// What is left of the sound before a jump. It dies away under the new one, because a sudden end would click.
+    left: f32,
     level: f32,
 }
 
@@ -45,7 +47,8 @@ impl Stream {
         if self.waiting.is_empty() || (taken - end).abs() > 60.0 {
             // The beginning, or something went missing on the way.
             self.waiting.clear();
-            self.first = taken
+            self.first = taken;
+            self.begin_anew()
         }
         let values = samples.chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0);
         let mut most = 0.0f32;
@@ -84,7 +87,7 @@ impl Stream {
             let skip = ((behind * PER_MS) as usize).min(self.waiting.len());
             self.waiting.drain(..skip);
             self.first += skip as f64 / PER_MS;
-            self.loud = 0.0
+            self.begin_anew()
         }
         let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0;
         let pace = 1.0 + (behind / 1000.0 * 0.4).clamp(-0.008, 0.008);
@@ -101,8 +104,15 @@ impl Stream {
                     self.part -= 1.0
                 }
             }
-            *v = self.last * self.loud
+            self.left *= 1.0 - 8.0 / FADE as f32;
+            *v = self.last * self.loud + self.left
         }
+    }
+
+    /// The next sample has nothing to do with the last one.
+    fn begin_anew(&mut self) {
+        self.left += self.last * self.loud;
+        self.loud = 0.0
     }
 
     /// The loudest moment of late, from 0 to 1, for a meter.
@@ -128,10 +138,13 @@ pub fn measure(sound: &[f32]) -> serde_json::Value {
 
 /// How much what was heard is like a recording that went round and round, in pieces of 60 ms: 1 is the same, 0
 /// nothing like it. Longer ones would mind that it plays a little faster or slower to keep in step, which nobody hears.
-/// Silent pieces don't count. 19 of 20 pieces are at least as alike as it says, and it tells how many there were.
-pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, usize) {
-    // A sixth of the samples is plenty for a voice, and far less to go through.
-    let fewer = |all: &[f32]| all.chunks_exact(6).map(|c| c.iter().sum::<f32>() / 6.0).collect::<Vec<_>>();
+/// Silent pieces don't count. Gives how alike 19 of 20 pieces are at least, how alike half of them are, and how many
+/// there were.
+pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, f32, usize) {
+    // Every sixth sample is enough to go through, once everything above some 900 Hz is gone. Higher sounds would seem
+    // different when they come only a tenth of a millisecond later.
+    let duller = |all: &[f32]| all.windows(26).map(|w| w.iter().sum::<f32>() / 26.0).collect::<Vec<_>>();
+    let fewer = |all: &[f32]| duller(&duller(all)).into_iter().step_by(6).collect::<Vec<_>>();
     let (heard, mut source) = (fewer(heard), fewer(recording));
     let piece = RATE / 6 / 16;
     source.extend_from_within(..piece.min(source.len()));
@@ -144,7 +157,8 @@ pub fn alike(heard: &[f32], recording: &[f32]) -> (f32, usize) {
     };
     let mut all: Vec<f32> = pieces.iter().map(best).collect();
     all.sort_by(f32::total_cmp);
-    (all.get(all.len() / 20).copied().unwrap_or(0.0), all.len())
+    let at = |i: usize| all.get(i).copied().unwrap_or(0.0);
+    (at(all.len() / 20), at(all.len() / 2), all.len())
 }
 
 /// Something that sound can be played into.
@@ -248,8 +262,10 @@ mod tests {
         let recording: Vec<f32> = (0..RATE * 4)
             .map(|i| {
                 dice = dice.wrapping_mul(1664525).wrapping_add(1013904223);
-                wave += ((dice >> 16) as f32 / 65536.0 - 0.5 - wave) * 0.08;
-                wave * (i as f32 / 9000.0).sin()
+                let hiss = (dice >> 16) as f32 / 65536.0 - 0.5;
+                wave += (hiss - wave) * 0.08;
+                // Now dull as an O, now sharp as an S.
+                wave * (i as f32 / 9000.0).sin() + hiss * 0.15 * (i as f32 / 7000.0).cos().max(0.0)
             })
             .collect();
         let bytes: Vec<u8> = recording.iter().flat_map(|v| ((v * 32767.0) as i16).to_le_bytes()).collect();
@@ -270,8 +286,28 @@ mod tests {
             s.pull(&mut out, now + (tick % 3) as f64 * 4.0);
             heard.extend(out)
         }
-        let (least, pieces) = alike(&heard[RATE * 2..], &recording);
+        let (least, _, pieces) = alike(&heard[RATE * 2..], &recording);
         assert!(pieces > 50 && least > 0.9, "{least} of {pieces}")
+    }
+
+    #[test]
+    fn a_jump_is_not_a_click() {
+        let mut s = Stream::default();
+        let mut heard = vec![];
+        for tick in 0..600 {
+            let now = tick as f64 * 10.0;
+            if tick % 2 == 1 {
+                let (bytes, taken) = piece(tick / 2);
+                s.push(&bytes, taken, now + 10.0)
+            }
+            // The pictures are slow for a while, and then quick again.
+            s.picture(5_000_000.0 + now - if tick < 300 { 330.0 } else { 40.0 }, now);
+            let mut out = [0.0; 480];
+            s.pull(&mut out, now);
+            heard.extend(out)
+        }
+        assert!(roughest(&heard) < 0.05, "{}", roughest(&heard));
+        assert!(6_000.0 - (s.first - 5_000_000.0) < 120.0, "it caught up")
     }
 
     #[test]
