@@ -34,13 +34,15 @@ pub struct Finder {
     before: Vec<f32>,
     mask: Mask,
     face: Face,
+    /// Only the network that takes half as long is used, on computers without a graphics card.
+    quick: bool,
 }
 
 /// How much further than what is shown the network looks, so that it knows what it sees at the edges.
 const ROOM: f32 = 0.12;
 
 impl Finder {
-    pub fn new() -> Result<Finder> {
+    pub fn new(quick: bool) -> Result<Finder> {
         let mask = Mask { width: 0, height: 0, bytes: vec![], small: vec![], inside: [0; 4], part: [0.0; 4] };
         Ok(Finder {
             wide: Net::load(include_bytes!("../models/wide.net"))?,
@@ -49,6 +51,7 @@ impl Finder {
             before: vec![],
             mask,
             face: Face::default(),
+            quick,
         })
     }
 
@@ -69,7 +72,7 @@ impl Finder {
         let from = [pixels[0].min(w - 1), pixels[1].min(h - 1), pixels[2].clamp(1, w), pixels[3].clamp(1, h)];
         let from = [from[0], from[1], from[2].min(w - from[0]), from[3].min(h - from[1])];
         // One network knows pictures that are clearly wider than high, the other one all the rest.
-        let net = if from[2] * 2 > from[3] * 3 { &mut self.wide } else { &mut self.square };
+        let net = if self.quick || from[2] * 2 > from[3] * 3 { &mut self.wide } else { &mut self.square };
         let (nw, nh) = (net.width, net.height);
         let scale = (nw as f32 / from[2] as f32).min(nh as f32 / from[3] as f32);
         let iw = ((from[2] as f32 * scale).round() as usize).clamp(1, nw);

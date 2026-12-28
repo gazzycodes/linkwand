@@ -380,12 +380,14 @@ fn room(s: vec2f) -> vec3f {
   let out = abs(s.x - 0.5) - 0.44;
   if (told.edge.z < 0.5 || out < 0.0) { return look(t2, s).rgb; }
   let r = min(out * 0.7, 0.2) * vec2f(told.source.y * told.source.z, 1.0);
+  // A small canvas is one drawn without a graphics card, or a small picture. There fewer looks are enough.
+  let many = select(20, 8, told.canvas.y < 400.0);
   var sum = vec3f(0.0);
-  for (var i = 0; i < 20; i++) {
+  for (var i = 0; i < many; i++) {
     let a = f32(i) * 2.39996;
-    sum += look(t2, folded(s + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / 20.0) * r)).rgb;
+    sum += look(t2, folded(s + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / f32(many)) * r)).rgb;
   }
-  return sum / 20.0;
+  return sum / f32(many);
 }
 
 fn backdrop(p: vec2f, s: vec2f) -> vec3f {
