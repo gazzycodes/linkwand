@@ -17,7 +17,8 @@ async function readWords(x, card) {
   const words = new Image(); words.src = card; await words.decode();
   const wanted = read(words, (d, i) => d[i + 3] * d[i] / 255);
   x.drawImage(v, 0, 0);
-  const got = read(v, (d, i) => (d[i] + d[i + 1] + d[i + 2]) / 3);
+  // Only the letters are white. The bright sky behind them would count for either way round.
+  const got = read(v, (d, i) => Math.min(d[i], d[i + 1], d[i + 2]) > 190 ? 255 : 0);
   const fit = (a, b) => { const mean = (l) => l.reduce((s, n) => s + n, 0) / l.length, ma = mean(a), mb = mean(b); let ab = 0, aa = 0, bb = 0; a.forEach((n, i) => { ab += (n - ma) * (b[i] - mb); aa += (n - ma) ** 2; bb += (b[i] - mb) ** 2; }); return ab / Math.sqrt(aa * bb); };
   const turned = wanted.map((_, i) => wanted[Math.floor(i / w) * w + w - 1 - i % w]);
   return { right: fit(got, wanted), backwards: fit(got, turned), picture: c.toDataURL('image/jpeg', .8) };
