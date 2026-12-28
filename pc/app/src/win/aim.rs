@@ -2,7 +2,7 @@
 use super::{front, shell, shot::{self, Area}};
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
-use sidekick_core::marks;
+use sidekick_core::{card, marks};
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
@@ -238,6 +238,40 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: boo
     out.sort_by_key(|o| o.0); out
 }
 
+type Found = (String, String, RECT);
+/// A thumbnail at this place that has no link anybody could read, and the title it belongs to: one, or a few when that isn't clear.
+fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64) -> Option<(RECT, Vec<Found>)> {
+    static LAST: Mutex<Option<(isize, [i32; 4], Vec<(String, String, [i32; 4])>, std::time::Instant)>> = Mutex::new(None); let start = std::time::Instant::now();
+    let m = *shot::monitors().iter().find(|m| m.has(x, y))?; let b = shot::bounds(h); let (rw, rh) = ((670.0 * k) as i32, (530.0 * k) as i32);
+    let (l, t) = ((x - rw).max(b.x).max(m.x), (y - rh).max(b.y).max(m.y)); let (r, d) = ((x + rw).min(b.x + b.w).min(m.x + m.w), (y + rh).min(b.y + b.h).min(m.y + m.h)); if r - l < 80 || d - t < 60 { return None }
+    let px = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }).ok()?; let (p, look) = card::picture(&px, r - l, d - t, x - l, y - t, k)?; let pic = RECT { left: p.l + l, top: p.t + t, right: p.r + l, bottom: p.b + t };
+    let same = |q: &[i32; 4]| [pic.left, pic.top, pic.right, pic.bottom].iter().zip(q).all(|(a, b)| (a - b).abs() <= 3); let rect = |q: &[i32; 4]| RECT { left: q[0], top: q[1], right: q[2], bottom: q[3] };
+    if let Some((w, q, v, at)) = &*LAST.lock().unwrap() { if *w == h.0 as isize && same(q) && at.elapsed() < Duration::from_millis(1800) { return Some((pic, v.iter().map(|(u, n, b)| (u.clone(), n.clone(), rect(b))).collect())) } }
+    let u = |v: f64| (v * k) as i32; let (cx, cy) = ((pic.left + pic.right) / 2, (pic.top + pic.bottom) / 2); let mut all: Vec<Found> = vec![]; let here = |x: i32, y: i32| unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) } == h;
+    let mut add = |f: Found| if !all.iter().any(|o| o.0 == f.0 && o.2 == f.2) { all.push(f) };
+    if chromy(h, x, y) {
+        let q = ((pic.right - pic.left).max(pic.bottom - pic.top) / 2) as f64 + 60.0 * k; for (_, a1, n, b) in inside(a, h, cx, cy, q, 240, false) { add((a1, n, b)) }
+        // A title far to the left of its picture, as in lists of results.
+        for f in [130.0, 300.0] { let (px, py) = (pic.left - u(f), pic.top + u(14.0)); if px > b.x && here(px, py) { for (_, a1, n, b) in inside(a, h, px, py, 70.0 * k, 90, false) { add((a1, n, b)) } } }
+    } else { unsafe {
+        let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let up = is(UIA_HyperlinkControlTypeId).and_then(|l| a.CreateOrCondition(&l, &is(UIA_DocumentControlTypeId)?)).and_then(|w| a.CreateTreeWalker(&w)).ok()?;
+        let mut at: Vec<(i32, i32)> = vec![]; for f in [10.0, 22.0, 38.0] { for g in [14.0, 30.0] { at.push((pic.right + u(g), pic.top + u(f))) } at.push((pic.left - u(26.0), pic.top + u(f))); at.push((pic.left - u(200.0), pic.top + u(f))) }
+        for f in [12.0, 24.0, 38.0] { for g in [12.0, 62.0] { at.push((pic.left + u(g), pic.bottom + u(f))); at.push((pic.left + u(g), pic.top - u(f))) } at.push((cx, pic.bottom + u(f))) }
+        for (px, py) in at { if start.elapsed() > Duration::from_millis(320) { break } if !here(px, py) { continue } let Ok(e) = a.ElementFromPoint(POINT { x: px, y: py }).and_then(|e| up.NormalizeElement(&e)) else { continue }; if e.CurrentControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId) { continue }
+            let v = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); let b = e.CurrentBoundingRectangle().unwrap_or_default(); if sidekick_core::engine::web(&v) && b.right > b.left { add((v, e.CurrentName().map(|n| n.to_string()).unwrap_or_default(), b)) } }
+    } }
+    // A part of the page around the picture that isn't much larger says where the card ends.
+    let frame = unsafe { (|| { let walk = a.ControlViewWalker().ok()?; let mut e = a.ElementFromPoint(POINT { x: cx, y: cy }).ok()?; for _ in 0..12 {
+        if e.CurrentControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId || t == UIA_WindowControlTypeId) { return None } let b = e.CurrentBoundingRectangle().ok()?; let size = |b: &RECT| (b.right - b.left) as i64 * (b.bottom - b.top) as i64;
+        if b.left <= pic.left + 3 && b.top <= pic.top + 3 && b.right >= pic.right - 3 && b.bottom >= pic.bottom - 3 && size(&b) > size(&pic) * 5 / 4 { return (size(&b) < size(&pic) * 6).then_some(b) } e = walk.GetParentElement(&e).ok()? } None })() };
+    let put = |b: &RECT| card::Rect { l: b.left - l, t: b.top - t, r: b.right - l, b: b.bottom - t }; all.retain(|f| f.1.chars().any(char::is_alphanumeric)); let boxes: Vec<card::Rect> = all.iter().map(|f| put(&f.2)).collect();
+    let own = card::owner(p, &boxes, &look, frame.as_ref().map(put), k);
+    let mut v: Vec<Found> = vec![]; for i in own { if !v.iter().any(|o| o.0 == all[i].0) { v.push(all[i].clone()) } } if v.is_empty() { return None }
+    *LAST.lock().unwrap() = Some((h.0 as isize, [pic.left, pic.top, pic.right, pic.bottom], v.iter().map(|(u, n, b)| (u.clone(), n.clone(), [b.left, b.top, b.right, b.bottom])).collect(), std::time::Instant::now())); Some((pic, v))
+}
+fn both(a: &RECT, b: &RECT) -> RECT { RECT { left: a.left.min(b.left), top: a.top.min(b.top), right: a.right.max(b.right), bottom: a.bottom.max(b.bottom) } }
+fn tidy(n: &str, most: usize) -> String { n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(most).collect() }
+
 /// Links at a place in a page, the nearest first. Only what lies under the aim or a finger's width beside it is asked for, never the whole page.
 fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
     let mut out: Vec<(i32, Value)> = vec![]; let Ok(a) = quick() else { return vec![] }; let start = std::time::Instant::now(); 
@@ -270,6 +304,8 @@ fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
     }
     // With a link right under the aim the others are only an extra. Without one, a grab is worth the long way.
     if web && chromy(h, x, y) { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500, out.is_empty()) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
+    // On a thumbnail whose own link nobody can read, its title's counts.
+    if web && !out.iter().any(|o| o.0 == 0) { if let Some((pic, v)) = thumb(&a, h, x, y, scale) { let one = v.len() == 1; for (u, n, b) in v { let b = if one { both(&pic, &b) } else { b }; out.retain(|o| o.1["url"] != u.as_str()); out.push((if one { 0 } else { 1 }, json!({"kind": "link", "url": u, "name": tidy(&n, 160), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": if one { 0 } else { 1 }, "card": true}))) } } }
     out.sort_by_key(|l| l.0); out.into_iter().take(3).map(|l| l.1).collect()
 }
 
@@ -390,6 +426,14 @@ pub fn grab(v: &Value) -> Result<Value> {
     })
 }
 
+/// On a thumbnail without a link of its own the aim holds its title's, and the frame goes round both. A grab then asks at the title itself.
+fn on_thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, area: &Area, mut v: Vec<Value>) -> Vec<Value> {
+    let n = |s: &Value, i: usize| s["box"][i].as_i64().unwrap_or(0) as i32; let (ax, ay) = (x - area.x, y - area.y); if v.iter().any(|s| ax >= n(s, 0) && ax < n(s, 0) + n(s, 2) && ay >= n(s, 1) && ay < n(s, 1) + n(s, 3)) { return v }
+    let Some((pic, own)) = thumb(a, h, x, y, k) else { return v }; let one = own.len() == 1;
+    for (u, name, b) in own { let f = if one { both(&pic, &b) } else { b }; let tall = b.bottom - b.top > (30.0 * k) as i32; let at = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
+        v.retain(|s| s["url"] != u.as_str()); v.insert(0, json!({"kind": "link", "url": u, "name": tidy(&name, 120), "box": [f.left - area.x, f.top - area.y, f.right - f.left, f.bottom - f.top], "at": [at.0 - area.x, at.1 - area.y], "card": true})) } v
+}
+
 /// Links and files around a place, so that the aim can hold on to one of them. The whole page or folder is never asked for: only places close by, the nearest
 /// first, none twice inside something already found, and only for as long as it stays unnoticed. What is missing then comes with the next question.
 pub fn near(v: &Value) -> Result<Value> {
@@ -408,7 +452,8 @@ pub fn near(v: &Value) -> Result<Value> {
                 let tall = b.bottom - b.top > (30.0 * k) as i32; let (ax, ay) = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
                 if GetAncestor(WindowFromPoint(POINT { x: ax, y: ay }), GA_ROOT) != h { return None } // something lies over it
                 Some(json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect::<String>(), "box": [b.left - area.x, b.top - area.y, b.right - b.left, b.bottom - b.top], "at": [ax - area.x, ay - area.y]})) }).collect();
-            return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "how": HOW.with(|w| w.take())}))
+            let how = HOW.with(|w| w.take()); let v = if web { on_thumb(&a, h, x, y, k, &area, v) } else { v };
+            return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "how": how}))
         }
         let mut at: Vec<(f64, i32, i32)> = vec![]; for i in -9..=9 { for j in -3..=3 { let (dx, dy) = (j as f64 * sx, i as f64 * sy); let d = dx.hypot(dy); if d <= r * 1.05 { at.push((d, x + dx as i32, y + dy as i32)) } } } at.sort_by(|a, b| a.0.total_cmp(&b.0));
         let (mut out, mut boxes, mut asked): (Vec<Value>, Vec<RECT>, i32) = (vec![], vec![], 0);
@@ -427,6 +472,7 @@ pub fn near(v: &Value) -> Result<Value> {
             if !(b.bottom - b.top > (30.0 * k) as i32 && !files) { boxes.push(b) } else if out.iter().any(|q: &Value| q["url"] == o["url"] && q["name"] == o["name"]) { continue }
             out.push(o); if out.len() >= 40 { break }
         }
+        if let (true, Some(h)) = (web, h) { out = on_thumb(&a, h, x, y, k, &area, out) }
         Ok(json!({"spots": out, "base": base, "ms": start.elapsed().as_millis() as u64, "asked": asked}))
     })
 }

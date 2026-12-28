@@ -52,6 +52,10 @@ impl Canvas {
 }
 impl Drop for Canvas { fn drop(&mut self) { unsafe { SelectObject(self.dc, self.old); let _ = DeleteObject(self.bmp.into()); let _ = DeleteDC(self.dc); } } }
 
+/// A quick look at a part of the screen as it is, four bytes a pixel, without what only floats above it, like the markers for the phone.
+pub fn glance(a: Area) -> Result<Vec<u8>> { let c = Canvas::new(a.w, a.h)?; unsafe { let s = GetDC(None); let r = BitBlt(c.dc, 0, 0, a.w, a.h, Some(s), a.x, a.y, SRCCOPY); ReleaseDC(None, s); r?; }
+    let mut i = BITMAPINFO { bmiHeader: BITMAPINFOHEADER { biSize: 40, biWidth: a.w, biHeight: -a.h, biPlanes: 1, biBitCount: 32, ..Default::default() }, ..Default::default() }; let mut b = vec![0u8; (a.w * a.h * 4) as usize];
+    if unsafe { GetDIBits(c.dc, c.bmp, 0, a.h as u32, Some(b.as_mut_ptr() as _), &mut i, DIB_RGB_COLORS) } == 0 { bail!("no picture possible") } Ok(b) }
 pub fn screen(a: Area) -> Result<image::RgbImage> { let c = Canvas::new(a.w, a.h)?; unsafe { let s = GetDC(None); let r = BitBlt(c.dc, 0, 0, a.w, a.h, Some(s), a.x, a.y, SRCCOPY | CAPTUREBLT); ReleaseDC(None, s); r? } c.rgb() }
 
 /// Some apps, like password managers, tell Windows that nobody may take a picture of their window.
