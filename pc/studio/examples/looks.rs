@@ -82,6 +82,15 @@ fn figure(folder: &Path) -> anyhow::Result<()> {
         studio.sample(&named.look, Some(&figure), &mut out)?;
         save(&out, &folder.join(format!("{}.jpg", named.id)))?;
     }
+    // Once more as large as programs get it, which takes other parts of the drawing.
+    for named in ready_made() {
+        studio.set(Settings { look: named.look, lines: 1080, ..Default::default() });
+        for _ in 0..2 {
+            studio.picture(Source::Drawn(&figure), &mut out)?;
+        }
+        save(&out, &folder.join(format!("large-{}.jpg", named.id)))?;
+        println!("  ok    {}, {:.0} ms", named.id, studio.took.draw);
+    }
     Ok(())
 }
 

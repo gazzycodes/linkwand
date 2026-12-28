@@ -71,12 +71,17 @@ pub enum Source<'a> {
     Nothing,
 }
 
+/// Whether drawing without a graphics card is slow here. Windows' own way of it is, others aren't. Tests can say it.
+fn slow() -> bool {
+    std::env::var("SIDEKICK_SLOW").map_or(cfg!(windows), |v| v != "0")
+}
+
 impl Studio {
     /// `folder` holds own pictures and the drawn words.
     pub fn new(folder: &Path, settings: Settings, pretend: bool) -> Result<Studio> {
         let gpu = Gpu::new(pretend)?;
         let mut studio = Studio {
-            slow: gpu.pretend && (cfg!(windows) || std::env::var_os("SIDEKICK_SLOW").is_some()),
+            slow: gpu.pretend && slow(),
             smaller: Smaller::default(),
             gpu,
             finder: Finder::new()?,

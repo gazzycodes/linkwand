@@ -1,31 +1,30 @@
 # Tries the webcam on real Windows machines, on Androids, and in the PC's window.
-# A commit whose message has [only windows], [only android] or [only window] runs just that part.
+# A commit whose message has [only windows], [only android], [only window] or [only looks] runs just that part.
 name: webcam
 on:
   push: { branches: [webcam, "webcam-*"] }
 permissions: { contents: write }
 concurrency: { group: "webcam-${{ github.ref }}", cancel-in-progress: true }
 jobs:
-  shader:
-    if: ${{ contains(github.event.head_commit.message, '[only shader]') }}
+  looks:
+    # Every look, drawn the way PCs with a graphics card do it. This machine has none, so it's slow, but Windows reads and runs the same code.
+    if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only looks]') }}
     runs-on: windows-latest
-    timeout-minutes: 15
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with: { path: "~/.cargo/registry\npc/target", key: "shader-${{ github.run_number }}", restore-keys: "shader-" }
-      - env: { SIDEKICK_TIMES: 1, CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
-        timeout-minutes: 12
+      - env: { SIDEKICK_SLOW: "0", SIDEKICK_TIMES: "1", CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
+        shell: bash
         run: |
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks
-          $t = Get-Date; pc/target/release/examples/looks.exe speed looks 2>&1 | Select-String -NotMatch ready
-  card:
-    if: ${{ contains(github.event.head_commit.message, '[only card]') }}
-    runs-on: macos-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - run: cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks && pc/target/release/examples/looks speed looks
+          pc/target/release/examples/looks.exe figure looks 2>&1 | tee looks.txt; [ ${PIPESTATUS[0]} = 0 ] && [ $(grep -c "  ok  " looks.txt) = 16 ] && ! grep -qiE "graphics card:|panicked" looks.txt
+      - if: always()
+        shell: bash
+        run: |
+          mv looks.txt looks/ && cd looks && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam looks ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-webcam-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   build:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only windows]') }}
     runs-on: windows-latest
