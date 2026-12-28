@@ -54,8 +54,13 @@ impl Drop for Canvas { fn drop(&mut self) { unsafe { SelectObject(self.dc, self.
 
 pub fn screen(a: Area) -> Result<image::RgbImage> { let c = Canvas::new(a.w, a.h)?; unsafe { let s = GetDC(None); let r = BitBlt(c.dc, 0, 0, a.w, a.h, Some(s), a.x, a.y, SRCCOPY | CAPTUREBLT); ReleaseDC(None, s); r? } c.rgb() }
 
+/// Some apps, like password managers, tell Windows that nobody may take a picture of their window.
+pub fn shut(h: HWND) -> bool { let mut n = 0; unsafe { GetWindowDisplayAffinity(h, &mut n).is_ok() && n != 0 } }
+pub const SHUT: &str = "That app doesn't let its window be read or pictured";
+
 /// A picture of one window, even when others cover it.
 pub fn window(h: HWND) -> Result<image::RgbImage> {
+    if shut(h) { bail!(SHUT) }
     let mut r = RECT::default(); unsafe { GetWindowRect(h, &mut r)? } let full = Area::of(r); let b = bounds(h); let c = Canvas::new(full.w, full.h)?;
     if unsafe { PrintWindow(h, c.dc, PRINT_WINDOW_FLAGS(2)) }.as_bool() {
         let i = c.rgb()?; let i = image::imageops::crop_imm(&i, (b.x - full.x).max(0) as u32, (b.y - full.y).max(0) as u32, b.w.min(full.w) as u32, b.h.min(full.h) as u32).to_image();
@@ -74,3 +79,6 @@ pub fn shot(v: &Value) -> Result<(Value, Vec<u8>)> {
     let m = monitors(); let n = v["m"].as_u64().unwrap_or(0) as usize; let Some(a) = m.get(n).copied() else { bail!("No such monitor") };
     let i = screen(a)?; Ok((json!({"m": n, "count": m.len(), "w": a.w, "h": a.h, "windows": list()}), jpeg(&i, v["max"].as_u64().unwrap_or(1600).clamp(200, 4000) as u32, 72)?))
 }
+
+/// For tests: a window of this app that nobody may take a picture of.
+#[cfg(feature = "lab")] pub fn close_to_pictures(v: &Value) -> Value { unsafe { let h = HWND(v["id"].as_i64().unwrap_or(0) as _); json!(SetWindowDisplayAffinity(h, if v["on"] == true { WDA_EXCLUDEFROMCAPTURE } else { WDA_NONE }).is_ok()) } }

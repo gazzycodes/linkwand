@@ -25,7 +25,7 @@ import java.io.FileOutputStream
 import java.io.InputStream
 
 /** Photos and files on this phone: what the PC may look at, and where things from the PC go. */
-class Things(private val c: Context) {
+class Things(private val c: Context, val folders: Folders) {
     val allFiles: Boolean get() = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else c.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED && c.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
     private fun may(p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     val photos: Boolean get() = allFiles || when { Build.VERSION.SDK_INT >= 34 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO) || may("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"); Build.VERSION.SDK_INT >= 33 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO); else -> may(Manifest.permission.READ_EXTERNAL_STORAGE) }
@@ -36,21 +36,15 @@ class Things(private val c: Context) {
     private val media: Uri = MediaStore.Files.getContentUri("external")
     private fun uri(id: Long, video: Boolean) = ContentUris.withAppendedId(if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
 
-    /** Newest first. Ids are `i12` for a picture and `v12` for a video. */
-    fun photos(from: Int, count: Int): JSONObject {
-        if (!photos) return obj("items" to JSONArray(), "more" to false, "denied" to true)
-        val out = JSONArray(); var more = false
-        c.contentResolver.query(media, arrayOf("_id", "_display_name", "_size", "date_added", "media_type", "duration", "datetaken"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { q ->
-            if (q.moveToPosition(from)) do { if (out.length() >= count) { more = true; break }; val v = q.getInt(4) == 3; out.put(obj("id" to (if (v) "v" else "i") + q.getLong(0), "n" to (q.getString(1) ?: "photo"), "s" to q.getLong(2), "m" to q.getLong(3) * 1000, "v" to v, "dur" to if (v) q.getLong(5) else null)) } while (q.moveToNext())
-        }
-        return obj("items" to out, "more" to more, "some" to somePhotos)
-    }
+    private val gallery = Gallery(c) { somePhotos }
+    /** Photos can be added or deleted while Android goes through them, and then it gives up. A second look sees them as they are now. */
+    private fun look(f: () -> JSONObject): Frame.Msg = Frame.Msg(if (photos) try { f() } catch (e: RuntimeException) { Thread.sleep(200); f() } else obj("items" to JSONArray(), "albums" to JSONArray(), "ids" to JSONArray(), "months" to JSONArray(), "more" to false, "denied" to true))
     private fun byId(s: String) = uri(s.drop(1).toLong(), s.startsWith("v"))
     fun newest(): Uri? = c.contentResolver.query(media, arrayOf("_id", "media_type"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { if (it.moveToFirst()) uri(it.getLong(0), it.getInt(1) == 3) else null }
 
     fun thumb(u: Uri, n: Int): Bitmap = c.contentResolver.loadThumbnail(u, Size(n, n), null)
     fun answer(q: JSONObject): Frame.Msg = when (q.optString("t")) {
-        "photos" -> Frame.Msg(photos(q.optInt("from"), q.optInt("count", 100).coerceIn(1, 400)))
+        "photos" -> look { gallery.page(q) }; "albums" -> look { gallery.albums() }; "months" -> look { gallery.months(q) }; "ids" -> look { gallery.ids(q) }
         "thumb" -> { val o = ByteArrayOutputStream(); val n = q.optInt("size", 256).coerceIn(32, 1600); val b = if (q.has("id")) thumb(byId(q.getString("id")), n) else android.media.ThumbnailUtils.createImageThumbnail(open(q.getString("path")), Size(n, n), null); b.compress(Bitmap.CompressFormat.JPEG, 82, o); Frame.Msg(JSONObject(), o.toByteArray()) }
         "places" -> Frame.Msg(obj("all" to allFiles, "places" to JSONArray(if (allFiles) roots().map { (n, f) -> val s = StatFs(f.path); obj("name" to n, "kind" to "drive", "path" to f.path, "free" to s.availableBytes, "total" to s.totalBytes) } + listOf("DCIM" to "Camera", "Download" to "Downloads", "Documents" to "Documents", "Pictures" to "Pictures", "Movies" to "Movies", "Music" to "Music", "WhatsApp" to "WhatsApp", "Android/media/com.whatsapp/WhatsApp/Media" to "WhatsApp media").map { (d, n) -> n to File(Environment.getExternalStorageDirectory(), d) }.filter { it.second.isDirectory }.map { (n, f) -> obj("name" to n, "kind" to "folder", "path" to f.path) } else emptyList<JSONObject>())))
         "ls" -> { val d = open(q.getString("path")); val l = d.listFiles() ?: throw Refused("The phone doesn't let this folder be seen"); Frame.Msg(obj("path" to d.path, "items" to JSONArray(l.filter { !it.name.startsWith(".") }.sortedWith(compareBy({ !it.isDirectory }, { it.name.lowercase() })).map { obj("n" to it.name, "d" to it.isDirectory, "s" to it.length(), "m" to it.lastModified()) }))) }
@@ -79,13 +73,17 @@ class Things(private val c: Context) {
         if (s >= 0) Item(name, s, m) { c.contentResolver.openInputStream(u) ?: throw Refused("$name can't be read") } else { val b = c.contentResolver.openInputStream(u)!!.use { it.readBytes() }; Item(name, b.size.toLong(), m) { b.inputStream() } }
     } catch (_: Exception) { null }
 
-    fun sink(op: JSONObject, photosApart: Boolean): Sink = op.optString("to").takeIf { it.isNotEmpty() && allFiles }?.let { DirSink(open(it)) } ?: Shelf(photosApart)
+    fun sink(op: JSONObject, photosApart: Boolean): Sink = op.optString("to").takeIf { it.isNotEmpty() && allFiles }?.let { DirSink(open(it)) } ?: Shelf(photosApart, op.optString("tree").ifEmpty { null }?.let(Uri::parse))
 
-    /** Android's own shelves: pictures go where the gallery looks, everything else to Download/Sidekick. No permission needed. */
-    private inner class Shelf(private val apart: Boolean) : Sink {
-        override fun room() = StatFs(Environment.getExternalStorageDirectory().path).availableBytes
+    /** Where things go: the folder asked for [once], else the folders chosen in Settings, else Android's own shelves. There pictures go where the gallery looks and everything else to Download/Sidekick, which needs no permission. */
+    private inner class Shelf(private val apart: Boolean, once: Uri?) : Sink {
+        private val lost = ArrayList<String>(); private fun see(u: Uri?) = u?.takeIf { folders.works(it).also { ok -> if (!ok) folders.name(it).let { n -> if (n !in lost) lost.add(n) } } }
+        private val one = see(once); private val files = one ?: see(folders.chosen(Folders.FILES)); private val pics = one ?: see(folders.chosen(Folders.PHOTOS))
+        override val note = if (lost.isEmpty()) "" else "The folder ${lost.joinToString(" and ")} couldn't be used, so this went to ${if (files != null) folders.name(files) else "the usual place"}"
+        override fun room() = minOf(StatFs(Environment.getExternalStorageDirectory().path).availableBytes, listOfNotNull(files, pics).minOfOrNull { folders.room(it) } ?: Long.MAX_VALUE)
         override fun open(path: String, size: Long, mtime: Long, key: String): Slot {
             val name = path.substringAfterLast('/'); val dir = path.substringBeforeLast('/', ""); val mime = mime(name)
+            (if (dir.isEmpty() && (mime.startsWith("image/") || mime.startsWith("video/"))) pics ?: files.takeIf { !apart } else files)?.let { return folders.open(it, path, size, key) }
             val (table, base) = when { apart && dir.isEmpty() && mime.startsWith("image/") -> MediaStore.Images.Media.getContentUri("external_primary") to "Pictures/Sidekick"; apart && dir.isEmpty() && mime.startsWith("video/") -> MediaStore.Video.Media.getContentUri("external_primary") to "Movies/Sidekick"; else -> MediaStore.Downloads.getContentUri("external_primary") to "Download/Sidekick" + if (dir.isEmpty()) "" else "/$dir" }
             val r = c.contentResolver; val kept = PENDING[key]?.takeIf { u -> try { r.openFileDescriptor(u, "r")?.use { true } ?: false } catch (_: Exception) { false } }
             val u = kept ?: r.insert(table, ContentValues().apply { put("_display_name", name); put("mime_type", mime); put("relative_path", base); put("is_pending", 1) })?.also { PENDING[key] = it } ?: throw Refused("The phone couldn't make $name")

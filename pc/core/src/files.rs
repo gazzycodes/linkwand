@@ -61,7 +61,7 @@ fn is_hidden(n: &str, _: &std::fs::Metadata) -> bool { n.starts_with('.') }
 
 /// What is on its way, readable from the window while it moves.
 #[derive(Default)]
-pub struct Progress { pub total: AtomicU64, pub done: AtomicU64, pub stop: AtomicBool, pub files: AtomicU64, pub file: std::sync::Mutex<String> }
+pub struct Progress { pub total: AtomicU64, pub done: AtomicU64, pub stop: AtomicBool, pub files: AtomicU64, pub file: std::sync::Mutex<String>, pub note: std::sync::Mutex<String> }
 impl Progress { fn go(&self) -> Result<()> { if self.stop.load(Relaxed) { bail!("cancelled") } Ok(()) } }
 
 pub struct Item { pub path: PathBuf, pub name: String, pub size: u64, pub mtime: i64 }
@@ -87,7 +87,7 @@ pub fn gather(paths: &[PathBuf]) -> Result<Vec<Item>> {
 pub async fn send<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, items: &[Item], p: &Progress) -> Result<()> {
     p.total.store(items.iter().map(|i| i.size).sum(), Relaxed); p.done.store(0, Relaxed); p.files.store(0, Relaxed);
     frame::write(s, &Frame::msg(json!({"t": "batch", "n": items.len(), "size": p.total.load(Relaxed)}))).await?;
-    reply(s).await?;
+    *p.note.lock().unwrap() = reply(s).await?["note"].as_str().unwrap_or("").chars().take(400).collect();
     for i in items {
         p.go()?; *p.file.lock().unwrap() = i.name.clone();
         let mut f = std::fs::File::open(&i.path).with_context(|| format!("can't open {}", i.name))?;
@@ -116,12 +116,24 @@ pub async fn send<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, items: &[Item], 
 #[derive(Default)]
 pub struct Memo { roots: Vec<(String, PathBuf)>, got: std::collections::BTreeMap<u64, PathBuf> }
 
-pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, dir: &Path, p: &Progress, memo: &mut Memo) -> Result<Vec<PathBuf>> {
+/// Where things go: files and folders in one, loose photos and videos in another when there is one.
+/// The note says what couldn't be used; the other side hears it too.
+pub struct Into { pub files: PathBuf, pub photos: Option<PathBuf>, pub note: String }
+impl Into { pub fn all(d: &Path) -> Into { Into { files: d.into(), photos: None, note: String::new() } } }
+
+/// Is this a photo or a video, going by its name?
+pub fn media(n: &str) -> bool { let e = n.rsplit_once('.').map(|x| x.1.to_ascii_lowercase()).unwrap_or_default(); matches!(e.as_str(), "jpg" | "jpeg" | "png" | "gif" | "webp" | "heic" | "heif" | "avif" | "bmp" | "tif" | "tiff" | "dng" | "raw" | "mp4" | "m4v" | "mov" | "mkv" | "webm" | "avi" | "3gp" | "3gpp") }
+
+/// Can files be made in here? The only sure way to know is to make one.
+pub fn writable(d: &Path) -> bool { if !d.is_dir() { return false } let t = d.join(format!(".{:x}{PART}", std::time::SystemTime::now().duration_since(UNIX_EPOCH).map(|d| d.as_nanos()).unwrap_or(0))); let ok = std::fs::OpenOptions::new().write(true).create_new(true).open(&t).is_ok(); if ok { let _ = std::fs::remove_file(&t); } ok }
+
+pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, p: &Progress, memo: &mut Memo) -> Result<Vec<PathBuf>> {
     let head = message(s).await?;
     if head["t"] != "batch" { bail!("expected a batch") }
     let n = head["n"].as_u64().unwrap_or(0); p.total.store(head["size"].as_u64().unwrap_or(0), Relaxed); p.done.store(0, Relaxed); p.files.store(0, Relaxed);
-    if room(dir).is_some_and(|r| r < p.total.load(Relaxed) + (50 << 20)) { let e = "Not enough space on the PC"; frame::write(s, &Frame::msg(json!({"err": e}))).await?; bail!(e) }
-    frame::write(s, &Frame::msg(json!({"ok": true}))).await?;
+    let short = |d: &Path, n: u64| room(d).is_some_and(|r| r < n + (50 << 20)); let all = p.total.load(Relaxed);
+    if short(&into.files, all) && into.photos.as_ref().is_none_or(|d| short(d, all)) { let e = "Not enough space on the PC"; frame::write(s, &Frame::msg(json!({"err": e}))).await?; bail!(e) }
+    *p.note.lock().unwrap() = into.note.clone(); frame::write(s, &Frame::msg(json!({"ok": true, "note": into.note}))).await?;
     let roots = &mut memo.roots;
     for k in 0..n {
         let h = message(s).await?; p.go()?;
@@ -131,6 +143,8 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, dir: &Path, p
         *p.file.lock().unwrap() = rel.to_string_lossy().into_owned();
         // A folder that already exists gets a new name once per batch, so two folders never get mixed.
         let mut parts = rel.components(); let first = parts.next().unwrap().as_os_str().to_string_lossy().into_owned(); let rest = parts.as_path().to_path_buf();
+        let dir: &Path = match &into.photos { Some(d) if rest.as_os_str().is_empty() && media(&first) => d, _ => &into.files };
+        if into.photos.is_some() && short(dir, size) { let e = "Not enough space on the PC"; frame::write(s, &Frame::msg(json!({"err": e}))).await?; bail!(e) }
         let to = if rest.as_os_str().is_empty() { dir.join(&first) } else {
             let root = match roots.iter().find(|r| r.0 == first) { Some(r) => r.1.clone(), None => { let r = free_name(&dir.join(&first)); std::fs::create_dir_all(&r)?; roots.push((first, r.clone())); r } };
             root.join(rest)
@@ -195,32 +209,32 @@ mod tests {
     }
     #[tokio::test]
     async fn batch_folders_resume_and_damage() {
-        let a = tempfile::tempdir().unwrap(); let b = tempfile::tempdir().unwrap();
+        let a = tempfile::tempdir().unwrap(); let b = tempfile::tempdir().unwrap(); let ib = Into::all(b.path());
         std::fs::create_dir_all(a.path().join("trip/day 1")).unwrap();
         let big: Vec<u8> = (0..3_000_000u32).map(|i| (i * 7 % 251) as u8).collect();
         std::fs::write(a.path().join("trip/day 1/big.bin"), &big).unwrap(); std::fs::write(a.path().join("trip/none.txt"), b"").unwrap(); std::fs::write(a.path().join("one.txt"), b"one").unwrap();
         std::fs::write(b.path().join("one.txt"), b"mine").unwrap(); std::fs::create_dir(b.path().join("trip")).unwrap();
         let items = gather(&[a.path().join("trip"), a.path().join("one.txt")]).unwrap(); assert_eq!(items.len(), 3);
         let mut m = Memo::default(); let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p, q) = (Progress::default(), Progress::default());
-        let (s, r) = tokio::join!(send(&mut x, &items, &p), receive(&mut y, b.path(), &q, &mut m)); s.unwrap(); let r = r.unwrap();
+        let (s, r) = tokio::join!(send(&mut x, &items, &p), receive(&mut y, &ib, &q, &mut m)); s.unwrap(); let r = r.unwrap();
         assert_eq!(r.len(), 3); assert_eq!(std::fs::read(b.path().join("trip (2)/day 1/big.bin")).unwrap(), big);
         assert_eq!(std::fs::read(b.path().join("one.txt")).unwrap(), b"mine"); assert_eq!(std::fs::read(b.path().join("one (2).txt")).unwrap(), b"one");
         assert_eq!(p.done.load(Relaxed), p.total.load(Relaxed)); assert_eq!(q.done.load(Relaxed), 3_000_003);
 
         // The link breaks half way; the second try sends only the rest.
-        let mut m = Memo::default(); let c = tempfile::tempdir().unwrap(); let one = gather(&[a.path().join("trip/day 1/big.bin")]).unwrap();
+        let mut m = Memo::default(); let c = tempfile::tempdir().unwrap(); let one = gather(&[a.path().join("trip/day 1/big.bin")]).unwrap(); let ic = Into::all(c.path());
         let (mut x, mut y) = tokio::io::duplex(1 << 16); let (p, q) = (Progress::default(), Progress::default());
-        { let s = send(&mut x, &one, &p); let r = receive(&mut y, c.path(), &q, &mut m); tokio::pin!(s, r); loop { tokio::select! { biased; _ = &mut s => panic!(), _ = &mut r => panic!(), _ = tokio::time::sleep(Duration::from_micros(10)) => if q.done.load(Relaxed) > 1_000_000 { break } } } }
+        { let s = send(&mut x, &one, &p); let r = receive(&mut y, &ic, &q, &mut m); tokio::pin!(s, r); loop { tokio::select! { biased; _ = &mut s => panic!(), _ = &mut r => panic!(), _ = tokio::time::sleep(Duration::from_micros(10)) => if q.done.load(Relaxed) > 1_000_000 { break } } } }
         drop((x, y)); assert!(!c.path().join("big.bin").exists());
         let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p2, q2) = (Progress::default(), Progress::default());
-        let (s, r) = tokio::join!(send(&mut x, &one, &p2), receive(&mut y, c.path(), &q2, &mut m)); s.unwrap(); r.unwrap();
+        let (s, r) = tokio::join!(send(&mut x, &one, &p2), receive(&mut y, &ic, &q2, &mut m)); s.unwrap(); r.unwrap();
         assert_eq!(std::fs::read(c.path().join("big.bin")).unwrap(), big); assert_eq!(std::fs::read_dir(c.path()).unwrap().count(), 1);
 
         // A spoiled half is noticed and thrown away.
         let mut m = Memo::default();
         let part = c.path().join(format!("big.bin.{:x}{:x}{PART}", one[0].size, one[0].mtime)); std::fs::write(&part, vec![0u8; 500_000]).unwrap();
         let (mut x, mut y) = tokio::io::duplex(1 << 20);
-        let (s, r) = tokio::join!(async { let r = send(&mut x, &one, &p2).await; drop(x); r }, async { let r = receive(&mut y, c.path(), &q2, &mut m).await; drop(y); r });
+        let (s, r) = tokio::join!(async { let r = send(&mut x, &one, &p2).await; drop(x); r }, async { let r = receive(&mut y, &ic, &q2, &mut m).await; drop(y); r });
         assert!(s.is_err() && r.is_err()); assert!(!part.exists());
     }
 }
