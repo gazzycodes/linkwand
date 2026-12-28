@@ -37,7 +37,8 @@ class Things(private val c: Context, val folders: Folders) {
     private fun uri(id: Long, video: Boolean) = ContentUris.withAppendedId(if (video) MediaStore.Video.Media.EXTERNAL_CONTENT_URI else MediaStore.Images.Media.EXTERNAL_CONTENT_URI, id)
 
     private val gallery = Gallery(c) { somePhotos }
-    private fun look(f: () -> JSONObject): Frame.Msg = Frame.Msg(if (photos) f() else obj("items" to JSONArray(), "albums" to JSONArray(), "ids" to JSONArray(), "months" to JSONArray(), "more" to false, "denied" to true))
+    /** Photos can be added or deleted while Android goes through them, and then it gives up. A second look sees them as they are now. */
+    private fun look(f: () -> JSONObject): Frame.Msg = Frame.Msg(if (photos) try { f() } catch (e: RuntimeException) { Thread.sleep(200); f() } else obj("items" to JSONArray(), "albums" to JSONArray(), "ids" to JSONArray(), "months" to JSONArray(), "more" to false, "denied" to true))
     private fun byId(s: String) = uri(s.drop(1).toLong(), s.startsWith("v"))
     fun newest(): Uri? = c.contentResolver.query(media, arrayOf("_id", "media_type"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { if (it.moveToFirst()) uri(it.getLong(0), it.getInt(1) == 3) else null }
 

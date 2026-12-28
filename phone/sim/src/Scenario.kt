@@ -107,7 +107,7 @@ fun scenario(dir: File, real: Boolean) {
         ui("fetch", "items" to JSONArray(listOf("pic.jpg")), "title" to "pic.jpg"); check("the PC takes a photo", until { state().getJSONArray("moves").getJSONObject(0).let { it.getString("title") == "pic.jpg" && it.getString("state") == "done" } })
         phone.events.clear(); link.stop(); ui("send", "paths" to JSONArray(listOf(f.path))); check("without the phone it waits", until { state().getJSONArray("moves").getJSONObject(0).getString("state") == "wait" }); Thread.sleep(1000); link.start(); check("and goes when the phone is back", phone.next<Event.Arrived>(20000) != null)
         check("a dead phone question fails cleanly", runCatching { ui("ask", "q" to obj("t" to "nonsense")) }.exceptionOrNull()?.message?.contains("doesn't know") == true)
-        val r = ui("ask", "q" to obj("t" to "photos")) as JSONObject; check("the PC sees the photos", r.getJSONArray("items").length() == 2)
+        val r = ui("ask", "q" to obj("t" to "photos")) as JSONObject; check("the PC sees the photos", r.getJSONArray("items").length() == 2); val tt = (1..15).map { val x = System.nanoTime(); ui("ask", "q" to obj("t" to "photos")); (System.nanoTime() - x) / 1_000_000 }.sorted(); check("a question to the phone is quick", tt[7] < 60, "$tt ms")
     }
 
     step("Looking around the PC") {
