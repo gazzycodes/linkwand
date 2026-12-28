@@ -31,6 +31,7 @@ fun real(dir: File) {
 
     // While one thing is being worked on, a run can keep to the steps with these words in their name. It never counts as the full test.
     val only = System.getenv("ONLY").orEmpty().split("|").filter { it.isNotBlank() }; fun step(n: String, f: () -> Unit) { if (only.isEmpty() || only.any { it in n }) com.uruj.sidekick.sim.step(n, f) else println("LEFT OUT: $n") }
+    if (only.isNotEmpty()) SwingUtilities.invokeAndWait { f.isVisible = false }
     step("Mouse") {
         fake("place", "x" to 300, "y" to 300); Thread.sleep(100); input(1, 80 * 8 shr 8, 80 * 8 and 255, (-40 * 8 shr 8) and 255, -40 * 8 and 255); check("moves exactly", until(2000) { cursor() == 380 to 260 }, cursor())
         repeat(16) { input(1, 0, 1, 0, 0) }; check("slow moves add up", until(2000) { cursor() == 382 to 260 }, cursor()); input(1, 0x80, 0, 0x80, 0); check("stops at the edge", until(2000) { cursor() == 0 to 0 }, cursor())
