@@ -209,32 +209,32 @@ mod tests {
     }
     #[tokio::test]
     async fn batch_folders_resume_and_damage() {
-        let a = tempfile::tempdir().unwrap(); let b = tempfile::tempdir().unwrap();
+        let a = tempfile::tempdir().unwrap(); let b = tempfile::tempdir().unwrap(); let ib = Into::all(b.path());
         std::fs::create_dir_all(a.path().join("trip/day 1")).unwrap();
         let big: Vec<u8> = (0..3_000_000u32).map(|i| (i * 7 % 251) as u8).collect();
         std::fs::write(a.path().join("trip/day 1/big.bin"), &big).unwrap(); std::fs::write(a.path().join("trip/none.txt"), b"").unwrap(); std::fs::write(a.path().join("one.txt"), b"one").unwrap();
         std::fs::write(b.path().join("one.txt"), b"mine").unwrap(); std::fs::create_dir(b.path().join("trip")).unwrap();
         let items = gather(&[a.path().join("trip"), a.path().join("one.txt")]).unwrap(); assert_eq!(items.len(), 3);
         let mut m = Memo::default(); let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p, q) = (Progress::default(), Progress::default());
-        let (s, r) = tokio::join!(send(&mut x, &items, &p), receive(&mut y, &Into::all(b.path()), &q, &mut m)); s.unwrap(); let r = r.unwrap();
+        let (s, r) = tokio::join!(send(&mut x, &items, &p), receive(&mut y, &ib, &q, &mut m)); s.unwrap(); let r = r.unwrap();
         assert_eq!(r.len(), 3); assert_eq!(std::fs::read(b.path().join("trip (2)/day 1/big.bin")).unwrap(), big);
         assert_eq!(std::fs::read(b.path().join("one.txt")).unwrap(), b"mine"); assert_eq!(std::fs::read(b.path().join("one (2).txt")).unwrap(), b"one");
         assert_eq!(p.done.load(Relaxed), p.total.load(Relaxed)); assert_eq!(q.done.load(Relaxed), 3_000_003);
 
         // The link breaks half way; the second try sends only the rest.
-        let mut m = Memo::default(); let c = tempfile::tempdir().unwrap(); let one = gather(&[a.path().join("trip/day 1/big.bin")]).unwrap();
+        let mut m = Memo::default(); let c = tempfile::tempdir().unwrap(); let one = gather(&[a.path().join("trip/day 1/big.bin")]).unwrap(); let ic = Into::all(c.path());
         let (mut x, mut y) = tokio::io::duplex(1 << 16); let (p, q) = (Progress::default(), Progress::default());
-        { let s = send(&mut x, &one, &p); let r = receive(&mut y, &Into::all(c.path()), &q, &mut m); tokio::pin!(s, r); loop { tokio::select! { biased; _ = &mut s => panic!(), _ = &mut r => panic!(), _ = tokio::time::sleep(Duration::from_micros(10)) => if q.done.load(Relaxed) > 1_000_000 { break } } } }
+        { let s = send(&mut x, &one, &p); let r = receive(&mut y, &ic, &q, &mut m); tokio::pin!(s, r); loop { tokio::select! { biased; _ = &mut s => panic!(), _ = &mut r => panic!(), _ = tokio::time::sleep(Duration::from_micros(10)) => if q.done.load(Relaxed) > 1_000_000 { break } } } }
         drop((x, y)); assert!(!c.path().join("big.bin").exists());
         let (mut x, mut y) = tokio::io::duplex(1 << 20); let (p2, q2) = (Progress::default(), Progress::default());
-        let (s, r) = tokio::join!(send(&mut x, &one, &p2), receive(&mut y, &Into::all(c.path()), &q2, &mut m)); s.unwrap(); r.unwrap();
+        let (s, r) = tokio::join!(send(&mut x, &one, &p2), receive(&mut y, &ic, &q2, &mut m)); s.unwrap(); r.unwrap();
         assert_eq!(std::fs::read(c.path().join("big.bin")).unwrap(), big); assert_eq!(std::fs::read_dir(c.path()).unwrap().count(), 1);
 
         // A spoiled half is noticed and thrown away.
         let mut m = Memo::default();
         let part = c.path().join(format!("big.bin.{:x}{:x}{PART}", one[0].size, one[0].mtime)); std::fs::write(&part, vec![0u8; 500_000]).unwrap();
         let (mut x, mut y) = tokio::io::duplex(1 << 20);
-        let (s, r) = tokio::join!(async { let r = send(&mut x, &one, &p2).await; drop(x); r }, async { let r = receive(&mut y, &Into::all(c.path()), &q2, &mut m).await; drop(y); r });
+        let (s, r) = tokio::join!(async { let r = send(&mut x, &one, &p2).await; drop(x); r }, async { let r = receive(&mut y, &ic, &q2, &mut m).await; drop(y); r });
         assert!(s.is_err() && r.is_err()); assert!(!part.exists());
     }
 }
