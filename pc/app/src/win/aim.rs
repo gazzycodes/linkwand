@@ -306,7 +306,7 @@ pub fn grab(v: &Value) -> Result<Value> {
                     None if !sel.is_empty() => items.extend(sel.iter().map(|p| file(p))), None => items.extend(t.folder().map(|d| file(&d))),
                 }
             }
-        } else if BROWSERS.contains(&exe.as_str()) { items.extend(links(h, x, y, shot::dpi(&area))); if let Some(u) = address(h, x, y) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
+        } else if BROWSERS.contains(&exe.as_str()) { for mut l in links(h, x, y, shot::dpi(&area)) { if let Some(b) = l["box"].as_array_mut() { b[0] = json!(b[0].as_i64().unwrap_or(0) - area.x as i64); b[1] = json!(b[1].as_i64().unwrap_or(0) - area.y as i64) } items.push(l) }; if let Some(u) = address(h, x, y) { items.push(json!({"kind": "page", "url": u, "name": page_name(&title)})) } }
         else { items.extend(document(h, &title).map(|p| file(&p))) }
         Ok(json!({"title": title, "app": app, "exe": exe, "items": items, "window": h.0 as isize, "shut": shot::shut(h)}))
     })
