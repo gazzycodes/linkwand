@@ -2,6 +2,7 @@ package com.uruj.sidekick.core
 
 import java.io.ByteArrayOutputStream
 import kotlin.math.abs
+import kotlin.math.exp
 import kotlin.math.hypot
 import kotlin.math.pow
 import kotlin.math.roundToInt
@@ -25,15 +26,23 @@ class Pack {
 }
 
 /** Turns finger movement into pointer movement: slow is precise, fast crosses the whole screen. Works in dp, so it feels the same on every phone. */
-class Pointer(var speed: Float = 1f) {
-    private var rx = 0f; private var ry = 0f
+class Pointer(var speed: Float = 1f, var boost: Float = 1f, var steady: Float = 0f) {
+    private var rx = 0f; private var ry = 0f; private var hx = 0f; private var hy = 0f
     /** [dx], [dy] in dp over [ms]. Answers eighths of a pixel, and keeps what rounding leaves over for next time. */
     fun move(dx: Float, dy: Float, ms: Float): Pair<Int, Int> {
-        val v = hypot(dx, dy) / ms.coerceIn(1f, 40f); val g = gain(v) * speed * 8; rx += dx * g; ry += dy * g
+        val v = hypot(dx, dy) / ms.coerceIn(1f, 40f); val g = gain(v, boost) * speed * 8; hx += dx * g; hy += dy * g
+        // Steadying hands on only a part at a time: a small part while slow, where trembling shows, and all of it while fast. Nothing gets lost, it only comes a moment later.
+        val late = steady * 90f / (1f + 64f * v * v); val k = if (late < .5f) 1f else 1f - exp(-ms.coerceIn(1f, 40f) / late); val sx = hx * k; val sy = hy * k; hx -= sx; hy -= sy; rx += sx; ry += sy
         val x = rx.toInt(); val y = ry.toInt(); rx -= x; ry -= y; return x to y
     }
-    fun reset() { rx = 0f; ry = 0f }
-    companion object { fun gain(v: Float) = 1.1f + 7f * (v / (v + 1.15f)).pow(1.5f) }
+    /** Something was held back, so it wants to be called again with no movement. */
+    val waiting get() = hypot(hx, hy) > 3f
+    fun reset() { rx = 0f; ry = 0f; hx = 0f; hy = 0f }
+    companion object {
+        /** How far the pointer goes for each dp. [boost] is how much more a quick flick gets: 0 is the same at any speed, 1 is what suits most. */
+        fun gain(v: Float, boost: Float = 1f): Float { val c = (v / (v + 1.15f)).pow(1.5f); return if (boost >= 1f) 1.1f + 7f * boost * c else FLAT * (1 - boost) + (1.1f + 7f * c) * boost }
+        const val FLAT = 2.4f
+    }
 }
 
 /** Scrolling that glides on after the finger leaves, and stops the moment it touches again. */
