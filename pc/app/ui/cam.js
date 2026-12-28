@@ -21,7 +21,7 @@ const FRAMES = { none: 'None', card: 'Rounded card', circle: 'Circle', neon: 'Ne
 const REACTIONS = [['hearts', 'heart', 'Hearts'], ['confetti', 'party-popper', 'Confetti'], ['stars', 'star', 'Stars'], ['fireworks', 'rocket', 'Fireworks']];
 const SCENES = [['face', 'user', 'Face', 'Shows you'], ['desk', 'square', 'Desk', 'Shows your table'], ['away', 'coffee', 'Away', 'Hides you']];
 
-const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, turn: 0, small: new Map(), wordsFor: '' };
+const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, turn: 0, small: new Map(), trouble: '', wordsFor: '' };
 const book = () => Cam.state.book;
 const lookOf = () => book().studio.look;
 
@@ -183,6 +183,7 @@ function drawNotes() {
   const s = Cam.state, w = s.show || {}, p = phone();
   const notes = [];
   if (s.problem) notes.push(`<div class="card hint"><span class="ic bad">${I('triangle-alert')}</span><div class="t">The picture can't be drawn<small>${esc(s.problem)}</small></div></div>`);
+  if (Cam.trouble && !s.problem) notes.push(`<div class="card hint"><span class="ic bad">${I('triangle-alert')}</span><div class="t">This window can't show the preview<small>Your calls still get the picture. ${esc(Cam.trouble)}</small></div></div>`);
   if (s.slow) notes.push(`<div class="card hint"><span class="ic">${I('triangle-alert')}</span><div class="t">This PC draws without a graphics card<small>Sidekick found none it can use, so the picture is smaller and may be less smooth. A newer graphics driver often helps.</small></div></div>`);
   if (s.live) notes.push(`<div class="card hint"><span class="ic">${I('video')}</span><div class="t">${s.flows || s.resting ? 'Your phone is the camera' : 'The phone is starting'}<small>${s.resting ? 'It rests until a program or this page looks.' : s.watching.length ? `${esc(s.watching.map((x) => x.name).join(' and '))} can see this picture.` : 'Pick Sidekick Webcam in your call.'}</small></div><button class="b stop" id="stopcam">${I('circle-stop')}Stop</button></div>`);
   else notes.push(`<div class="card hint"><span class="ic">${I('smartphone')}</span><div class="t">${s.watching.length ? `${esc(s.watching[0].name)} is waiting for your camera` : 'Start it on the phone'}<small>${p?.on ? 'Open Sidekick there and tap Webcam, or send a reminder. Only a tap on the phone turns its camera on.' : p ? 'The phone isn\'t here right now. Open Sidekick on it.' : 'Pair your phone first, on the Home page.'}</small></div>${p?.on ? `<button class="b go" id="askphone">${I('bell-ring')}Remind my phone</button>` : ''}</div>`);
@@ -275,10 +276,18 @@ async function follow(turn, where, show) {
         const picture = unpack(await (await fetch(from)).arrayBuffer());
         if (picture && turn === Cam.turn) show(picture, from);
         picture?.frame.close();
-      } catch (e) { Cam.trouble = String(e); rest = 500; }
+        trouble('');
+      } catch (e) { trouble(String(e)); rest = 500; }
     }
     await new Promise((done) => setTimeout(done, rest));
   }
+}
+
+/** A preview that stays black should never be a riddle. */
+function trouble(why) {
+  if (Cam.trouble === why) return;
+  Cam.trouble = why;
+  if (page === 'cam' && $('#notes')) drawNotes();
 }
 
 /** Width, height, how many marks, the marks, and the picture just as the graphics card gave it: see `raw` in room.rs. */
