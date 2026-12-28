@@ -10,3 +10,4 @@ local.properties
 node_modules/
 .idea/
 *.iml
+__pycache__/
