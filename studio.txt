@@ -1,0 +1,68 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261228191143
+Username: runnervm4wwbs\runneradmin
+RunAs User: runnervm4wwbs\runneradmin
+Configuration Name: 
+Machine: runnervm4wwbs (Microsoft Windows NT 10.0.20348.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/webcam/studio.ps1
+Process ID: 1584
+PSVersion: 5.1.20348.6016
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.20348.6016
+BuildVersion: 10.0.20348.6016
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.20348.0, Microsoft Windows Server 2022 Datacenter, AMD64, 4 processors
+graphics: Microsoft Hyper-V Video
+  ok    the app starts, with a webcam in it  ()
+  ok    the camera part is inside the program  (older False, newer False, can False)
+  ok    one button adds it to the lists of programs  ()
+- The Webcam page
+  FAIL  it draws  (, after 40.3 s)
+  FAIL  the large picture can be seen in the window  (1 colours)
+  FAIL  and so can a small one  (4 colours)
+  ok    and this check notices when it is hidden  (1 colours)
+  ok    without a problem  ()
+- A phone that films, and calls that look
+  ok    its picture reaches the app  ()
+  FAIL  the camera can be seen in the window  (1 colours)
+  FAIL  and it moves  (0% changed)
+  FAIL  and so can the looks  (1 colours)
+        with the page open: {"delay":5.041823387145996,"looks":0.0,"megabits":0.27414947748184204,"rate":29.969989776611328}
+  FAIL  call-Edge: 1920x1080, 19.9 new pictures a second, 55 ms from phone to call, 95 of 100 within 75 ms
+        the app used 216% of one processor; {"delay":65.38180541992188,"looks":0.0,"megabits":0.26540321111679077,"rate":19.734342575073242}
+  FAIL  call-Chrome: 1920x1080, 18.6 new pictures a second, 55 ms from phone to call, 95 of 100 within 92 ms
+        the app used 223% of one processor; {"delay":63.39246368408203,"looks":0.0,"megabits":0.19118912518024445,"rate":19.817272186279297}
+  FAIL  call-Firefox: 1920x1080, 17.3 new pictures a second, 51 ms from phone to call, 95 of 100 within 108 ms
+        the app used 218% of one processor; {"delay":65.79576110839844,"looks":0.0,"megabits":0.2369864583015442,"rate":19.084108352661133}
+  ok    the app says which program looks  (Microsoft Edge)
+  ok    call-seen: 1920x1080, on the screen for a picture
+  ok    nobody looks any more, so the phone may rest  ()
+
+  ok    paired
+  after 10 s: 5 ms there and back, 1 fresh starts
+  after 20 s: 72 ms there and back, 1 fresh starts
+  after 30 s: 104 ms there and back, 1 fresh starts
+  after 40 s: 10 ms there and back, 1 fresh starts
+  after 50 s: 85 ms there and back, 1 fresh starts
+  after 60 s: 913 ms there and back, 5 fresh starts
+  after 70 s: 904 ms there and back, 11 fresh starts
+  after 80 s: 4 ms there and back, 12 fresh starts
+  after 90 s: 4 ms there and back, 12 fresh starts
+  after 100 s: 4 ms there and back, 12 fresh starts
+  ok    the line held
+2 passed, 0 failed
+  ok    the phone has left  ()
+- Waiting costs nothing
+  ok    with nobody looking  (0.00% of one processor, 35 MB)
+  ok    and it can be taken off the lists again  ()
+  ok    still running after all that  ()
+9 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261228191449
+**********************
