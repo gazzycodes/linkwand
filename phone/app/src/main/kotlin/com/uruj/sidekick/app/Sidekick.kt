@@ -133,7 +133,7 @@ class Sidekick private constructor(val c: Context) : Host {
     fun wished(): Need? { val w = wish; wish = null; return w?.takeIf { SystemClock.elapsedRealtime() - it.second < 15 * 60_000L && allow.state(it.first) != Is.ON }?.first }
     /** Nothing is ever allowed from the PC. It can only bring the question up here, where the owner of the phone answers it. */
     private fun please(what: String): JSONObject {
-        val n = Need.of(what) ?: throw Refused("The phone doesn't know that yet"); if (allow.state(n) == Is.ON) { news(); return obj("how" to "done") }
+        val n = Need.of(what)?.takeIf { it in allow.all } ?: throw Refused("The phone doesn't know that yet"); if (allow.state(n) == Is.ON) { news(); return obj("how" to "done") }
         if (visible) { event(Event.Please(n.key)); return obj("how" to "shown") }
         wish = n to SystemClock.elapsedRealtime(); if (allow.state(Need.NOTES) == Is.OFF) return obj("how" to "open")
         Notes.please(c, n, link.now?.name ?: "Your PC"); return obj("how" to "notice")

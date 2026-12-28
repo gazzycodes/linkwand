@@ -78,7 +78,12 @@ class ScreensTest {
         for ((m, n) in listOf("samsung" to "Samsung", "OPPO" to "OPPO", "realme" to "OPPO", "OnePlus" to "OPPO", "vivo" to "vivo", "HONOR" to "Huawei", "TECNO" to "Tecno")) Rig.yes("known: $m", com.uruj.sidekick.app.Brand.of(m, "")?.name?.startsWith(n) == true); for (m in listOf("motorola", "Google", "Nothing", "HMD Global")) Rig.yes("no extra step: $m", com.uruj.sidekick.app.Brand.of(m, m) == null)
         a.open(SettingsPage(a)); shot(a, "71-settings-brand"); a.back(); a.open(GuidePage(a, "Connected")); Rig.idle(300); shot(a, "72-guide-brand"); org.robolectric.shadows.ShadowBuild.reset()
     }
-    @Test fun looks() { for (t in listOf("ember", "moss", "ink", "day")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "aurora") }
+    /** The setup, Settings and the guide where room is short, and in daylight colors. */
+    private fun again(n: String, theme: String = "aurora") { val a = Rig.open(); Rig.s.store.set("theme", theme); a.repaint(); Rig.pair(); a.back(); org.robolectric.shadows.ShadowBuild.setBrand("Redmi"); for (k in listOf(com.uruj.sidekick.app.Need.BACK, com.uruj.sidekick.app.Need.BRAND, com.uruj.sidekick.app.Need.PHOTOS)) { a.open(SetupPage(a, k)); shot(a, "$n-setup-${k.name.lowercase()}"); a.back() }; a.open(SettingsPage(a)); shot(a, "$n-settings"); a.back(); a.open(GuidePage(a)); shot(a, "$n-guide"); a.back(); org.robolectric.shadows.ShadowBuild.reset() }
+    @Test @Config(qualifiers = "w360dp-h640dp-320dpi", fontScale = 1.3f) fun smallSetup() = again("80-small")
+    @Test @Config(qualifiers = "w873dp-h393dp-land-440dpi") fun sideSetup() = again("81-side")
+    @Test fun daySetup() { again("82-day", "paper"); Rig.s.store.set("theme", "aurora") }
+    @Test fun looks() { for (t in listOf("ember", "moss", "ink", "paper")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "aurora") }
 
     /** What the camera screen draws, with a made-up monitor behind it, seen from the side. */
     private fun live(a: MainActivity, n: String) { val o = AimView(a, object : AimView.Out { override fun tap(m: Int, x: Double, y: Double) {}; override fun zoom(k: Float) {} }); o.monitors(JSONArray("[{\"n\":0,\"w\":1920,\"h\":1080}]")); o.windows(JSONArray("[{\"m\":0,\"x\":100,\"y\":80,\"w\":900,\"h\":700,\"app\":\"Reader\"},{\"m\":0,\"x\":1040,\"y\":60,\"w\":800,\"h\":900,\"app\":\"Browser\"}]"))

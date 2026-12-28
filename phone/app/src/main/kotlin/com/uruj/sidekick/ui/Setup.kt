@@ -34,10 +34,13 @@ class SetupPage(a: MainActivity, val only: Need? = null) : Page(a) {
     private val todo: List<Need> = if (only != null) listOf(only) else s.allow.open()
     private var at = 0
     private val steps = Steps(a, todo.size); private val box = col(a) { gravity = Gravity.CENTER_HORIZONTAL }
+    /** With the phone on its side there is little height: a small picture, and the buttons beside each other. They always stay in view. */
+    private val low = a.resources.configuration.screenHeightDp < 480; private val foot = LinearLayout(a).apply { orientation = if (low) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; setPadding(a.dp(22), a.dp(10), a.dp(22), a.dp(if (low) 10 else 16)) }
+    private fun button(b: Btn) { val first = foot.childCount == 0; if (low) { b.minimumHeight = a.dp(52); b.setPadding(b.paddingLeft, 0, b.paddingRight, 0) }; foot.addView(b, if (low) lp(0, a.dp(52), 1f, l = if (first) 0 else a.dp(10)) else lp(MATCH_PARENT, t = if (first) 0 else a.dp(10))) }
     private val later = Btn(a, "Skip all") { todo.drop(at).forEach { s.allow.skip(it) }; at = todo.size; paint() }
     override val view: View = col(a) {
         addView(row(a) { setPadding(a.dp(20), a.dp(10), a.dp(12), a.dp(6)); addView(steps, lp(0, a.dp(8), 1f, r = a.dp(16))); addView(later) }, lp(MATCH_PARENT))
-        addView(ScrollView(a).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; addView(box.apply { setPadding(a.dp(22), a.dp(10), a.dp(22), a.dp(22)) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }, lp(MATCH_PARENT, 0, 1f))
+        addView(ScrollView(a).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; addView(box.apply { setPadding(a.dp(22), a.dp(10), a.dp(22), a.dp(22)) }, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }, lp(MATCH_PARENT, 0, 1f)); addView(foot, lp(MATCH_PARENT))
         if (todo.size < 2) { steps.visibility = View.INVISIBLE; later.visibility = View.GONE }
     }
     override fun show() { pass(); paint() }
@@ -50,36 +53,36 @@ class SetupPage(a: MainActivity, val only: Need? = null) : Page(a) {
     private fun asked(n: Need) { if (todo.getOrNull(at) != n) return paint(); if (s.allow.state(n) == Is.OFF) next(true) else { s.allow.tidy(); view.tapFeel(); next(false) } }
 
     private fun paint(move: Boolean = false) {
-        box.removeAllViews(); steps.at = at; if (at >= todo.size) end() else ask(todo[at])
+        box.removeAllViews(); foot.removeAllViews(); steps.at = at; if (at >= todo.size) end() else ask(todo[at])
         if (move && Fx.level != "off") { box.alpha = 0f; box.translationX = a.dp(24).toFloat(); box.animate().alpha(1f).translationX(0f).setDuration(200).start() }
         box.requestLayout()
     }
 
     private fun ask(n: Need) {
         val brand = s.allow.brand
-        box.addView(Halo(a, n.icon), lp(a.dp(132), a.dp(132), t = a.dp(18)))
+        box.addView(Halo(a, n.icon), lp(a.dp(if (low) 84 else 132), a.dp(if (low) 84 else 132), t = a.dp(if (low) 0 else 18)))
         if (only != null && s.link.now != null) box.addView(a.label("${s.link.now!!.name} asks for this", 14f, look.a, true).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(8)))
         box.addView(a.label(n.title, 25f, look.text, true).apply { gravity = Gravity.CENTER; if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }, lp(MATCH_PARENT, t = a.dp(12)))
         box.addView(a.label(if (n == Need.BRAND) "${brand?.name} phones close apps by themselves, on top of what Android does. Switch that off for Sidekick, or copies and files may stop arriving after a while." else n.why, 16f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(12)))
         if (n == Need.PHOTOS && Build.VERSION.SDK_INT >= 34) box.addView(a.label("Choose Allow all to see everything. With only some photos, the PC shows just those.", 14f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
         if (n == Need.FILES) box.addView(a.label("On the next page, switch it on for Sidekick and come back.", 14f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
         if (n == Need.BRAND && brand != null) box.addView(a.steps(brand.steps).apply { background = shape(look.card, a.dp(18).toFloat(), look.line, a.dp(1)); pad(16, 16) }, lp(MATCH_PARENT, t = a.dp(18)))
-        box.addView(View(a), lp(MATCH_PARENT, 0, 1f)); val own = brand?.page(a) != null
+        val own = brand?.page(a) != null
         if (n == Need.BRAND) {
-            box.addView(Btn(a, "Open settings", "external-link", if (own) Kind.MAIN else Kind.PLAIN, 56) { if (!a.visit(s.allow.pages(n)) { paint() }) a.toast("This phone has no page for that") }, lp(MATCH_PARENT, t = a.dp(24)))
-            box.addView(Btn(a, "I've done it", "check", if (own) Kind.PLAIN else Kind.MAIN, 52) { s.store.set("brand.done", true); next(false) }, lp(MATCH_PARENT, t = a.dp(10)))
-        } else box.addView(Btn(a, "Allow", "check", Kind.MAIN, 56) { a.allow(n) { asked(n) } }, lp(MATCH_PARENT, t = a.dp(24)))
-        box.addView(Btn(a, "Not now", tall = 52) { next(true) }, lp(MATCH_PARENT, t = a.dp(10)))
+            button(Btn(a, "Open settings", "external-link", if (own) Kind.MAIN else Kind.PLAIN, 56) { if (!a.visit(s.allow.pages(n)) { paint() }) a.toast("This phone has no page for that") })
+            button(Btn(a, "I've done it", "check", if (own) Kind.PLAIN else Kind.MAIN, 52) { s.store.set("brand.done", true); next(false) })
+        } else button(Btn(a, "Allow", "check", Kind.MAIN, 56) { a.allow(n) { asked(n) } })
+        button(Btn(a, "Not now", tall = 52) { next(true) })
         box.addView(a.label("You can change this any time in Sidekick's Settings.", 13f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(14)))
     }
 
     private fun end() {
         later.visibility = View.GONE; val off = s.allow.off(); val all = if (only != null) listOf(only) else s.allow.all; val good = all.none { it in off }
-        box.addView(Halo(a, if (good) "check" else "sparkles"), lp(a.dp(116), a.dp(116), t = a.dp(12)))
+        box.addView(Halo(a, if (good) "check" else "sparkles"), lp(a.dp(if (low) 84 else 116), a.dp(if (low) 84 else 116), t = a.dp(if (low) 0 else 12)))
         box.addView(a.label(if (good) "All set" else "Ready to use", 25f, look.text, true).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
         box.addView(a.label(if (good) (if (only != null) "The PC shows it now." else "Your phone and your PC can use everything Sidekick does.") else "What is off can be allowed here, or later in Settings.", 16f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
         box.addView(a.standings(all) { s.allow.tidy(); paint() }, lp(MATCH_PARENT, t = a.dp(20)))
-        box.addView(View(a), lp(MATCH_PARENT, 0, 1f)); box.addView(Btn(a, "Done", "", Kind.MAIN, 56) { a.back() }, lp(MATCH_PARENT, t = a.dp(24)))
+        button(Btn(a, "Done", "", Kind.MAIN, 56) { a.back() })
     }
 }
 
