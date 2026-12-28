@@ -33,9 +33,9 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
             Tip("lock", "Passwords", "What a password manager marks as private is never sent by itself.")),
         "Files" to listOf(
             Tip("send", "Send something to the PC", "Tap Share in any app and choose Sidekick, or Send files on the first page. Links open on the PC, everything else lands in its Downloads, in From phone."),
-            Tip("folder", "Look around your PC", "Open PC files, tap a folder, tap files to choose them, then Get. You can search, and add, rename or bin things if the PC allows it.", page("Open PC files") { BrowsePage(it) }),
+            Tip("folder", "Look around your PC", "Open PC files, tap a folder, tap files to choose them, then Get. All takes the whole folder's files, and the cross none. You can search, and add, rename or bin things if the PC allows it.", page("Open PC files") { BrowsePage(it) }),
             Tip("images", "Photos on the PC", "On the PC, Browse phone shows this phone's photos and folders. New photos show up there by themselves."),
-            Tip("download", "Where things land here", "Photos and videos go to your gallery, in an album called Sidekick. Everything else goes to Download, Sidekick. A transfer that is cut off goes on by itself when the two meet again.", page("Open transfers") { MovesPage(it) })),
+            Tip("download", "Where things land here", "Photos and videos go to your gallery, in an album called Sidekick. Everything else goes to Download, Sidekick. A transfer that is cut off goes on by itself when the two meet again. What failed or was stopped has Try again.", page("Open transfers") { MovesPage(it) })),
         "Control" to listOf(
             Tip("touchpad", "Trackpad", "Slide to move, tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps.", page("Open the trackpad") { ControlPage(it, "pad") }),
             Tip("keyboard", "Typing on the PC", "Tap Type, and this phone's keyboard opens. What you type appears on the PC, in any language."),

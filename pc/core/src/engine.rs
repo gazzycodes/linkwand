@@ -19,7 +19,7 @@ struct Side { tx: Out, wait: Mutex<HashMap<u64, oneshot::Sender<(Value, Vec<u8>)
 
 pub struct Move {
     pub id: String, pub out: bool, pub phone: String, pub title: Mutex<String>, pub state: Mutex<&'static str>, pub err: Mutex<String>,
-    pub p: Progress, pub got: Mutex<Vec<PathBuf>>, pub at: i64, paths: Vec<PathBuf>, memo: tokio::sync::Mutex<Memo>, rate: Mutex<(Instant, u64, f64)>,
+    pub p: Progress, pub got: Mutex<Vec<PathBuf>>, pub at: i64, paths: Vec<PathBuf>, what: Mutex<Option<(Value, Option<PathBuf>)>>, memo: tokio::sync::Mutex<Memo>, rate: Mutex<(Instant, u64, f64)>,
 }
 
 struct Pairing { offer: Offer, asking: Option<(String, String)>, answer: Option<oneshot::Sender<bool>> }
@@ -443,7 +443,7 @@ impl Engine {
 
     /// Takes files from the phone into a folder here.
     async fn fetch(self: Arc<Self>, id: String, what: Value, t: String, dir: Option<PathBuf>) -> Result<Vec<PathBuf>> {
-        let m = Move::new(hex(&random::<8>()), false, &id, &t, vec![]); { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); ms.truncate(60) } self.poke();
+        let m = Move::new(hex(&random::<8>()), false, &id, &t, vec![]); *m.what.lock().unwrap() = Some((what.clone(), dir.clone())); { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); ms.truncate(60) } self.poke();
         let dir = dir.unwrap_or_else(|| self.inbox()); let end = Instant::now() + Duration::from_secs(3600);
         loop {
             let to = self.live.lock().unwrap().get(&id).map(|l| l.addr);
@@ -508,7 +508,7 @@ impl Engine {
         Value::Array(self.moves.lock().unwrap().iter().map(|m| {
             let (d, t) = (m.p.done.load(Relaxed), m.p.total.load(Relaxed)); let mut r = m.rate.lock().unwrap(); let dt = r.0.elapsed().as_secs_f64();
             if dt > 0.4 { let v = d.saturating_sub(r.1) as f64 / dt; r.2 = if r.2 == 0.0 { v } else { r.2 * 0.6 + v * 0.4 }; r.0 = Instant::now(); r.1 = d }
-            json!({"id": m.id, "out": m.out, "title": *m.title.lock().unwrap(), "state": *m.state.lock().unwrap(), "err": *m.err.lock().unwrap(), "done": d, "total": t, "files": m.p.files.load(Relaxed), "file": *m.p.file.lock().unwrap(), "rate": r.2 as u64, "at": m.at, "got": m.got.lock().unwrap().iter().take(20).collect::<Vec<_>>()})
+            json!({"id": m.id, "out": m.out, "title": *m.title.lock().unwrap(), "state": *m.state.lock().unwrap(), "err": *m.err.lock().unwrap(), "done": d, "total": t, "files": m.p.files.load(Relaxed), "file": *m.p.file.lock().unwrap(), "rate": r.2 as u64, "at": m.at, "again": m.again(), "got": m.got.lock().unwrap().iter().take(20).collect::<Vec<_>>()})
         }).collect())
     }
 
@@ -538,6 +538,11 @@ impl Engine {
             "addrs" => { let a: Vec<String> = v["list"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim().to_string()).filter(|x| x.parse::<SocketAddr>().is_ok()).take(10).collect(); let n = a.len(); self.edit(|c| c.addrs = a)?; self.woke.notify_waiters(); self.poke(); json!(n) }
             "send" => json!(self.send_files(paths("paths"), to)?),
             "stop" => { if let Some(m) = self.moves.lock().unwrap().iter().find(|m| m.id == s("id")) { m.p.stop.store(true, Relaxed); if *m.state.lock().unwrap() == "wait" { *m.state.lock().unwrap() = "stopped" } } self.poke(); Value::Null }
+            // What failed or was stopped, once more, as long as this PC started it.
+            "again" => {
+                let m = { let mut ms = self.moves.lock().unwrap(); let i = ms.iter().position(|m| m.id == s("id") && m.again()).context("That can't be tried again")?; ms.remove(i).unwrap() };
+                if m.out { json!({"id": self.send_files(m.paths.clone(), Some(&m.phone))?}) } else if let Some((w, d)) = m.what.lock().unwrap().clone() { let (e, t) = (self.clone(), m.title.lock().unwrap().clone()); let id = m.phone.clone(); self.rt.spawn(async move { let _ = e.fetch(id, w, t, d).await; }); Value::Null } else { Value::Null }
+            }
             "tidy" => { self.moves.lock().unwrap().retain(|m| matches!(*m.state.lock().unwrap(), "go" | "wait")); self.poke(); Value::Null }
             "clip" => { let c = self.clips.lock().unwrap().iter().find(|c| Some(c.0) == v["at"].as_i64()).map(|c| c.2.clone()).context("That copy is gone")?; if v["to"] == "phone" { self.send_clip(&c, true) } else { let e = self.clone(); *self.last_clip.lock().unwrap() = (clip_hash(&c), None); tokio::task::spawn_blocking(move || e.desk.set_clip(&c)).await?? } Value::Null }
             "clips_clear" => { self.clips.lock().unwrap().clear(); self.poke(); Value::Null }
@@ -553,8 +558,9 @@ impl Engine {
 }
 
 impl Move {
+    fn again(&self) -> bool { matches!(*self.state.lock().unwrap(), "failed" | "stopped") && (!self.paths.is_empty() || self.what.lock().unwrap().is_some()) }
     fn new(id: String, out: bool, phone: &str, title: &str, paths: Vec<PathBuf>) -> Arc<Move> {
-        Arc::new(Move { id, out, phone: phone.into(), title: Mutex::new(title.chars().take(120).collect()), state: Mutex::new("wait"), err: Default::default(), p: Progress::default(), got: Default::default(), at: now(), paths, memo: Default::default(), rate: Mutex::new((Instant::now(), 0, 0.0)) })
+        Arc::new(Move { id, out, phone: phone.into(), title: Mutex::new(title.chars().take(120).collect()), state: Mutex::new("wait"), err: Default::default(), p: Progress::default(), got: Default::default(), at: now(), paths, what: Default::default(), memo: Default::default(), rate: Mutex::new((Instant::now(), 0, 0.0)) })
     }
 }
 
