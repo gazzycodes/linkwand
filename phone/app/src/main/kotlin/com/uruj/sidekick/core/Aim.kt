@@ -1,10 +1,15 @@
 package com.uruj.sidekick.core
 
 import kotlin.math.abs
+import kotlin.math.acos
+import kotlin.math.cos
+import kotlin.math.exp
 import kotlin.math.hypot
+import kotlin.math.ln
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
+import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -60,6 +65,74 @@ class Warp(val m: DoubleArray) {
             val r0 = row(0); val r1 = row(1); val r2 = row(2)
             return Warp(DoubleArray(9) { val j = it % 3; when (it / 3) { 0 -> r0[j] * k + r2[j] * b[1]; 1 -> r1[j] * k + r2[j] * b[2]; else -> r2[j] } })
         }
+    }
+}
+
+/** A monitor in the picture: [out] says where one of its places is seen, [into] which of its places is seen at a point. */
+interface Face {
+    fun out(x: Double, y: Double): Pair<Double, Double>
+    fun into(px: Double, py: Double): Pair<Double, Double>
+    /** The same with the picture moved or stretched, like on the phone's screen. */
+    fun then(n: Warp): Face
+    class Flat(private val f: Warp, private val b: Warp) : Face {
+        override fun out(x: Double, y: Double) = b.x(x, y) to b.y(x, y); override fun into(px: Double, py: Double) = f.x(px, py) to f.y(px, py)
+        override fun then(n: Warp): Face { val t = b.then(n); return t.back()?.let { Flat(it, t) } ?: this }
+    }
+}
+
+/**
+ * A monitor that bends towards the person in front of it. As if it were flat, its middle would be off by dozens of pixels from the side, and often it wouldn't be recognized at all.
+ * Eight numbers describe the view: how the phone is turned (three), where it is (three), how far the lens reaches, and how strong the curve is. They are found by making the markers fit.
+ */
+class Dome private constructor(private val p: DoubleArray, private val cx: Double, private val cy: Double, private val wide: Double, private val midX: Double, private val midY: Double, private val n: Warp?, private val back: Warp?) : Face {
+    /** The part of a full turn the monitor covers, in radians: 0 is flat. */
+    val curve get() = p[7]
+    private val r = turn(p)
+    private fun at(x: Double, y: Double, o: DoubleArray) = see(p, r, cx, cy, (x - midX) / wide, (y - midY) / wide, o)
+    override fun out(x: Double, y: Double): Pair<Double, Double> { val o = DoubleArray(2); at(x, y, o); return if (n == null) o[0] to o[1] else n.x(o[0], o[1]) to n.y(o[0], o[1]) }
+    override fun into(px: Double, py: Double): Pair<Double, Double> {
+        val qx = back?.x(px, py) ?: px; val qy = back?.y(px, py) ?: py; var x = midX; var y = midY; val o = DoubleArray(2); val a = DoubleArray(2); val b = DoubleArray(2); val e = wide * 1e-4
+        repeat(12) { at(x, y, o); at(x + e, y, a); at(x, y + e, b); val xx = (a[0] - o[0]) / e; val yx = (a[1] - o[1]) / e; val xy = (b[0] - o[0]) / e; val yy = (b[1] - o[1]) / e; val d = xx * yy - xy * yx; if (abs(d) < 1e-12) return x to y
+            val ex = qx - o[0]; val ey = qy - o[1]; x = (x + (ex * yy - ey * xy) / d).coerceIn(midX - wide, midX + wide); y = (y + (ey * xx - ex * yx) / d).coerceIn(midY - wide, midY + wide); if (abs(ex) + abs(ey) < 1e-3) return x to y }
+        return x to y
+    }
+    override fun then(n: Warp): Face = Dome(p, cx, cy, wide, midX, midY, n, n.back())
+
+    companion object {
+        private fun turn(p: DoubleArray): DoubleArray { val t = sqrt(p[0] * p[0] + p[1] * p[1] + p[2] * p[2]); if (t < 1e-9) return doubleArrayOf(1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0); val x = p[0] / t; val y = p[1] / t; val z = p[2] / t; val c = cos(t); val s = sin(t); val k = 1 - c
+            return doubleArrayOf(c + x * x * k, x * y * k - z * s, x * z * k + y * s, y * x * k + z * s, c + y * y * k, y * z * k - x * s, z * x * k - y * s, z * y * k + x * s, c + z * z * k) }
+        /** [u], [v]: a place on the monitor in monitor widths from its middle. */
+        private fun see(p: DoubleArray, r: DoubleArray, cx: Double, cy: Double, u: Double, v: Double, o: DoubleArray) {
+            val k = p[7]; val x: Double; val z: Double; if (abs(k) < 1e-4) { x = u; z = -k * u * u / 2 } else { x = sin(k * u) / k; z = -(1 - cos(k * u)) / k }
+            val f = exp(p[6]); val w = (r[6] * x + r[7] * v + r[8] * z + p[5]).coerceAtLeast(1e-6); o[0] = f * (r[0] * x + r[1] * v + r[2] * z + p[3]) / w + cx; o[1] = f * (r[3] * x + r[4] * v + r[5] * z + p[4]) / w + cy
+        }
+        /** [flat] is the best flat view, to begin with. [pic] and [mon] are the same corners in the picture and on the monitor. [known] is the curve found earlier, when most markers were in view. */
+        fun fit(flat: Warp, pic: DoubleArray, mon: DoubleArray, w: Double, wide: Double, midX: Double, midY: Double, cx: Double, cy: Double, known: Double?): Pair<Dome, Double>? {
+            val f0 = w * .77; val a = flat.m; fun col(i: Int): DoubleArray { val v = when (i) { 2 -> DoubleArray(3) { a[3 * it] * midX + a[3 * it + 1] * midY + a[3 * it + 2] } else -> DoubleArray(3) { a[3 * it + i] * wide } }; return doubleArrayOf((v[0] - cx * v[2]) / f0, (v[1] - cy * v[2]) / f0, v[2]) }
+            var c1 = col(0); var c2 = col(1); var t = col(2); fun len(v: DoubleArray) = sqrt(v[0] * v[0] + v[1] * v[1] + v[2] * v[2])
+            val g = (if (t[2] < 0) -2 else 2) / (len(c1) + len(c2)); c1 = DoubleArray(3) { c1[it] * g }; c2 = DoubleArray(3) { c2[it] * g }; t = DoubleArray(3) { t[it] * g }
+            val l1 = len(c1); c1 = DoubleArray(3) { c1[it] / l1 }; val dot = c1[0] * c2[0] + c1[1] * c2[1] + c1[2] * c2[2]; c2 = DoubleArray(3) { c2[it] - dot * c1[it] }; val l2 = len(c2); if (l2 < 1e-6) return null; c2 = DoubleArray(3) { c2[it] / l2 }; val c3 = doubleArrayOf(c1[1] * c2[2] - c1[2] * c2[1], c1[2] * c2[0] - c1[0] * c2[2], c1[0] * c2[1] - c1[1] * c2[0])
+            // The turn as an axis and an angle.
+            val cs = ((c1[0] + c2[1] + c3[2] - 1) / 2).coerceIn(-1.0, 1.0); val th = acos(cs); val ax = doubleArrayOf(c2[2] - c3[1], c3[0] - c1[2], c1[1] - c2[0]); val al = len(ax)
+            val rot = when { th < 1e-6 -> DoubleArray(3); al > 1e-6 -> DoubleArray(3) { ax[it] / al * th } else -> { val d = doubleArrayOf(c1[0], c2[1], c3[2]); val v = DoubleArray(3) { sqrt(((d[it] + 1) / 2).coerceAtLeast(0.0)) }; if (c1[1] + c2[0] < 0) v[1] = -v[1]; if (c1[2] + c3[0] < 0) v[2] = -v[2]; DoubleArray(3) { v[it] * th } } }
+            val n = pic.size / 2; var best: DoubleArray? = null; var bestE = Double.MAX_VALUE; val o = DoubleArray(2)
+            fun miss(p: DoubleArray, out: DoubleArray): Double { val r = turn(p); var e = 0.0; for (i in 0 until n) { see(p, r, cx, cy, (mon[2 * i] - midX) / wide, (mon[2 * i + 1] - midY) / wide, o); out[2 * i] = o[0] - pic[2 * i]; out[2 * i + 1] = o[1] - pic[2 * i + 1] }
+                // What is known of phones and monitors anyway, held loosely: it only decides where the markers leave it open.
+                out[2 * n] = (p[6] - ln(f0)) * .6; out[2 * n + 1] = if (known != null) (p[7] - known) * 40 else (p[7] - .3) * .3; for (v in out) e += v * v; return e }
+            for (k0 in if (known != null) doubleArrayOf(known) else doubleArrayOf(.1, .7)) {
+                var p = doubleArrayOf(rot[0], rot[1], rot[2], t[0], t[1], t[2], ln(f0), k0); var r = DoubleArray(2 * n + 2); val r2 = DoubleArray(r.size); var e = miss(p, r); var lam = 1e-3
+                for (round in 0 until 30) {
+                    val j = Array(8) { c -> val h = 1e-5; val q = p.copyOf(); q[c] += h; val x = DoubleArray(r.size); miss(q, x); DoubleArray(r.size) { (x[it] - r[it]) / h } }; val m = Array(8) { a1 -> DoubleArray(9) { b1 -> var s = 0.0; for (i in r.indices) s += j[a1][i] * (if (b1 == 8) -r[i] else j[b1][i]); s } }; var better = false
+                    for (attempt in 0 until 6) { val d = solve(m, lam) ?: break; val q = DoubleArray(8) { p[it] + d[it] }; q[7] = q[7].coerceIn(-.05, 1.6); if (q[5] < .05) { lam *= 10; continue }; val e2 = miss(q, r2); if (e2 < e) { val gain = (e - e2) / e; p = q; r = r2.copyOf(); e = e2; lam = max(lam / 8, 1e-9); better = gain > 1e-5; break } else lam *= 10 }
+                    if (!better) break
+                }
+                if (e < bestE) { bestE = e; best = p }
+            }
+            val p = best ?: return null; val x = DoubleArray(2 * n + 2); miss(p, x); var worst = 0.0; for (i in 0 until n) worst = max(worst, hypot(x[2 * i], x[2 * i + 1])); return Dome(p, cx, cy, wide, midX, midY, null, null) to worst
+        }
+        private fun solve(m: Array<DoubleArray>, lam: Double): DoubleArray? { val a = Array(8) { m[it].copyOf() }; for (i in 0..7) a[i][i] += lam * a[i][i] + 1e-12
+            for (c in 0..7) { var p = c; for (r in c + 1..7) if (abs(a[r][c]) > abs(a[p][c])) p = r; if (abs(a[p][c]) < 1e-14) return null; val t = a[c]; a[c] = a[p]; a[p] = t; for (r in c + 1..7) { val f = a[r][c] / a[c][c]; for (k in c..8) a[r][k] -= f * a[c][k] } }
+            val x = DoubleArray(8); for (i in 7 downTo 0) { var s = a[i][8]; for (k in i + 1..7) s -= a[i][k] * x[k]; x[i] = s / a[i][i] }; return x }
     }
 }
 
@@ -166,12 +239,13 @@ class Spotter {
 }
 
 /** What the camera sees, turned into places on the PC's monitors. Holds on for a moment when a shaky picture shows nothing. */
-class Aimer(val marks: List<Mark>) {
-    class View(val monitor: Int, val toScreen: Warp, val toPicture: Warp, val count: Int, val atX: Double, val atY: Double)
+class Aimer(val marks: List<Mark>, /** How curved each monitor is, once it is known. It stays that way. */ private val curves: MutableMap<Int, Double> = HashMap()) {
+    class View(val monitor: Int, val face: Face, val count: Int)
     var view: View? = null; private set
     private var missed = 0; private val byId = marks.associateBy { it.id }
 
-    fun see(list: List<Seen>): View? {
+    /** [w] and [h] are the size of the picture the markers were found in. */
+    fun see(list: List<Seen>, w: Int = 1280, h: Int = 960): View? {
         val best = list.filter { byId.containsKey(it.id) }.groupBy { byId.getValue(it.id).monitor }.maxByOrNull { it.value.size }
         val v = best?.let { (m, s) ->
             val from = DoubleArray(s.size * 8); val to = DoubleArray(s.size * 8)
@@ -180,9 +254,18 @@ class Aimer(val marks: List<Mark>) {
                 // One misread marker would bend everything. All corners have to agree.
                 var worst = 0.0; for (i in 0 until from.size / 2) worst = max(worst, hypot(b.x(to[2 * i], to[2 * i + 1]) - from[2 * i], b.y(to[2 * i], to[2 * i + 1]) - from[2 * i + 1]))
                 // One tiny marker says too little about the rest of the monitor.
-                val side = hypot(from[2] - from[0], from[3] - from[1]); if (worst > 9 || s.size == 1 && side < 26 || s.size == 2 && side < 11) null else View(m, f, b, s.size, from[0], from[1]) }
+                val side = hypot(from[2] - from[0], from[3] - from[1]); if (s.size == 1 && side < 26 || s.size == 2 && side < 11) null
+                else round(m, s.size, b, from, to, worst, w, h)?.let { View(m, it, s.size) } ?: if (worst > 9) null else View(m, Face.Flat(f, b), s.size) }
         }
         if (v != null) { missed = 0; view = v } else if (++missed > 6) view = null
         return view
+    }
+
+    /** The curved view, when the monitor is curved: known from before, or because the markers don't fit a flat one. */
+    private fun round(m: Int, n: Int, b: Warp, from: DoubleArray, to: DoubleArray, worst: Double, w: Int, h: Int): Face? {
+        val known = curves[m]; if (known == null && (n < 4 || worst < 1.2)) return null
+        val of = marks.filter { it.monitor == m }; val right = of.maxOf { it.x + it.side } + of.minOf { it.x }; val low = of.maxOf { it.y + it.side } + of.minOf { it.y }
+        val (d, off) = Dome.fit(b, from, to, max(w, h).toDouble(), right, right / 2, low / 2, w / 2.0, h / 2.0, if (n < 7) known else null) ?: return null
+        if (off > 4 || off > worst * .7 && known == null) return null; if (n >= 7 && off < 2.5) curves[m] = if (known == null) d.curve else known * .8 + d.curve * .2; return d
     }
 }

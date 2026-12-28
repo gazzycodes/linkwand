@@ -64,7 +64,7 @@ object Lens {
                 val tx = W * (0.15 + 0.7 * rnd.nextDouble()); val ty = H * (0.15 + 0.7 * rnd.nextDouble()); val m = camera(cw, ch, c.fov, c.dist.start + rnd.nextDouble() * (c.dist.endInclusive - c.dist.start), span(c.angle), span(c.angle * 0.7), span(c.roll), tx, ty)
                 val p = photo(desktop(rnd, c.dark), m, cw, ch, rnd, c.blur, c.noise, c.gain, c.moire, 40.0 + rnd.nextInt(120)); val s = Spotter(); val a = Aimer(marks); val seen = s.look(p, cw, ch); val v = a.see(seen)
                 // The finger taps somewhere on the visible monitor.
-                var worst = -1.0; if (v != null) { for (i in 0..8) { val x = cw * (0.2 + 0.3 * (i % 3)); val y = ch * (0.2 + 0.3 * (i / 3)); val inv = m.back()!!; val rx = inv.x(x, y); val ry = inv.y(x, y); if (rx in 0.0..W.toDouble() && ry in 0.0..H.toDouble()) worst = max(worst, hypot(v.toScreen.x(x, y) - rx, v.toScreen.y(x, y) - ry)) } }
+                var worst = -1.0; if (v != null) { for (i in 0..8) { val x = cw * (0.2 + 0.3 * (i % 3)); val y = ch * (0.2 + 0.3 * (i / 3)); val inv = m.back()!!; val rx = inv.x(x, y); val ry = inv.y(x, y); if (rx in 0.0..W.toDouble() && ry in 0.0..H.toDouble()) worst = max(worst, v.face.into(x, y).let { q -> hypot(q.first - rx, q.second - ry) }) } }
                 Triple(seen.size, worst, seen.any { it.id >= 8 })
             } }.map { it.get() }
             val hit = tasks.filter { it.second in 0.0..60.0 }; val e = hit.map { it.second }.sorted(); val rate = hit.size.toDouble() / count
