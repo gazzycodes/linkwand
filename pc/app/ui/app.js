@@ -25,6 +25,7 @@ window.__ev = (v) => {
   else if (v.t === 'moves') { if (S) { S.moves = v.moves; nav(); if (page === 'moves' || page === 'home') drawMoves(); pulse(); } }
   else if (v.t === 'cam') { camNews(v.cam); }
   else if (v.t === 'landed') { burst(); }
+  else if (v.t === 'fresh') fresh(v);
   else if (v.t === 'toast') toast(v.text);
   else if (v.t === 'drag') { $('#drop').classList.toggle('on', !!v.on); $('#drop span').textContent = phone() ? `to ${phone().name}` : 'after you pair a phone'; }
   else if (v.t === 'go') go(v.page);
@@ -90,14 +91,15 @@ function home(m) {
     $('#note').onsubmit = (e) => { e.preventDefault(); const t = $('#text').value; if (!t) return; $('#text').value = ''; run(call('text', { text: t }).then(() => { toast("It's on your phone's clipboard"); burst(true); })); };
     $('#all') && ($('#all').onclick = () => go('moves'));
   })) { drawn = null; scene(); }
-  drawMoves(4); if (drawn !== p.on + S.settings.theme) scene();
+  drawMoves(4); if (drawn !== stand()) scene();
 }
 async function pick() { if (!native) { toast('Drop files on the window'); return; } const p = await call('app:pick'); if (p && p.length) run(call('send', { paths: p })); }
 
 // ---- the light between the two: drawn when something happens, still otherwise ----
 let drawn = null, beams = [], raf = 0, lastBeam = 0;
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-function scene() { const p = phone(); drawn = (p?.on) + S.settings.theme; frame(performance.now(), true); }
+const stand = () => { const p = phone(); return [p?.on, S.settings.theme, S.paused, p?.battery?.level].join(); };
+function scene() { drawn = stand(); frame(performance.now(), true); }
 function burst(out = false, n = 14) { if (S?.settings.motion === 'off') return; for (let i = 0; i < n; i++) beams.push({ t: performance.now() + i * 45, d: 900, y: Math.random() - .5, out }); tick(); }
 function pulse() { const n = performance.now(); if (S.settings.motion === 'off' || n - lastBeam < 180) return; const m = S.moves.find((m) => m.state === 'go'); if (!m) return; lastBeam = n; for (let i = 0; i < 6; i++) beams.push({ t: n + i * 80, d: 1000, y: Math.random() - .5, out: m.out }); tick(); }
 function tick() { if (!raf && $('#link') && !document.hidden) raf = requestAnimationFrame((t) => { raf = 0; frame(t); if (beams.length) tick(); }); }
@@ -118,6 +120,8 @@ function frame(t) {
   g.fillText(fit(S.name, pw - 20), px + pw / 2, cy); if (phone()?.battery?.level != null && on) g.fillText(phone().battery.level + '%', fx + fw / 2, cy + 5);
 }
 addEventListener('resize', () => page === 'home' && scene());
+// "Just now" doesn't stay true, also when nothing else happens.
+setInterval(() => { if (S && !document.hidden) { if (page === 'home' || page === 'moves') drawMoves(); else if (page === 'copies') paint(); } }, 15000);
 
 // ---- transfers ----
 const ICONS = { jpg: 'image', jpeg: 'image', png: 'image', webp: 'image', gif: 'image', heic: 'image', mp4: 'film', mov: 'film', mkv: 'film', mp3: 'music', m4a: 'music', wav: 'music', zip: 'archive', rar: 'archive', '7z': 'archive', pdf: 'file-text', txt: 'file-text', docx: 'file-text', doc: 'file-text' };
@@ -141,14 +145,39 @@ function copies(m) {
   put(m, 'copies', `<div><div class="head"><h1>Copies</h1><button class="b" id="wipe" ${S.clips.length ? '' : 'disabled'}>${I('trash-2')}Forget all</button></div><p class="dim" style="margin-bottom:14px">The last 30 things copied on either side. They're kept only until Sidekick closes, and what a password manager marks as private never gets here.${S.settings.clip_out && S.settings.clip_in ? '' : ` Copies go ${S.settings.clip_out || S.settings.clip_in ? ways() : 'nowhere'} right now, so ${S.settings.clip_out ? 'what you copy on the phone' : S.settings.clip_in ? 'what you copy here' : 'nothing new'} ${S.settings.clip_out || S.settings.clip_in ? 'isn\'t listed' : 'is listed'}. The switches are at the top.`}</p><div class="list">${S.clips.length ? S.clips.map(row).join('') : `<div class="empty">${I('clipboard')}<b>Nothing copied yet</b>${S.settings.clip_out ? "Copy something on this PC and it's on your phone a moment later." : 'Copies on this PC stay here right now.'}</div>`}</div></div>`, () => { $('#wipe').onclick = () => run(call('clips_clear')); m.onclick = (e) => { const b = e.target.closest('[data-here],[data-there]'); if (!b) return; const h = b.dataset.here; run(call('clip', { at: +(h || b.dataset.there), to: h ? 'pc' : 'phone' }).then(() => toast(h ? 'Copied' : "It's on your phone's clipboard"))); }; });
 }
 
+// ---- what the phone's owner allows ----
+/** The PC can't allow anything. This brings the question up on the phone, where its owner answers it. */
+const HOW = { shown: 'Look at your phone, the question is there now.', notice: 'Your phone shows a notification. Tap it to answer.', open: 'Open Sidekick on your phone. The question waits there.', done: "It's allowed already." };
+async function please(what, b) {
+  if (b) b.disabled = true;
+  try { const r = await ask('please', { what }); sub.asked = { what, how: HOW[r.how] || HOW.open }; toast(sub.asked.how); if (r.how === 'done') forget(); }
+  catch (e) { toast(/doesn't know/.test(e.message) ? 'Update Sidekick on the phone first' : e.message, true); }
+  if (b) b.disabled = false; document.querySelectorAll('[data-how]').forEach((x) => { x.textContent = sub.asked?.what === x.dataset.how ? sub.asked.how : ''; });
+}
+document.addEventListener('click', (e) => { const b = e.target.closest('[data-please]'); if (b) please(b.dataset.please, b); });
+const askFor = (what, t = 'Ask on the phone') => `<button class="b go" data-please="${what}">${I('smartphone')}${t}</button>`;
+const answer = (what) => `<p class="dim small" data-how="${what}" aria-live="polite">${sub.asked?.what === what ? sub.asked.how : ''}</p>`;
+const ALLOWS = [['photos', 'images', 'Photos and videos'], ['files', 'folder', 'All files'], ['notes', 'bell-ring', 'Notifications'], ['camera', 'scan-line', 'Camera, for Point to grab'], ['background', 'battery-charging', 'Stay awake for this PC']];
+const may = (p) => { const m = p?.may; return m && Object.keys(m).length ? m : null; };
+
 // ---- looking around the phone ----
 const B = { tab: 'photos', items: [], sel: new Set(), more: true, loading: false, path: null, list: null, places: null };
 let eye = null; const thumbs = new Map(), queue = []; let flying = 0;
 function thumb(el, q) { const k = JSON.stringify(q); if (thumbs.has(k)) { show(el, thumbs.get(k)); return; } queue.push([el, q, k]); feed(); }
 function feed() { while (flying < 6 && queue.length) { const [el, q, k] = queue.pop(); if (!el.isConnected) continue; flying++; ask('thumb', q).then((r) => { if (r.data) { const u = `data:image/jpeg;base64,${r.data}`; thumbs.set(k, u); if (thumbs.size > 1500) thumbs.delete(thumbs.keys().next().value); show(el, u); } }).catch(() => { }).finally(() => { flying--; feed(); }); } }
 function show(el, u) { if (el.isConnected && !el.querySelector('img')) { const i = new Image(); i.alt = ''; i.src = u; el.prepend(i); } }
+/** Forgets what was looked at, so it is asked again. Pictures already here are kept. */
+function forget() { B.items = []; B.more = true; B.list = null; B.places = null; if (page === 'phone') { const y = $('#page').scrollTop; Promise.resolve(fill()).then(() => { $('#page').scrollTop = y; }); } }
+/** The phone says that something changed there while this PC looks at it. */
+async function fresh(v) {
+  if (page !== 'phone' || B.tab !== v.what) { if (v.what === 'photos') { B.items = []; B.more = true; } else if (v.path === B.path) B.list = null; return; }
+  const y = $('#page').scrollTop, stay = () => { $('#page').scrollTop = y; };
+  if (v.what === 'files') { if (v.path === B.path) { try { B.list = (await ask('ls', { path: B.path })).items; } catch { B.list = null; } await files(); stay(); } return; }
+  if (B.loading) { setTimeout(() => fresh(v), 800); return; }
+  B.loading = true; try { const n = Math.min(400, Math.max(120, B.items.length)), r = await ask('photos', { from: 0, count: n }); if (r.items.map((i) => i.id).join() !== B.items.slice(0, n).map((i) => i.id).join()) { B.items = r.items; B.more = r.more; B.some = r.some; B.loading = false; await photos(); stay(); } } catch { } B.loading = false;
+}
 function browse(m) {
-  const p = phone(); if (!p?.on) { put(m, 'nophone', `<div class="empty card">${I('wifi-off')}<b>${p ? esc(p.name) + " isn't here right now" : 'No phone yet'}</b>${p ? 'Open Sidekick on the phone, or check that both are on the same Wi-Fi.' : 'Pair your phone first, on the Home page.'}</div>`); return; }
+  const p = phone(); const k = JSON.stringify([p?.id, p?.may?.photos, p?.may?.files]); if (B.may !== k) { const had = B.may; B.may = k; if (had) { B.items = []; B.more = true; B.list = null; B.places = null; B.path = null; B.sel.clear(); m.scrollTop = 0; if (p?.on && m.dataset.p === 'browse' + B.tab) { fill(); return; } } } if (!p?.on) { put(m, 'nophone', `<div class="empty card">${I('wifi-off')}<b>${p ? esc(p.name) + " isn't here right now" : 'No phone yet'}</b>${p ? 'Open Sidekick on the phone, or check that both are on the same Wi-Fi.' : 'Pair your phone first, on the Home page.'}</div>`); return; }
   if (!put(m, 'browse' + B.tab, `<div><div class="head"><div class="tabs" role="group"><button id="tp" aria-pressed="${B.tab === 'photos'}">${I('images')}Photos</button><button id="tf" aria-pressed="${B.tab === 'files'}">${I('folder')}Files</button></div><div class="sp"></div><button class="b" id="up2">${I('upload')}Send files here</button><button class="b sq" id="again" title="Look again" aria-label="Look again">${I('refresh-cw')}</button></div><div id="area"></div><div id="sel"></div></div>`, () => {
     $('#tp').onclick = () => { B.tab = 'photos'; B.sel.clear(); paint(); }; $('#tf').onclick = () => { B.tab = 'files'; B.sel.clear(); paint(); }; $('#up2').onclick = pick; $('#again').onclick = () => { B.items = []; B.more = true; B.list = null; B.places = null; B.sel.clear(); thumbs.clear(); fill(); };
   })) return; fill();
@@ -160,16 +189,17 @@ function selbar() {
   $('#get').onclick = () => { const items = [...B.sel].map((x) => JSON.parse(x)); const n = items[0].n; run(call('fetch', { items, title: items.length > 1 ? `${n} and ${items.length - 1} more` : n })); toast(`Saving to ${S.inbox}`); $('#none').onclick(); };
 }
 async function photos() {
-  const a = $('#area'); a.innerHTML = '<div id="ph"></div><div id="end" style="height:1px"></div>'; let day = '';
+  const a = $('#area'); a.innerHTML = '<div id="some"></div><div id="ph"></div><div id="end" style="height:1px"></div>'; let day = '';
   const add = (list) => { const box = $('#ph'); if (!box) return; for (const i of list) { const d = new Date(i.m).toLocaleDateString([], { weekday: 'short', day: 'numeric', month: 'long', year: 'numeric' }); if (d !== day) { day = d; box.append(E(`<div class="day">${esc(d)}</div>`), E('<div class="grid"></div>')); } const key = JSON.stringify({ id: i.id, n: i.n }); const b = E(`<button class="ph" aria-pressed="${B.sel.has(key)}" aria-label="${esc(i.n)}">${i.v ? `<span class="vd">${i.dur ? Math.floor(i.dur / 60000) + ':' + String(Math.floor(i.dur / 1000) % 60).padStart(2, '0') : 'Video'}</span>` : ''}<span class="ck">${I('check')}</span></button>`); b.onclick = (e) => { if (e.target.closest('.ck') || B.sel.size) { B.sel.has(key) ? B.sel.delete(key) : B.sel.add(key); b.setAttribute('aria-pressed', B.sel.has(key)); selbar(); } else big(i, key); }; box.lastElementChild.append(b); see(b, { id: i.id, size: 280 }); } };
-  const next = async () => { if (B.loading || !B.more) return; B.loading = true; try { const r = await ask('photos', { from: B.items.length, count: 120 }); B.items.push(...r.items); B.more = r.more; add(r.items); if (!B.items.length) a.innerHTML = r.denied ? `<div class="empty card">${I('lock')}<b>The phone hasn't allowed photos yet</b>Open Sidekick on the phone and tap Allow photos.</div>` : `<div class="empty card">${I('images')}<b>No photos on this phone</b></div>`; } catch (e) { if (!B.items.length) a.innerHTML = `<div class="empty card">${I('triangle-alert')}<b>Couldn't look</b>${esc(e.message)}</div>`; } B.loading = false; };
-  add(B.items); if (!B.items.length) await next(); const end = $('#end'); if (end) new IntersectionObserver((e) => e[0].isIntersecting && next(), { root: $('#page'), rootMargin: '900px' }).observe(end);
+  const next = async () => { if (B.loading || !B.more) return; B.loading = true; try { const r = await ask('photos', { from: B.items.length, count: 120 }); B.items.push(...r.items); B.more = r.more; B.some = r.some; some(); add(r.items); if (!B.items.length) a.innerHTML = r.denied ? may(phone()) ? `<div class="empty card">${I('lock')}<b>The phone doesn't share its photos yet</b><p>Its owner decides that, on the phone. This page fills by itself afterwards.</p><p style="margin-top:16px">${askFor('photos')}</p>${answer('photos')}</div>` : `<div class="empty card">${I('lock')}<b>The phone hasn't allowed photos yet</b>Open Sidekick on the phone, then Settings, Photos and videos.</div>` : `<div class="empty card">${I('images')}<b>No photos on this phone</b></div>`; } catch (e) { if (!B.items.length) a.innerHTML = `<div class="empty card">${I('triangle-alert')}<b>Couldn't look</b>${esc(e.message)}</div>`; } B.loading = false; };
+  const some = () => { const x = $('#some'); if (x) x.innerHTML = B.some ? `<div class="card row wrap" style="margin-bottom:12px">${I('images')}<span class="sp">You see only the photos that were picked on the phone.</span>${askFor('photos', 'Pick more on the phone')}${answer('photos')}</div>` : ''; };
+  some(); add(B.items); if (!B.items.length) await next(); const end = $('#end'); if (end) new IntersectionObserver((e) => e[0].isIntersecting && next(), { root: $('#page'), rootMargin: '900px' }).observe(end);
 }
 function see(el, q) { if (!eye) eye = new IntersectionObserver((l) => l.forEach((x) => { if (x.isIntersecting) { eye.unobserve(x.target); thumb(x.target, x.target._q); } }), { root: $('#page'), rootMargin: '300px' }); el._q = q; eye.observe(el); }
 function big(i, key) { sheet(`<div class="col"><div class="ph" style="aspect-ratio:auto;min-height:180px;border-radius:12px"></div><div><b style="overflow-wrap:anywhere">${esc(i.n)}</b><div class="dim small">${new Date(i.m).toLocaleString([], { dateStyle: 'medium', timeStyle: 'short' })}, ${size(i.s)}</div></div><div class="row wrap"><button class="b go" id="save">${I('download')}Save</button><button class="b" id="open">${I('external-link')}Save and open</button><button class="b" data-x>Close</button></div></div>`, (s, close) => { thumb($('.ph', s), { id: i.id, size: 900 }); const get = (open) => { run(call('fetch', { items: [JSON.parse(key)], title: i.n, open })); close(); toast(`Saving to ${S.inbox}`); }; $('#save').onclick = () => get(false); $('#open').onclick = () => get(true); }); }
 async function files() {
   const a = $('#area'); try {
-    if (!B.path) { if (!B.places) B.places = await ask('places'); const l = B.places.places; a.innerHTML = `${B.places.all ? '' : `<div class="card row" style="margin-bottom:12px">${I('lock')}<span class="t sp">The phone shares only what you allow. To see all folders, open Sidekick on the phone, then Settings, All files.</span></div>`}<div class="list">${l.map((p, i) => `<button class="it" data-i="${i}"><span class="ic">${I(p.kind === 'drive' ? 'hard-drive' : 'folder')}</span><div class="t"><div>${esc(p.name)}</div>${p.total ? `<small>${size(p.free)} free of ${size(p.total)}</small>` : ''}</div>${I('chevron-right')}</button>`).join('')}</div>`; a.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { B.root = l[b.dataset.i]; B.path = B.root.path; B.list = null; files(); } }; return; }
+    if (!B.path) { if (!B.places) B.places = await ask('places'); const l = B.places.places; a.innerHTML = `${B.places.all ? '' : may(phone()) ? `<div class="empty card">${I('lock')}<b>The phone doesn't share its folders yet</b><p>Its owner decides that, on the phone. This page fills by itself afterwards.</p><p style="margin-top:16px">${askFor('files')}</p>${answer('files')}</div>` : `<div class="card row" style="margin-bottom:12px">${I('lock')}<span class="t sp">The phone shares only what you allow. To see all folders, open Sidekick on the phone, then Settings, All files.</span></div>`}${l.length ? '<div class="list">' : '<div hidden>'}${l.map((p, i) => `<button class="it" data-i="${i}"><span class="ic">${I(p.kind === 'drive' ? 'hard-drive' : 'folder')}</span><div class="t"><div>${esc(p.name)}</div>${p.total ? `<small>${size(p.free)} free of ${size(p.total)}</small>` : ''}</div>${I('chevron-right')}</button>`).join('')}</div>`; a.onclick = (e) => { const b = e.target.closest('[data-i]'); if (b) { B.root = l[b.dataset.i]; B.path = B.root.path; B.list = null; files(); } }; return; }
     if (!B.list) B.list = (await ask('ls', { path: B.path })).items; const rest = B.path.slice(B.root.path.length).split('/').filter(Boolean);
     a.innerHTML = `<div class="crumbs"><button data-to="">Phone</button>${I('chevron-right')}<button data-to="${esc(B.root.path)}">${esc(B.root.name)}</button>${rest.map((r, i) => `${I('chevron-right')}<button data-to="${esc(B.root.path + '/' + rest.slice(0, i + 1).join('/'))}">${esc(r)}</button>`).join('')}</div><div class="list">${B.list.length ? B.list.map((f, i) => { const k = JSON.stringify({ path: B.path + '/' + f.n, n: f.n }); return `<button class="it" data-i="${i}" ${f.d ? '' : `aria-pressed="${B.sel.has(k)}"`}><span class="ic">${I(icon(f.n, f.d))}</span><div class="t"><div>${esc(f.n)}</div><small>${f.d ? '' : size(f.s) + ', '}${when(f.m)}</small></div>${f.d ? I('chevron-right') : `<span class="pick">${B.sel.has(k) ? I('check') : I('plus')}</span>`}</button>`; }).join('') : `<div class="empty">${I('folder')}<b>Empty folder</b></div>`}</div>`;
     a.onclick = (e) => { const c = e.target.closest('[data-to]'); if (c) { B.path = c.dataset.to || null; B.list = null; files(); return; } const b = e.target.closest('[data-i]'); if (!b) return; const f = B.list[b.dataset.i]; if (f.d) { B.path += '/' + f.n; B.list = null; files(); } else { const k = JSON.stringify({ path: B.path + '/' + f.n, n: f.n }); B.sel.has(k) ? B.sel.delete(k) : B.sel.add(k); b.setAttribute('aria-pressed', B.sel.has(k)); $('.pick', b).innerHTML = B.sel.has(k) ? I('check') : I('plus'); selbar(); } };
@@ -182,6 +212,7 @@ function settings(m) {
   const s = S.settings; const sw = (k, n, d) => `<div class="set"><div class="t">${n}${d ? `<small>${d}</small>` : ''}</div><button class="sw" role="switch" aria-checked="${!!s[k]}" aria-label="${n}" data-k="${k}" id="s-${k}"></button></div>`;
   put(m, 'settings', `<div><h1 style="margin-bottom:16px">Settings</h1>
   <h2 class="sec">Phones</h2><div class="list">${S.phones.map((p) => `<div class="it"><span class="ic">${I('smartphone')}</span><div class="t"><div>${esc(p.name)}</div><small>${p.on ? 'Connected' : 'Not here right now'}</small></div><button class="b bad" data-unpair="${p.id}">Unpair</button></div>`).join('')}<div class="it"><div class="t dim">${S.phones.length ? 'Pair another phone with this PC' : 'No phone is paired'}</div><button class="b" id="addp">${I('qr-code')}Show code</button></div></div>
+  ${may(phone()) ? `<h2 class="sec">What ${esc(phone().name)} allows</h2><div class="list">${ALLOWS.filter(([k]) => may(phone())[k]).map(([k, i, n]) => { const v = may(phone())[k]; return `<div class="it"><span class="ic">${I(i)}</span><div class="t"><div>${n}</div><small>${v === 'yes' ? 'Allowed' : v === 'some' ? 'Only the photos picked there' : 'Off'}</small></div>${v === 'yes' ? '' : `<button class="b" data-please="${k}">Ask on the phone</button>`}</div>`; }).join('')}</div>` : ''}
   <h2 class="sec">What the phone may do</h2><div class="list">${sw('control', 'Mouse and keyboard', 'Also volume, lock and sleep')}${sw('browse', 'See files on this PC')}${sw('change', 'Make folders, rename, and move to the Recycle Bin')}${sw('grab', 'Point to grab', 'Aim the phone at the screen and take what is there')}${sw('shots', 'See pictures of the screen')}${sw('links', 'Open web pages here')}${sw('webcam', 'Be the webcam', 'Only a tap on the phone turns its camera on')}${sw('stop_key', 'Stop shortcut', '<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> pauses the phone at once, and lets it in again')}</div>
   <h2 class="sec">Clipboard</h2><div class="list">${sw('clip_out', 'Copies here go to the phone')}${sw('clip_in', 'Copies on the phone come here')}${sw('clip_pictures', 'Pictures too')}</div>
   <h2 class="sec">Files</h2><div class="list"><div class="set"><div class="t">Save what arrives in<small>${esc(S.inbox)}</small></div><button class="b" id="where">Change</button></div>${sw('hidden', 'Show hidden files on the phone')}</div>
@@ -194,8 +225,35 @@ function settings(m) {
   });
 }
 
-const TIPS = [['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops.'], ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'], ['scan-line', 'Point to grab', 'Hold the phone up at this screen, tap a window, and its file or page is on your phone. Swipe up to throw something back.'], ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'], ['arrow-down-left', 'Clipboard on and off', 'Two switches at the top: copies to the phone, and copies from it. The phone has the same two. They are in the menu beside the clock too. While a way is off nothing is kept for later, and To phone still sends just that one.'], ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'], ['video', 'Phone as webcam', 'Tap Webcam on the phone, then Go live, and pick Sidekick Webcam in your call. Looks, backgrounds, light and your name are on the Webcam page here.'], ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face. The Face, Desk and Away buttons do the same.'], ['coffee', 'Short break', 'Put a hand over the lens, or press Away: others see your away card instead of you.'], ['images', 'Phone photos', 'Browse the phone here and save what you want, without a cable.'], ['pause', 'Stop it', 'The Pause button at the top, or Ctrl Alt . on this keyboard, stops the phone at once.'], ['shield-check', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'], ['lock', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.']];
-function guide(m) { put(m, 'guide', `<div><h1 style="margin-bottom:16px">What you can do</h1><div class="guide">${TIPS.map(([i, t, d]) => `<div class="card"><span class="ic">${I(i)}</span><h2>${t}</h2><p class="dim">${d}</p></div>`).join('')}</div></div>`); }
+const TIPS = [
+  ['Start', [
+    ['qr-code', 'Pair a phone', 'Install Sidekick on the phone, tap Scan the code and point it at the code here. Then say yes on this screen. Both have to be on the same Wi-Fi.'],
+    ['shield-check', 'What the phone allows', 'Photos, files, notifications, the camera and running in the background are asked on the phone, one at a time. If something is off, press Ask on the phone here. The question comes up there, and the page here fills by itself once it is allowed.'],
+    ['battery-charging', 'If the link drops after a while', 'Some phones close apps to save battery. In Sidekick on the phone, open Settings and allow Stay awake for your PC. Its guide has the extra steps for each brand.']]],
+  ['Clipboard', [
+    ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'],
+    ['arrow-down-left', 'On and off, each way', 'Two switches at the top: copies to the phone, and copies from it. The phone has the same two, and they are in the menu beside the clock too. While a way is off nothing is kept for later, and To phone still sends just that one.'],
+    ['clipboard-copy', 'Copies', 'The last 30 things copied on either side, to use again. They are gone when Sidekick closes, and what a password manager marks as private never gets there.']]],
+  ['Files and photos', [
+    ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'],
+    ['images', 'Browse the phone', 'See its photos and folders here and save what you want, without a cable. New photos show up by themselves.'],
+    ['download', 'Transfers', 'Everything that moves, with Open and Show in folder. If the link breaks, it goes on where it stopped. Settings says where files are saved.']]],
+  ['Control and grab', [
+    ['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops. Type opens the phone\'s keyboard.'],
+    ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'],
+    ['scan-line', 'Point to grab', 'Hold the phone up at this screen, tap a window, and its file or page is on your phone. In File Explorer it takes the file you aim at, what is selected, or the folder of the tab you see. Swipe up to throw something back.']]],
+  ['Webcam', [
+    ['video', 'Phone as webcam', 'Tap Webcam on the phone, then Go live, and pick Sidekick Webcam in your call. Looks, backgrounds, light and your name are on the Webcam page here.'],
+    ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face. The Face, Desk and Away buttons do the same.'],
+    ['coffee', 'Short break', 'Put a hand over the lens, or press Away: others see your away card instead of you.'],
+    ['power', 'When it ends', 'The phone always shows that it is live, and one tap there stops it. The Stop button here does too. The phone rests its camera while no program looks.']]],
+  ['Stop and private', [
+    ['pause', 'Stop it', 'The Pause button at the top, or <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> on this keyboard, stops the phone at once. In Settings you can switch off single things, like the mouse or seeing the screen.'],
+    ['bell-ring', 'Find the phone', 'Ring my phone on the first page makes it ring, even when it is on silent.'],
+    ['lock', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'],
+    ['triangle-alert', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.'],
+    ['wifi-off', 'They don\'t find each other', 'Check that both are on the same Wi-Fi, not a guest network, and that no VPN is on. Otherwise type the phone\'s address in Settings here. The phone shows it at the end of its Settings.']]]];
+function guide(m) { put(m, 'guide', `<div><h1 style="margin-bottom:4px">What you can do</h1>${TIPS.map(([h, l]) => `<h2 class="sec">${h}</h2><div class="guide">${l.map(([i, t, d]) => `<div class="card"><span class="ic">${I(i)}</span><h3>${t}</h3><p class="dim">${d}</p></div>`).join('')}</div>`).join('')}</div>`); }
 
 // Files dropped in a normal browser have no path; the app's own window handles drops itself.
 addEventListener('contextmenu', (e) => { if (!e.target.closest('input')) e.preventDefault(); });

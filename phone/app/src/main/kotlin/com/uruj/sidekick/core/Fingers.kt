@@ -19,7 +19,7 @@ class Fingers(private val out: Out) {
         fun swipe(dir: Char)
         fun feel()
     }
-    var tapping = true; var three = true; var pinch = true; var width = 400f
+    var tapping = true; var three = true; var pinch = true; var tap = TAP; var width = 400f
     /** When [tick] should be called, or -1. */
     var wake = -1L; private set
 
@@ -56,7 +56,7 @@ class Fingers(private val out: Out) {
     fun up(id: Int, t: Long) {
         f.removeAll { it.id == id }; for (k in f) { k.lx = k.x; k.ly = k.y }
         if (f.isNotEmpty()) { if (mode == 's' && t - last < 60) { out.fling(vx, vy); mode = 'e' }; last = t; return }
-        wake = -1; val quick = t - start < TAP
+        wake = -1; val quick = t - start < tap
         when {
             held -> { out.button(0, false); held = false }
             // A second tap right after the first: a double click.

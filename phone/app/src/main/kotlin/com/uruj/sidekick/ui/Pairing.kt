@@ -9,6 +9,7 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
+import com.uruj.sidekick.app.Need
 import com.uruj.sidekick.link.*
 
 /** Scans the PC's code and waits for the yes on the PC. */
@@ -24,8 +25,8 @@ class PairPage(a: MainActivity, private var offer: Offer? = null) : Page(a) {
     @SuppressLint("SourceLockedOrientationActivity")
     override fun show() { a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_NOSENSOR; s.listenHard(true); if (offer != null) found(offer!!) else restart() }
     override fun hide() { cam.close(); s.link.stopPairing(); s.listenHard(false); view.removeCallbacks(slow); a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-    private fun restart() { offer = null; again.visibility = View.GONE; finder.done = false; if (a.has(Manifest.permission.CAMERA)) begin() else a.permit(Manifest.permission.CAMERA) { if (a.has(Manifest.permission.CAMERA)) begin() else say("Sidekick needs the camera to read the code", true, "Allow it here, or scan the code with your phone's own camera app and open the link.") } }
-    private fun begin() { n = 0; cam.zoom = 1f;  text.text = "Point at the code on your PC"; more.text = "Open Sidekick on the PC to see it"; cam.open() }
+    private fun restart() { offer = null; again.visibility = View.GONE; finder.done = false; if (a.has(Manifest.permission.CAMERA)) begin() else { text.text = "The camera reads the code on your PC"; more.text = "Pictures are looked at on this phone and never stored"; a.allow(Need.CAMERA) { if (a.has(Manifest.permission.CAMERA)) begin() else { say("Without the camera", true, "Scan the code with your phone's own camera app and open the link it shows. Or allow the camera after all."); again.label("Allow the camera") } } } }
+    private fun begin() { again.label("Try again"); n = 0; cam.zoom = 1f;  text.text = "Point at the code on your PC"; more.text = "Open Sidekick on the PC to see it"; cam.open() }
 
     private fun look(y: ByteArray, w: Int, h: Int, stride: Int) { n++
         // From further away the squares are too small, so look closer now and then.
@@ -34,7 +35,7 @@ class PairPage(a: MainActivity, private var offer: Offer? = null) : Page(a) {
     private fun found(o: Offer) { offer = o; finder.done = true; view.tapFeel(); cam.close(); text.text = "Found ${o.name.ifEmpty { "your PC" }}"; more.text = "Now say yes on its screen"; s.link.start(); s.link.pair(o); view.postDelayed(slow, 14000) }
     private val slow = Runnable { if (s.link.pairing) { more.text = "Still waiting. If the PC doesn't ask, check that both are on the same Wi-Fi, and not on a guest network."; again.visibility = View.VISIBLE } }
     private fun say(t: String, retry: Boolean, m: String = "") { text.text = t; more.text = m; again.visibility = if (retry) View.VISIBLE else View.GONE }
-    override fun on(e: Event) { when (e) { is Event.Paired -> { view.removeCallbacks(slow); s.start(); a.toast("Paired with ${e.pc.name}"); a.back() } is Event.PairFailed -> { view.removeCallbacks(slow); say(e.why, true) } else -> {} } }
+    override fun on(e: Event) { when (e) { is Event.Paired -> { view.removeCallbacks(slow); s.start(); a.toast("Paired with ${e.pc.name}"); if (s.allow.open().isEmpty()) a.back() else a.replace(SetupPage(a)) } is Event.PairFailed -> { view.removeCallbacks(slow); say(e.why, true) } else -> {} } }
 }
 
 /** Corners of light around the place to put the code. */

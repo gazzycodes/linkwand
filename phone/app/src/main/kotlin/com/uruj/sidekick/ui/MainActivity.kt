@@ -1,6 +1,5 @@
 package com.uruj.sidekick.ui
 
-import android.Manifest
 import android.app.Activity
 import android.app.AlertDialog
 import android.content.Intent
@@ -39,7 +38,7 @@ abstract class Page(val a: MainActivity) {
 class MainActivity : Activity() {
     lateinit var s: Sidekick; private val stack = ArrayList<Page>(); private lateinit var frame: FrameLayout; private var bars = 0
     val now: Page? get() = stack.lastOrNull()
-    private val ear: (Event) -> Unit = { e -> if (!isDestroyed) { if (e is Event.Unpaired) toast("${e.pc.name} unpaired this phone"); now?.on(e) } }
+    private val ear: (Event) -> Unit = { e -> if (!isDestroyed) { if (e is Event.Unpaired) toast("${e.pc.name} unpaired this phone"); if (e is Event.Please) Need.of(e.what)?.let { wanted(it) } else now?.on(e) } }
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); s = Sidekick.of(this); Look.use(s.store, this); Fx.level = s.store.word("fx")
@@ -48,8 +47,10 @@ class MainActivity : Activity() {
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); intent = i; arrive(i) }
     private fun arrive(i: Intent) {
         val u = i.data; if (i.action == Intent.ACTION_VIEW && u?.scheme == "sidekick") { val o = Offer.parse(u.toString()); i.data = null; if (o == null) toast("That code is broken. Scan the one on your PC.") else ask("Pair with ${o.name.ifEmpty { "this PC" }}?", "It will be able to see the photos and files you allow, and share its clipboard with you. Only go on if this is your own PC and its screen shows the code.", "Pair") { open(PairPage(this, o)) }; return }
-        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "webcam" -> go(WebcamPage(this)); "webcam.live" -> go(WebcamPage(this, true)); "offer" -> { takeOffer(); go(MovesPage(this)) } }; i.removeExtra("page")
+        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "webcam" -> go(WebcamPage(this)); "webcam.live" -> go(WebcamPage(this, true)); "offer" -> { takeOffer(); go(MovesPage(this)) } else -> i.getStringExtra("page")?.removePrefix("allow:")?.let { Need.of(it) }?.let { if (s.allow.state(it) != Is.ON) wanted(it) } }; i.removeExtra("page")
     }
+    /** The PC asked for something. If the app wasn't open, it waits until now. */
+    private fun wanted(n: Need) { s.wished(); Notes.answered(this); (now as? SetupPage)?.let { if (it.only == n) return; stack.remove(it); it.hide() }; if (s.pcs().isNotEmpty()) open(SetupPage(this, n)) }
     private fun go(p: Page) { if (s.pcs().isEmpty()) return; while (stack.size > 1) stack.removeAt(stack.size - 1).hide(); open(p) }
     fun takeOffer() { val o = s.offer ?: return; s.offer = null; val pc = s.link.now?.pc?.id ?: return toast("Your PC isn't here right now"); val n = o.optInt("count"); val f = o.optJSONArray("files")?.optJSONObject(0)?.optString("n") ?: "Files"; s.link.get(pc, obj("offer" to o.optString("offer")), if (n > 1) "$f and ${n - 1} more" else f) }
 
@@ -70,7 +71,9 @@ class MainActivity : Activity() {
         frame.setOnApplyWindowInsetsListener { v, i -> if (Build.VERSION.SDK_INT >= 30) { val x = i.getInsets(WindowInsets.Type.systemBars() or WindowInsets.Type.displayCutout() or WindowInsets.Type.ime()); v.setPadding(x.left, x.top, x.right, x.bottom); WindowInsets.CONSUMED } else @Suppress("DEPRECATION") { v.setPadding(i.systemWindowInsetLeft, i.systemWindowInsetTop, i.systemWindowInsetRight, i.systemWindowInsetBottom); i.consumeSystemWindowInsets() } }
     }
 
-    override fun onStart() { super.onStart(); s.shown(true); now?.show() }
+    override fun onStart() { super.onStart(); s.allow.tidy(); s.shown(true); now?.show(); s.wished()?.let { wanted(it) } }
+    override fun onResume() { super.onResume(); val f = later; if (f != null && left) { later = null; left = false; f() } }
+    override fun onPause() { super.onPause(); if (later != null) left = true }
     override fun onStop() { super.onStop(); now?.hide(); s.hidden() }
     override fun onDestroy() { s.deaf(ear); super.onDestroy() }
     override fun onConfigurationChanged(n: android.content.res.Configuration) { super.onConfigurationChanged(n); (now as? ControlPage)?.turned(); (now as? WebcamPage)?.turned() }
@@ -82,10 +85,35 @@ class MainActivity : Activity() {
     fun has(vararg p: String) = p.all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
     /** [then] runs whatever the answer was. */
     fun permit(vararg p: String, then: () -> Unit) { if (has(*p)) return then(); after = then; requestPermissions(p, 1) }
-    override fun onRequestPermissionsResult(c: Int, p: Array<String>, r: IntArray) { super.onRequestPermissionsResult(c, p, r); after?.invoke(); after = null }
+    override fun onRequestPermissionsResult(c: Int, p: Array<String>, r: IntArray) { super.onRequestPermissionsResult(c, p, r); val f = after; after = null; s.news(); f?.invoke() }
+
+    /** What to do when the user is back from a page of Android's. */
+    private var later: (() -> Unit)? = null; private var left = false
+    /** Opens the first of these pages that this phone really has. */
+    fun visit(pages: List<Intent>, back: () -> Unit): Boolean { for (i in pages) try { later = { s.news(); back() }; left = false; startActivity(i); return true } catch (_: Exception) { }; later = null; return false }
+    /**
+     * Asks Android for one thing. After a second no Android stops showing its question and answers by itself, at once;
+     * then the way leads through the phone's settings, and [then] still runs when the user is back.
+     */
+    fun allow(n: Need, then: () -> Unit) {
+        val p = s.allow.permissions(n); val seen = s.allow.state(n)
+        if (p.isEmpty()) { if (n == Need.BRAND) byHand(n, s.allow.brand!!.steps, then) else if (!visit(s.allow.pages(n), then)) { toast("This phone has no page for that"); then() }; return }
+        val t = android.os.SystemClock.elapsedRealtime(); after = { if (s.allow.state(n) != Is.ON && s.allow.state(n) == seen && android.os.SystemClock.elapsedRealtime() - t < 700) byHand(n, if (n == Need.NOTES) listOf("Switch notifications on for Sidekick.") else listOf("Open Permissions.", "Tap ${if (n == Need.CAMERA) "Camera" else if (Build.VERSION.SDK_INT >= 33) "Photos and videos" else "Files and media or Storage"} and choose Allow."), then) else then() }
+        requestPermissions(p, 1)
+    }
+    /** For what only the phone's own settings can switch: first the steps in words, then the page. */
+    fun byHand(n: Need, steps: List<String>, then: () -> Unit) {
+        var gone = false; val own = n != Need.BRAND || s.allow.brand?.page(this) != null
+        sheet { close -> addView(label(if (n == Need.BRAND) s.allow.brand!!.name else "Android no longer asks", 20f, look.text, true)); addView(label(if (n == Need.BRAND) "These phones have a switch of their own for apps in the background:" else "After two times no, only the phone's settings can allow it:", 15f, look.dim), lp(MATCH_PARENT, t = dp(8)))
+            addView(steps(steps), lp(MATCH_PARENT, t = dp(12)))
+            if (n == Need.BRAND) addView(label(if (own) "Menus differ between versions. If the page that opens looks different, search the phone's settings." else "Menus differ between versions, so search the phone's settings if a name isn't there.", 13f, look.dim), lp(MATCH_PARENT, t = dp(12)))
+            addView(Btn(context, if (n == Need.BRAND && !own) "Open Sidekick's page in Settings" else "Open settings", "external-link", Kind.MAIN) { gone = true; close(); if (!visit(s.allow.pages(n), then)) then() }, lp(MATCH_PARENT, t = dp(18)))
+            addView(Btn(context, if (n == Need.BRAND) "I've done it" else "Not now") { gone = true; if (n == Need.BRAND) s.store.set("brand.done", true); close(); then() }, lp(MATCH_PARENT, t = dp(8)))
+        }.setOnDismissListener { if (!gone) then() }
+    }
+    fun steps(l: List<String>) = col(this) { l.forEachIndexed { i, t -> addView(row(context) { gravity = Gravity.TOP; isBaselineAligned = false; addView(label("${i + 1}", 14f, look.a, true).apply { gravity = Gravity.CENTER; background = shape(look.high, dp(9).toFloat()) }, lp(dp(26), dp(26), r = dp(11))); addView(label(t, 15f), lp(0, WRAP_CONTENT, 1f, t = dp(3))) }, lp(MATCH_PARENT, t = if (i > 0) dp(12) else 0)) } }
     fun pick(then: (List<Uri>) -> Unit) { picked = then; try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 2) } catch (_: Exception) { toast("This phone has no file picker") } }
     override fun onActivityResult(q: Int, r: Int, d: Intent?) { super.onActivityResult(q, r, d); if (q == 2 && r == RESULT_OK && d != null) { val l = d.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(d.data); picked?.invoke(l) }; picked = null }
-    fun allFiles() { if (Build.VERSION.SDK_INT >= 30) try { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, Uri.parse("package:$packageName"))) } catch (_: Exception) { startActivity(Intent(android.provider.Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION)) } else permit(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE) { now?.show() } }
 
     // ---- small things ----
     private var toast: View? = null

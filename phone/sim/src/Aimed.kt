@@ -1,0 +1,99 @@
+package com.uruj.sidekick.sim
+
+import com.uruj.sidekick.core.*
+import com.uruj.sidekick.link.*
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.File
+
+/** Point to grab where one window holds several things: tabs in Explorer, tabs and windows in a browser, files with nearly the same name. */
+class Aimed(val dir: File, val phone: Folder, val link: Link, val pc: String, val shots: File, val input: (IntArray) -> Unit, val text: (String) -> Unit) {
+    private fun ask(t: String, vararg p: Pair<String, Any?>) = link.ask(link.now!!, t, *p).json
+    private fun list(a: Any?) = (a as? JSONArray)?.let { l -> (0 until l.length()).mapNotNull { l.optJSONObject(it) } } ?: emptyList()
+    private fun windows() = list(fake("windows"))
+    private fun win(ms: Long = 15000, t: (String) -> Boolean): Long? { var w: Long? = null; until(ms) { w = windows().firstOrNull { t(it.getString("title")) }?.getLong("id"); w != null }; return w }
+    private fun box(id: Long) = windows().first { it.getLong("id") == id }
+    private fun keys(vararg k: Int) { for (x in k) input(intArrayOf(4, 0, x, 1)); for (x in k.reversed()) input(intArrayOf(4, 0, x, 0)); Thread.sleep(250) }
+    private fun put(id: Long, x: Int, y: Int, w: Int, h: Int) { fake("put", "id" to id, "x" to x, "y" to y, "w" to w, "h" to h); Thread.sleep(700) }
+    private fun click(x: Int, y: Int) { fake("place", "x" to x, "y" to y); Thread.sleep(120); input(intArrayOf(2, 0, 1)); input(intArrayOf(2, 0, 0)); Thread.sleep(500) }
+    private fun grab(x: Int, y: Int) = ask("grab", "m" to 0, "x" to x, "y" to y)
+    private fun paths(g: JSONObject) = list(g.getJSONArray("items")).map { it.optString("path").ifEmpty { it.optString("url") } }
+    private fun picture(n: String) = fake("screen", "path" to File(shots, "$n.png").absolutePath)
+    private fun find(id: Long, name: String) = list(fake("find", "id" to id, "name" to name))
+    private fun folder(n: String, vararg f: String) = File(dir, "tabs/$n").apply { mkdirs(); for (x in f) File(this, x).writeText("$n $x") }
+    private fun same(a: String?, b: File) = a != null && a.trimEnd('\\').equals(b.path, true)
+
+    // Explorer
+    private fun tell(id: Long) = list(fake("tabs")).firstOrNull { it.optLong("id") == id } ?: JSONObject()
+    private fun count(id: Long) = tell(id).optJSONArray("holders")?.length() ?: 0
+    private fun go(to: String) { keys(17, 76); Thread.sleep(300); keys(17, 65); text(to); Thread.sleep(400); keys(13); Thread.sleep(1500) }
+    private fun explorer(f: File): Long? { val old = windows().map { it.getLong("id") }; ProcessBuilder("cmd", "/c", "start", "", "explorer.exe", f.path).start(); var w: Long? = null; until(15000) { w = windows().firstOrNull { it.getLong("id") !in old && it.getString("title").contains(f.name) }?.getLong("id"); w != null }; Thread.sleep(1800); return w }
+    /** An empty part of the list of files. */
+    private fun empty(id: Long) = box(id).let { it.getInt("x") + it.getInt("w") * 75 / 100 to it.getInt("y") + it.getInt("h") * 86 / 100 }
+    private fun row(id: Long, name: String): Pair<Int, Int>? { var p: Pair<Int, Int>? = null; until(5000) { p = find(id, name).firstOrNull { it.getInt("kind") in listOf(50007, 50029) && it.getInt("h") > 0 }?.let { it.getInt("x") + 40 to it.getInt("y") + it.getInt("h") / 2 }; p != null }; return p }
+    /** All that Point to grab may be asked in one folder. */
+    private fun all(what: String, id: Long, f: File) {
+        val (ex, ey) = empty(id); keys(27); click(ex, ey); val g = grab(ex, ey); check("$what: the whole folder", paths(g).let { it.size == 1 && same(it[0], f) }, "$g ${if (paths(g).firstOrNull()?.let { same(it, f) } == true) "" else tell(id)}")
+        val r = row(id, "same.txt") ?: row(id, "same"); if (r == null) check("$what: a row to point at", false, tell(id)) else {
+            check("$what: one file", paths(grab(r.first, r.second)).let { it.size == 1 && same(it[0], File(f, "same.txt")) }, paths(grab(r.first, r.second)))
+            click(r.first, r.second); check("$what: what is selected", paths(grab(ex, ey)).let { it.size == 1 && same(it[0], File(f, "same.txt")) }, paths(grab(ex, ey)))
+            keys(17, 65); val n = f.list()!!.size; check("$what: all that is selected", paths(grab(r.first, r.second)).let { l -> l.size == n && l.all { File(it).parentFile.path.equals(f.path, true) } }, paths(grab(r.first, r.second))); click(ex, ey)
+        }
+        val name = "thrown ${System.nanoTime()}.txt"; val t = link.put(pc, listOf(Item(name, 2, 1) { "ok".byteInputStream() }), obj("at" to obj("m" to 0, "x" to ex, "y" to ey))); check("$what: a thrown file lands there", until { t.state == "done" } && File(f, name).exists()); File(f, name).delete(); Thread.sleep(600)
+    }
+    private fun nothing(what: String, id: Long) { val (ex, ey) = empty(id); val g = grab(ex, ey); check("$what: no folder of another tab", paths(g).isEmpty(), "$g ${tell(id)}")
+        val name = "thrown ${System.nanoTime()}.txt"; val t = link.put(pc, listOf(Item(name, 2, 1) { "ok".byteInputStream() }), obj("at" to obj("m" to 0, "x" to ex, "y" to ey))); val in3 = { listOf("alpha", "beta", "gamma").any { File(dir, "tabs/$it/$name").exists() } }; check("$what: a thrown file goes to the usual place", until { t.state == "done" } && !in3()) }
+
+    fun explorer() {
+        val a = folder("alpha", "same.txt", "one.txt"); val b = folder("beta", "same.txt", "two.txt", "twin.txt", "twin.log"); val c = folder("gamma", "same.txt", "three.txt"); val d = folder("delta", "same.txt"); val e = folder("epsilon", "same.txt"); folder("alpha/Documents", "inner.txt")
+        val w = explorer(a) ?: return check("Explorer opened", false, fake("windows")); put(w, 0, 0, 1000, 340); val old = count(w); keys(17, 84); Thread.sleep(1500); val tabbed = count(w) > old; println("  this Windows ${if (tabbed) "has tabs in Explorer" else "has no tabs in Explorer"}: ${tell(w)}")
+        if (tabbed) {
+            go(b.path); println("  second tab open: ${tell(w)}"); picture("20-second tab"); all("the second tab, just opened", w, b)
+            keys(17, 84); Thread.sleep(1500); println("  a new tab: ${tell(w)}"); picture("21-new tab"); nothing("a new tab", w); go("shell:MyComputerFolder"); println("  This PC: ${tell(w)}"); picture("22-this pc"); nothing("a tab on This PC", w); go(c.path); all("the third tab", w, c)
+            keys(17, 49); Thread.sleep(900); println("  back to the first: ${tell(w)}"); all("back on the first tab", w, a); keys(17, 50); Thread.sleep(900); all("back on the second tab", w, b)
+            // The mouse, as most people switch.
+            find(w, "gamma").firstOrNull { it.getInt("kind") == 50019 }.let { t -> if (t == null) check("the third tab can be clicked", false, find(w, "gamma")) else { click(t.getInt("x") + 40, t.getInt("y") + t.getInt("h") / 2); all("the third tab, clicked", w, c) } }
+        } else all("the only place in the window", w, a)
+        // The tree on the left has names of its own.
+        put(w, 0, 0, 1000, 690); if (tabbed) { keys(17, 49); Thread.sleep(900) }; find(w, "Documents").filter { it.getInt("kind") == 50024 && it.getInt("h") > 0 }.let { l -> if (l.isEmpty()) println("  no Documents in the tree here") else { val p = l[0]; val g = grab(p.getInt("x") + p.getInt("w") / 2, p.getInt("y") + p.getInt("h") / 2); check("a name in the tree is not taken for a folder of the same name", paths(g).none { it.endsWith("alpha\\Documents", true) }, g) } }
+        // Two windows, each with its own tabs.
+        val w2 = explorer(d) ?: return check("a second Explorer window", false, fake("windows")); put(w2, 0, 345, 1000, 340); if (tabbed) { keys(17, 84); Thread.sleep(1500); go(e.path) }; println("  two windows: ${tell(w)} ${tell(w2)}"); picture("23-two windows")
+        all("the second window", w2, if (tabbed) e else d); put(w, 0, 0, 1000, 340); all("the first window, with the second one open", w, a)
+        if (tabbed) {
+            drag(w2, "delta", w); picture("24-dragged"); println("  after dragging: ${tell(w)} ${tell(w2)}")
+            val moved = list(tell(w).optJSONArray("tabs")).any { same(it.optString("folder"), d) }; check("a tab was dragged to the other window", moved, "${find(w, "delta")} ${find(w2, "delta")}"); if (moved) { all("a tab dragged over from another window", w, d); put(w2, 0, 345, 1000, 340); all("the window it left", w2, e) }
+            // Moved along the row, the order of the tabs no longer is the order they were opened in.
+            put(w, 0, 0, 1000, 340); keys(17, 49); Thread.sleep(900); val f1 = find(w, "alpha").firstOrNull { it.getInt("kind") == 50019 }; if (f1 != null) { slide(f1.getInt("x") + 40, f1.getInt("y") + 15, f1.getInt("x") + 520, f1.getInt("y") + 15); println("  moved along the row: ${tell(w)}"); picture("25-moved"); val order = listOf("alpha", "beta", "gamma").map { it to tabX(w, it) }; check("a tab was moved along the row", order[0].second > order.drop(1).filter { it.second >= 0 }.minOf { it.second }, order); all("a tab moved along the row", w, a) }
+            keys(17, 87); Thread.sleep(1200); println("  one tab closed: ${tell(w)}"); val f = list(JSONArray(listOf(tell(w)))).first(); val sel = find(w, f.optString("title").removeSuffix(" - File Explorer")); check("after closing a tab, still an open one", paths(grab(empty(w).first, empty(w).second)).let { it.size == 1 && f.optString("title").startsWith(File(it[0]).name, true) }, "${paths(grab(empty(w).first, empty(w).second))} ${f.optString("title")} ${sel.size}")
+        }
+        // Two files that look alike once Windows hides the endings.
+        put(w2, 0, 0, 1000, 690); go(b.path); hidden(false); keys(116); Thread.sleep(1500); if (find(w2, "twin.txt").isEmpty()) println("  this Windows keeps the endings hidden") else for (n in listOf("twin.txt", "twin.log")) row(w2, n).let { r -> if (r == null) check("a row for $n", false) else check("twins: $n", paths(grab(r.first, r.second)).let { it.size == 1 && same(it[0], File(b, n)) }, paths(grab(r.first, r.second))) }
+        hidden(true); keys(116); Thread.sleep(1500); val rows = find(w2, "twin").filter { it.getInt("kind") in listOf(50007, 50029) && it.getInt("h") > 0 }; if (rows.size < 2) check("two rows called twin", find(w2, "twin.txt").isNotEmpty(), "rows: ${rows.size}, with endings: ${find(w2, "twin.txt").size}") else { val got = rows.map { paths(grab(it.getInt("x") + 40, it.getInt("y") + it.getInt("h") / 2)).singleOrNull() ?: "" }; check("twins with hidden endings: each its own file", got.map { File(it).name }.toSet() == setOf("twin.txt", "twin.log"), got) }; picture("26-twins"); hidden(false); keys(116)
+        // What a search found lies in many folders.
+        go("search-ms:query=inner&crumb=location:${File(dir, "tabs").path.replace("\\", "%5C").replace(":", "%3A").replace(" ", "%20")}"); Thread.sleep(3000); picture("27-search"); println("  a search: ${tell(w2)}"); row(w2, "inner.txt").let { r -> if (r == null) println("  the search showed no row to point at") else { check("a file a search found", paths(grab(r.first, r.second)).let { it.size == 1 && same(it[0], File(a, "Documents/inner.txt")) }, paths(grab(r.first, r.second))); nothing("a search", w2) } }
+        for (x in listOf(w2, w)) { put(x, 0, 0, 1000, 340); keys(18, 115); Thread.sleep(600) }
+    }
+    private fun hidden(on: Boolean) { ProcessBuilder("reg", "add", "HKCU\\Software\\Microsoft\\Windows\\CurrentVersion\\Explorer\\Advanced", "/v", "HideFileExt", "/t", "REG_DWORD", "/d", if (on) "1" else "0", "/f").redirectErrorStream(true).start().apply { inputStream.readBytes() }.waitFor() }
+    private val mon = (fake("monitors") as JSONArray).getJSONArray(0)
+    private fun to(x: Int, y: Int) { val a = (x * 65536L / mon.getInt(2)).toInt(); val b = (y * 65536L / mon.getInt(3)).toInt(); input(intArrayOf(6, 0, a shr 8, a, b shr 8, b)) }
+    private fun slide(x: Int, y: Int, tx: Int, ty: Int) { to(x, y); Thread.sleep(300); input(intArrayOf(2, 0, 1)); Thread.sleep(400); for (k in 1..60) { to(x + (tx - x) * k / 60, y + (ty - y) * k / 60); Thread.sleep(25) }; for (k in 0..5) { to(tx + k % 2, ty); Thread.sleep(120) }; picture("24-while dragging"); input(intArrayOf(2, 0, 0)); Thread.sleep(2000) }
+    private fun tabX(id: Long, n: String) = find(id, n).firstOrNull { it.getInt("kind") == 50019 }?.getInt("x") ?: -1
+    private fun drag(from: Long, tab: String, to: Long) { val t = find(from, tab).firstOrNull { it.getInt("kind") == 50019 } ?: return; val b = box(to); slide(t.getInt("x") + 40, t.getInt("y") + t.getInt("h") / 2, b.getInt("x") + b.getInt("w") * 55 / 100, b.getInt("y") + 22) }
+
+    fun documents() {
+        val d = folder("papers", "log.txt", "Catalog.txt"); val other = folder("more papers", "log.txt"); val n = ProcessBuilder("notepad.exe", File(d, "log.txt").path).start(); val w = win { it.startsWith("log", true) } ?: return check("Notepad opened", false, fake("windows")); put(w, 100, 100, 700, 450); val at = { grab(400, 350) }
+        check("the document it was started with", paths(at()).let { it.size == 1 && same(it[0], File(d, "log.txt")) }, at()); keys(17, 79); Thread.sleep(2000); text(File(d, "Catalog.txt").path); Thread.sleep(400); keys(13); Thread.sleep(2000); val g = at(); picture("28-another document"); check("another one opened since then, never the first", paths(g).none { it.endsWith("\\log.txt", true) } && g.getString("title").contains("Catalog"), g); println("  what it offers: ${paths(g)}")
+        keys(17, 79); Thread.sleep(2000); text(File(other, "log.txt").path); Thread.sleep(400); keys(13); Thread.sleep(2000); val h = at(); check("one of two files with the same name: the right one or none", paths(h).all { same(it, File(other, "log.txt")) } && h.getString("title").contains("log"), h); println("  what it offers: ${paths(h)}"); n.destroy(); ProcessBuilder("taskkill", "/im", "notepad.exe", "/f").start().waitFor()
+    }
+
+    fun browser(exe: File) {
+        fun open(vararg a: String) = ProcessBuilder(exe.path, "--no-first-run", "--no-default-browser-check", "--user-data-dir=${File(dir, "browser ${exe.nameWithoutExtension}")}", *a).start()
+        val port = 47190 + exe.name.length; val srv = com.sun.net.httpserver.HttpServer.create(java.net.InetSocketAddress("127.0.0.1", port), 0); srv.createContext("/") { x -> val b = "<title>Page ${x.requestURI.path.drop(1)}</title><body><input value='wrong.example.net' style='width:300px'><p>${x.requestURI}</p><iframe src='/inside' style='position:absolute;left:0;top:200px;width:100%;height:300px'></iframe>".toByteArray(); x.responseHeaders.add("Content-Type", "text/html"); x.sendResponseHeaders(200, b.size.toLong()); x.responseBody.use { it.write(b) } }; srv.start(); val u = "http://127.0.0.1:$port"
+        open("$u/one", "$u/two", "$u/three"); val w = win { it.startsWith("Page ") } ?: return check("a browser with three tabs", false, fake("windows")); Thread.sleep(2500); put(w, 0, 0, 1000, 700)
+        for ((k, n) in listOf("one", "two", "three").withIndex()) { keys(17, 49 + k); Thread.sleep(900); check("the browser's tab $n", paths(grab(700, 600)) == listOf("$u/$n") && paths(grab(300, 60)) == listOf("$u/$n"), "${grab(700, 600)} ${paths(grab(300, 60))}") }
+        check("a page inside a page: the outer one", paths(grab(500, 450)) == listOf("$u/three"), paths(grab(500, 450)))
+        keys(17, 76); text("half.example.org"); Thread.sleep(500); picture("29-half typed"); check("a half typed address isn't taken for the page", paths(grab(700, 600)) == listOf("$u/three"), paths(grab(700, 600))); check("nor when aiming at the bar itself", paths(grab(300, 60)) == listOf("$u/three"), paths(grab(300, 60))); keys(27); keys(27)
+        open("--new-window", "$u/four"); val w2 = win { it.startsWith("Page four") }; if (w2 == null) check("a second browser window", false, fake("windows")) else { Thread.sleep(1500); put(w, 0, 0, 500, 700); put(w2, 500, 0, 500, 700); check("two browser windows: each its own page", paths(grab(250, 600)) == listOf("$u/three") && paths(grab(750, 600)) == listOf("$u/four"), "${paths(grab(250, 600))} ${paths(grab(750, 600))}"); picture("30-two browsers") }
+        keys(17, 84); Thread.sleep(1500); check("a new empty tab: no page of another tab", paths(grab(750, 600)).none { it.startsWith(u) }, paths(grab(750, 600))); srv.stop(0)
+    }
+}

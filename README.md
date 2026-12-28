@@ -16,8 +16,13 @@ Both have to be on the same network. New versions install over the old ones. If 
 - **Clipboard on and off, each way:** two switches, copies to the PC and copies from it. On the phone they are on the first screen, in Quick Settings and in the notification; on the PC at the top of the window and in the menu beside the clock. Both devices always show the same. What is copied while a way is off is never sent later, and a tap on "Copy to PC" or "To phone" still sends just that one.
 - **Files and photos:** share from any app, drop on the PC's window, "Send to" in Explorer, browse the phone from the PC and the PC from the phone. A broken transfer goes on where it stopped.
 - **Trackpad and keyboard:** taps, scrolling, pinch, three finger swipes, and buttons that change with the app in front on the PC. Every gesture has a plain button too, and gestures can be switched off.
+- **Tuning:** a button on the trackpad and the remote opens names like Usual, Exact, Quick and Calm, and sliders for those who want them, beside the pad so every change is felt at once. One button brings the usual back.
 - **Remote:** hold the round pad and turn the phone to point. Media, volume, full screen, lock.
-- **Point to grab:** aim the camera at the monitor, tap a window, and its file or web page is on the phone. Throw a photo back with a swipe. There is a mode without the camera as well. This part is new and still being tried out.
+- **Point to grab:** aim the camera at the monitor, tap a window, and its file, folder or web page is on the phone, from the tab that is open. Throw a photo back with a swipe. There is a mode without the camera as well. This part is new and still being tried out.
+
+- **You decide what is allowed:** after pairing the phone asks for each thing once, with its reason and a way to skip it. What is off shows in Settings and where it is needed, and the PC can bring the question up on the phone, where only you can answer it.
+- **Always up to date:** battery, name, photos and folders change on the PC as they change on the phone.
+- **A guide in both apps**, in plain words.
 
 ## How the two find and trust each other
 

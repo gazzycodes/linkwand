@@ -30,7 +30,14 @@ class BrowsePage(a: MainActivity) : Page(a) {
         addView(row(a) { setPadding(a.dp(6), a.dp(6), a.dp(12), a.dp(4)); addView(a.square("arrow-left", "Back") { a.back() }.apply { background = a.touch(0, a.dp(14).toFloat()) }); addView(col(a) { addView(title); addView(where, lp(MATCH_PARENT, t = a.dp(2))) }, lp(0, WRAP_CONTENT, 1f, l = a.dp(4))); addView(add) }); addView(find, lp(MATCH_PARENT, l = a.dp(14), r = a.dp(14), t = a.dp(4), b = a.dp(6)))
         addView(FrameLayout(a).apply { addView(list, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)); addView(note, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }, lp(MATCH_PARENT, 0, 1f)); addView(bar, lp(MATCH_PARENT)) }
 
-    override fun show() { if (all.isEmpty()) load() }
+    override fun show() { if (all.isEmpty()) load(); view.removeCallbacks(watch); view.postDelayed(watch, 2500) }
+    override fun hide() { view.removeCallbacks(watch) }
+    /** While a folder is on the screen, a small question now and then: did it change on the PC? An older PC app doesn't know it, and then nobody asks again. */
+    private var stamp = 0L; private var stampOf: String? = null; private var plain = false
+    private val watch = object : Runnable { override fun run() {
+        val p = path; val l = s.link.now; if (plain) return; view.postDelayed(this, 2500); if (p == null || l == null || busy || found || chosen.isNotEmpty()) return
+        pool.execute { val r = runCatching { s.link.ask(l, "stamp", "path" to p).json.getLong("at") }; view.post { r.exceptionOrNull()?.let { if (it.message?.contains("doesn't know") == true) plain = true }; val t = r.getOrNull() ?: return@post; if (path != p || busy) return@post; if (stampOf == p && t != stamp) load(list.firstVisiblePosition); stamp = t; stampOf = p } }
+    } }
     override fun on(e: Event) { if (e is Event.Changed && all.isEmpty() && s.link.now != null && !busy) load() }
     private var busy = false
     /** Asks the PC away from the screen and comes back with the answer, unless something newer was asked meanwhile. */

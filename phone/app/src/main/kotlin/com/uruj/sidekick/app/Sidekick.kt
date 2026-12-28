@@ -20,7 +20,7 @@ import java.util.concurrent.CopyOnWriteArraySet
 
 /** The one place that holds the link. Screens and the background service both look here. */
 class Sidekick private constructor(val c: Context) : Host {
-    val store = Store(c); val things = Things(c); private val id by lazy { Identity() }
+    val store = Store(c); val things = Things(c); val allow = Allow(c, things, store); private val id by lazy { Identity() }
     val link = Link(this)
     private val main = Handler(Looper.getMainLooper())
     @Volatile private var list = store.pcs()
@@ -46,7 +46,14 @@ class Sidekick private constructor(val c: Context) : Host {
     }
     override fun sink(op: JSONObject) = things.sink(op, store.on("photos.here"))
     override fun items(op: JSONObject) = things.items(op)
-    override fun answer(q: JSONObject) = things.answer(q)
+    override fun answer(q: JSONObject): Frame.Msg {
+        when (q.optString("t")) {
+            "please" -> return Frame.Msg(please(q.optString("what")))
+            "photos" -> watchGallery()
+            "ls" -> return things.answer(q).also { watchFolder(it.json.optString("path")) }
+        }
+        return things.answer(q)
+    }
 
     fun hear(f: (Event) -> Unit) { ears.add(f) }
     fun deaf(f: (Event) -> Unit) { ears.remove(f) }
@@ -61,7 +68,7 @@ class Sidekick private constructor(val c: Context) : Host {
             is Event.Unpaired -> if (list.isEmpty()) { offer = null; c.stopService(Intent(c, LinkService::class.java)) }
             is Event.WantsCam -> main.post { com.uruj.sidekick.webcam.WebcamService.wanted(this, e.who) }
             is Event.Ring -> main.post { ring(e.on) }
-            is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true); battery() } } else if (greeted !== link.now) { greeted = link.now; battery() }; main.post { Notes.refresh(this) } }
+            is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true) } } else if (greeted !== link.now) greeted = link.now; follow(); main.post { Notes.refresh(this) } }
             else -> {}
         }
         main.post { for (f in ears) f(e) }
@@ -73,7 +80,7 @@ class Sidekick private constructor(val c: Context) : Host {
     fun share(id: String? = mine?.id) = if (id == null) Share() else link.share(id)
     fun turn(toPc: Boolean? = null, toPhone: Boolean? = null) { mine?.let { link.turn(it.id, toPc, toPhone) } }
 
-    fun shown(on: Boolean) { visible = on; link.now?.let { it.send("awake", "on" to on); greeted = it }; if (on) { start(); link.now?.ping() } }
+    fun shown(on: Boolean) { visible = on; if (on) news(); link.now?.let { it.send("awake", "on" to on); greeted = it }; if (on) { start(); link.now?.ping() } }
 
     /** Runs while a PC is paired: in the background when allowed, else only while the app is open. */
     fun start() { if (list.isEmpty() && !link.pairing) return; link.start(); watchNet(); if (store.on("stay") && list.isNotEmpty()) try { c.startForegroundService(Intent(c, LinkService::class.java)) } catch (_: Exception) { } }
@@ -89,7 +96,54 @@ class Sidekick private constructor(val c: Context) : Host {
     private val quick by lazy { c.getSystemService(WifiManager::class.java).createWifiLock(if (Build.VERSION.SDK_INT >= 29) WifiManager.WIFI_MODE_FULL_LOW_LATENCY else WifiManager.WIFI_MODE_FULL_HIGH_PERF, "sidekick").apply { setReferenceCounted(false) } }
     fun quickWifi(on: Boolean) = try { if (on) quick.acquire() else quick.release() } catch (_: Exception) { }
 
-    fun battery() { val b = c.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return; link.now?.send("battery", "level" to b.getIntExtra("level", 0) * 100 / b.getIntExtra("scale", 100).coerceAtLeast(1), "charging" to (b.getIntExtra("plugged", 0) != 0)) }
+    // ---- what the PC shows about this phone ----
+
+    /** Android says by itself when the battery changes. Listening costs nothing while nothing changes, and stops when no PC is there. */
+    private var power: BroadcastReceiver? = null; @Volatile private var charge: JSONObject? = null
+    /** All files is switched on a page of Android's own, and nobody has to come back from there. */
+    private val ops = c.getSystemService(android.app.AppOpsManager::class.java); private val opened = android.app.AppOpsManager.OnOpChangedListener { _, _ -> main.postDelayed({ news() }, 300) }
+    private val label = object : android.database.ContentObserver(main) { override fun onChange(self: Boolean) = news() }
+    @Synchronized private fun follow() {
+        val on = link.now != null
+        if (on && power == null) {
+            power = object : BroadcastReceiver() { override fun onReceive(x: Context, i: Intent) { charge = level(i); news() } }
+            charge = c.registerReceiver(power, IntentFilter(Intent.ACTION_BATTERY_CHANGED))?.let { level(it) }
+            c.contentResolver.registerContentObserver(Settings.Global.getUriFor("device_name"), false, label)
+            if (Build.VERSION.SDK_INT >= 30) try { ops.startWatchingMode("android:manage_external_storage", c.packageName, opened) } catch (_: Exception) { }
+        } else if (!on && power != null) {
+            c.unregisterReceiver(power); power = null; c.contentResolver.unregisterContentObserver(label); ops.stopWatchingMode(opened); lookAway()
+        }
+        if (on) news()
+    }
+    private fun level(i: Intent) = obj("level" to i.getIntExtra("level", 0) * 100 / i.getIntExtra("scale", 100).coerceAtLeast(1), "charging" to (i.getIntExtra("plugged", 0) != 0))
+    /** Tells each connected PC what is new since the last time: battery, name, and what is allowed. */
+    fun news() = link.later { for (s in link.connected) { charge?.let { s.news("battery", JSONObject(it.toString())) }; s.news("facts", obj("name" to name, "may" to allow.told())) } }
+
+    /** While a PC looks at the photos or at a folder, it hears when something there changed. */
+    private var gallery: android.database.ContentObserver? = null; private var folder: FileObserver? = null; private var at = ""
+    private val photosNew = Runnable { for (s in link.connected) s.send("fresh", "what" to "photos") }
+    private val folderNew = Runnable { for (s in link.connected) s.send("fresh", "what" to "files", "path" to at) }
+    private fun soon(r: Runnable) { main.removeCallbacks(r); main.postDelayed(r, 700) }
+    @Synchronized private fun watchGallery() {
+        if (gallery != null || !things.photos) return; val o = object : android.database.ContentObserver(main) { override fun onChange(self: Boolean) = soon(photosNew) }
+        try { c.contentResolver.registerContentObserver(android.provider.MediaStore.Files.getContentUri("external"), true, o); gallery = o } catch (_: Exception) { }
+    }
+    @Suppress("DEPRECATION") @Synchronized private fun watchFolder(p: String) {
+        if (p == at && folder != null) return; folder?.stopWatching(); at = p
+        folder = object : FileObserver(p, CREATE or DELETE or MOVED_FROM or MOVED_TO or CLOSE_WRITE) { override fun onEvent(e: Int, n: String?) = soon(folderNew) }.apply { startWatching() }
+    }
+    @Synchronized private fun lookAway() { gallery?.let { c.contentResolver.unregisterContentObserver(it) }; gallery = null; folder?.stopWatching(); folder = null; at = "" }
+
+    /** What the PC asked for and nobody has answered yet. It waits a while for the app to be opened. */
+    @Volatile private var wish: Pair<Need, Long>? = null
+    fun wished(): Need? { val w = wish; wish = null; return w?.takeIf { SystemClock.elapsedRealtime() - it.second < 15 * 60_000L && allow.state(it.first) != Is.ON }?.first }
+    /** Nothing is ever allowed from the PC. It can only bring the question up here, where the owner of the phone answers it. */
+    private fun please(what: String): JSONObject {
+        val n = Need.of(what)?.takeIf { it in allow.all } ?: throw Refused("The phone doesn't know that yet"); if (allow.state(n) == Is.ON) { news(); return obj("how" to "done") }
+        if (visible) { event(Event.Please(n.key)); return obj("how" to "shown") }
+        wish = n to SystemClock.elapsedRealtime(); if (allow.state(Need.NOTES) == Is.OFF) return obj("how" to "open")
+        Notes.please(c, n, link.now?.name ?: "Your PC"); return obj("how" to "notice")
+    }
 
     // ---- clipboard ----
 
@@ -180,6 +234,11 @@ object Notes {
     }
     fun offered(c: Context, j: JSONObject) { channel(c, "files", "Files from the PC", NotificationManager.IMPORTANCE_DEFAULT); val n = j.optInt("count"); val f = j.optJSONArray("files")?.optJSONObject(0)?.optString("n") ?: "Files"
         man(c).notify(7, Notification.Builder(c, "files").setSmallIcon(R.drawable.ic_note).setContentTitle(if (n > 1) "$f and ${n - 1} more" else f).setContentText("Copied on your PC. Tap to get ${if (n > 1) "them" else "it"} here.").setContentIntent(home(c, "offer")).setAutoCancel(true).setTimeoutAfter(600_000).build()) }
+    fun please(c: Context, n: Need, pc: String) {
+        channel(c, "asks", "Questions from the PC", NotificationManager.IMPORTANCE_HIGH)
+        man(c).notify(6, Notification.Builder(c, "asks").setSmallIcon(R.drawable.ic_note).setContentTitle("${n.title} for $pc?").setContentText("Someone at the PC asked. Tap to see and decide.").setContentIntent(home(c, "allow:${n.key}")).setAutoCancel(true).setTimeoutAfter(900_000).build())
+    }
+    fun answered(c: Context) = man(c).cancel(6)
     fun ringing(c: Context, on: Boolean) { if (!on) { man(c).cancel(8); return }; channel(c, "ring", "Ring my phone", NotificationManager.IMPORTANCE_HIGH)
         man(c).notify(8, Notification.Builder(c, "ring").setSmallIcon(R.drawable.ic_note).setContentTitle("Here I am").setContentText("Your PC is ringing this phone.").setContentIntent(home(c)).setAutoCancel(true).addAction(Notification.Action.Builder(null, "Stop", PendingIntent.getService(c, 9, Intent(c, LinkService::class.java).setAction("quiet"), PendingIntent.FLAG_IMMUTABLE)).build()).build()) }
 }

@@ -22,7 +22,7 @@ import org.json.JSONObject
 import kotlin.math.*
 
 /** Everything that steers the PC. Three ways to do it, and the phone picks one by how it's held. */
-class ControlPage(a: MainActivity, start: String) : Page(a), SensorEventListener {
+class ControlPage(a: MainActivity, start: String, private val tuneNow: Boolean = false) : Page(a), SensorEventListener {
     private var mode = start; private val posture = Posture(); private var first = true; private val sensors = a.getSystemService(SensorManager::class.java)
     private val held = LinkedHashSet<Int>(); private val sticky = LinkedHashMap<Int, Btn>(); private var typing = false
     fun send(f: Pack.() -> Unit) { val p = Pack().apply(f); if (!p.empty) { val l = s.link.now; if (l == null) warn("Your PC isn't here right now") else if (!l.allows("control")) warn(if (l.paused) "Paused on the PC" else "Control is switched off on the PC") else l.send(Frame.Input(p.bytes())) } }
@@ -31,19 +31,28 @@ class ControlPage(a: MainActivity, start: String) : Page(a), SensorEventListener
 
     private val pick = Pick(a, listOf(Triple("pad", "touchpad", "Pad"), Triple("remote", "tv", "Remote"), Triple("aim", "scan-line", "Grab")), mode) { set(it); posture.now?.let { _ -> first = false } }
     private val auto = Btn(a, "Auto") { val on = !s.store.on("auto"); s.store.set("auto", on); paintAuto(); sense(); a.toast(if (on) "The screen follows how you hold the phone" else "It stays on what you pick") }
-    private val state = a.label("", 13f, look.dim, false, 1); private val stage = FrameLayout(a); private val type = TypeBar(this); private val head = row(a)
+    private val state = a.label("", 13f, look.dim, false, 1); private val stage = FrameLayout(a); private val desk = LinearLayout(a); private var tuning: Tuning? = null; private val tune = Btn(a, "Tune", "sliders-horizontal", tall = 40) { feel(); tune(tuning == null) }
+    /** While something is tuned, the pad or the round pad is all that shows beside the sliders. */
+    val bare get() = tuning != null; private val type = TypeBar(this); private val head = row(a)
     private val pad by lazy { PadBody(this) }; private val remote by lazy { RemoteBody(this) }; private val aim by lazy { AimBody(this) }; private var body: Body? = null
-    override val view: View = col(a) { head.apply { setPadding(a.dp(6), a.dp(6), a.dp(10), a.dp(2)); addView(a.square("arrow-left", "Back") { a.back() }.apply { background = a.touch(0, a.dp(14).toFloat()) }); addView(pick, lp(0, WRAP_CONTENT, 1f, l = a.dp(2))); addView(auto.apply { pad(12, 6) }, lp(WRAP_CONTENT, l = a.dp(8))) }; addView(head, lp(MATCH_PARENT)); addView(state.apply { gravity = Gravity.CENTER; setPadding(a.dp(12), a.dp(4), a.dp(12), a.dp(4)) }, lp(MATCH_PARENT)); addView(stage, lp(MATCH_PARENT, 0, 1f)); addView(type.view, lp(MATCH_PARENT)) }
+    override val view: View = col(a) { head.apply { setPadding(a.dp(6), a.dp(6), a.dp(10), a.dp(2)); addView(a.square("arrow-left", "Back") { a.back() }.apply { background = a.touch(0, a.dp(14).toFloat()) }); addView(pick, lp(0, WRAP_CONTENT, 1f, l = a.dp(2))); addView(auto.apply { pad(12, 6) }, lp(WRAP_CONTENT, l = a.dp(8))) }; addView(head, lp(MATCH_PARENT)); addView(row(a) { setPadding(a.dp(14), a.dp(2), a.dp(10), a.dp(4)); addView(state, lp(0, WRAP_CONTENT, 1f)); addView(tune.apply { pad(12, 2) }, lp(WRAP_CONTENT, l = a.dp(8))) }, lp(MATCH_PARENT)); addView(desk, lp(MATCH_PARENT, 0, 1f)); arrange(); addView(type.view, lp(MATCH_PARENT)) }
 
-    abstract class Body(val p: ControlPage) { val a get() = p.a; val s get() = p.s; abstract val view: View; open fun show() {}; open fun hide() {}; open fun on(e: Event) {}; open fun back() = false; open fun lay() {} }
+    abstract class Body(val p: ControlPage) { val a get() = p.a; val s get() = p.s; abstract val view: View; open fun show() {}; open fun hide() {}; open fun on(e: Event) {}; open fun back() = false; open fun lay() {}
+        /** What can be tuned here, and taking it over at once. */
+        open val knobs: List<Knob> get() = emptyList(); open fun tuned() {} }
 
-    private fun set(m: String) { if (body != null && m == mode && body!!.view.parent != null) return; mode = m; pick.choose(m); if (m == "aim" && typing) keys(false); val old = body; old?.hide(); val b = when (m) { "remote" -> remote; "aim" -> aim; else -> pad }; body = b; stage.removeAllViews(); stage.addView(b.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)); if (old != null && Fx.level != "off") { b.view.alpha = 0f; b.view.scaleX = .97f; b.view.scaleY = .97f; b.view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(170).start() } else b.view.alpha = 1f; b.show(); status()
+    fun tune(on: Boolean) { tuning = if (on && body?.knobs?.isNotEmpty() == true) Tuning(a, body!!.knobs, { body?.tuned() }) { tune(false) } else null; arrange(); body?.lay() }
+    /** The sliders under the pad, or beside it when the phone lies on its side. */
+    private fun arrange() { val wide = a.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE; desk.removeAllViews(); desk.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; val t = tuning?.view; (t?.parent as? ViewGroup)?.removeView(t)
+        desk.addView(stage, if (wide) lp(0, MATCH_PARENT, 1f) else lp(MATCH_PARENT, 0, 1f)); if (t != null) { t.setPadding(a.dp(12), a.dp(8), a.dp(12), 0); desk.addView(t, if (wide) lp(0, MATCH_PARENT, 1.1f) else lp(MATCH_PARENT, 0, 1.35f)) }; tune.visibility = if (t != null) View.GONE else if (body?.knobs?.isEmpty() == true) View.INVISIBLE else View.VISIBLE }
+
+    private fun set(m: String) { if (body != null && m == mode && body!!.view.parent != null) return; mode = m; pick.choose(m); if (m == "aim" && typing) keys(false); val old = body; old?.hide(); val b = when (m) { "remote" -> remote; "aim" -> aim; else -> pad }; body = b; if (tuning != null) tune(true) else arrange(); b.lay(); stage.removeAllViews(); stage.addView(b.view, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)); if (old != null && Fx.level != "off") { b.view.alpha = 0f; b.view.scaleX = .97f; b.view.scaleY = .97f; b.view.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(170).start() } else b.view.alpha = 1f; b.show(); b.tuned(); status()
         // The camera's picture and the frames only line up while the screen stays put.
         a.requestedOrientation = if (m == "aim") ActivityInfo.SCREEN_ORIENTATION_NOSENSOR else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-    override fun show() { if (s.store.on("awake")) a.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); s.quickWifi(true); first = true; posture.reset(); sense(); paintAuto(); if (body == null) set(mode) else body!!.show(); status() }
+    override fun show() { if (s.store.on("awake")) a.window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); s.quickWifi(true); first = true; posture.reset(); sense(); paintAuto(); if (body == null) set(mode) else { body!!.show(); body!!.tuned() }; if (fresh) { fresh = false; if (tuneNow) tune(true) }; status() }; private var fresh = true
     override fun hide() { a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON); s.quickWifi(false); sensors.unregisterListener(this); body?.hide(); if (typing) keys(false); letGo(); a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED }
-    override fun back(): Boolean { if (typing) { keys(false); return true }; return body?.back() == true }
-    fun turned() { body?.lay() }
+    override fun back(): Boolean { if (typing) { keys(false); return true }; if (tuning != null) { tune(false); return true }; return body?.back() == true }
+    fun turned() { arrange(); body?.lay() }
     override fun on(e: Event) { body?.on(e); if (e is Event.Changed || e is Event.Front) status() }
     private fun status() { val l = s.link.now; state.text = when { l == null -> "Looking for your PC"; l.paused -> "Paused on the PC"; else -> s.front?.optString("app")?.takeIf { it.isNotEmpty() }?.let { "${l.name}: $it" } ?: l.name }; state.setTextColor(if (l == null || l.paused) Look.WARN.takeIf { !look.light } ?: 0xFF8F5A00.toInt() else look.dim) }
 
@@ -53,7 +62,7 @@ class ControlPage(a: MainActivity, start: String) : Page(a), SensorEventListener
     override fun onAccuracyChanged(s: Sensor?, n: Int) {}
     override fun onSensorChanged(e: SensorEvent) { val h = posture.feel(e.values[0], e.values[1], e.values[2], SystemClock.uptimeMillis()) ?: return
         // How it's held when the screen opens is only the starting point: what was tapped wins.
-        if (first) { first = false; return }; if (typing || body?.let { it is AimBody && it.busy } == true) return
+        if (first) { first = false; return }; if (typing || tuning != null || body?.let { it is AimBody && it.busy } == true) return
         // Aiming means moving the phone about, so only laying it down ends that.
         if (mode == "aim" && h != Hold.FLAT) return
         val m = when (h) { Hold.FLAT -> "pad"; Hold.LEAN -> "remote"; Hold.UP -> if (s.store.on("auto.aim") && a.has(Manifest.permission.CAMERA)) "aim" else return }; if (m != mode && a.resources.configuration.orientation == Configuration.ORIENTATION_PORTRAIT) { feel(); set(m) } }
@@ -100,20 +109,25 @@ class TypeBar(private val p: ControlPage) {
 @SuppressLint("ClickableViewAccessibility")
 fun Btn.repeats(f: () -> Unit) = apply { val again = object : Runnable { override fun run() { f(); postDelayed(this, 55) } }; setOnTouchListener { v, e -> if (e.actionMasked == 0) v.postDelayed(again, 420) else if (e.actionMasked == 1 || e.actionMasked == 3) v.removeCallbacks(again); false } }
 
+private fun Pointer.tune(s: Store) { speed = s.num("speed"); boost = s.num("boost"); steady = s.num("steady") }
+
 /** Laid flat: a trackpad, its buttons, and shortcuts that fit the app in front. */
 class PadBody(p: ControlPage) : ControlPage.Body(p) {
-    private val pointer = Pointer(); private val glide = Glide(); private var wheel = 0f; private var side = 0f; private var glideAt = 0L
-    private val fingers = Fingers(object : Fingers.Out {
-        override fun move(dx: Float, dy: Float, ms: Float) { val (x, y) = pointer.move(dx, dy, ms); if (x != 0 || y != 0) p.send { move(x, y) } }
+    private val pointer = Pointer(); private val glide = Glide(); private var wheel = 0f; private var side = 0f; private var glideAt = 0L; private var fast = 3.2f
+    private val hand: Fingers.Out = object : Fingers.Out {
+        override fun move(dx: Float, dy: Float, ms: Float) { val (x, y) = pointer.move(dx, dy, ms); if (x != 0 || y != 0) p.send { move(x, y) }; pad.removeCallbacks(rest); if (pointer.waiting) pad.postDelayed(rest, 16) }
         override fun button(b: Int, down: Boolean) { p.send { button(b, down) }; if (down) pad.ring(c = if (b == 0) look.a else look.b) }
-        override fun scroll(dx: Float, dy: Float) { glide.stop(); val k = 3.2f * s.store.num("scroll") * if (s.store.on("natural")) 1 else -1; wheel += dy * k; side -= dx * k; val v = wheel.toInt(); val h = side.toInt(); if (v != 0 || h != 0) { wheel -= v; side -= h; p.send { wheel(v, if (abs(dx) > abs(dy)) h else 0) } } }
-        override fun fling(vx: Float, vy: Float) { glide.start(vy * 3.2f * s.store.num("scroll") * if (s.store.on("natural")) 1 else -1); glideAt = SystemClock.uptimeMillis(); pad.removeCallbacks(roll); pad.post(roll) }
+        override fun scroll(dx: Float, dy: Float) { glide.stop(); val k = fast; wheel += dy * k; side -= dx * k; val v = wheel.toInt(); val h = side.toInt(); if (v != 0 || h != 0) { wheel -= v; side -= h; p.send { wheel(v, if (abs(dx) > abs(dy)) h else 0) } } }
+        override fun fling(vx: Float, vy: Float) { glide.start(vy * fast); glideAt = SystemClock.uptimeMillis(); pad.removeCallbacks(roll); pad.post(roll) }
         override fun zoom(steps: Int) { p.feel(pad); p.send { key(Vk.CTRL, true); wheel(120 * steps); key(Vk.CTRL, false) } }
         override fun swipe(dir: Char) { p.send { chord(when (dir) { 'U' -> listOf(Vk.WIN, Vk.TAB); 'D' -> listOf(Vk.WIN, 'D'.code); 'L' -> listOf(Vk.ALT, Vk.SHIFT, Vk.TAB); else -> listOf(Vk.ALT, Vk.TAB) }) } }
         override fun feel() = p.feel(pad)
-    })
+    }
+    private val fingers = Fingers(hand)
     val pad: PadView = PadView(a, fingers).apply { hint = "Slide to move, tap to click\nTwo fingers scroll" }
     private val roll = object : Runnable { override fun run() { val n = SystemClock.uptimeMillis(); val v = glide.step((n - glideAt).toFloat()); glideAt = n; if (v != 0) p.send { wheel(v) }; if (glide.moving) pad.postDelayed(this, 16) } }
+    /** What steadying held back arrives also when the finger stops. */
+    private val rest = Runnable { hand.move(0f, 0f, 16f) }
     private val chips = row(a); private val first = click("Click", 0); private val second = click("Right click", 1); private val keys = Btn(a, "Type", if (a.tight) "" else "keyboard") { p.toggleKeys() }; private var set0: List<Act>? = null
     private val edit = a.square("pencil", "Change these buttons", 46) { val e = app(); a.open(ButtonsPage(a, e.first, e.second, Sets.forApp(e.first, ""))) }
     override val view = col(a)
@@ -122,13 +136,15 @@ class PadBody(p: ControlPage) : ControlPage.Body(p) {
     /** Press and hold works too: the PC's button stays down as long as this one. */
     @SuppressLint("ClickableViewAccessibility")
     private fun click(t: String, b: Int) = Btn(a, t) { }.apply { setOnTouchListener { v, e -> when (e.actionMasked) { 0 -> { p.feel(v); v.isPressed = true; v.drawableHotspotChanged(e.x, e.y); p.send { button(b, true) } } 1, 3 -> { v.isPressed = false; p.send { button(b, false) }; if (e.actionMasked == 1) p.letGo() } }; true }; setOnClickListener { p.send { click(b) } } }
-    override fun lay() { val wide = a.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE; for (v in listOf(pad, first, second, keys, edit, chips)) (v.parent as? ViewGroup)?.removeView(v); view.removeAllViews(); view.setPadding(a.dp(10), a.dp(2), a.dp(10), a.dp(10))
+    override fun lay() { val wide = a.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE; for (v in listOf(pad, first, second, keys, edit, chips)) (v.parent as? ViewGroup)?.removeView(v); view.removeAllViews(); view.setPadding(a.dp(10), a.dp(2), a.dp(10), a.dp(10)); if (p.bare) { view.addView(pad, lp(MATCH_PARENT, 0, 1f)); return }
         val strip = row(a) { addView(edit, lp(WRAP_CONTENT, r = a.dp(7))); addView(HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; addView(chips) }, lp(0, WRAP_CONTENT, 1f)) }
         if (wide) { view.addView(row(a) { addView(pad, lp(0, MATCH_PARENT, 1f)); addView(col(a) { gravity = Gravity.CENTER; addView(first, lp(a.dp(120), 0, 1f)); addView(second, lp(a.dp(120), 0, 1f, t = a.dp(7))); addView(keys, lp(a.dp(120), t = a.dp(7))) }, lp(WRAP_CONTENT, MATCH_PARENT, l = a.dp(8))) }, lp(MATCH_PARENT, 0, 1f)); view.addView(strip, lp(MATCH_PARENT, t = a.dp(8))) }
         else { view.addView(pad, lp(MATCH_PARENT, 0, 1f)); view.addView(row(a) { addView(first, lp(0, a.dp(58), 1.3f)); addView(keys, lp(0, a.dp(58), 1f, l = a.dp(8))); addView(second, lp(0, a.dp(58), 1.3f, l = a.dp(8))) }, lp(MATCH_PARENT, t = a.dp(9))); view.addView(strip, lp(MATCH_PARENT, t = a.dp(9))) } }
     private fun app() = s.front?.let { it.optString("exe") to it.optString("app") }?.takeIf { it.first.isNotEmpty() } ?: ("all" to "every app")
     private fun chips() { val (e, _) = app(); val l = s.store.acts(e) ?: Sets.forApp(e, s.front?.optString("title") ?: "").let { if (it === Sets.ANY) s.store.acts("all") ?: it else it }; if (l == set0) return; set0 = l; chips.removeAllViews(); l.forEach { x -> chips.addView(Btn(a, x.name, x.icon, tall = 46) { p.act(x) }, lp(WRAP_CONTENT, r = a.dp(7))) } }
-    override fun show() { pointer.speed = s.store.num("speed"); fingers.tapping = s.store.on("tap"); fingers.three = s.store.on("three"); fingers.pinch = s.store.on("pinch"); set0 = null; chips() }
+    override val knobs get() = Knob.PAD
+    override fun tuned() { pointer.tune(s.store); fingers.tap = s.store.num("tap.ms").toLong(); fast = 3.2f * s.store.num("scroll") * if (s.store.on("natural")) 1 else -1 }
+    override fun show() { fingers.tapping = s.store.on("tap"); fingers.three = s.store.on("three"); fingers.pinch = s.store.on("pinch"); set0 = null; chips() }
     override fun hide() { fingers.cancel(); glide.stop() }
     override fun on(e: Event) { if (e is Event.Front) chips() }
 }
@@ -136,8 +152,8 @@ class PadBody(p: ControlPage) : ControlPage.Body(p) {
 /** Leaning back: hold the round pad and turn the phone. Media, volume and the keys a film needs. */
 class RemoteBody(p: ControlPage) : ControlPage.Body(p), SensorEventListener {
     private val sensors = a.getSystemService(SensorManager::class.java); private val gyro = sensors.getDefaultSensor(Sensor.TYPE_GYROSCOPE); private val grav = sensors.getDefaultSensor(Sensor.TYPE_GRAVITY) ?: sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER); private val tilt = Tilt(); private val pointer = Pointer(); private var last = 0L
-    private val orb = Orb(a, gyro != null, object : Orb.Out { override fun hold(on: Boolean) { if (gyro == null) return; if (on) { tilt.speed = s.store.num("tilt"); tilt.reset(); last = 0; sensors.registerListener(this@RemoteBody, gyro, 8000); grav?.let { sensors.registerListener(this@RemoteBody, it, 20000) } } else sensors.unregisterListener(this@RemoteBody) }
-        override fun tap() { p.feel(view); p.send { click() } }; override fun drag(dx: Float, dy: Float, ms: Float) { pointer.speed = s.store.num("speed"); val (x, y) = pointer.move(dx, dy, ms); if (x != 0 || y != 0) p.send { move(x, y) } } })
+    private val orb = Orb(a, gyro != null, object : Orb.Out { override fun hold(on: Boolean) { if (gyro == null) return; if (on) { tilt.reset(); last = 0; sensors.registerListener(this@RemoteBody, gyro, 8000); grav?.let { sensors.registerListener(this@RemoteBody, it, 20000) } } else sensors.unregisterListener(this@RemoteBody) }
+        override fun tap() { p.feel(view); p.send { click() } }; override fun drag(dx: Float, dy: Float, ms: Float) { val (x, y) = pointer.move(dx, dy, ms); if (x != 0 || y != 0) p.send { move(x, y) } } })
     private val title = a.label("", 16f, look.text, true, 1).apply { gravity = Gravity.CENTER }; private val artist = a.label("", 13f, look.dim, false, 1).apply { gravity = Gravity.CENTER }; private val play = a.square("play", "Play or pause", 64) { p.feel(); p.press(Vk.PLAY) }; private val vol = Volume(a) { v -> val l = s.link.now; if (l != null) s.link.later { try { s.link.ask(l, "act", "what" to "volume", "to" to v) } catch (e: Exception) { a.runOnUiThread { a.toast(e.message ?: "") } } } }
     private val mute = a.square("volume-2", "Mute") { p.feel(); p.press(Vk.MUTE) }
     private fun k(i: String, t: String, vararg vk: Int) = Btn(a, t, i, tall = 50) { p.feel(); p.press(*vk) }
@@ -151,13 +167,15 @@ class RemoteBody(p: ControlPage) : ControlPage.Body(p), SensorEventListener {
     override val view: View = ScrollView(a).apply { isFillViewport = true; isVerticalScrollBarEnabled = false; addView(body, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }
     init { lay() }
     /** Upright everything is in one column. On its side the round pad gets its own half. */
-    override fun lay() { val wide = a.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE; for (v in listOf<View>(playing, orb, clicks, more)) (v.parent as? ViewGroup)?.removeView(v); body.removeAllViews(); body.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; body.setPadding(a.dp(14), a.dp(2), a.dp(14), a.dp(14))
+    override fun lay() { val wide = a.resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE; for (v in listOf<View>(playing, orb, clicks, more)) (v.parent as? ViewGroup)?.removeView(v); body.removeAllViews(); if (p.bare) { body.orientation = LinearLayout.VERTICAL; body.setPadding(a.dp(14), 0, a.dp(14), 0); orb.minimumHeight = a.dp(120); body.addView(orb, lp(MATCH_PARENT, 0, 1f)); return }; body.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL; body.setPadding(a.dp(14), a.dp(2), a.dp(14), a.dp(14))
         if (wide) { orb.minimumHeight = a.dp(120); body.addView(col(a) { gravity = Gravity.CENTER_VERTICAL; addView(playing, lp(MATCH_PARENT)); addView(clicks, lp(MATCH_PARENT, t = a.dp(12))); addView(more, lp(MATCH_PARENT, t = a.dp(8))) }, lp(0, MATCH_PARENT, 1.25f)); body.addView(orb, lp(0, MATCH_PARENT, 1f, l = a.dp(8))) }
         else { orb.minimumHeight = a.dp(190); body.addView(playing, lp(MATCH_PARENT)); body.addView(orb, lp(MATCH_PARENT, 0, 1f, t = a.dp(4))); body.addView(clicks, lp(MATCH_PARENT)); body.addView(more, lp(MATCH_PARENT, t = a.dp(10))) } }
     private fun power(w: String) { val l = s.link.now ?: return a.toast("Your PC isn't here right now"); val go = { s.link.later { try { s.link.ask(l, "act", "what" to w) } catch (e: Exception) { a.toast(e.message ?: "That didn't work") } } }; if (w == "lock") go() else a.ask("Put the PC to sleep?", "The phone can't wake it again. You'll need its keyboard or power button.", "Sleep") { go() } }
     override fun onAccuracyChanged(x: Sensor?, n: Int) {}
     override fun onSensorChanged(e: SensorEvent) { val v = e.values; if (e.sensor.type != Sensor.TYPE_GYROSCOPE) { tilt.gravity(v[0], v[1], v[2]); return }; if (last == 0L) { last = e.timestamp; return }; val dt = ((e.timestamp - last) / 1e9f).coerceIn(0f, .05f); last = e.timestamp; val (x, y) = tilt.turn(v[0], v[1], v[2], dt); if (x != 0 || y != 0) { p.send { move(x, y) }; orb.lean(x / 8f, y / 8f) } }
     private fun media() { val m = s.media; val t = m?.optString("title").orEmpty(); title.text = t.ifEmpty { "Nothing playing" }; artist.text = m?.optString("artist").orEmpty(); artist.visibility = if (artist.text.isEmpty()) View.GONE else View.VISIBLE; play.pic!!.set(if (m?.optBoolean("playing") == true) "pause" else "play"); vol.isEnabled = m?.has("vol") == true; mute.pic!!.set(if (m?.optBoolean("mute") == true) "volume-x" else "volume-2"); m?.optDouble("vol")?.takeIf { !it.isNaN() }?.let { vol.at((it / 100).toFloat()) } }
+    override val knobs get() = if (gyro != null) Knob.REMOTE else listOf(Knob.SPEED, Knob.BOOST, Knob.STEADY)
+    override fun tuned() { pointer.tune(s.store); tilt.speed = s.store.num("tilt"); tilt.still = s.store.num("still"); tilt.steady = s.store.num("calm") }
     override fun show() = media(); override fun hide() { sensors.unregisterListener(this); orb.drop() }
     override fun on(e: Event) { if (e is Event.Media || e is Event.Changed) media() }
 }
@@ -212,7 +230,7 @@ class AimBody(p: ControlPage) : ControlPage.Body(p) {
     override fun back(): Boolean { if (card.childCount > 0) { card.removeAllViews(); return true }; return false }
     override fun on(e: Event) { if (e is Event.Changed && alive && !picture && info == null && s.link.now != null) begin() }
 
-    private fun usePicture(on: Boolean) { picture = on; paint(); if (on) { cam.close(); view.removeCallbacks(beat); if (info != null) { info = null; aimer = null; s.link.now?.let { l -> s.link.later { s.link.ask(l, "aim", "on" to false) } } }; shoot() } else { over.clear(); if (!a.has(Manifest.permission.CAMERA)) a.permit(Manifest.permission.CAMERA) { if (a.has(Manifest.permission.CAMERA)) usePicture(false) else { usePicture(true) } } else { cam.open(); begin() } } }
+    private fun usePicture(on: Boolean) { picture = on; paint(); if (on) { cam.close(); view.removeCallbacks(beat); if (info != null) { info = null; aimer = null; s.link.now?.let { l -> s.link.later { s.link.ask(l, "aim", "on" to false) } } }; shoot() } else { over.clear(); if (!a.has(Manifest.permission.CAMERA)) a.allow(Need.CAMERA) { if (a.has(Manifest.permission.CAMERA)) usePicture(false) else { usePicture(true) } } else { cam.open(); begin() } } }
     private fun begin() { val l = s.link.now ?: return say("Looking for your PC"); say("Point at the monitor"); s.link.later { val r = try { s.link.ask(l, "aim", "on" to true).json } catch (e: Exception) { say(e.message ?: ""); return@later }; if (!alive || picture) { s.link.ask(l, "aim", "on" to false); return@later }
         val ms = r.getJSONArray("monitors"); val marks = (0 until ms.length()).flatMap { i -> val m = ms.getJSONObject(i); val k = m.getJSONArray("marks"); (0 until k.length()).map { k.getJSONObject(it) }.map { Mark(it.getInt("id"), m.getInt("n"), it.getDouble("x"), it.getDouble("y"), it.getDouble("s")) } }; info = r; aimer = Aimer(marks); lost = 0; found = false; zoomStep = 0; view.post { over.monitors(ms); over.windows(r.getJSONArray("windows")); view.removeCallbacks(beat); view.postDelayed(beat, 900) } } }
     /** Keeps the markers up and the windows current. When this stops, the PC takes the markers down. */
@@ -244,7 +262,7 @@ class AimBody(p: ControlPage) : ControlPage.Body(p) {
 
     // ---- throwing ----
     private fun refill() { s.link.later { val u = if (load == null && s.things.photos) s.things.newest() else load; val t = u?.let { try { s.things.thumb(it, 160) } catch (_: Exception) { null } }; val n = u?.let { s.things.item(it)?.name }; view.post { hand.load(t, if (u == null) "Pick something to throw" else n ?: "Your newest photo", if (u == null) "Tap to choose" else "Swipe up to throw it at the PC"); hand.ref = u; hand.setOnClickListener { choose() } } } }
-    private fun choose() { a.sheet { close -> addView(a.label("What do you want to throw?", 20f, look.text, true)); addView(a.group(Line(a, "image", "My newest photo", if (s.things.photos) "" else "Needs access to photos") { close(); a.permit(*s.things.photoPermissions()) { load = null; refill() } }, Line(a, "file", "A file or photo") { close(); a.pick { u -> load = u.firstOrNull(); refill() } }, Line(a, "clipboard-copy", "What I copied") { close(); ClipActivity.say(a, s.sendClip(true)) }), lp(MATCH_PARENT, t = a.dp(14))) } }
+    private fun choose() { a.sheet { close -> addView(a.label("What do you want to throw?", 20f, look.text, true)); addView(a.group(Line(a, "image", "My newest photo", if (s.things.photos) "" else "Needs access to photos") { close(); if (s.things.photos) { load = null; refill() } else a.allow(Need.PHOTOS) { load = null; refill() } }, Line(a, "file", "A file or photo") { close(); a.pick { u -> load = u.firstOrNull(); refill() } }, Line(a, "clipboard-copy", "What I copied") { close(); ClipActivity.say(a, s.sendClip(true)) }), lp(MATCH_PARENT, t = a.dp(14))) } }
     private fun throwIt(u: Uri?) { if (u == null) return choose(); val at = over.middle(); p.feel(); over.toss(); s.send(listOf(u), at?.let { (m, x, y) -> obj("m" to m, "x" to x, "y" to y) }) { m -> if (m == null) a.toast("That couldn't be read") else a.toast(if (at == null) "Sent to the PC's Downloads" else "Thrown") } }
 }
 

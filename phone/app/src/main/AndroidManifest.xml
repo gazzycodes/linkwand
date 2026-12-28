@@ -12,7 +12,9 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CAMERA" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <uses-permission android:name="android.permission.VIBRATE" />
-    <!-- Each of these is asked for only when the feature is first used. -->
+    <!-- Lets the app show Android's own question about running in the background, instead of only opening a long list. -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Each of these is asked for one at a time after pairing, with a reason, and can be skipped. -->
     <uses-permission android:name="android.permission.CAMERA" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
@@ -70,5 +72,19 @@
         <provider android:name=".app.Files" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true" />
         <provider android:name=".app.Bridge" android:authorities="${applicationId}.bridge" android:exported="true" tools:ignore="ExportedContentProvider" />
     </application>
-    <queries><package android:name="com.uruj.keyboard" /></queries>
+    <queries>
+        <package android:name="com.uruj.keyboard" />
+        <!-- Makers' own pages for apps that start by themselves. Only looked up, and opened when the user asks. -->
+        <package android:name="com.miui.securitycenter" />
+        <package android:name="com.samsung.android.lool" />
+        <package android:name="com.coloros.safecenter" />
+        <package android:name="com.oppo.safe" />
+        <package android:name="com.oneplus.security" />
+        <package android:name="com.vivo.permissionmanager" />
+        <package android:name="com.iqoo.secure" />
+        <package android:name="com.huawei.systemmanager" />
+        <package android:name="com.hihonor.systemmanager" />
+        <package android:name="com.asus.mobilemanager" />
+        <package android:name="com.letv.android.letvsafe" />
+    </queries>
 </manifest>

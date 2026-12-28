@@ -29,6 +29,8 @@ class Things(private val c: Context) {
     val allFiles: Boolean get() = if (Build.VERSION.SDK_INT >= 30) Environment.isExternalStorageManager() else c.checkSelfPermission(Manifest.permission.READ_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED && c.checkSelfPermission(Manifest.permission.WRITE_EXTERNAL_STORAGE) == PackageManager.PERMISSION_GRANTED
     private fun may(p: String) = c.checkSelfPermission(p) == PackageManager.PERMISSION_GRANTED
     val photos: Boolean get() = allFiles || when { Build.VERSION.SDK_INT >= 34 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO) || may("android.permission.READ_MEDIA_VISUAL_USER_SELECTED"); Build.VERSION.SDK_INT >= 33 -> may(Manifest.permission.READ_MEDIA_IMAGES) || may(Manifest.permission.READ_MEDIA_VIDEO); else -> may(Manifest.permission.READ_EXTERNAL_STORAGE) }
+    /** Android 14 and newer: only the photos the user picked, not all of them. */
+    val somePhotos: Boolean get() = Build.VERSION.SDK_INT >= 34 && !allFiles && !may(Manifest.permission.READ_MEDIA_IMAGES) && !may(Manifest.permission.READ_MEDIA_VIDEO) && may("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")
     fun photoPermissions(): Array<String> = when { Build.VERSION.SDK_INT >= 34 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO, "android.permission.READ_MEDIA_VISUAL_USER_SELECTED"); Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO); Build.VERSION.SDK_INT >= 30 -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE); else -> arrayOf(Manifest.permission.READ_EXTERNAL_STORAGE, Manifest.permission.WRITE_EXTERNAL_STORAGE) }
 
     private val media: Uri = MediaStore.Files.getContentUri("external")
@@ -41,7 +43,7 @@ class Things(private val c: Context) {
         c.contentResolver.query(media, arrayOf("_id", "_display_name", "_size", "date_added", "media_type", "duration", "datetaken"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { q ->
             if (q.moveToPosition(from)) do { if (out.length() >= count) { more = true; break }; val v = q.getInt(4) == 3; out.put(obj("id" to (if (v) "v" else "i") + q.getLong(0), "n" to (q.getString(1) ?: "photo"), "s" to q.getLong(2), "m" to q.getLong(3) * 1000, "v" to v, "dur" to if (v) q.getLong(5) else null)) } while (q.moveToNext())
         }
-        return obj("items" to out, "more" to more)
+        return obj("items" to out, "more" to more, "some" to somePhotos)
     }
     private fun byId(s: String) = uri(s.drop(1).toLong(), s.startsWith("v"))
     fun newest(): Uri? = c.contentResolver.query(media, arrayOf("_id", "media_type"), "media_type in (1, 3)", null, "date_added desc, _id desc")?.use { if (it.moveToFirst()) uri(it.getLong(0), it.getInt(1) == 3) else null }

@@ -26,7 +26,7 @@ class Posture(private val settle: Long = 550) {
 }
 
 /** Moves the pointer by turning the phone in the air. Turning left goes left however the phone is rolled in the hand. */
-class Tilt(var speed: Float = 1f) {
+class Tilt(var speed: Float = 1f, var still: Float = STILL, var steady: Float = 0f) {
     private var gx = 0f; private var gy = 0f; private var gz = 9.8f; private var rx = 0f; private var ry = 0f; private var sx = 0f; private var sy = 0f
     fun gravity(x: Float, y: Float, z: Float) { gx += (x - gx) * 0.2f; gy += (y - gy) * 0.2f; gz += (z - gz) * 0.2f }
     /** Turning in radians a second around the phone's x, y and z, over [s] seconds. Answers eighths of a pixel. */
@@ -36,11 +36,13 @@ class Tilt(var speed: Float = 1f) {
         // The level direction to the right of where the top of the phone points.
         var ax = uz; var az = -ux; val n = sqrt(ax * ax + az * az); if (n < 0.2f) { ax = 1f; az = 0f } else { ax /= n; az /= n }
         val pitch = wx * ax + wz * az
-        sx += (-yaw - sx) * 0.6f; sy += (-pitch - sy) * 0.6f
-        val v = sqrt(sx * sx + sy * sy); if (v < 0.018f) return 0 to 0
+        val quick = (sqrt(yaw * yaw + pitch * pitch) / 1.5f).coerceAtMost(1f); val q = 0.6f / (1 + 4 * steady * (1 - quick)); sx += (-yaw - sx) * q; sy += (-pitch - sy) * q
+        val v = sqrt(sx * sx + sy * sy); if (v < still) return 0 to 0
         // Tiny shakes are held back, wide turns go further.
-        val k = speed * 950f * 8 * s * ((v - 0.018f) / v) * (0.7f + 0.9f * (v / (v + 1.2f)))
+        val k = speed * 950f * 8 * s * ((v - still) / v) * (0.7f + 0.9f * (v / (v + 1.2f)))
         rx += sx * k; ry += sy * k; val x = rx.toInt(); val y = ry.toInt(); rx -= x; ry -= y; return x to y
     }
     fun reset() { rx = 0f; ry = 0f; sx = 0f; sy = 0f }
+    /** Turning slower than this, in radians a second, counts as holding still. */
+    companion object { const val STILL = 0.018f }
 }

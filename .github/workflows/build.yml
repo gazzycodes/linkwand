@@ -34,7 +34,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: out/Sidekick.exe, retention-days: 7 }
       - name: Use it
-        timeout-minutes: 12
+        timeout-minutes: 25
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Put the pictures and the report on a branch
         if: always()
@@ -80,7 +80,7 @@ jobs:
     needs: app
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[29,31,34,35]') }}" } }
+    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[29,31,34,35]') }}", part: "${{ fromJSON(inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"allow\"]' || '[\"use\",\"allow\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -88,7 +88,7 @@ jobs:
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: tools/ci/pc.sh
       - uses: reactivecircus/android-emulator-runner@v2
-        env: { ONLY: "${{ inputs.only }}" }
+        env: { ONLY: "${{ inputs.only }}", PART: "${{ matrix.part }}" }
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.api < 30 && 'default' || 'google_apis' }}
@@ -104,4 +104,4 @@ jobs:
         if: always()
         run: |
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1; mkdir -p ci-out && cd ci-out && for f in $(find . -name '*.png'); do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null && rm "$f"; done
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, build ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-android-${{ matrix.api }}
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, ${{ matrix.part }}, build ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ matrix.part == 'allow' && 'allow' || 'android' }}-${{ matrix.api }}

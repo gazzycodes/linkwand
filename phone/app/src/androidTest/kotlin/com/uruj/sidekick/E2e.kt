@@ -55,6 +55,8 @@ class E2e : Instrumentation() {
         val s = at(0f); ev(t, 0, s.take(1)); for (i in 1 until n) ev(t, 5 or (i shl 8), s.take(i + 1)); SystemClock.sleep(hold); for (i in 1..steps) { ev(t, 2, at(i / steps.toFloat())); SystemClock.sleep(8) }; val e = at(1f); for (i in n - 1 downTo 1) ev(t, 6 or (i shl 8), e.take(i + 1)); ev(t, 1, e.take(1)) }
     private fun box(n: AccessibilityNodeInfo) = Rect().also { n.getBoundsInScreen(it) }
     private fun tap(vararg t: String, ms: Long = 9000) { var n: AccessibilityNodeInfo? = null; if (!until(ms) { n = find(*t); n != null }) throw IllegalStateException("can't find \"${t.joinToString(" or ")}\""); SystemClock.sleep(250); n = find(*t) ?: n; val r = box(n!!); touch(r.exactCenterX(), r.exactCenterY()); SystemClock.sleep(350) }
+    /** Scrolls down until something is on the screen. */
+    private fun reach(t: String) { val d = targetContext.resources.displayMetrics; repeat(6) { if (find(t) != null) return; slide(1, d.widthPixels * .5f, d.heightPixels * .75f, 0f, -d.heightPixels * .3f, hold = 0); SystemClock.sleep(700) } }
     private fun back() { sh("input keyevent 4"); SystemClock.sleep(500) }
     private fun open(page: String = "") { targetContext.startActivity(Intent().setClassName(pkg, "$pkg.ui.MainActivity").setAction("open.$page").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("page", page)); SystemClock.sleep(900) }
     private val board get() = targetContext.getSystemService(ClipboardManager::class.java)
@@ -74,10 +76,12 @@ class E2e : Instrumentation() {
 
     private fun all() {
         step("Pairing") {
+            // The questions after pairing have a test of their own, tools/ci/allow.py.
+            if (Build.VERSION.SDK_INT >= 33) ui.grantRuntimePermission(pkg, "android.permission.POST_NOTIFICATIONS")
             open(); check("a new phone is told what to do", sees("Scan the code on your PC")); shot("01-first")
             pc("addrs", "list" to JSONArray(listOf("127.0.0.1:47111"))); pc("pair", "on" to true); val code = state().getJSONObject("pairing").getString("link")
             sh("am start -a android.intent.action.VIEW -d '$code' $pkg").let { }; if (!sees("Pair", ms = 4000)) targetContext.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(code)).setPackage(pkg).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check("it asks before pairing", sees("Pair")); shot("02-ask"); tap("Pair")
-            check("the PC asks too", until(15000) { !state().getJSONObject("pairing").isNull("asking") }); shot("03-waiting"); pc("answer", "yes" to true); check("connected", until(15000) { linked() }); if (sees("Allow", ms = 3500)) tap("Allow"); check("the phone says so", has("Connected")); shot("04-home"); if (sees("Got it", ms = 1500)) tap("Got it"); check("the first tips go away with one tap", find("Got it") == null)
+            check("the PC asks too", until(15000) { !state().getJSONObject("pairing").isNull("asking") }); shot("03-waiting"); pc("answer", "yes" to true); check("connected", until(15000) { linked() }); check("the setup begins", sees("Photos and videos")); shot("04-setup"); tap("Skip all"); tap("Done"); check("the phone says so", has("Connected")); shot("04-home"); if (sees("Got it", ms = 1500)) tap("Got it"); check("the first tips go away with one tap", find("Got it") == null)
         }
         step("Clipboard") {
             fake("text", "text" to "from the PC 🌊"); check("PC to phone", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "from the PC 🌊" })
@@ -139,6 +143,14 @@ class E2e : Instrumentation() {
             pc("pause", "on" to true); check("Pause on the PC stops it", has("Paused")); log(true); tap("Next"); SystemClock.sleep(800); check("nothing gets through", "Key" !in log()); shot("15-paused"); pc("pause", "on" to false); check("and it comes back", until { find("Paused on the PC") == null })
             ui.setRotation(UiAutomation.ROTATION_UNFREEZE); back()
         }
+        step("Tuning") {
+            open("control"); tap("Tune"); check("the pad and the sliders are both there", sees("Usual") && sees("Pointer speed"), texts().joinToString("|").take(300)); shot("16-tune"); val top = box(find("Reset")!!).top; val y = top * .7f
+            // The same slide each time, with the same times on it, however slow this machine is.
+            fun far(): Int { log(true); val t = SystemClock.uptimeMillis(); ev(t, 0, listOf(PointF(200f, y)), t); for (k in 1..24) { SystemClock.sleep(11); ev(t, 2, listOf(PointF(200f + 14 * k, y)), t + 10L * k) }; ev(t, 1, listOf(PointF(200f + 14 * 24, y)), t + 245); SystemClock.sleep(900); return Regex("Move\\((-?\\d+)").findAll(log()).sumOf { it.groupValues[1].toInt() } / 8 }
+            val usual = far(); tap("Quick"); val quick = far(); check("Quick goes further at once", quick > usual * 1.3, "$usual and $quick px"); tap("Exact"); val exact = far(); check("Exact goes less far", exact < usual * .8 && exact > 0, "$exact px"); tap("Calm"); val calm = far(); check("Calm still arrives", calm > usual * .5 && calm < usual, "$calm px")
+            tap("Usual"); val bar = nodes().first { it.className == "android.widget.SeekBar" && it.contentDescription == "Pointer speed" }.let { box(it) }; touch(bar.left + bar.width() * .97f, bar.exactCenterY()); SystemClock.sleep(400); val own = far(); check("a slider counts at once", own > usual * 1.7, "$own px"); check("it is called a mix of one's own", has("Your own mix")); shot("17-tuned"); tap("Reset"); val again = far(); check("Reset brings the usual back", kotlin.math.abs(again - usual) < usual * .1 + 8, "$again and $usual px"); tap("Done"); check("and the buttons are back", sees("Right click"))
+            tap("Remote"); tap("Tune"); check("tilt has its own", sees("Tilt speed", "Pointer speed")); shot("18-tune-tilt"); back(); check("back closes only the tuning", sees("Click") && find("Reset") == null); back()
+        }
         step("Browsing") {
             for (p in if (Build.VERSION.SDK_INT >= 33) listOf("READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO") else listOf("READ_EXTERNAL_STORAGE")) ui.grantRuntimePermission(pkg, "android.permission.$p")
             open(); tap("PC files"); check("places", sees("Documents")); shot("20-files"); tap("Documents"); check("a folder", has("Report.pdf")); shot("21-folder"); tap("Report.pdf"); SystemClock.sleep(600); shot("22-file"); back(); back(); back()
@@ -158,7 +170,7 @@ class E2e : Instrumentation() {
             open(); SystemClock.sleep(4000); val f = frames(); val c = ticks(); SystemClock.sleep(20000); val f2 = frames(); val c2 = ticks(); check("a still home screen draws nothing", f2 - f <= 3, "${f2 - f} frames in 20 s, ${(c2 - c) * 10} ms of processor"); open("control"); SystemClock.sleep(3500); val g = frames(); SystemClock.sleep(10000); check("nor does a still trackpad", frames() - g <= 3, "${frames() - g} frames in 10 s"); back()
             sh("input keyevent 3"); SystemClock.sleep(2500); val d = ticks(); SystemClock.sleep(40000); val u = (ticks() - d) * 10; check("in the background it rests", u < 400, "$u ms of processor in 40 s"); check("still connected", linked())
         }
-        step("Settings") { open(); tap("Settings"); check("settings open", sees("Look")); shot("50-settings"); tap("Ember"); SystemClock.sleep(900); shot("51-ember"); tap("Aurora"); tap("Off"); SystemClock.sleep(400); back(); SystemClock.sleep(500); shot("52-no-effects"); tap("Settings"); tap("Full"); back(); tap("Guide"); shot("53-guide"); back() }
+        step("Settings") { open(); tap("Settings"); check("settings open", sees("What this phone allows")); shot("50-settings"); reach("Ember"); tap("Ember"); SystemClock.sleep(900); shot("51-ember"); reach("Aurora"); tap("Aurora"); SystemClock.sleep(700); reach("Calm"); tap("Off"); SystemClock.sleep(400); back(); SystemClock.sleep(500); shot("52-no-effects"); tap("Settings"); reach("Calm"); tap("Full"); back(); tap("Guide"); shot("53-guide"); back() }
         step("Unpairing") { pc("unpair", "id" to state().getJSONArray("phones").getJSONObject(0).getString("id")); check("the phone forgets too", sees("Scan the code on your PC", ms = 12000)); shot("60-unpaired"); check("the notification is gone", until { "Connected to" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
     }
 }

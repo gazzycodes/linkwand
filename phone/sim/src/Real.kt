@@ -90,6 +90,10 @@ fun real(dir: File) {
         for (k in listOf(91, 68)) input(4, 0, k, 1); for (k in listOf(68, 91)) input(4, 0, k, 0); Thread.sleep(1200)
         if (edge != null) { ProcessBuilder(edge.path, "--no-first-run", "--no-default-browser-check", "--user-data-dir=${File(dir, "browser")}", "https://example.com/?q=1").start(); val w = win { it.getString("title").contains("Example Domain") }; if (w == null) check("a browser opened", false, fake("windows")) else { Thread.sleep(1500); val t = System.nanoTime(); val g = grab(w); check("a browser: the page's address", g.getJSONArray("items").let { it.length() == 1 && it.getJSONObject(0).getString("url").contains("example.com/?q=1") }, "$g, ${(System.nanoTime() - t) / 1_000_000} ms") } }
     }
+    val aimed = Aimed(dir, phone, link, pc.id, shots, { b -> s().send(Frame.Input(ByteArray(b.size) { b[it].toByte() })) }, ::text)
+    step("Point to grab in Explorer with several tabs and windows") { aimed.explorer() }
+    step("Point to grab with several documents") { aimed.documents() }
+    listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe").map(::File).filter { it.exists() }.forEach { b -> step("Point to grab with several pages, ${b.nameWithoutExtension}") { aimed.browser(b) } }
     step("The front app and what plays") { phone.events.clear(); s().send("awake", "on" to true); val e = phone.next<Event.Front>(); check("the phone hears which app is in front", e != null, e?.app) }
     step("Sleep and wake") { s().send("awake", "on" to false); val old = s(); fake("woke"); Thread.sleep(500); check("still the same line after waking", link.now === old); link.stop(); Thread.sleep(2500); val t = System.nanoTime(); link.start(); check("the phone is found again", until { link.now != null }, "${(System.nanoTime() - t) / 1_000_000} ms") }
     // Left off, so the next start can show that it is remembered.
