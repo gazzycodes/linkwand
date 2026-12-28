@@ -209,6 +209,7 @@ The shaders and effects of the webcam are written for this app.
 
 ## The person finder of the webcam
 
+- MediaPipe Face Detection (short range model) by Google: Apache-2.0. Used in the same way as the next one, to find where a face is.
 - MediaPipe Selfie Segmentation (general model) by Google: Apache-2.0. Only its numbers are used, in a file of this app's own form. The program that runs them is written for this app.
 
 ## Only for tests, never in what people install
