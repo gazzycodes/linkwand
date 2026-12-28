@@ -99,34 +99,42 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     var locked = false; private set
     private var spot: MeteringRectangle? = null
 
+    /** Counts the openings, so that late news from an earlier one is told apart. */
+    private var turn = 0
+
     /** Uses this camera, and draws on these. Null means not there. */
     @SuppressLint("MissingPermission")
     fun open(g: Glass, screen: Surface?, video: Surface?) {
-        val same = glass?.id == g.id && device != null
+        val same = glass?.id == g.id
         this.screen = screen
         this.video = video
-        if (same) return join()
+        if (same && device != null) return join()
+        // On its way already. It joins with these surfaces once it is there. Asking twice would take it from ourselves.
+        if (same && opening) return
         close()
-        if (glass?.id != g.id) { zoom = 1f.coerceIn(g.least, g.most); torch = false; locked = false; spot = null }
+        if (!same) { zoom = 1f.coerceIn(g.least, g.most); torch = false; locked = false; spot = null }
         glass = g
         opening = true
+        val mine = ++turn
         try {
             c.getSystemService(CameraManager::class.java).openCamera(g.id, object : CameraDevice.StateCallback() {
-                override fun onOpened(d: CameraDevice) { if (opening && glass === g) { opening = false; device = d; join() } else d.close() }
-                override fun onDisconnected(d: CameraDevice) = lost(d, "Another app took the camera")
-                override fun onError(d: CameraDevice, e: Int) = lost(d, if (e == ERROR_CAMERA_DISABLED) "The phone doesn't allow the camera right now" else "The camera stopped working")
+                override fun onOpened(d: CameraDevice) { if (mine == turn && opening) { opening = false; device = d; join() } else d.close() }
+                override fun onDisconnected(d: CameraDevice) = lost(d, mine, "Another app took the camera")
+                override fun onError(d: CameraDevice, e: Int) = lost(d, mine, if (e == ERROR_CAMERA_DISABLED) "The phone doesn't allow the camera right now" else "The camera stopped working")
             }, h)
         } catch (_: SecurityException) {
+            close()
             broke("Sidekick may not use the camera")
         } catch (_: Exception) {
+            close()
             broke("The camera didn't start")
         }
     }
 
-    private fun lost(d: CameraDevice, why: String) {
+    private fun lost(d: CameraDevice, whose: Int, why: String) {
         d.close()
-        if (d !== device && !opening) return
-        device = null; session = null; opening = false
+        if (whose != turn) return
+        close()
         broke(why)
     }
 
@@ -134,18 +142,20 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     @Suppress("DEPRECATION")
     private fun join() {
         val d = device ?: return
-        val to = listOfNotNull(screen, video).filter { it.isValid }
+        val to = drawn()
         session = null
         if (to.isEmpty()) return
         try {
             d.createCaptureSession(to, object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(s: CameraCaptureSession) { if (device === d) { session = s; push() } }
-                override fun onConfigureFailed(s: CameraCaptureSession) { if (device === d) broke("The camera didn't start") }
+                override fun onConfigured(s: CameraCaptureSession) { if (device === d && to == drawn()) { session = s; push() } }
+                override fun onConfigureFailed(s: CameraCaptureSession) { if (device === d && to == drawn()) broke("The camera didn't start") }
             }, h)
         } catch (_: Exception) {
             // A surface went away in this very moment. Whoever took it calls again.
         }
     }
+
+    private fun drawn() = listOfNotNull(screen, video).filter { it.isValid }
 
     /** While nobody looks the video chip gets nothing, which saves most of the battery. */
     fun film(on: Boolean) { if (filming != on) { filming = on; push() } }
@@ -210,6 +220,7 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     }
 
     fun close() {
+        turn++
         opening = false
         try { session?.close() } catch (_: Exception) { }
         try { device?.close() } catch (_: Exception) { }
