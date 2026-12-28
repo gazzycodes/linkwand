@@ -7,7 +7,7 @@ import java.io.InputStream
 import java.security.MessageDigest
 
 /** What is on its way. */
-class Progress { @Volatile var total = 0L; @Volatile var done = 0L; @Volatile var files = 0; @Volatile var file = ""; @Volatile var stop = false
+class Progress { @Volatile var note = ""; @Volatile var total = 0L; @Volatile var done = 0L; @Volatile var files = 0; @Volatile var file = ""; @Volatile var stop = false
     fun go() { if (stop) throw Stopped() } }
 class Stopped : Exception("stopped")
 /** The other side said no, in words meant for people. Trying again won't help. */
@@ -18,6 +18,8 @@ class Item(val name: String, val size: Long, val mtime: Long, val open: () -> In
 
 /** A place incoming files go to. */
 interface Sink {
+    /** What the person should know about where things go, when that isn't where they chose. */
+    val note: String get() = ""
     fun room(): Long
     /** [key] is the same when the same file is tried again. */
     fun open(path: String, size: Long, mtime: Long, key: String): Slot
@@ -38,7 +40,7 @@ class Memo { val got = java.util.TreeMap<Int, String>() }
 object Batch {
     fun send(p: Pipe, items: List<Item>, g: Progress) {
         g.total = items.sumOf { it.size }; g.done = 0; g.files = 0
-        p.write("batch", "n" to items.size, "size" to g.total); answer(p)
+        p.write("batch", "n" to items.size, "size" to g.total); g.note = answer(p).optString("note")
         val buf = ByteArray(Frame.CHUNK)
         for (i in items) {
             g.go(); g.file = i.name
@@ -60,7 +62,7 @@ object Batch {
         val h = p.message(); if (h.has("err")) throw Refused(h.optString("err")); if (h.optString("t") != "batch") throw IOException("expected a batch")
         g.total = h.optLong("size"); g.done = 0; g.files = 0
         if (sink.room() < g.total + (50L shl 20)) { val e = "Not enough space on the phone"; p.write(Frame.Msg(obj("err" to e))); throw Refused(e) }
-        p.write(Frame.Msg(obj("ok" to true)))
+        g.note = sink.note; p.write(Frame.Msg(obj("ok" to true, "note" to g.note)))
         for (k in 0 until h.optInt("n")) {
             val f = p.message(); if (f.has("err")) throw Refused(f.optString("err")); g.go()
             val size = f.getLong("size"); val mtime = f.optLong("mtime")

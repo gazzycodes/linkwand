@@ -113,7 +113,10 @@ class MainActivity : Activity() {
     }
     fun steps(l: List<String>) = col(this) { l.forEachIndexed { i, t -> addView(row(context) { gravity = Gravity.TOP; isBaselineAligned = false; addView(label("${i + 1}", 14f, look.a, true).apply { gravity = Gravity.CENTER; background = shape(look.high, dp(9).toFloat()) }, lp(dp(26), dp(26), r = dp(11))); addView(label(t, 15f), lp(0, WRAP_CONTENT, 1f, t = dp(3))) }, lp(MATCH_PARENT, t = if (i > 0) dp(12) else 0)) } }
     fun pick(then: (List<Uri>) -> Unit) { picked = then; try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 2) } catch (_: Exception) { toast("This phone has no file picker") } }
-    override fun onActivityResult(q: Int, r: Int, d: Intent?) { super.onActivityResult(q, r, d); if (q == 2 && r == RESULT_OK && d != null) { val l = d.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(d.data); picked?.invoke(l) }; picked = null }
+    private var spot: ((Uri) -> Unit)? = null
+    /** Android's own window for choosing a folder. */
+    fun folder(from: Uri? = null, then: (Uri) -> Unit) { spot = then; try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(Intent.EXTRA_LOCAL_ONLY, true).apply { if (from != null) putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUriUsingTree(from, android.provider.DocumentsContract.getTreeDocumentId(from))) }.addFlags(com.uruj.sidekick.app.Folders.BOTH or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION), 3) } catch (_: Exception) { spot = null; toast("This phone has no folder window") } }
+    override fun onActivityResult(q: Int, r: Int, d: Intent?) { super.onActivityResult(q, r, d); if (q == 3) { val f = spot; spot = null; d?.data?.takeIf { r == RESULT_OK }?.let { f?.invoke(it) }; return }; if (q == 2 && r == RESULT_OK && d != null) { val l = d.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(d.data); picked?.invoke(l) }; picked = null }
 
     // ---- small things ----
     private var toast: View? = null

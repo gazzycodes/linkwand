@@ -9,6 +9,7 @@ pub mod setup;
 pub mod shell;
 pub mod shot;
 pub mod video;
+pub mod words;
 
 use anyhow::{bail, Result};
 use serde_json::{json, Value};
@@ -45,6 +46,7 @@ impl Desk for Windows {
     fn aim(&self, on: bool) -> Result<Value> { aim::aim(on) }
     fn windows(&self) -> Result<Value> { Ok(shot::list()) }
     fn grab(&self, v: &Value) -> Result<Value> { aim::grab(v) }
+    fn read(&self, v: &Value) -> Result<Value> { words::read(v) }
     fn folder_at(&self, v: &Value) -> Option<PathBuf> { aim::folder_at(v) }
     fn cam(&self) -> Option<Arc<dyn Cam>> { self.cam.clone().map(|c| c as Arc<dyn Cam>) }
     fn act(&self, v: &Value) -> Result<Value> {
@@ -57,7 +59,7 @@ impl Desk for Windows {
         Ok(json!({}))
     }
     fn steering(&self, on: bool) { if on { self.light(glow::Kind::Steer) } (self.tell)("steering", if on { "1" } else { "" }) }
-    fn landed(&self, p: &[PathBuf], _: &Value) { self.light(glow::Kind::Landed); (self.tell)("landed", &p.first().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()) }
+    fn landed(&self, p: &[PathBuf], h: &Value) { self.light(glow::Kind::Landed); if let Some(n) = h["note"].as_str() { (self.tell)("astray", n) } (self.tell)("landed", &p.first().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()) }
     fn note(&self, k: &str, w: &str) { if k == "clip" { self.light(glow::Kind::Copied) } if k == "gone" { front::AWAKE.store(false, Relaxed) } (self.tell)(k, w) }
     fn awake(&self, on: bool) { front::AWAKE.store(on, Relaxed) }
 }

@@ -106,6 +106,8 @@ fn run(args: &[String]) -> Result<()> {
                 Ask::Send(p) => { if let Err(e) = { let _g = rt.enter(); eng.send_files(p, None) } { toast(&eng, "Nothing was sent", &format!("{e:#}"), None) } else if win.is_none() { toast(&eng, "On its way to your phone", "", None) } }
                 Ask::Tell(k, w) => { let seen = win.as_ref().is_some_and(|(w, _)| w.is_focused()); match k.as_str() {
                     "asking" => { let _ = px.send_event(Ask::Show("home")); }
+                    // Said even with the window open: the person has to know where to look.
+                    "astray" => toast(&eng, "Saved in another folder", &w, None),
                     "landed" => if !seen && told.is_none_or(|t| t.elapsed() > Duration::from_millis(1500)) { told = Some(Instant::now()); let p = PathBuf::from(&w); toast(&eng, &p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(), "came from your phone. Click to open.", Some(&w)) },
                     "paused" => toast(&eng, "Phone is paused", "It can't touch this PC until you let it in again.", None), "resumed" => toast(&eng, "Phone is back in", "", None),
                     _ => {} } }
@@ -170,7 +172,7 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "menu" => { let _ = p.send_event(Ask::Menu); Value::Null }
         "clipboard" => json!(win::clip::describe()), "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
         "screen" => { let m = win::shot::monitors(); match win::shot::screen(m[0]).and_then(|i| Ok(i.save(v["path"].as_str().unwrap_or("screen.png"))?)) { Ok(()) => json!(true), Err(e) => json!(e.to_string()) } }
-        "tabs" => win::aim::tell(v), "find" => win::aim::find(v), "put" => win::aim::put(v),
+        "tabs" => win::aim::tell(v), "find" => win::aim::find(v), "put" => win::aim::put(v), "shut" => win::shot::close_to_pictures(v), "chain" => win::aim::chain(v),
         "markers" => match win::aim::aim(v["on"] == true) { Ok(v) => v, Err(e) => json!(e.to_string()) },
         _ => Value::Null,
     }

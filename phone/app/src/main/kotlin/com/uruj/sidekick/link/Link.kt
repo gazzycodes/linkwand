@@ -90,6 +90,8 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
     /** An older PC app knows only one switch for copies from the phone, and no button that goes past it. */
     val shares get() = settings.has("share")
     fun allows(k: String) = settings.optBoolean(k, true) && !paused
+    /** The PC's folder for what it gets, in words, like "Downloads, From phone". */
+    fun place(photos: Boolean) = settings.optString(if (photos) "album" else "into").ifEmpty { "Downloads, From phone" }
 
     fun send(f: Frame) { if (alive) out.offer(f) }
     fun send(t: String, vararg kv: Pair<String, Any?>) = send(Frame.msg(t, *kv))
@@ -222,7 +224,7 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
             "side" -> { s.soTimeout = 0; while (running && s.isConnected) { val f = pipe.read() as? Frame.Msg ?: break; pool.execute { val r = try { host.answer(f.json).also { it.json.put("ok", true) } } catch (e: Exception) { Frame.Msg(obj("ok" to false, "err" to (e.message ?: "That didn't work"))) }; r.json.put("t", "re").put("q", f.json.optLong("q")); try { pipe.write(r) } catch (_: Exception) { } } } }
             "put" -> { val m = moves.firstOrNull { it.id == h.optString("batch") } ?: Move(h.optString("batch"), false, pc.id, h.optString("title")).also { add(it) }
                 if (m.p.stop) { pipe.write(Frame.Msg(obj("err" to "Stopped on the phone"))); drain(pipe, s); return }
-                settle(m, pipe, s) { m.got = Batch.receive(pipe, host.sink(h), m.p, m.memo, m.id) } }
+                settle(m, pipe, s) { h.remove("tree"); m.got = Batch.receive(pipe, host.sink(h), m.p, m.memo, m.id) } }
             "get" -> { val items = try { host.items(h).also { if (it.isEmpty()) throw Refused("Those are no longer on the phone") } } catch (e: Exception) { pipe.write(Frame.Msg(obj("err" to (e.message ?: "Can't read that")))); drain(pipe, s); return }
                 val m = moves.firstOrNull { it.id == h.optString("batch") } ?: Move(h.optString("batch"), true, pc.id, label(items)).also { add(it) }
                 settle(m, pipe, s) { Batch.send(pipe, items, m.p) } }

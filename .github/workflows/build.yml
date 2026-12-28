@@ -35,7 +35,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: out/Sidekick.exe, retention-days: 7 }
       - name: Use it
-        timeout-minutes: 25
+        timeout-minutes: 30
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Use the webcam
         if: always()

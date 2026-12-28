@@ -11,6 +11,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.HorizontalScrollView
+import com.uruj.sidekick.app.Folders
 import com.uruj.sidekick.app.Tiles
 import com.uruj.sidekick.core.*
 import com.uruj.sidekick.link.*
@@ -22,13 +23,22 @@ class SettingsPage(a: MainActivity) : Page(a) {
     private val body = col(a); override val view: View = page(top("Settings", a.square("circle-help", "Guide") { a.open(GuidePage(a)) }), body)
     private fun sw(k: String, t: String, d: String = "", then: (Boolean) -> Unit = {}) = a.toggle(t, d, s.store.on(k)) { s.store.set(k, it); then(it) }
     override fun show() = fill()
+    /** The two folders, each with a way to another one and back. Without a choice everything goes where it always went. */
+    private val spots = col(a)
+    private fun places() { val f = s.things.folders; spots.removeAllViews(); val own = f.chosen(Folders.FILES); val pic = f.chosen(Folders.PHOTOS)
+        fun one(k: String, i: String, n: String, u: Uri?, usual: String) = Line(a, i, n, u?.let { f.name(it) } ?: usual, tail = Btn(a, "Change") { a.folder(u) { x -> if (!f.works(x)) a.toast("Sidekick can't save in that folder. Choose another one") else { f.choose(k, x); places() } } }).apply { more.maxLines = 3 }
+        fun back(k: String, to: String) = Line(a, "arrow-left-right", "Back to the usual place", to) { f.choose(k, null); places() }
+        spots.addView(a.group(one(Folders.PHOTOS, "image", "Photos and videos", pic, if (s.store.on("photos.here")) "Your gallery, in the album Sidekick" else "With the files"), pic?.let { back(Folders.PHOTOS, if (s.store.on("photos.here")) "Your gallery" else "With the files") }, if (pic == null) a.toggle("Photos from the PC go to the gallery", "Off: they go where the files go", s.store.on("photos.here")) { s.store.set("photos.here", it); spots.post { places() } } else null,
+            one(Folders.FILES, "folder", "Everything else", own, "Download, Sidekick"), own?.let { back(Folders.FILES, "Download, Sidekick") }), lp(MATCH_PARENT))
+        // A look at the folders takes Android a moment, so it is done aside.
+        s.link.later { for (u in listOfNotNull(own, pic).distinct()) if (!f.works(u)) spots.post { if (f.chosen(Folders.FILES) == u || f.chosen(Folders.PHOTOS) == u) a.toast("The folder ${f.name(u)} isn't there right now. Until it is, things go to the usual place") } } }
     /** What this page shows about the link. The clipboard's switches move by themselves, so they don't need everything drawn anew. */
     private fun key() = s.pcs().joinToString { "${it.id}${it.name}${s.link.session(it.id) != null}" } + s.mine?.id; private var shown = ""; private var toPc: Line? = null; private var fromPc: Line? = null
     override fun on(e: Event) { if (e is Event.Changed) s.share().let { toPc?.turned(it.toPc); fromPc?.turned(it.toPhone) }; if (e is Event.Changed && !typing && key() != shown) { val y = scroll(); fill(); body.post { (body.parent as View).scrollY = y } } }
     private val typing get() = body.findFocus() is EditText; private fun scroll() = (body.parent as? View)?.scrollY ?: 0
 
     private fun fill() {
-        body.removeAllViews(); shown = key()
+        body.removeAllViews(); shown = key(); places()
         fun add(v: View) = body.addView(v, lp(MATCH_PARENT))
         val c = a
         add(c.section("Your PC")); val pcs = s.pcs()
@@ -42,7 +52,7 @@ class SettingsPage(a: MainActivity) : Page(a) {
         val h = s.share(); toPc = if (s.mine == null) null else a.toggle("Copies here go to the PC", "By your keyboard, or when you open Sidekick. A tap on Copy to PC always works.", h.toPc) { s.turn(toPc = it) }; fromPc = if (s.mine == null) null else a.toggle("Copies on the PC come here", "The PC has the same two switches", h.toPhone) { s.turn(toPhone = it) }
         add(c.section("Clipboard")); add(c.group(toPc, fromPc, Line(c, "", "Switches in Quick Settings", "One pull down, one tap", tail = Btn(c, "Add") { if (Build.VERSION.SDK_INT >= 33) Tiles.add(a) else a.sheet { close -> addView(c.label("Add them by hand", 20f, look.text, true)); addView(c.label("Pull down from the top twice, tap the pencil, and drag Clip to PC and Clip from PC up to the others.", 15f, look.dim), lp(MATCH_PARENT, t = c.dp(10))); addView(Btn(c, "Got it", kind = Kind.MAIN) { close() }, lp(MATCH_PARENT, t = c.dp(18))) } }).apply { name.maxLines = 2 }, sw("clip.pics", "Pictures too"), sw("clip.open", "Send what I copied when I open Sidekick", "Android shows a short notice when an app reads the clipboard"), sw("bridge", "Let my keyboard send copies", "Works with the Keyboard app by the same maker. No other app gets in.")))
         add(c.section("In the background")); add(c.group(sw("stay", "Stay connected", "So copies and files arrive while the app is closed. It shows a quiet notification.") { if (it) s.start() else c.stopService(Intent(c, com.uruj.sidekick.app.LinkService::class.java)) }, sw("boot", "Start with the phone")))
-        add(c.section("Files")); add(c.group(sw("photos.here", "Photos from the PC go to the gallery", "Off: everything goes to Download, Sidekick")))
+        add(c.section("Where things from the PC go")); add(spots)
         add(c.section("If the two don't find each other")); add(c.group(Line(c, "wifi", address(), "This phone's address. Type it on the PC under Settings.").apply { more.maxLines = 3 }))
         add(c.label("Sidekick ${try { c.packageManager.getPackageInfo(c.packageName, 0).versionName } catch (_: Exception) { "" }}. Working name. Icons by Lucide.", 13f, look.dim).apply { gravity = Gravity.CENTER; setPadding(0, c.dp(22), 0, 0) })
     }
