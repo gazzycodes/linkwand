@@ -32,7 +32,7 @@ if [ -z "${ONLY:-}" ]; then
     fi
     # Off to the PC from here on. It must still be off after everything that follows, on the phone itself too.
     pc '{"do":"set","key":"clip_in","value":false}' do >/dev/null; sleep 3
-    echo "- And back again"; adb shell 'kill -9 $(pidof com.uruj.sidekick)'; gone; back "after its process died" 90; { adb shell pidof com.uruj.sidekick; adb shell dumpsys activity services com.uruj.sidekick; adb logcat -d -t 4000 | grep -iE "sidekick|uruj|ForegroundService"; } > $out/died.txt 2>&1
+    echo "- And back again"; adb shell 'kill -9 $(pidof com.uruj.sidekick)'; gone; back "after its process died" 90; sleep 50; [ "$(on)" = true ] && echo "  ok    and a minute later it is still there" || echo "  FAIL  and a minute later it is still there"; { adb shell pidof com.uruj.sidekick; adb shell dumpsys activity services com.uruj.sidekick; adb logcat -d -t 4000 | grep -iE "sidekick|uruj|ForegroundService"; } > $out/died.txt 2>&1
     adb install -r out/app.apk >/dev/null 2>&1; gone; back "after an update"
     adb reboot; sleep 5; adb wait-for-device; for i in $(seq 90); do [ "$(adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = 1 ] && break; sleep 1; done; adb forward tcp:47111 tcp:47111; back "after the phone restarted, without opening the app" 100; [ "$(ways)" = "false true" ] && echo "  ok    the clipboard is as it was left" || echo "  FAIL  the clipboard is as it was left ($(ways))"; adb shell am start -n com.uruj.sidekick/.ui.MainActivity >/dev/null; sleep 6; sees "and the phone says so" "Only from the PC" ways; pc '{"do":"set","key":"clip_in","value":true}' do >/dev/null; sleep 2; sees "and follows" "Both ways" ways2; } | tee -a $out/run.txt
 fi
