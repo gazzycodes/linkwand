@@ -115,6 +115,8 @@ class ScreensTest {
         for (k in more.keys()) now.put(k, more.get(k))
         put("phase", com.uruj.sidekick.webcam.Webcam.Phase.valueOf(phase))
         put("pc", now)
+        // Upright, near and with nothing else set: that shows a little more than the picture is wide.
+        put("outline", if (phase == "LIVE") floatArrayOf(0.5f, 0.47f, 0.8f, 0.34f) else null)
         put("trouble", if (phase == "WAITING") "Waiting for your PC" else "")
         java.io.File("/tmp/webcam-look.jpg").takeIf { it.exists() }?.let { put("result", it.readBytes()) }
     }
@@ -129,7 +131,7 @@ class ScreensTest {
                 set(android.hardware.camera2.CameraCharacteristics.SCALER_AVAILABLE_MAX_DIGITAL_ZOOM, 8f)
                 set(android.hardware.camera2.CameraCharacteristics.FLASH_INFO_AVAILABLE, !front)
                 set(android.hardware.camera2.CameraCharacteristics.REQUEST_AVAILABLE_CAPABILITIES, intArrayOf(0))
-                val sizes = org.robolectric.shadows.StreamConfigurationMapBuilder.newBuilder().addOutputSize(34, android.util.Size(1920, 1080))
+                val sizes = org.robolectric.shadows.StreamConfigurationMapBuilder.newBuilder().addOutputSize(34, android.util.Size(1920, 1080)).addOutputSize(34, android.util.Size(1440, 1080))
                 set(android.hardware.camera2.CameraCharacteristics.SCALER_STREAM_CONFIGURATION_MAP, sizes.build())
             }
             cameras.addCamera(id, c)

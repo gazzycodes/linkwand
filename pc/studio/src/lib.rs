@@ -6,6 +6,8 @@
 //! * `figure`: a drawn person, for when no camera is on.
 //! * `gpu`, `passes`, `look.wgsl`: the drawing, on the graphics card.
 //! * `studio`: all of it together.
+pub mod aim;
+pub mod face;
 pub mod figure;
 pub mod flight;
 pub mod frame;

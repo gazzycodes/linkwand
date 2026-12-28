@@ -14,6 +14,7 @@ import android.util.Log
 import android.util.Range
 import android.util.Size
 import android.view.Surface
+import com.uruj.sidekick.core.Sizes
 import com.uruj.sidekick.link.obj
 import org.json.JSONArray
 import org.json.JSONObject
@@ -41,13 +42,13 @@ class Glass(m: CameraManager, val id: String) {
     val most = minOf(ratios?.upper ?: about.get(SCALER_AVAILABLE_MAX_DIGITAL_ZOOM) ?: 1f, 10f)
     var name = ""
 
-    /** The size to film in: wide, no larger than wanted, and one the video chip can keep up with. */
-    fun size(lines: Int): Size {
+    /** The size to film in: the best one for how the phone stands that the video chip can keep up with. */
+    fun size(lines: Int, upright: Boolean): Size {
         val map = about.get(SCALER_STREAM_CONFIGURATION_MAP)!!
         val both = map.getOutputSizes(MediaCodec::class.java).toSet().intersect(map.getOutputSizes(SurfaceTexture::class.java).toSet())
-        val fit = both.filter { it.height <= lines && it.width >= 640 && it.width > it.height }.sortedByDescending { it.width * it.height }
-        val wide = fit.filter { abs(it.width * 9 - it.height * 16) <= 32 * 9 }
-        return (wide + fit).firstOrNull { Encoder.can(it, 30) } ?: fit.lastOrNull() ?: both.minByOrNull { abs(it.width - 1280) } ?: Size(1280, 720)
+        val sensor = if (area.height() > 0) area.width().toFloat() / area.height() else 4f / 3
+        val order = Sizes.order(both.map { it.width to it.height }, lines, upright, sensor).map { Size(it.first, it.second) }
+        return order.firstOrNull { Encoder.can(it, 30) } ?: order.lastOrNull() ?: both.minByOrNull { abs(it.width - 1280) } ?: Size(1280, 720)
     }
 
     /** Thirty pictures a second, or a little less in the dark, where slower means brighter. */

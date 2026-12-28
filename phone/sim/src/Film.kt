@@ -1,6 +1,9 @@
 package com.uruj.sidekick.sim
 
+import com.uruj.sidekick.core.Box
+import com.uruj.sidekick.core.Outline
 import com.uruj.sidekick.core.Sight
+import com.uruj.sidekick.core.Sizes
 import com.uruj.sidekick.core.Stand
 import com.uruj.sidekick.link.*
 import org.json.JSONArray
@@ -132,6 +135,22 @@ fun webcam(dir: File, film: Film) {
         ui("cam:phone", "v" to obj("zoom" to 2))
         check("the window can zoom the phone", until { man.last("do")?.optInt("zoom") == 2 })
     }
+    step("the phone outlines what others see") {
+        man.line!!.say("outline", "on" to true)
+        check("it hears which part that is", until { man.last("outline")?.optJSONArray("at")?.length() == 4 })
+        val at = man.last("outline")!!.getJSONArray("at")
+        check("a wide picture is seen whole", (0 until 4).all { at.getDouble(it) in 0.499..0.501 }, "$at")
+        val many = man.heard.count { it.optString("t") == "outline" }
+        Thread.sleep(700)
+        check("nothing is sent while it stands still", man.heard.count { it.optString("t") == "outline" } == many)
+        ui("cam:set", "patch" to obj("studio" to obj("framing" to obj("close" to 0.5))))
+        check("closer makes it smaller", until { (man.last("outline")?.optJSONArray("at")?.optDouble(3) ?: 1.0) < 0.3 })
+        man.line!!.say("scene", "to" to "away")
+        check("and a break takes it away", until { man.last("outline")?.isNull("at") == true })
+        man.line!!.say("scene", "to" to "face")
+        ui("cam:set", "patch" to obj("studio" to obj("framing" to obj("close" to 0))))
+        man.line!!.say("outline", "on" to false)
+    }
     step("nobody looks") {
         watch()
         check("the phone may rest", until { man.resting })
@@ -213,6 +232,28 @@ fun webcamLogic() {
         }
         val n = Stand(); n.hold(0.0, 0.0, false, 600, 0)
         check("upright, the usual sensors need a quarter", n.upright(90, false) == 1 && n.upright(270, true) == 3)
+    }
+    step("what others see, outlined on the phone") {
+        fun near(b: Box, l: Double, t: Double, r: Double, d: Double) = b.near(Box(l.toFloat(), t.toFloat(), r.toFloat(), d.toFloat()))
+        val at = floatArrayOf(0.4f, 0.3f, 0.2f, 0.1f)
+        check("the back camera's picture is as it is", near(Outline.onScreen(at, false, 0), 0.2, 0.2, 0.6, 0.4))
+        check("the front camera's preview is a mirror", near(Outline.onScreen(at, true, 0), 0.4, 0.2, 0.8, 0.4))
+        check("a phone on its side whose screen stays upright", near(Outline.onScreen(at, false, 1), 0.6, 0.2, 0.8, 0.6))
+        check("four turns are none", near(Outline.onScreen(at, false, -4), 0.2, 0.2, 0.6, 0.4))
+        val (k, left, top) = Outline.fit(300f, 400f, Box(-0.5f, 0.1f, 1.5f, 0.9f), 600f, 600f)
+        check("a picture that is narrower than what others see fits beside it", k == 1f && left == 150f && top == 100f, "$k $left $top")
+        val (whole, x, y) = Outline.fit(300f, 400f, Box.ALL, 600f, 400f)
+        check("without an outline the picture stands in the middle", whole == 1f && x == 150f && y == 0f)
+    }
+    step("which size it films in") {
+        val usual = listOf(1920 to 1440, 1920 to 1080, 1440 to 1080, 1280 to 960, 1280 to 720, 640 to 480, 3840 to 2160)
+        val narrow = 4f / 3
+        check("on its side it films wide", Sizes.order(usual, 1080, false, narrow).first() == 1920 to 1080)
+        check("upright it films broad", Sizes.order(usual, 1080, true, narrow).first() == 1440 to 1080)
+        check("a phone that lacks this size takes the next", Sizes.order(usual - (1440 to 1080), 1080, true, narrow).first() == 1280 to 960)
+        check("the lighter picture upright", Sizes.order(usual, 720, true, narrow).first().second in 480..960)
+        check("a wide sensor shows no more in 4:3, so it stays wide", Sizes.order(usual, 1080, true, 16f / 9).first() == 1920 to 1080)
+        check("a camera with nothing but a wide size", Sizes.order(listOf(1280 to 720), 1080, true, narrow) == listOf(1280 to 720, 1280 to 720))
     }
     step("a slow network") {
         val p = Pace(8_000_000)

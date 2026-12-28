@@ -96,6 +96,8 @@ struct Upright {
     picture: Picture,
     matte: Picture,
     half: [Picture; 2],
+    /// The room in nothing but large patches of colour, for places where the person hid it.
+    wash: [Picture; 2],
     soft: Picture,
 }
 
@@ -109,6 +111,7 @@ impl Upright {
             picture: make(width, height, COLOUR),
             matte: make(w, h, ONE),
             half: [make(sw, sh, DEEP), make(sw, sh, DEEP)],
+            wash: [make(48, 48, DEEP), make(48, 48, DEEP)],
             soft: make(sw, sh, COLOUR),
         }
     }
@@ -169,6 +172,8 @@ pub struct Plan {
     pub away: bool,
     pub cut: bool,
     pub behind: Behind,
+    /// The picture is too narrow, and a blurred room goes on beside it.
+    pub sides: bool,
     /// Drawn behind the person, around a frame, or under the words of the away card.
     pub scene: Option<String>,
     pub edge: String,
@@ -409,8 +414,7 @@ impl Gpu {
         } else {
             let (upright, matte, soft) = self.prepare(&mut work, plan, to);
             let behind = match plan.behind {
-                Behind::Room => empty,
-                Behind::Blur => soft,
+                Behind::Room | Behind::Blur => soft,
                 Behind::Own => self.own.as_ref().map_or(made, |o| &o.0),
                 Behind::Scene => made,
             };
@@ -444,16 +448,17 @@ impl Gpu {
         if let (Some((mask, tiny)), true) = (mask, anew) {
             self.pass(work, "matte", &[&u.picture, mask, tiny], &u.matte)
         }
-        if mask.is_none() || !plan.cut {
-            return (&u.picture, empty, empty);
+        let matte = if mask.is_some() && plan.cut { &u.matte } else { empty };
+        let blurred = plan.behind == Behind::Blur && mask.is_some() && plan.cut || plan.behind == Behind::Room && plan.sides;
+        if !blurred {
+            return (&u.picture, matte, empty);
         }
-        if plan.behind != Behind::Blur {
-            return (&u.picture, &u.matte, empty);
-        }
-        self.pass(work, "lift", &[&u.picture, &u.matte], &u.half[0]);
+        self.pass(work, "lift", &[&u.picture, matte], &u.half[0]);
         self.pass(work, "soften", &[&u.half[0]], &u.half[1]);
-        self.pass(work, "settle", &[&u.half[1]], &u.soft);
-        (&u.picture, &u.matte, &u.soft)
+        self.pass(work, "wash", &[&u.half[0]], &u.wash[0]);
+        self.pass(work, "wash", &[&u.wash[0]], &u.wash[1]);
+        self.pass(work, "settle", &[&u.half[1], &u.wash[1]], &u.soft);
+        (&u.picture, matte, &u.soft)
     }
 
     fn fly(&self, work: &mut wgpu::CommandEncoder, flying: &[Flying], onto: &Picture) {

@@ -47,10 +47,16 @@ impl Frame<'_> {
         }
     }
 
-    /// Draws the upright picture small into the given part of a red, green, blue and unused image.
+    /// Draws the upright picture small into the given place of a red, green, blue and unused image.
     pub fn shrink(&self, out: &mut [u8], out_width: usize, inside: [usize; 4]) {
-        let [left, top, width, height] = inside;
         let (w, h) = self.upright();
+        self.shrink_part([0, 0, w, h], out, out_width, inside)
+    }
+
+    /// The same with only a part of the upright picture: left, top, width and height in pixels.
+    pub fn shrink_part(&self, part: [usize; 4], out: &mut [u8], out_width: usize, inside: [usize; 4]) {
+        let [left, top, width, height] = inside;
+        let [from_left, from_top, w, h] = part;
         // A few samples spread over the area of each new pixel are enough here.
         const SPREAD: usize = 4;
         for y in 0..height {
@@ -59,7 +65,8 @@ impl Frame<'_> {
                 for i in 0..SPREAD * SPREAD {
                     let fx = (x * SPREAD + i % SPREAD) * 2 + 1;
                     let fy = (y * SPREAD + i / SPREAD) * 2 + 1;
-                    let (ux, uy) = (fx * w / (width * SPREAD * 2), fy * h / (height * SPREAD * 2));
+                    let ux = from_left + fx * w / (width * SPREAD * 2);
+                    let uy = from_top + fy * h / (height * SPREAD * 2);
                     let (sx, sy) = match self.turn % 4 {
                         1 => (uy, self.height - 1 - ux),
                         2 => (self.width - 1 - ux, self.height - 1 - uy),

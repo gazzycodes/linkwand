@@ -15,7 +15,7 @@ struct Told {
   tone: vec4f,    // exposure, contrast, colour, warmth
   light: vec4f,   // key light, its side, soft skin, sharpness
   style: vec4f,   // which, how much, dark corners, grain
-  edge: vec4f,    // which, how much, unused, unused
+  edge: vec4f,    // which, how much, 1 when the picture is too narrow and something stands beside it, unused
   air: vec4f,     // which, how much, 1 when also in front, unused
   frame: vec4f,   // which, unused, unused, unused
   first: vec4f,   // the two colours of this look
@@ -109,12 +109,15 @@ fn cloud(p: vec2f) -> f32 {
 //@ lift: told
 // The blurred backdrop, without the person smearing into it. t0: upright picture, t1: matte.
 @fragment fn lift(s: Spot) -> @location(0) vec4f {
-  let o = told.source.zw;
+  let o = told.source.zw; let shape = vec2f(told.source.y * told.source.z, 1.0);
+  // Close to the person every colour has some of theirs in it, so a rim around them doesn't count either.
+  var person = look(t1, s.uv).r;
+  for (var i = 0; i < 8; i++) { let a = f32(i) * 0.7854; person = max(person, look(t1, s.uv + vec2f(cos(a), sin(a)) * 0.012 * shape).r); }
   var sum = vec4f(0.0);
   for (var i = 0; i < 4; i++) {
     let p = s.uv + o * vec2f(f32(i & 1) * 2.0 - 1.0, f32(i >> 1u) * 2.0 - 1.0);
     let c = look(t0, p).rgb;
-    let w = 1.0 - look(t1, p).r;
+    let w = 1.0 - max(person, look(t1, p).r);
     // Bright spots stay bright when they grow, like through a real lens.
     sum += vec4f(c * c * w, w);
   }
@@ -136,14 +139,28 @@ fn cloud(p: vec2f) -> f32 {
   return sum / total;
 }
 
+//@ wash: told
+// Very wide, so that something of the room reaches even the middle of the person. t0: lifted, or this once more.
+@fragment fn wash(s: Spot) -> @location(0) vec4f {
+  let shape = vec2f(told.source.y * told.source.z, 1.0);
+  var sum = vec4f(0.0);
+  for (var i = 0; i < 48; i++) {
+    let r = sqrt((f32(i) + 0.5) / 48.0); let a = f32(i) * 2.39996323;
+    sum += look(t0, s.uv + vec2f(cos(a), sin(a)) * r * 0.3 * shape) * exp(-r * r * 2.0);
+  }
+  return sum / 48.0 + vec4f(vec3f(0.02), 0.1) * 0.004;
+}
+
 //@ settle: told
-// t0: softened.
+// t0: softened, t1: washed.
 @fragment fn settle(s: Spot) -> @location(0) vec4f {
   let r = told.back.y * 0.0065 * vec2f(told.source.y * told.source.z, 1.0);
   var sum = look(t0, s.uv) * 2.0;
   for (var i = 0; i < 6; i++) { let a = f32(i) * 1.0472; sum += look(t0, s.uv + vec2f(cos(a), sin(a)) * r); }
   sum = sum / 8.0;
-  return vec4f(sqrt(sum.rgb / max(sum.a, 0.004)), 1.0);
+  // Where the person hid the room, large patches of its colours take over.
+  let wide = look(t1, s.uv); let gap = 1.0 - smoothstep(0.1, 0.9, sum.a);
+  return vec4f(sqrt(mix(sum.rgb / max(sum.a, 0.004), wide.rgb / max(wide.a, 0.0001), gap)), 1.0);
 }
 
 //@ scene_aurora: told cloud
@@ -287,6 +304,15 @@ fn to_source(p: vec2f) -> vec2f {
 }
 fn box_edge(p: vec2f, half1: vec2f, r: f32) -> f32 { let q = abs(p) - half1 + r; return length(max(q, vec2f(0.0))) + min(max(q.x, q.y), 0.0) - r; }
 
+/// Past the edge the picture goes on backwards, as in a mirror. Blurred, that passes for more of the room.
+fn folded(s: vec2f) -> vec2f { return vec2f(1.0 - abs(1.0 - abs(s.x)), s.y); }
+
+/// 1 inside the picture, and 0 at the sides, where something else takes over.
+fn within(s: vec2f) -> f32 {
+  if (told.edge.z < 0.5) { return 1.0; }
+  return smoothstep(0.0, 0.075, 0.5 - abs(s.x - 0.5));
+}
+
 /// Where the camera's picture goes on the canvas. The rounded card is a little smaller.
 fn inner(uv: vec2f) -> vec2f {
   if (i32(told.frame.x) != 1) { return uv; }
@@ -328,9 +354,22 @@ fn tone(c0: vec3f) -> vec3f {
   return mix(vec3f(bright(c)), c, 1.0 + told.tone.z);
 }
 
+/// The blurred room. Beside the picture it gets softer the further out, or one would see that it is only a mirror.
+fn room(s: vec2f) -> vec3f {
+  let out = abs(s.x - 0.5) - 0.44;
+  if (told.edge.z < 0.5 || out < 0.0) { return look(t2, s).rgb; }
+  let r = min(out * 0.7, 0.2) * vec2f(told.source.y * told.source.z, 1.0);
+  var sum = vec3f(0.0);
+  for (var i = 0; i < 20; i++) {
+    let a = f32(i) * 2.39996;
+    sum += look(t2, folded(s + vec2f(cos(a), sin(a)) * sqrt((f32(i) + 0.5) / 20.0) * r)).rgb;
+  }
+  return sum / 20.0;
+}
+
 fn backdrop(p: vec2f, s: vec2f) -> vec3f {
   let kind = i32(told.back.x);
-  if (kind == 1) { return look(t2, s).rgb; }
+  if (kind == 1) { return room(s); }
   if (kind == 3) { return look(t2, p).rgb; }
   // An own picture fills the canvas and keeps its shape.
   let k = told.back.w * told.canvas.y * told.canvas.z;
@@ -347,9 +386,14 @@ fn outline(s: vec2f, r: f32) -> f32 {
 // The transparency carries how much of a place comes from the camera. What a style draws along its lines needs that.
 @fragment fn compose(sp: Spot) -> @location(0) vec4f {
   let p = inner(sp.uv); let s = to_source(p); let t = told.clock.x;
-  let raw = look(t0, s).rgb; let cut = told.clock.z > 0.5; let changed = cut && told.back.x > 0.5;
-  var m = 1.0; if (cut) { m = look(t1, s).r; }
+  let raw = look(t0, s).rgb; let cut = told.clock.z > 0.5; let changed = cut && told.back.x > 0.5; let own = within(s);
+  var m = own; if (cut) { m *= look(t1, s).r; }
   var back = raw;
+  if (told.edge.z > 0.5 && !changed) {
+    // The room gets blurred slowly towards the sides, so no line shows where the picture ends.
+    let near = smoothstep(0.02, 0.3, 0.5 - abs(s.x - 0.5));
+    back = mix(room(s), raw, near);
+  }
   if (changed) { back = backdrop(p, s); }
   if (told.back.x < 1.5) { back = tone(back); }
   var person = tone(retouch(s, raw));
@@ -374,7 +418,7 @@ fn outline(s: vec2f, r: f32) -> f32 {
   }
   back += look(t3, p).rgb;
   let out = clamp(mix(back, person, m), vec3f(0.0), vec3f(1.0));
-  return vec4f(out, select(1.0, m, changed && told.back.x > 1.5));
+  return vec4f(out, select(own, m, changed && told.back.x > 1.5));
 }
 
 //@ away: told
