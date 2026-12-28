@@ -190,9 +190,10 @@ thread_local! { static HOW: std::cell::RefCell<String> = const { std::cell::RefC
 /// Chrome, Edge and all apps built from them answer "what is at this place" from memory. After an empty place they go on saying "only the page" for every
 /// place, until they had a moment without a question. So one place is asked, then it goes up to the part that holds the whole circle, and from there down
 /// again through everything that reaches into the circle. Where a page has so many pieces side by side that listing them takes long, only the neighbours
-/// of what is found are asked, to both sides for as long as they reach into the circle. Every link counts by its own box, never by an answer from memory.
-fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i32, String, String, RECT)> {
-    static LONG: Mutex<Option<(isize, std::time::Instant)>> = Mutex::new(None); let long = || LONG.lock().unwrap().is_some_and(|(w, t)| w == h.0 as isize && t.elapsed() < Duration::from_secs(20));
+/// of what is found are asked, to both sides for as long as they reach into the circle, and the long way only now and then, so that it stays a small part
+/// of the time. `sure` always takes the long way: for a grab, which happens once. Every link counts by its own box, never by an answer from memory.
+fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: bool) -> Vec<(i32, String, String, RECT)> {
+    static LONG: Mutex<Option<(isize, std::time::Instant, Duration)>> = Mutex::new(None); let long = || !sure && LONG.lock().unwrap().is_some_and(|(w, t, d)| w == h.0 as isize && t.elapsed() < d * 8);
     let start = std::time::Instant::now(); let end = std::cell::Cell::new(Duration::from_millis(ms)); let late = || start.elapsed() > end.get(); let q = r as i32; let mut out: Vec<(i32, String, String, RECT)> = vec![];
     let far = |b: &RECT| if b.right <= b.left || b.bottom <= b.top { q } else { (((b.left - x).max(x - b.right).max(0) as f64).hypot((b.top - y).max(y - b.bottom).max(0) as f64)) as i32 };
     let holds = |b: &RECT| b.left <= x - q && b.right >= x + q && b.top <= y - q && b.bottom >= y + q; let nap = |n: u64| std::thread::sleep(Duration::from_millis(n));
@@ -202,7 +203,7 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i
         let kind = |e: &IUIAutomationElement| e.CachedControlType().unwrap_or_default(); let place = |e: &IUIAutomationElement| e.CachedBoundingRectangle().unwrap_or_default(); let name = |e: &IUIAutomationElement| e.CachedName().map(|n| n.to_string()).unwrap_or_default();
         let page = |e: &IUIAutomationElement| kind(e) == UIA_DocumentControlTypeId || kind(e) == UIA_WindowControlTypeId || e.CachedNativeWindowHandle().is_ok_and(|w| w == h);
         let top = |e: &IUIAutomationElement| page(e) || kind(e) != UIA_HyperlinkControlTypeId && holds(&place(e));
-        let ask = |dx: f64, dy: f64| { let p = POINT { x: x + dx as i32, y: y + dy as i32 }; if GetAncestor(WindowFromPoint(p), GA_ROOT) != h { return None } let e = a.ElementFromPointBuildCache(p, &c).ok()?; note(&|| format!("{},{} is {} {}", p.x, p.y, kind(&e).0, name(&e).chars().take(9).collect::<String>())); Some(e) };
+        let ask = || { let p = POINT { x, y }; if GetAncestor(WindowFromPoint(p), GA_ROOT) != h { return None } let e = a.ElementFromPointBuildCache(p, &c).ok()?; note(&|| format!("{},{} is {} {}", p.x, p.y, kind(&e).0, name(&e).chars().take(9).collect::<String>())); Some(e) };
         let mut seen = std::collections::HashSet::new(); let mut new = |e: &IUIAutomationElement| { let b = place(e); seen.insert((kind(e).0, b.left, b.top, b.right, b.bottom, name(e))) };
         // Goes into everything given and keeps the links.
         let dig = |first: Vec<IUIAutomationElement>, new: &mut dyn FnMut(&IUIAutomationElement) -> bool, out: &mut Vec<(i32, String, String, RECT)>| { let mut todo: std::collections::VecDeque<_> = first.into(); while let Some(e) = todo.pop_front() {
@@ -211,28 +212,25 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64) -> Vec<(i
             let t = std::time::Instant::now(); let Ok(l) = e.FindAllBuildCache(TreeScope_Children, &any, &c) else { continue }; let n = l.Length().unwrap_or(0);
             let mut v: Vec<(i32, IUIAutomationElement)> = (0..n.min(4000)).filter_map(|i| l.GetElement(i).ok()).map(|k| (far(&place(&k)), k)).filter(|(d, k)| *d <= q && new(k)).collect(); v.sort_by_key(|k| k.0); todo.extend(v.into_iter().map(|k| k.1));
             // That was too much to do it again soon, but what it brought is still looked through.
-            if t.elapsed() > Duration::from_millis(60) { note(&|| format!("{n} pieces in {} ms", t.elapsed().as_millis())); *LONG.lock().unwrap() = Some((h.0 as isize, std::time::Instant::now())); end.set(end.get().max(start.elapsed() + Duration::from_millis(120))) }
+            if t.elapsed() > Duration::from_millis(60) { note(&|| format!("{n} pieces in {} ms", t.elapsed().as_millis())); *LONG.lock().unwrap() = Some((h.0 as isize, std::time::Instant::now(), t.elapsed())); end.set(end.get().max(start.elapsed() + Duration::from_millis(120))) }
         } };
         if !long() {
-            let Some(mut e) = ask(0.0, 0.0) else { return Ok(()) }; if !page(&e) { nap(8); e = ask(0.0, 0.0).unwrap_or(e) }
+            let Some(mut e) = ask() else { return Ok(()) }; if !page(&e) { nap(8); e = ask().unwrap_or(e) }
             for _ in 0..40 { if top(&e) || late() { break } let Ok(n) = walk.GetParentElementBuildCache(&e, &c) else { break }; e = n }
             dig(vec![e], &mut new, &mut out); return Ok(())
         }
-        // Here only neighbours are asked. A few places around the aim, should there be nothing right under it.
-        for (n, (kx, ky)) in [(0.0, 0.0), (0.0, 0.16), (0.0, -0.16), (0.45, 0.0), (-0.45, 0.0), (0.0, 0.6), (0.0, -0.6)].into_iter().enumerate() {
-            if late() || !out.is_empty() { break } let Some(mut e) = ask(kx * r, ky * r) else { continue };
-            for wait in [14, 24, 30].into_iter().take(if n == 0 { 3 } else { 1 }) { if n > 0 && !page(&e) { break } nap(wait); if let Some(b) = ask(kx * r, ky * r) { e = b } if !page(&e) { break } }
-            let mut found = vec![];
-            for _ in 0..40 {
-                if top(&e) || !new(&e) || late() { break } if far(&place(&e)) <= q { found.push(e.clone()) }
-                for back in [false, true] { let (mut n, mut off) = (e.clone(), 0); for _ in 0..60 {
-                    let Ok(m) = (if back { walk.GetPreviousSiblingElementBuildCache(&n, &c) } else { walk.GetNextSiblingElementBuildCache(&n, &c) }) else { break }; if late() { break }
-                    if far(&place(&m)) <= q { off = 0; if new(&m) { found.push(m.clone()) } else { break } } else { off += 1; if off > 3 { break } } n = m;
-                } }
-                let Ok(n) = walk.GetParentElementBuildCache(&e, &c) else { break }; e = n;
-            }
-            found.sort_by_key(|e| far(&place(e))); dig(found, &mut new, &mut out);
+        // Here only neighbours are asked.
+        let Some(mut e) = ask() else { return Ok(()) }; for wait in [14, 24, 30] { nap(wait); if let Some(b) = ask() { e = b } if !page(&e) { break } }
+        let mut found = vec![];
+        for _ in 0..40 {
+            if top(&e) || !new(&e) || late() { break } if far(&place(&e)) <= q { found.push(e.clone()) }
+            for back in [false, true] { let (mut n, mut off) = (e.clone(), 0); for _ in 0..60 {
+                let Ok(m) = (if back { walk.GetPreviousSiblingElementBuildCache(&n, &c) } else { walk.GetNextSiblingElementBuildCache(&n, &c) }) else { break }; if late() { break }
+                if far(&place(&m)) <= q { off = 0; if new(&m) { found.push(m.clone()) } else { break } } else { off += 1; if off > 3 { break } } n = m;
+            } }
+            let Ok(n) = walk.GetParentElementBuildCache(&e, &c) else { break }; e = n;
         }
+        found.sort_by_key(|e| far(&place(e))); dig(found, &mut new, &mut out);
         Ok(()) } })();
     out.sort_by_key(|o| o.0); out
 }
@@ -267,7 +265,7 @@ fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
             seen.push(u.clone()); out.push((far, json!({"kind": "link", "url": u, "name": name.chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32})));
         }
     }
-    if web && chromy(h, x, y) { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
+    if web && chromy(h, x, y) { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500, true) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
     out.sort_by_key(|l| l.0); out.into_iter().take(3).map(|l| l.1).collect()
 }
 
@@ -401,7 +399,7 @@ pub fn near(v: &Value) -> Result<Value> {
         let what = if files { a.CreateOrCondition(&is(UIA_ListItemControlTypeId)?, &is(UIA_DataItemControlTypeId)?)? } else { a.CreateOrCondition(&is(UIA_HyperlinkControlTypeId)?, &stop)? }; let up = a.CreateTreeWalker(&what)?;
         let k = shot::dpi(&area); let r = v["r"].as_f64().unwrap_or(90.0).clamp(30.0, 260.0); let (sx, sy) = ((22.0 * k).max(r / 3.0), (9.0 * k).max(r / 9.0));
         if h.is_some_and(|h| chromy(h, x, y)) {
-            let h = h.unwrap(); let l = inside(&a, h, x, y, r, 260); let v: Vec<Value> = l.into_iter().take(40).filter_map(|(_, u, n, b)| {
+            let h = h.unwrap(); let l = inside(&a, h, x, y, r, 260, false); let v: Vec<Value> = l.into_iter().take(40).filter_map(|(_, u, n, b)| {
                 // A link over two lines has a hole in its box at the start of the first one, but never at the start of the last.
                 let tall = b.bottom - b.top > (30.0 * k) as i32; let (ax, ay) = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
                 if GetAncestor(WindowFromPoint(POINT { x: ax, y: ay }), GA_ROOT) != h { return None } // something lies over it
