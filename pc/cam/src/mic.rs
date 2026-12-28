@@ -116,6 +116,16 @@ impl Stream {
     }
 }
 
+/// How a test tone sounds: how loud, its largest step, how many silences of 10 ms, and how many waves a second.
+pub fn measure(sound: &[f32]) -> serde_json::Value {
+    let loud = sound.iter().fold(0.0f32, |m, v| m.max(v.abs()));
+    let rough = sound.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0f32, f32::max);
+    let gaps = sound.chunks(RATE / 100).filter(|c| c.iter().all(|v| v.abs() < loud * 0.1)).count();
+    let waves = sound.windows(2).filter(|w| w[0] < 0.0 && w[1] >= 0.0).count() as f32;
+    let seconds = sound.len() as f32 / RATE as f32;
+    serde_json::json!({"loud": loud, "rough": rough, "gaps": gaps, "waves": waves / seconds.max(0.01), "seconds": seconds})
+}
+
 /// Something that sound can be played into.
 #[derive(Clone, Debug, PartialEq)]
 pub struct Outlet {

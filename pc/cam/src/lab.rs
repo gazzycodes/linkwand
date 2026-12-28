@@ -1,7 +1,7 @@
 //! Stand-ins for the parts that are Windows, so all the rest runs and is tested on any computer. Never in what people
 //! install.
 use crate::ends::{Eyes, Picture, Player, Show, Speakers, Watcher};
-use crate::mic::{Outlet, Stream, RATE};
+use crate::mic::{measure, Outlet, Stream, RATE};
 use crate::sps;
 use anyhow::{Context, Result};
 use openh264::decoder::{Decoder, DecoderConfig, Flush};
@@ -120,15 +120,12 @@ impl Default for Cable {
 }
 
 impl Cable {
-    /// The last two seconds: how loud, how rough, how many short silences, and how many waves a second.
+    /// How the last two seconds sound, and how much there was in all.
     fn report(&self) -> Value {
         let all = self.heard.lock().unwrap();
-        let last = &all[all.len().saturating_sub(RATE * 2)..];
-        let loud = last.iter().fold(0.0f32, |m, v| m.max(v.abs()));
-        let rough = last.windows(2).map(|w| (w[1] - w[0]).abs()).fold(0.0f32, f32::max);
-        let gaps = last.chunks(480).filter(|c| c.iter().all(|v| v.abs() < loud * 0.1)).count();
-        let waves = last.windows(2).filter(|w| w[0] < 0.0 && w[1] >= 0.0).count() as f32 / 2.0;
-        json!({"seconds": all.len() as f32 / RATE as f32, "loud": loud, "rough": rough, "gaps": gaps, "waves": waves})
+        let mut told = measure(&all[all.len().saturating_sub(RATE * 2)..]);
+        told["seconds"] = json!(all.len() as f32 / RATE as f32);
+        told
     }
 }
 

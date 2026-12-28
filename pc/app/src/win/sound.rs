@@ -142,3 +142,34 @@ fn run(id: &str, stream: &Mutex<Stream>, going: &AtomicBool, began: Instant, tel
     }
     Ok(())
 }
+
+/// Listens to what an output plays, for tests: what goes into a cable is what comes out of it.
+#[cfg(feature = "lab")]
+pub fn overhear(id: &str, seconds: f32) -> Result<Vec<f32>> {
+    let mut all = vec![];
+    unsafe {
+        let device = devices()?.GetDevice(&HSTRING::from(id))?;
+        let client: IAudioClient = device.Activate(CLSCTX_ALL, None)?;
+        let format = WAVEFORMATEX { wFormatTag: 3, nChannels: 1, nSamplesPerSec: RATE as u32, nAvgBytesPerSec: RATE as u32 * 4, nBlockAlign: 4, wBitsPerSample: 32, cbSize: 0 };
+        let ways = AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
+        client.Initialize(AUDCLNT_SHAREMODE_SHARED, ways, 5_000_000, 0, &format, None)?;
+        let from: IAudioCaptureClient = client.GetService()?;
+        client.Start()?;
+        let end = Instant::now() + std::time::Duration::from_secs_f32(seconds);
+        while Instant::now() < end {
+            std::thread::sleep(std::time::Duration::from_millis(10));
+            while from.GetNextPacketSize()? > 0 {
+                let (mut data, mut count, mut marks) = (std::ptr::null_mut(), 0, 0);
+                from.GetBuffer(&mut data, &mut count, &mut marks, None, None)?;
+                if marks & AUDCLNT_BUFFERFLAGS_SILENT.0 as u32 != 0 {
+                    all.resize(all.len() + count as usize, 0.0)
+                } else {
+                    all.extend_from_slice(std::slice::from_raw_parts(data as *const f32, count as usize))
+                }
+                from.ReleaseBuffer(count)?
+            }
+        }
+        client.Stop()?
+    }
+    Ok(all)
+}

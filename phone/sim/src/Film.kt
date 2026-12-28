@@ -235,8 +235,12 @@ fun film(link: Link, film: Film, seconds: Int, to: File) {
     man.noted = { number, at -> times.write("$number $at\n"); times.flush() }
     man.live()
     man.roll()
+    val sings = System.getenv("SIDEKICK_SING") != null
+    if (sings) man.sing()
     for (second in 1..seconds) {
         Thread.sleep(1000)
+        // The owner of this phone keeps tapping until the microphone has been on once.
+        if (sings && second % 2 == 0 && man.heard.none { it.optJSONObject("mic")?.optBoolean("on") == true }) man.line?.say("mic", "on" to true)
         if (second % 10 == 0) println("  after $second s: ${man.line?.delay} ms there and back, ${man.keys.size} fresh starts${man.why?.let { ", ended: $it" } ?: ""}")
     }
     check("the line held", man.line != null && man.why == null, man.why)
