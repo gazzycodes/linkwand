@@ -157,7 +157,17 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
             // The page's own text fields are not the address bar.
             let e = list.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().unwrap_or_default(); if r.top - top > 220 || up.GetParentElement(&e).is_ok() { continue } let v = value(&e);
             if v.is_empty() || v.contains(' ') || !v.contains('.') && !v.contains("localhost") { continue }
-            let u = if v.contains("://") { v } else { format!("https://{v}") }; if sidekick_core::engine::web(&u) { return Some(u) }
+            if v.contains("://") { if sidekick_core::engine::web(&v) { return Some(v) } continue }
+            // Address bars hide whether it is http or https, but the page of the open tab knows. A browser gets its pages ready for reading only once someone asks, so the first look may come too early.
+            let bare = |u: &str| u.split_once("://").map(|x| x.1).unwrap_or(u).trim_end_matches('/').trim_start_matches("www.").to_lowercase();
+            let mut open = None;
+            for _ in 0..5 {
+                if let Ok(l) = root.FindAll(TreeScope_Descendants, &page) { for k in 0..l.Length().unwrap_or(0).min(8) { if let Ok(d) = l.GetElement(k) { let u = value(&d); if sidekick_core::engine::web(&u) { if bare(&u) == bare(&v) { return Some(u) } open = open.or(Some(u)) } } } }
+                // Something half typed is in the bar: the page that is there counts.
+                if open.is_some() { return open }
+                std::thread::sleep(Duration::from_millis(120));
+            }
+            let u = format!("https://{v}"); if sidekick_core::engine::web(&u) { return Some(u) }
         }
         None
     }
@@ -211,8 +221,27 @@ fn tells(title: &str, file: &Path) -> usize {
     assert_eq!((plain("a.txt (2)"), plain("a (b)"), plain("(2)")), ("a.txt", "a (b)", "(2)"));
 }
 
+/// Many editors write the whole path into the title, with their own signs around it.
+fn in_title(title: &str) -> Option<PathBuf> {
+    let c: Vec<(usize, char)> = title.char_indices().collect();
+    for (k, &(i, x)) in c.iter().enumerate() {
+        let drive = x.is_ascii_alphabetic() && c.get(k + 1).is_some_and(|y| y.1 == ':') && c.get(k + 2).is_some_and(|y| matches!(y.1, '\\' | '/')) && (k == 0 || !c[k - 1].1.is_alphanumeric());
+        // Drives only. Merely looking at a \\\\server path from a title could sign this PC in there.
+        if !drive { continue }
+        // The longest piece that really is a file. Names may hold spaces, dashes and brackets, so every end is tried.
+        for &(j, y) in c[k..].iter().rev() { let p = Path::new(title[i..j + y.len_utf8()].trim_end()); if p.is_file() { return Some(p.to_path_buf()) } }
+    }
+    None
+}
+#[cfg(test)] #[test] fn paths_in_titles() {
+    let d = std::env::temp_dir().join("sidekick titles"); std::fs::create_dir_all(&d).unwrap(); let f = d.join("My notes - old (2).txt"); std::fs::write(&f, "x").unwrap(); let s = f.to_string_lossy().to_string();
+    for t in [format!("{s} - Editor"), format!("{s} • (project) - Editor"), format!("*{s} - Editor"), format!("{s}* - Editor"), s.clone()] { assert_eq!(in_title(&t), Some(f.clone()), "{t}") }
+    for t in ["Untitled - Editor", "C: - Editor", "http://example.com/a.txt - Browser", "C:\\no such\\file.txt - Editor"] { assert_eq!(in_title(t), None, "{t}") } let _ = std::fs::remove_dir_all(d);
+}
+
 /// The document a window shows. The title belongs to the open tab; files of the same name that can't be told apart give no answer.
 fn document(h: HWND, title: &str) -> Option<PathBuf> {
+    if let Some(p) = in_title(title) { return Some(p) }
     let start = began(h); let mut all: Vec<(PathBuf, bool)> = running().into_iter().chain(started_with(h)).map(|p| (p, true)).collect(); all.extend(recent(title, start));
     let sure = |p: &Path| tells(title, p); let top = all.iter().map(|x| sure(&x.0)).max().filter(|n| *n > 0)?; let mut v: Vec<(PathBuf, bool)> = vec![];
     for (p, now) in all.into_iter().filter(|x| sure(&x.0) == top) { match v.iter_mut().find(|x| same(&x.0, &p)) { Some(x) => x.1 |= now, None => v.push((p, now)) } }

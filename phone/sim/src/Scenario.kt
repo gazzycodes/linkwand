@@ -29,6 +29,13 @@ fun scenario(dir: File, real: Boolean) {
     }
     val s = { link.now!! }; val pc = phone.pcs().first()
 
+    step("What the PC shows about the phone") {
+        fun ph() = state().getJSONArray("phones").getJSONObject(0)
+        fun soon(what: String, f: () -> Boolean) { val t = System.nanoTime(); val ok = until(3000, f); check(what, ok, "${(System.nanoTime() - t) / 1_000_000} ms with asking") }
+        s().news("battery", obj("level" to 48, "charging" to false)); soon("its battery") { ph().getJSONObject("battery").getInt("level") == 48 }; s().news("battery", obj("level" to 49, "charging" to true)); soon("each new level") { ph().getJSONObject("battery").let { it.getInt("level") == 49 && it.getBoolean("charging") } }
+        s().news("facts", obj("name" to "New name", "may" to obj("photos" to "some", "files" to "no"))); soon("its new name") { ph().getString("name") == "New name" }; soon("what it allows") { ph().getJSONObject("may").getString("photos") == "some" }; s().news("facts", obj("name" to phone.name, "may" to obj("photos" to "yes"))); soon("and back") { ph().getString("name") == phone.name && ph().getJSONObject("may").getString("photos") == "yes" }
+        if (!real) { val d = link.ask(s(), "places").json.getJSONArray("places").getJSONObject(0).getString("path"); val a = link.ask(s(), "stamp", "path" to d).json.getLong("at"); Thread.sleep(30); link.ask(s(), "mkdir", "path" to d, "name" to "stamped"); check("a folder that changed says so", link.ask(s(), "stamp", "path" to d).json.getLong("at") > a); File(d, "stamped").delete() }
+    }
     step("Clipboard") {
         log(true); val t = "Copied on the phone 🌊\nline two \"quotes\""; s().send("clip", "kind" to "text", "text" to t)
         if (!real) { check("phone to PC", until { log().any { it.optString("clip") == t } }); fake("text", "text" to t); Thread.sleep(200); check("it doesn't echo back", phone.next<Event.Clip>(300) == null)
