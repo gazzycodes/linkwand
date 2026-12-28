@@ -115,6 +115,7 @@ class E2e : Instrumentation() {
             shot("71-webcam-ask")
             tap("While using the app", "Allow only while using the app", "Allow")
         }
+        clock()
         check("the picture reaches the PC", flows(25000), cam().opt("problem"))
         check("it says who can see you", has("Meetings can see you"))
         tap("Got it")
@@ -132,6 +133,18 @@ class E2e : Instrumentation() {
         webcamButtons()
         webcamAway()
         webcamEnds()
+    }
+
+    /**
+     * The older test phones' own back camera gives its pictures times from before the start, for some minutes, and a
+     * video chip rightly leaves those out. Real phones don't do this, so it's waited out here.
+     */
+    private fun clock() {
+        if (Build.VERSION.SDK_INT >= 33 || flows(6000)) return
+        val began = SystemClock.uptimeMillis()
+        until(720_000) { SystemClock.sleep(2000); flows(100) }
+        say("        this test phone's camera clock was off for ${(SystemClock.uptimeMillis() - began) / 1000} s")
+        if (sees("Live. Touch to wake.", ms = 1500)) touch(400f, 900f)
     }
 
     private fun webcamButtons() {
