@@ -19,6 +19,7 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.*
 import com.uruj.sidekick.app.Store
+import com.uruj.sidekick.core.Magnet
 
 /** Colors. The PC window has the same themes. */
 class Look(val id: String, val name: String, val bg: Int, val low: Int, val card: Int, val high: Int, val line: Int, val text: Int, val dim: Int, val a: Int, val b: Int, val on: Int, val light: Boolean = false) {
@@ -64,6 +65,9 @@ fun row(c: Context, f: LinearLayout.() -> Unit = {}) = LinearLayout(c).apply { g
 fun lp(w: Int, h: Int = WRAP_CONTENT, weight: Float = 0f, l: Int = 0, t: Int = 0, r: Int = 0, b: Int = 0) = LinearLayout.LayoutParams(w, h, weight).apply { setMargins(l, t, r, b) }
 fun View.pad(h: Int, v: Int) = apply { setPadding(dp(h), dp(v), dp(h), dp(v)) }
 fun View.tapFeel() { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
+/** Something new is held: a light tick. It is held firmly: a clear one. It was taken: one that says so. */
+fun View.magnetFeel(f: Magnet.Feel) { performHapticFeedback(when (f) { Magnet.Feel.NEW -> HapticFeedbackConstants.CLOCK_TICK; Magnet.Feel.FIRM -> HapticFeedbackConstants.CONTEXT_CLICK; else -> return }) }
+fun View.takenFeel() { performHapticFeedback(if (android.os.Build.VERSION.SDK_INT >= 30) HapticFeedbackConstants.CONFIRM else HapticFeedbackConstants.LONG_PRESS) }
 
 enum class Kind { MAIN, PLAIN, BAD }
 /** A button that looks like one: filled or outlined, never bare text. */

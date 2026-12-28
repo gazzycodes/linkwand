@@ -7,7 +7,7 @@ import kotlin.math.max
 import kotlin.math.min
 
 /** Something on a monitor that the aim can hold on to, in pixels of that monitor. [atX], [atY] is a place that surely belongs to it. */
-class Spot(val key: String, val kind: String, val name: String, val x: Double, val y: Double, val w: Double, val h: Double, val atX: Double = x + w / 2, val atY: Double = y + h / 2) {
+class Spot(val key: String, val kind: String, val name: String, val x: Double, val y: Double, val w: Double, val h: Double, val atX: Double = x + w / 2, val atY: Double = y + h / 2, val url: String = "") {
     fun far(px: Double, py: Double) = hypot(max(max(x - px, px - x - w), 0.0), max(max(y - py, py - y - h), 0.0))
     val small get() = kind != "window"
 }
