@@ -1,6 +1,5 @@
 package com.uruj.sidekick.ui
 
-import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Intent
 import android.graphics.*
@@ -20,7 +19,7 @@ const val HOME_URL = "https://github.com/gazzycodes/sidekick"
 
 /** Four big things, two quick ones, and what happened lately. Settings and the guide are always at the top. */
 class HomePage(a: MainActivity) : Page(a) {
-    private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 2); private val name = a.label("", 20f, look.text, true, 1); private val dot = View(a); private val lately = col(a); private val offer = col(a); private var shape0 = ""
+    private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 2); private val name = a.label("", 20f, look.text, true, 1); private val dot = View(a); private val lately = col(a); private val offer = col(a); private val todo = col(a); private var shape0 = ""
     private val send = Btn(a, "Send files", "send") { a.pick { u -> s.send(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
     private val ways = Ways(a) { out, on -> if (out) s.turn(toPc = on) else s.turn(toPhone = on); if (on && s.link.now != null) pic.burst(out, 9) }
     private val copy = Btn(a, "Copy to PC", "clipboard-copy") { val r = s.sendClip(true); if (r == Sidekick.Copied.SENT || r == Sidekick.Copied.ONCE) pic.burst(true); ClipActivity.say(a, r) }
@@ -43,14 +42,21 @@ class HomePage(a: MainActivity) : Page(a) {
         big.chunked(per).forEachIndexed { i, r -> body.addView(row(a) { r.forEachIndexed { j, t -> addView(t, lp(0, a.dp((if (wide) 118 else 124) + ((a.resources.configuration.fontScale - 1).coerceAtLeast(0f) * 60).toInt()), 1f, l = if (j > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = if (i > 0) a.dp(10) else a.dp(4))) }
         (ways.parent as? LinearLayout)?.removeView(ways); body.addView(ways, lp(MATCH_PARENT, t = a.dp(10)))
         body.addView(row(a) { listOf(send, copy).forEachIndexed { i, b -> (b.parent as? LinearLayout)?.removeView(b); addView(b, lp(0, a.dp(52), 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10)))
+        body.addView(todo, lp(MATCH_PARENT))
         // The first time, three things worth trying. One tap and they are gone for good; the guide keeps them.
         if (!s.store.on("seen")) { val box = col(a); box.addView(row(a) { addView(a.section("Try these first"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Got it", tall = 40) { s.store.set("seen", true); body.removeView(box) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) })
             box.addView(a.group(Line(a, "clipboard-copy", "Copy something on the PC", "Then paste it here. It's already on this phone.").apply { more.maxLines = 3 }, Line(a, "send", "Share a photo to Sidekick", "From your gallery. It lands in the PC's Downloads.").apply { more.maxLines = 3 }, Line(a, "scan-line", "Point at a window", "Open Point to grab, aim at the monitor, tap.").apply { more.maxLines = 3 })); body.addView(box, lp(MATCH_PARENT)) }
         body.addView(offer, lp(MATCH_PARENT)); body.addView(row(a) { addView(a.section("Lately"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "All", "", tall = 40) { a.open(MovesPage(a)) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) }); body.addView(lately, lp(MATCH_PARENT))
     }
 
+    /** What is still off, once: gone after "Not now", and back only when something new is missing. */
+    private fun missing() { val l = if (s.pcs().isEmpty()) emptyList() else s.allow.open(); val k = l.joinToString { it.key }; if (todo.tag == k) return; todo.tag = k; todo.removeAllViews(); if (l.isEmpty()) return
+        todo.addView(col(a) { background = shape(look.card, a.dp(18).toFloat(), Look.mix(look.line, look.a, .5f), a.dp(1)); pad(14, 13)
+            addView(a.label(if (l.size == 1) "One thing is still off" else "${l.size} things are still off", 16f, look.text, true)); addView(a.label(l.joinToString(", ") { if (it == Need.BRAND) "an extra step for this phone" else it.title.replaceFirstChar { c -> c.lowercase() } }.replaceFirstChar { it.uppercase() } + ".", 14f, look.dim), lp(MATCH_PARENT, t = a.dp(4)))
+            addView(row(a) { addView(Btn(a, "Not now", tall = 46) { l.forEach { s.allow.skip(it) }; missing() }, lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Set up", "", Kind.MAIN, 46) { a.open(SetupPage(a)) }, lp(0, WRAP_CONTENT, 1f, l = a.dp(8))) }, lp(MATCH_PARENT, t = a.dp(12))) }, lp(MATCH_PARENT, t = a.dp(12))) }
+
     private fun fill() {
-        build(); val l = s.link.now; val pcs = s.pcs(); pic.on = l != null; pic.pcName = l?.name ?: pcs.firstOrNull()?.name ?: ""
+        build(); missing(); val l = s.link.now; val pcs = s.pcs(); pic.on = l != null; pic.pcName = l?.name ?: pcs.firstOrNull()?.name ?: ""
         s.share().let { ways.show(it.toPc, it.toPhone) }
         name.text = l?.name ?: pcs.firstOrNull()?.name ?: "Sidekick"; dot.visibility = if (pcs.isEmpty()) View.GONE else View.VISIBLE; dot.background = shape(if (l == null) look.dim else if (l.paused) Look.WARN else Look.OK, 99f)
         status.text = when { pcs.isEmpty() -> "Not paired yet"; l == null -> "Looking for it on your Wi-Fi"; l.paused -> "Paused on the PC"; else -> "Connected" }
@@ -58,8 +64,10 @@ class HomePage(a: MainActivity) : Page(a) {
         Moves.fill(a, lately, s.link.moves.take(3), "Files you send and get show up here.")
     }
     override fun show() { fill(); if (s.link.now != null) pic.burst(false, 10); view.removeCallbacks(beat); view.post(beat); if (s.pcs().isNotEmpty() && s.link.now == null) s.listenHard(true)
-        if (s.pcs().isNotEmpty() && Build.VERSION.SDK_INT >= 33 && !s.store.on("asked.notes")) { s.store.set("asked.notes", true); a.permit(Manifest.permission.POST_NOTIFICATIONS) { } } }
-    override fun hide() { view.removeCallbacks(beat); s.listenHard(false) }
+        view.removeCallbacks(clock); view.postDelayed(clock, 30_000) }
+    /** "Just now" doesn't stay true. */
+    private val clock = object : Runnable { override fun run() { fill(); view.postDelayed(this, 30_000) } }
+    override fun hide() { view.removeCallbacks(beat); view.removeCallbacks(clock); s.listenHard(false) }
     private val beat = object : Runnable { override fun run() { if (s.link.moves.any { it.state == "go" }) { fill(); s.link.moves.firstOrNull { it.state == "go" }?.let { pic.burst(it.out, 4) }; view.postDelayed(this, 400) } } }
     override fun on(e: Event) { if (e is Event.Changed || e is Event.Clip || e is Event.Arrived || e is Event.Unpaired) { if (s.link.now != null) s.listenHard(false); fill(); if (e is Event.Arrived || e is Event.Clip && (s.share().toPhone || e.msg.json.optBoolean("asked"))) pic.burst(false); view.removeCallbacks(beat); view.post(beat) } }
 }
@@ -91,13 +99,4 @@ class MovesPage(a: MainActivity) : Page(a) {
     override fun show() { view.post(beat) }
     override fun hide() { view.removeCallbacks(beat) }
     override fun on(e: Event) { if (e is Event.Changed || e is Event.Arrived) { view.removeCallbacks(beat); view.post(beat) } }
-}
-
-class GuidePage(a: MainActivity) : Page(a) {
-    private val tips = listOf(
-        Triple("touchpad", "Trackpad", "Tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps."), Triple("tv", "Lean back", "Hold the round pad and turn the phone: the pointer follows your hand. Let go and it stays. Tap to click. Media and volume sit under your thumb."),
-        Triple("scan-line", "Point to grab", "Hold the phone up at the monitor. Windows light up in the picture. Tap one and its file or web page comes over. Swipe up from the bottom card to throw a photo or file at the PC. Rather not aim? Tap Picture."), Triple("compass", "It follows your hand", "On the control screen, lay the phone flat for the trackpad, lean back for the remote, hold it up for the camera. The Auto switch turns that off, and every mode has its own button."),
-        Triple("clipboard-copy", "Copy to PC", "What you copy on the PC is here at once. The other way Android wants one tap: the Copy to PC button in Quick Settings, Send to PC in the menu over selected text, or just open this app."), Triple("clipboard", "Clipboard on and off", "Two switches on the first screen: copies to the PC, and copies from it. The PC has the same two, and both always show the same. They also fit in Quick Settings. While a way is off nothing is kept for later, and a tap on Copy to PC still sends just that one."), Triple("send", "Send anything", "Tap Share in any app and choose Sidekick. Links open on the PC, everything else lands in its Downloads."),
-        Triple("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap the pencil beside them to add your own keys or texts."), Triple("lock", "What Windows keeps for itself", "The lock screen, the question \"allow this app to make changes\", and apps running as administrator can't be reached from the phone."), Triple("shield-check", "Stopping it", "The PC has a Pause button, and Ctrl Alt . on its keyboard does the same. Unpairing on either side ends it for good."))
-    override val view: View = page(top("Guide"), col(a) { tips.forEach { (i, t, d) -> addView(col(a) { background = shape(look.card, a.dp(18).toFloat(), look.line, a.dp(1)); pad(16, 15); addView(row(a) { addView(IconView(a, i, 22f, look.a)); addView(a.label(t, 17f, look.text, true), lp(0, WRAP_CONTENT, 1f, l = a.dp(10))) }); addView(a.label(d, 15f, look.dim), lp(MATCH_PARENT, t = a.dp(8))) }, lp(MATCH_PARENT, b = a.dp(10))) } })
 }

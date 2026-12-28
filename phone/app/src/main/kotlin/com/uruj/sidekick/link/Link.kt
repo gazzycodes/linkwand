@@ -56,6 +56,8 @@ sealed class Event {
     class Paired(val pc: Pc) : Event()
     class PairFailed(val why: String) : Event()
     class Unpaired(val pc: Pc) : Event()
+    /** Someone at the PC wants to use something this phone hasn't allowed. */
+    class Please(val what: String) : Event()
 }
 
 class Move(val id: String, val out: Boolean, val pc: String, val title: String) {
@@ -71,6 +73,8 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
     val name: String = hello.optString("name").ifEmpty { pc.name }
     val since = System.currentTimeMillis()
     @Volatile var alive = true
+    /** What this PC was told last about the phone itself, so only changes are sent. */
+    val said = ConcurrentHashMap<String, String>()
     @Volatile internal var heard = System.nanoTime()
     private val out = LinkedBlockingQueue<Frame>()
     /** Round trip of the last ping, for the little signal in the app. */
@@ -84,6 +88,8 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
 
     fun send(f: Frame) { if (alive) out.offer(f) }
     fun send(t: String, vararg kv: Pair<String, Any?>) = send(Frame.msg(t, *kv))
+    /** Sends it only when it differs from the last time. */
+    fun news(t: String, j: JSONObject) { val v = j.toString(); if (said.put(t, v) != v) send(Frame.Msg(j.put("t", t))) }
     fun ping() { sent = System.nanoTime(); send("ping") }
     fun close() { alive = false; try { socket.close() } catch (_: Exception) { } }
 

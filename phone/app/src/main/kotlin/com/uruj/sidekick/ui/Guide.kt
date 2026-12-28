@@ -1,0 +1,88 @@
+package com.uruj.sidekick.ui
+
+import android.os.Build
+import android.view.View
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
+import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.ScrollView
+import com.uruj.sidekick.app.Brand
+
+/** Everything the app does, in plain words. The row at the top jumps to a part, and many cards open what they talk about. */
+class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
+    private class Tip(val icon: String, val title: String, val text: String, val go: Pair<String, (MainActivity) -> Unit>? = null, val steps: List<String> = emptyList())
+    private fun settings(t: String = "Open Settings"): Pair<String, (MainActivity) -> Unit> = t to { it.open(SettingsPage(it)) }
+    private fun page(t: String, p: (MainActivity) -> Page): Pair<String, (MainActivity) -> Unit> = t to { if (it.s.pcs().isEmpty()) it.toast("Pair a PC first") else it.open(p(it)) }
+
+    private val parts: List<Pair<String, List<Tip>>> = listOf(
+        "Start" to listOf(
+            Tip("qr-code", "Pair with your PC", "Both have to be on the same Wi-Fi. You do this once.", "Scan a code" to { it.open(PairPage(it)) }, listOf("Open Sidekick on the PC. Its first page shows a code.", "Here, tap Scan the code and point the camera at it.", "Say yes on the PC.")),
+            Tip("house", "The first page", "Four big buttons open the trackpad, the remote, Point to grab and your PC's files. Below them are the clipboard's two switches, Send files and Copy to PC, and at the end what moved lately."),
+            Tip("monitor", "More than one PC or phone", "Pair each of them the same way. In Settings, Pair another PC; on the PC, Settings, Show code.", settings())),
+        "Permissions" to listOf(
+            Tip("shield-check", "You decide what the PC sees", "Photos, files, notifications, camera and running in the background are asked one at a time after pairing. You can say no to each, and everything else keeps working. Settings shows what is on and what is off, with a button beside it.", settings("See what is on")),
+            Tip("bell-ring", "When the PC asks", "If something is off, the PC shows a button, Ask on the phone. The question comes up here, and only you can answer it. Once you allow it, the page on the PC fills by itself."),
+            Tip("images", "Only some photos", "Android can share just the photos you pick. The PC then shows those. To add more, tap Change beside Photos and videos in Settings."),
+            Tip("lock", "Taking it back", "Open the phone's own settings, Apps, Sidekick, Permissions. All files and Notifications have pages of their own there. The PC notices at once.")),
+        "Clipboard" to listOf(
+            Tip("clipboard", "Copy on the PC, paste here", "What you copy on the PC is on this phone a moment later: text, pictures, and an offer to fetch copied files."),
+            Tip("clipboard-copy", "Copy here, paste on the PC", "Android wants one tap for this. Use Copy to PC on the first page, the Copy to PC button in Quick Settings, Send to PC in the menu over selected text, or just open Sidekick. With the Keyboard app by the same maker it goes by itself."),
+            Tip("arrow-left-right", "On and off, each way", "Two switches on the first page: copies to the PC, and copies from it. The PC has the same two, and both always show the same. While a way is off nothing is kept for later, and a tap on Copy to PC still sends just that one."),
+            Tip("sliders-horizontal", "Switches in Quick Settings", "Settings, Clipboard, Add puts them there. Then it's one pull down and one tap from any app.", settings()),
+            Tip("lock", "Passwords", "What a password manager marks as private is never sent by itself.")),
+        "Files" to listOf(
+            Tip("send", "Send something to the PC", "Tap Share in any app and choose Sidekick, or Send files on the first page. Links open on the PC, everything else lands in its Downloads, in From phone."),
+            Tip("folder", "Look around your PC", "Open PC files, tap a folder, tap files to choose them, then Get. You can search, and add, rename or bin things if the PC allows it.", page("Open PC files") { BrowsePage(it) }),
+            Tip("images", "Photos on the PC", "On the PC, Browse phone shows this phone's photos and folders. New photos show up there by themselves."),
+            Tip("download", "Where things land here", "Photos and videos go to your gallery, in an album called Sidekick. Everything else goes to Download, Sidekick. A transfer that is cut off goes on by itself when the two meet again.", page("Open transfers") { MovesPage(it) })),
+        "Control" to listOf(
+            Tip("touchpad", "Trackpad", "Slide to move, tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps.", page("Open the trackpad") { ControlPage(it, "pad") }),
+            Tip("keyboard", "Typing on the PC", "Tap Type, and this phone's keyboard opens. What you type appears on the PC, in any language."),
+            Tip("tv", "Lean back", "Hold the round pad and turn the phone: the pointer follows your hand. Let go and it stays. Tap to click. Media, volume, lock and sleep are there too.", page("Open the remote") { ControlPage(it, "remote") }),
+            Tip("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap the pencil beside them to add your own keys or texts."),
+            Tip("compass", "It follows your hand", "On these pages, lay the phone flat for the trackpad, lean back for the remote, hold it up for the camera. The Auto switch turns that off, and every mode has its own button."),
+            Tip("move", "Speed and gestures", "Pointer, tilt and scroll speed, tap to click, the direction of scrolling and each gesture can be changed in Settings.", settings())),
+        "Grab" to listOf(
+            Tip("scan-line", "Point to grab", "Hold the phone up at the monitor. Small squares appear there and the windows light up in the picture. Tap one: its file, or the page in the browser, comes over.", page("Try it") { ControlPage(it, "aim") }),
+            Tip("folder", "In File Explorer", "Aim at a file to get that file, or select several first and aim at the window to get them all. On an empty spot you're offered the whole folder. It's always the tab you see."),
+            Tip("arrow-up", "Throw something back", "Swipe the card at the bottom up, and the photo or file on it lands on the PC: in the folder you aim at, or in Downloads."),
+            Tip("image", "Rather not aim?", "Tap Picture. You see the PC's screen here and tap on that instead. This needs no camera.")),
+        "Connected" to listOf(
+            Tip("wifi", "Staying connected", "With Stay connected on, copies and files arrive while the app is closed, and a quiet notification says so. Nothing is sent and hardly any battery is used while nothing happens.", settings()),
+            Tip("battery-charging", "If the link drops after a while", "Android saves battery by cutting off apps. Allow Stay awake for your PC in Settings: Android calls it unrestricted battery use.", settings()),
+        ) + brands(),
+        "Look" to listOf(Tip("palette", "Themes and light", "Five themes, and on newer phones the colors of your wallpaper. The light effects move only while something happens, and can be calm or off.", settings())),
+        "Private" to listOf(
+            Tip("pause", "Stopping it at once", "The PC has a Pause button, and Ctrl Alt . on its keyboard does the same. Unpairing on either side ends it for good."),
+            Tip("shield-check", "Who gets in", "Only what you paired. Everything is encrypted and stays on your own network. There is no account and nothing goes to the internet."),
+            Tip("bell-ring", "Lost phone", "On the PC, Ring my phone makes it ring, even on silent, for up to 45 seconds.")),
+        "Help" to listOf(
+            Tip("wifi", "They don't find each other", "Check that both are on the same Wi-Fi, not on a guest network, and that no VPN is on. If it still doesn't work, type this phone's address on the PC, under Settings. The address stands at the end of the settings here.", settings("See the address")),
+            Tip("clipboard", "A copy didn't come", "Look at the two clipboard switches first. From the phone to the PC Android needs one tap, unless your keyboard helps."),
+            Tip("mouse-pointer-2", "The pointer won't click somewhere", "Windows keeps the lock screen, the question \"allow this app to make changes\" and apps run as administrator out of reach. Use the real mouse there."),
+            Tip("camera", "Point to grab doesn't see the monitor", "Wipe the camera, keep the small squares in the picture, and turn very bright lamps away from the screen. Or tap Picture.")))
+
+    private fun brands(): List<Tip> {
+        val mine = s.allow.brand; val rest = Brand.ALL.filter { it !== mine }
+        return (if (mine == null) listOf(Tip("smartphone", "Other phones", Brand.OTHERS)) else listOf(Tip("smartphone", "On your phone: ${mine.name}", "These phones close apps on top of what Android does.", settings("Open the extra step"), mine.steps))) +
+            rest.map { Tip("smartphone", it.name, "Only if you use one of these.", null, it.steps) } + if (mine != null) listOf(Tip("smartphone", "Other phones", Brand.OTHERS)) else emptyList()
+    }
+
+    private val heads = HashMap<String, View>(); private val list = col(a) { setPadding(dp(16), dp(2), dp(16), dp(28)) }; private val scroll = ScrollView(a).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(list) }
+    override val view: View = col(a) {
+        addView(top("Guide"), lp(MATCH_PARENT))
+        addView(HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; addView(row(a) { setPadding(a.dp(16), a.dp(2), a.dp(8), a.dp(8)); parts.forEach { (n, _) -> addView(Btn(a, n, tall = 44) { jump(n, true) }, lp(WRAP_CONTENT, r = a.dp(8))) } }) }, lp(MATCH_PARENT))
+        parts.forEach { (n, tips) -> val h = a.section(n); heads[n] = h; list.addView(h, lp(MATCH_PARENT)); tips.forEach { list.addView(card(it), lp(MATCH_PARENT, b = a.dp(10))) } }
+        addView(scroll, lp(MATCH_PARENT, 0, 1f))
+    }
+    override fun show() { if (first.isNotEmpty()) view.post { jump(first, false) } }
+    private fun jump(n: String, move: Boolean) { val y = heads[n]?.top ?: return; if (move && Fx.level != "off") scroll.smoothScrollTo(0, y) else scroll.scrollTo(0, y) }
+    private fun card(t: Tip): LinearLayout = col(a) {
+        background = shape(look.card, a.dp(18).toFloat(), look.line, a.dp(1)); pad(16, 15)
+        addView(row(a) { addView(IconView(a, t.icon, 22f, look.a)); addView(a.label(t.title, 17f, look.text, true).apply { if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }, lp(0, WRAP_CONTENT, 1f, l = a.dp(10))) })
+        addView(a.label(t.text, 15f, look.dim), lp(MATCH_PARENT, t = a.dp(8)))
+        if (t.steps.isNotEmpty()) addView(a.steps(t.steps), lp(MATCH_PARENT, t = a.dp(12)))
+        t.go?.let { (w, f) -> addView(Btn(a, w, "arrow-right", tall = 44) { f(a) }, lp(WRAP_CONTENT, t = a.dp(12))) }
+    }
+}
