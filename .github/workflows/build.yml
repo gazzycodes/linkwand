@@ -21,6 +21,8 @@ jobs:
       - name: Build what people install, and the same with a door for tests
         env: { RUSTFLAGS: "-C target-feature=+crt-static", SIDEKICK_LENSES: "${{ github.workspace }}/out" }
         run: |
+          node tools/scripts-together.mjs
+          if ($LASTEXITCODE) { exit 1 }
           ./tools/webcam/lenses.ps1
           cargo build --release --manifest-path pc/Cargo.toml -p sidekick
           if ($LASTEXITCODE) { exit 1 }

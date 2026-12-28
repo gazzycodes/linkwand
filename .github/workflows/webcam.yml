@@ -105,6 +105,7 @@ jobs:
         with: { name: webcam-pc, path: out, retention-days: 3 }
       - name: The page
         run: |
+          node tools/scripts-together.mjs || exit 1
           mkdir -p shots /tmp/w && (out/fake_studio /tmp/w 47185 > shots/pc.txt 2>&1 &) && sleep 1
           node tools/webcam/window.mjs $(which google-chrome) http://127.0.0.1:47185 shots | tee shots/window.txt; exit ${PIPESTATUS[0]}
       - name: The chain

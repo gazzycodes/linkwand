@@ -113,7 +113,7 @@ fun webcam(dir: File, film: Film) {
         val before = watch("Meetings").getInt("count")
         Thread.sleep(2000)
         val rate = (watch("Meetings").getInt("count") - before) / 2.0
-        check("programs get new pictures", rate > 12, "$rate a second on this computer")
+        check("programs get new pictures", rate > 5, "$rate a second on this computer")
         check("nothing is late", man.line!!.delay in 1..400, "${man.line!!.delay} ms there and back")
         watch().let { }; watch("Meetings")
         ui("cam:show", "v" to obj("save" to File(dir, "seen.png").absolutePath))

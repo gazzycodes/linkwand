@@ -1,7 +1,7 @@
 'use strict';
 // The Webcam page: a preview that never leaves, and the controls beside it in a few groups.
 
-const KINDS = [
+const TOOLS = [
   ['looks', 'wand-sparkles', 'Looks'],
   ['back', 'layers', 'Background'],
   ['light', 'sun', 'Light'],
@@ -125,7 +125,7 @@ function paintCam(m) {
   const shell = `<div class="cam"><div class="stage"><div class="screen" id="screen"><img id="view" alt="What others see"><div class="pill l" id="who"></div><div class="pill r" id="eyes" hidden></div></div>
     <div class="bar2"><div class="tabs" role="group" aria-label="Scene">${SCENES.map(([k, i, n]) => `<button data-scene="${k}">${I(i)}${n}</button>`).join('')}</div><div class="sp"></div>${REACTIONS.map(([k, i, n]) => `<button class="b sq" data-react="${k}" title="${n}" aria-label="${n}">${I(i)}</button>`).join('')}</div>
     <div id="notes" class="col" style="gap:12px"></div></div>
-    <div><div class="kinds" role="group" aria-label="What to change">${KINDS.map(([k, i, n]) => `<button data-kind="${k}">${I(i)}${n}</button>`).join('')}</div><div id="group"></div></div></div>`;
+    <div><div class="kinds" role="group" aria-label="What to change">${TOOLS.map(([k, i, n]) => `<button data-kind="${k}">${I(i)}${n}</button>`).join('')}</div><div id="group"></div></div></div>`;
   put(m, 'cam', shell, () => { Cam.drawn = ''; m.onclick = camClick; m.oninput = camInput; m.onchange = () => { Cam.held = null; }; watchView(); });
   drawGroup();
   drawNotes();
