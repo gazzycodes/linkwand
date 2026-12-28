@@ -110,6 +110,24 @@ class Toggle(c: Context, on: Boolean) : View(c) {
 }
 fun Context.toggle(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit): Line { val t = Toggle(this, on); lateinit var l: Line; l = Line(this, "", title, sub, tail = t) { t.on = !t.on; l.stateDescription(t.on); l.tapFeel(); set(t.on) }; l.more.maxLines = 5; l.name.maxLines = 2; l.stateDescription(on)
     l.accessibilityDelegate = object : View.AccessibilityDelegate() { override fun onInitializeAccessibilityNodeInfo(h: View, i: AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(h, i); i.className = Switch::class.java.name; i.isCheckable = true; i.isChecked = t.on } }; return l }
+/** Shows what was switched somewhere else. */
+fun Line.turned(on: Boolean) { for (i in 0 until childCount) (getChildAt(i) as? Toggle)?.let { if (it.on != on) { it.on = on; stateDescription(on) } } }
+
+/** The clipboard's two switches side by side: which way copies go by themselves. One tap each, and the same on the PC. */
+@SuppressLint("ViewConstructor")
+class Ways(c: Context, private val set: (Boolean, Boolean) -> Unit) : LinearLayout(c) {
+    private class Way(val box: LinearLayout, val pic: IconView, val name: TextView, val knob: Toggle)
+    private val words = c.label("", 13f, look.dim, false, 1); private var now = listOf(true, true); private val ways = listOf(Triple("arrow-up-right", "To PC", "Copies go to the PC"), Triple("arrow-down-left", "From PC", "Copies come from the PC")).mapIndexed { i, (icon, t, about) ->
+        val p = IconView(c, icon, 18f); val n = c.label(t, 15f, look.text, true, 1); val k = Toggle(c, true); val b = row(c) { minimumHeight = dp(52); pad(12, 6); addView(p, lp(WRAP_CONTENT, r = dp(8))); addView(n, lp(0, WRAP_CONTENT, 1f)); addView(k, lp(WRAP_CONTENT, l = dp(6))); isClickable = true; isFocusable = true; contentDescription = about; setOnClickListener { tapFeel(); show(now.mapIndexed { j, v -> if (j == i) !v else v }); set(i == 0, now[i]) }
+            accessibilityDelegate = object : View.AccessibilityDelegate() { override fun onInitializeAccessibilityNodeInfo(h: View, x: AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(h, x); x.className = Switch::class.java.name; x.isCheckable = true; x.isChecked = k.on } } }; Way(b, p, n, k) }
+    init { orientation = VERTICAL; background = shape(look.card, dp(18).toFloat(), look.line, dp(1)); setPadding(dp(10), dp(11), dp(10), dp(10))
+        addView(row(c) { addView(IconView(c, "clipboard", 18f, look.a), lp(WRAP_CONTENT, l = dp(4), r = dp(9))); addView(c.label("Clipboard", 15f, look.text, true, 1), lp(0, WRAP_CONTENT, 1f)); addView(words, lp(WRAP_CONTENT, r = dp(4))) })
+        // Side by side, or one above the other where names wouldn't fit.
+        val up = c.tight; addView(LinearLayout(c).apply { orientation = if (up) VERTICAL else HORIZONTAL; ways.forEachIndexed { i, w -> addView(w.box, if (up) lp(MATCH_PARENT, t = if (i > 0) dp(8) else 0) else lp(0, WRAP_CONTENT, 1f, l = if (i > 0) dp(8) else 0)) } }, lp(MATCH_PARENT, t = dp(10))); show(now, true) }
+    fun show(toPc: Boolean, fromPc: Boolean) = show(listOf(toPc, fromPc))
+    private fun show(v: List<Boolean>, first: Boolean = false) { if (v == now && !first) return; now = v; words.text = when { v[0] && v[1] -> "Both ways"; v[0] -> "Only to the PC"; v[1] -> "Only from the PC"; else -> "Off" }
+        ways.forEachIndexed { i, w -> val on = v[i]; w.knob.on = on; w.pic.color = if (on) (if (i == 0) look.a else look.b) else look.dim; w.name.setTextColor(if (on) look.text else look.dim); w.box.background = context.touch(if (on) look.high else look.low, dp(14).toFloat(), if (on) Look.mix(look.line, look.a, .45f) else look.line); w.box.stateDescription(on) } }
+}
 private fun View.stateDescription(on: Boolean) { if (Build.VERSION.SDK_INT >= 30) stateDescription = if (on) "On" else "Off" }
 
 /** A few choices side by side. */

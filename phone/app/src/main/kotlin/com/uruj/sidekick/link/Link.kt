@@ -23,9 +23,9 @@ import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 
 /** A PC this phone is paired with. */
-data class Pc(val id: String, val name: String, val find: String, val since: Long = 0) {
-    fun json() = obj("id" to id, "name" to name, "find" to find, "since" to since)
-    companion object { fun of(j: JSONObject) = Pc(j.getString("id"), j.optString("name"), j.getString("find"), j.optLong("since")) }
+data class Pc(val id: String, val name: String, val find: String, val since: Long = 0, val share: Share = Share()) {
+    fun json() = obj("id" to id, "name" to name, "find" to find, "since" to since, "share" to share.json())
+    companion object { fun of(j: JSONObject) = Pc(j.getString("id"), j.optString("name"), j.getString("find"), j.optLong("since"), Share.of(j.optJSONObject("share")) ?: Share()) }
 }
 
 /** What the link needs from the phone it runs on. */
@@ -78,6 +78,8 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
     private var sent = 0L
 
     val paused get() = settings.optBoolean("paused")
+    /** An older PC app knows only one switch for copies from the phone, and no button that goes past it. */
+    val shares get() = settings.has("share")
     fun allows(k: String) = settings.optBoolean(k, true) && !paused
 
     fun send(f: Frame) { if (alive) out.offer(f) }
@@ -99,7 +101,7 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
         when (f.t) {
             "ping" -> send("pong")
             "pong" -> ping = (System.nanoTime() - sent) / 1_000_000
-            "settings" -> { settings = f.json.optJSONObject("settings") ?: settings; link.host.event(Event.Changed) }
+            "settings" -> { settings = f.json.optJSONObject("settings") ?: settings; link.told(pc.id, settings); link.host.event(Event.Changed) }
             "clip" -> link.host.event(Event.Clip(this, f))
             "front" -> link.host.event(Event.Front(this, f.json))
             "media" -> link.host.event(Event.Media(this, f.json))
@@ -196,9 +198,11 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
         free()
         when (kind) {
             "main" -> {
-                pipe.write("hello", "v" to 1, "name" to host.name, "model" to host.model); s.soTimeout = 150_000
+                told(pc.id, h.optJSONObject("settings")); val said = share(pc.id); pipe.write("hello", "v" to 1, "name" to host.name, "model" to host.model, "share" to said.json()); s.soTimeout = 150_000
                 val me = Session(pc, this, pipe, s, h); sessions.put(pc.id, me)?.close()
-                if (me.name != pc.name) host.save(host.pcs().map { if (it.id == pc.id) it.copy(name = me.name) else it })
+                // Turned in this very moment? Then the greeting was too early to say so.
+                share(pc.id).let { if (it != said) me.send("share", "share" to it.json()) }
+                edit(pc.id) { it.copy(name = me.name) }
                 host.event(Event.Changed)
                 try { me.run() } finally { sessions.remove(pc.id, me); synchronized(sides) { sides.remove(pc.id) }; host.event(Event.Changed) }
             }
@@ -232,6 +236,17 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
         catch (e: Exception) { m.state = "failed"; m.err = e.message ?: "That didn't work" }
         host.event(Event.Changed)
     }
+
+    /** Changes what is remembered about one PC. */
+    private fun edit(id: String, f: (Pc) -> Pc) = change { l -> l.map { if (it.id == id) f(it) else it } }
+    private fun change(f: (List<Pc>) -> List<Pc>): Boolean = synchronized(asks) { val l = host.pcs(); val n = f(l); if (n == l) false else { host.save(n); true } }
+
+    // ---- which way copies go by themselves ----
+
+    fun share(id: String) = host.pcs().firstOrNull { it.id == id }?.share ?: Share()
+    /** Turns the switches here, and there as soon as that PC is connected. */
+    fun turn(id: String, toPc: Boolean? = null, toPhone: Boolean? = null) { if (edit(id) { it.copy(share = it.share.turn(toPc ?: it.share.toPc, toPhone ?: it.share.toPhone)) }) { session(id)?.send("share", "share" to share(id).json()); host.event(Event.Changed) } }
+    internal fun told(id: String, settings: JSONObject?) { val o = Share.of(settings?.optJSONObject("share")) ?: return; edit(id) { it.copy(share = it.share.merge(o)) } }
 
     // ---- things the phone starts ----
 
@@ -305,9 +320,9 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
         offer = null
         if (!r.optBoolean("ok")) { host.event(Event.PairFailed(r.optString("err", "The PC said no."))); return }
         val pc = Pc(who, r.optString("name").ifEmpty { o.name }, Id.b64(find), System.currentTimeMillis())
-        host.save(host.pcs().filter { it.id != who } + pc); p.write(Frame.Msg(obj("ok" to true))); host.event(Event.Paired(pc)); host.event(Event.Changed)
+        change { l -> l.filter { it.id != who } + pc }; p.write(Frame.Msg(obj("ok" to true))); host.event(Event.Paired(pc)); host.event(Event.Changed)
     }
 
-    fun unpair(id: String) { val pc = host.pcs().firstOrNull { it.id == id } ?: return; session(id)?.let { it.send("bye"); Thread.sleep(150); it.close() }; host.save(host.pcs().filter { it.id != id }); host.event(Event.Changed) }
-    internal fun dropped(pc: Pc) { host.save(host.pcs().filter { it.id != pc.id }); host.event(Event.Unpaired(pc)) }
+    fun unpair(id: String) { val pc = host.pcs().firstOrNull { it.id == id } ?: return; session(id)?.let { it.send("bye"); Thread.sleep(150); it.close() }; change { l -> l.filter { it.id != id } }; host.event(Event.Changed) }
+    internal fun dropped(pc: Pc) { change { l -> l.filter { it.id != pc.id } }; host.event(Event.Unpaired(pc)) }
 }

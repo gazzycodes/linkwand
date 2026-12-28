@@ -2,6 +2,7 @@
 use crate::{desk::Desk, id::{b64, unb64, Identity}};
 use anyhow::{Context, Result};
 use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
@@ -18,7 +19,9 @@ pub struct Phone {
 #[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
 #[serde(default)]
 pub struct Settings {
-    pub clip_out: bool, pub clip_in: bool, pub clip_pictures: bool,
+    /// Which way copies go by themselves: from here to the phone, and from the phone to here. Phones keep the same two
+    /// switches, so each also remembers when it was last turned.
+    pub clip_out: bool, pub clip_in: bool, pub clip_out_at: i64, pub clip_in_at: i64, pub clip_pictures: bool,
     pub control: bool, pub browse: bool, pub change: bool, pub grab: bool, pub shots: bool, pub links: bool,
     pub inbox: Option<PathBuf>, pub hidden: bool,
     pub start: bool, pub glow: bool, pub notes: bool, pub stop_key: bool,
@@ -26,9 +29,27 @@ pub struct Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { clip_out: true, clip_in: true, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, inbox: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false }
+        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, inbox: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false }
     }
 }
+
+impl Settings {
+    /// The clipboard's two switches, the way both devices write them down.
+    pub fn share(&self) -> Value { json!({"pc": self.clip_in, "pc_at": self.clip_in_at, "phone": self.clip_out, "phone_at": self.clip_out_at}) }
+    /// Turns one switch here. Always later than the turn before it, also when the other device's clock runs ahead.
+    pub fn turn(&mut self, out: bool, on: bool, now: i64) { let (v, at) = if out { (&mut self.clip_out, &mut self.clip_out_at) } else { (&mut self.clip_in, &mut self.clip_in_at) }; if *v != on { *v = on; *at = now.max(at.saturating_add(1)) } }
+    /// Takes over what the phone turned later. When there is no telling which was later, off counts. True when something changed.
+    pub fn merge(&mut self, o: &Value) -> bool {
+        let mut new = false;
+        for (k, v, at) in [("pc", &mut self.clip_in, &mut self.clip_in_at), ("phone", &mut self.clip_out, &mut self.clip_out_at)] {
+            let (Some(b), Some(t)) = (o[k].as_bool(), o[format!("{k}_at")].as_i64()) else { continue }; if t < 0 || t > LATEST { continue }
+            if t > *at || t == *at && *v && !b { new |= *v != b || *at != t; *v = b; *at = t }
+        }
+        new
+    }
+}
+/// The year 2200. No honest clock is past it, and a wrong one must not win forever.
+const LATEST: i64 = 7_258_118_400_000;
 
 #[derive(Serialize, Deserialize, Clone, Default)]
 #[serde(default)]
@@ -57,4 +78,31 @@ pub fn save(dir: &Path, c: &Config) -> Result<()> {
     { let mut f = std::fs::File::create(&tmp)?; std::io::Write::write_all(&mut f, &serde_json::to_vec_pretty(c)?)?; f.sync_all()?; }
     std::fs::rename(&tmp, dir.join("sidekick.json"))?;
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn both_sides_end_up_the_same() {
+        // Every order of turning and telling, with clocks that disagree: both must agree once they have talked.
+        let mut seed = 7u64; let mut r = |n: u64| { seed ^= seed << 13; seed ^= seed >> 7; seed ^= seed << 17; seed % n };
+        for _ in 0..3000 {
+            let mut d = [Settings::default(), Settings::default()]; let skew = [0i64, r(20_000) as i64 - 10_000]; let mut last = None;
+            for step in 0..12i64 {
+                let who = r(2) as usize; if r(3) > 0 { let (out, on) = (r(2) == 0, r(2) == 0); let was = d[who].share(); d[who].turn(out, on, 1_000_000 + step * 100 + skew[who]); if d[who].share() != was { last = Some((who, out, on)) } else { last = None } }
+                else { let (a, b) = (d[0].share(), d[1].share()); d[0].merge(&b); d[1].merge(&a); assert_eq!(d[0].share(), d[1].share()); last = None }
+            }
+            // Turned while connected and told at once: the turn counts, whatever the clocks say.
+            let (a, b) = (d[0].share(), d[1].share()); d[0].merge(&b); d[1].merge(&a); let _ = last;
+            let (who, out) = (r(2) as usize, r(2) == 0); let on = !(if out { d[who].clip_out } else { d[who].clip_in }); d[who].turn(out, on, 1_000_000 + skew[who]); let v = d[who].share(); assert!(d[1 - who].merge(&v)); assert_eq!(d[1 - who].share(), v); assert_eq!(if out { d[1 - who].clip_out } else { d[1 - who].clip_in }, on);
+        }
+    }
+    #[test]
+    fn old_settings_and_rubbish() {
+        let mut s: Settings = serde_json::from_value(json!({"clip_in": false})).unwrap(); assert!(!s.clip_in && s.clip_out && s.clip_in_at == 0);
+        // Switched off before the switches knew the time: off stays, on both.
+        assert!(!s.merge(&json!({"pc": true, "pc_at": 0, "phone": true, "phone_at": 0})) && !s.clip_in);
+        for v in [json!(null), json!({"pc": true}), json!({"pc": true, "pc_at": i64::MAX}), json!({"pc": "yes", "pc_at": 5}), json!({"pc": true, "pc_at": -1})] { assert!(!s.merge(&v)); }
+    }
 }

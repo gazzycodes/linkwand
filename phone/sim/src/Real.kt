@@ -52,6 +52,15 @@ fun real(dir: File) {
         held { clip.setContents(object : Transferable { override fun getTransferDataFlavors() = arrayOf(DataFlavor.imageFlavor); override fun isDataFlavorSupported(f: DataFlavor) = f == DataFlavor.imageFlavor; override fun getTransferData(f: DataFlavor) = img }, null) }; val p = phone.next<Event.Clip>(); check("a picture to the phone", p != null && ImageIO.read(ByteArrayInputStream(p.msg.blob)).let { it.width == 320 && it.getRGB(20, 20) and 0xffffff == 0xc8285a && it.getRGB(300, 20) and 0xffffff == 0 }, p?.msg?.blob?.size ?: fake("clipboard"))
         val file = File(dir, "copied.txt").apply { writeText("hi") }; held { clip.setContents(object : Transferable { override fun getTransferDataFlavors() = arrayOf(DataFlavor.javaFileListFlavor); override fun isDataFlavorSupported(f: DataFlavor) = f == DataFlavor.javaFileListFlavor; override fun getTransferData(f: DataFlavor) = listOf(file) }, null) }; val q = phone.next<Event.Clip>(); check("copied files are offered", q?.msg?.json?.optString("kind") == "files"); if (q != null) { val g = link.get(pc.id, obj("offer" to q.msg.json.getString("offer")), "copied.txt"); check("and taken", until { g.state == "done" } && File(phone.inbox, "copied.txt").readText() == "hi") }
     }
+    step("Switching the clipboard") {
+        fun mine() = link.share(pc.id).let { it.toPc to it.toPhone }
+        fun copies(t: String): Boolean { phone.events.clear(); held { clip.setContents(StringSelection(t), null) }; return phone.next<Event.Clip>(1500)?.msg?.json?.optString("text") == t }
+        // The menu beside the clock, opened and used with keys, the way a person would.
+        fun menu(down: Int, shot: String? = null) { fake("menu"); Thread.sleep(900); shot?.let { fake("screen", "path" to File(shots, it).absolutePath) }; repeat(down) { input(4, 0, 0x28, 1); input(4, 0, 0x28, 0); Thread.sleep(60) }; input(4, 0, 0x0D, 1); input(4, 0, 0x0D, 0); Thread.sleep(300) }
+        check("both ways at the start", mine() == true to true); menu(3, "9-menu.png"); check("the menu turns copies to the phone off, and the phone knows", until { mine() == true to false }, mine()); check("then a copy stays on the PC", !copies("stays on Windows"))
+        menu(4, "9-menu-off.png"); check("and copies from the phone", until { mine() == false to false }, mine()); fake("screen", "path" to File(shots, "9-window-off.png").absolutePath); held { clip.setContents(StringSelection("mine"), null) }; s().send("clip", "kind" to "text", "text" to "from the phone"); Thread.sleep(700); check("then the PC's clipboard is left alone", held { clip.getData(DataFlavor.stringFlavor) } == "mine")
+        phone.events.clear(); link.turn(pc.id, toPc = true, toPhone = true); check("on again from the phone", until { state().getJSONObject("settings").let { it.getBoolean("clip_in") && it.getBoolean("clip_out") } }); check("nothing old follows", phone.next<Event.Clip>(900) == null); check("the next copy goes", copies("goes again")); s().send("clip", "kind" to "text", "text" to "and back"); check("and comes", until { held { clip.getData(DataFlavor.stringFlavor) } == "and back" })
+    }
     step("Files") {
         val p = link.ask(s(), "places").json; println("  " + (0 until p.getJSONArray("places").length()).joinToString { p.getJSONArray("places").getJSONObject(it).getString("name") }); val inbox = p.getString("inbox"); check("the inbox is in Downloads", inbox.contains("Downloads"), inbox)
         val pic = File(phone.photos, "p.png"); ImageIO.write(BufferedImage(900, 600, BufferedImage.TYPE_INT_RGB), "png", pic); val m = link.put(pc.id, listOf(Item("p.png", pic.length(), pic.lastModified()) { pic.inputStream() })); check("a photo arrives", until { m.state == "done" } && File(inbox, "p.png").exists()); Thread.sleep(350); fake("screen", "path" to File(shots, "4-landed.png").absolutePath)
@@ -83,5 +92,6 @@ fun real(dir: File) {
     }
     step("The front app and what plays") { phone.events.clear(); s().send("awake", "on" to true); val e = phone.next<Event.Front>(); check("the phone hears which app is in front", e != null, e?.app) }
     step("Sleep and wake") { s().send("awake", "on" to false); val old = s(); fake("woke"); Thread.sleep(500); check("still the same line after waking", link.now === old); link.stop(); Thread.sleep(2500); val t = System.nanoTime(); link.start(); check("the phone is found again", until { link.now != null }, "${(System.nanoTime() - t) / 1_000_000} ms") }
-    f.dispose(); link.stop()
+    // Left off, so the next start can show that it is remembered.
+    link.turn(pc.id, toPc = false); until { !state().getJSONObject("settings").getBoolean("clip_in") }; f.dispose(); link.stop()
 }

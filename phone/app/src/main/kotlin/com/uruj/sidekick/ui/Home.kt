@@ -22,7 +22,8 @@ const val HOME_URL = "https://github.com/gazzycodes/sidekick"
 class HomePage(a: MainActivity) : Page(a) {
     private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 2); private val name = a.label("", 20f, look.text, true, 1); private val dot = View(a); private val lately = col(a); private val offer = col(a); private var shape0 = ""
     private val send = Btn(a, "Send files", "send") { a.pick { u -> s.send(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
-    private val copy = Btn(a, "Copy to PC", "clipboard-copy") { val r = s.sendClip(true); if (r == Sidekick.Copied.SENT) pic.burst(true); ClipActivity.say(a, r) }
+    private val ways = Ways(a) { out, on -> if (out) s.turn(toPc = on) else s.turn(toPhone = on); if (on && s.link.now != null) pic.burst(out, 9) }
+    private val copy = Btn(a, "Copy to PC", "clipboard-copy") { val r = s.sendClip(true); if (r == Sidekick.Copied.SENT || r == Sidekick.Copied.ONCE) pic.burst(true); ClipActivity.say(a, r) }
     override val view: View = col(a) {
         addView(row(a) { setPadding(a.dp(18), a.dp(10), a.dp(12), a.dp(6)); addView(col(a) { addView(row(a) { addView(dot, lp(a.dp(10), a.dp(10), r = a.dp(9))); addView(name, lp(0, WRAP_CONTENT, 1f)) }); addView(status, lp(MATCH_PARENT, t = a.dp(4))) }, lp(0, WRAP_CONTENT, 1f)); addView(a.square("circle-help", "Guide") { a.open(GuidePage(a)) }); addView(a.square("settings", "Settings") { a.open(SettingsPage(a)) }, lp(WRAP_CONTENT, l = a.dp(8))) })
         addView(ScrollView(a).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; body.setPadding(a.dp(16), 0, a.dp(16), a.dp(24)); addView(body, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }, lp(MATCH_PARENT, 0, 1f))
@@ -40,6 +41,7 @@ class HomePage(a: MainActivity) : Page(a) {
         val big = listOf(Tile(a, "touchpad", "Trackpad", "Mouse and keys") { a.open(ControlPage(a, "pad")) }, Tile(a, "tv", "Lean back", "Tilt, media, volume") { a.open(ControlPage(a, "remote")) }, Tile(a, "scan-line", "Point to grab", "Take what you see") { a.open(ControlPage(a, "aim")) }, Tile(a, "folder", "PC files", "Browse and search") { a.open(BrowsePage(a)) })
         val wide = a.resources.configuration.screenWidthDp > 560; val per = if (wide) 4 else 2
         big.chunked(per).forEachIndexed { i, r -> body.addView(row(a) { r.forEachIndexed { j, t -> addView(t, lp(0, a.dp((if (wide) 118 else 124) + ((a.resources.configuration.fontScale - 1).coerceAtLeast(0f) * 60).toInt()), 1f, l = if (j > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = if (i > 0) a.dp(10) else a.dp(4))) }
+        (ways.parent as? LinearLayout)?.removeView(ways); body.addView(ways, lp(MATCH_PARENT, t = a.dp(10)))
         body.addView(row(a) { listOf(send, copy).forEachIndexed { i, b -> (b.parent as? LinearLayout)?.removeView(b); addView(b, lp(0, a.dp(52), 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10)))
         // The first time, three things worth trying. One tap and they are gone for good; the guide keeps them.
         if (!s.store.on("seen")) { val box = col(a); box.addView(row(a) { addView(a.section("Try these first"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Got it", tall = 40) { s.store.set("seen", true); body.removeView(box) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) })
@@ -49,6 +51,7 @@ class HomePage(a: MainActivity) : Page(a) {
 
     private fun fill() {
         build(); val l = s.link.now; val pcs = s.pcs(); pic.on = l != null; pic.pcName = l?.name ?: pcs.firstOrNull()?.name ?: ""
+        s.share().let { ways.show(it.toPc, it.toPhone) }
         name.text = l?.name ?: pcs.firstOrNull()?.name ?: "Sidekick"; dot.visibility = if (pcs.isEmpty()) View.GONE else View.VISIBLE; dot.background = shape(if (l == null) look.dim else if (l.paused) Look.WARN else Look.OK, 99f)
         status.text = when { pcs.isEmpty() -> "Not paired yet"; l == null -> "Looking for it on your Wi-Fi"; l.paused -> "Paused on the PC"; else -> "Connected" }
         val o = s.offer; val k = o?.optString("offer") ?: ""; if (offer.tag != k) { offer.tag = k; offer.removeAllViews(); if (o != null) { val n = o.optInt("count"); val f = o.optJSONArray("files")?.optJSONObject(0)?.optString("n") ?: "Files"; offer.addView(a.group(Line(a, "copy", if (n > 1) "$f and ${n - 1} more" else f, "Copied on your PC", tail = Btn(a, "Get", "download", Kind.MAIN) { a.takeOffer(); fill() })), lp(MATCH_PARENT, t = a.dp(12))) } }
@@ -58,7 +61,7 @@ class HomePage(a: MainActivity) : Page(a) {
         if (s.pcs().isNotEmpty() && Build.VERSION.SDK_INT >= 33 && !s.store.on("asked.notes")) { s.store.set("asked.notes", true); a.permit(Manifest.permission.POST_NOTIFICATIONS) { } } }
     override fun hide() { view.removeCallbacks(beat); s.listenHard(false) }
     private val beat = object : Runnable { override fun run() { if (s.link.moves.any { it.state == "go" }) { fill(); s.link.moves.firstOrNull { it.state == "go" }?.let { pic.burst(it.out, 4) }; view.postDelayed(this, 400) } } }
-    override fun on(e: Event) { if (e is Event.Changed || e is Event.Clip || e is Event.Arrived || e is Event.Unpaired) { if (s.link.now != null) s.listenHard(false); fill(); if (e is Event.Arrived || e is Event.Clip) pic.burst(false); view.removeCallbacks(beat); view.post(beat) } }
+    override fun on(e: Event) { if (e is Event.Changed || e is Event.Clip || e is Event.Arrived || e is Event.Unpaired) { if (s.link.now != null) s.listenHard(false); fill(); if (e is Event.Arrived || e is Event.Clip && (s.share().toPhone || e.msg.json.optBoolean("asked"))) pic.burst(false); view.removeCallbacks(beat); view.post(beat) } }
 }
 
 @SuppressLint("ViewConstructor")
@@ -94,7 +97,7 @@ class GuidePage(a: MainActivity) : Page(a) {
     private val tips = listOf(
         Triple("touchpad", "Trackpad", "Tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps."), Triple("tv", "Lean back", "Hold the round pad and turn the phone: the pointer follows your hand. Let go and it stays. Tap to click. Media and volume sit under your thumb."),
         Triple("scan-line", "Point to grab", "Hold the phone up at the monitor. Windows light up in the picture. Tap one and its file or web page comes over. Swipe up from the bottom card to throw a photo or file at the PC. Rather not aim? Tap Picture."), Triple("compass", "It follows your hand", "On the control screen, lay the phone flat for the trackpad, lean back for the remote, hold it up for the camera. The Auto switch turns that off, and every mode has its own button."),
-        Triple("clipboard-copy", "Copy to PC", "What you copy on the PC is here at once. The other way Android wants one tap: the Copy to PC button in Quick Settings, Send to PC in the menu over selected text, or just open this app."), Triple("send", "Send anything", "Tap Share in any app and choose Sidekick. Links open on the PC, everything else lands in its Downloads."),
+        Triple("clipboard-copy", "Copy to PC", "What you copy on the PC is here at once. The other way Android wants one tap: the Copy to PC button in Quick Settings, Send to PC in the menu over selected text, or just open this app."), Triple("clipboard", "Clipboard on and off", "Two switches on the first screen: copies to the PC, and copies from it. The PC has the same two, and both always show the same. They also fit in Quick Settings. While a way is off nothing is kept for later, and a tap on Copy to PC still sends just that one."), Triple("send", "Send anything", "Tap Share in any app and choose Sidekick. Links open on the PC, everything else lands in its Downloads."),
         Triple("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap the pencil beside them to add your own keys or texts."), Triple("lock", "What Windows keeps for itself", "The lock screen, the question \"allow this app to make changes\", and apps running as administrator can't be reached from the phone."), Triple("shield-check", "Stopping it", "The PC has a Pause button, and Ctrl Alt . on its keyboard does the same. Unpairing on either side ends it for good."))
     override val view: View = page(top("Guide"), col(a) { tips.forEach { (i, t, d) -> addView(col(a) { background = shape(look.card, a.dp(18).toFloat(), look.line, a.dp(1)); pad(16, 15); addView(row(a) { addView(IconView(a, i, 22f, look.a)); addView(a.label(t, 17f, look.text, true), lp(0, WRAP_CONTENT, 1f, l = a.dp(10))) }); addView(a.label(d, 15f, look.dim), lp(MATCH_PARENT, t = a.dp(8))) }, lp(MATCH_PARENT, b = a.dp(10))) } })
 }

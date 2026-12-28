@@ -12,6 +12,7 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.EditText
 import android.widget.HorizontalScrollView
+import com.uruj.sidekick.app.Tiles
 import com.uruj.sidekick.core.*
 import com.uruj.sidekick.link.*
 import java.net.NetworkInterface
@@ -22,11 +23,13 @@ class SettingsPage(a: MainActivity) : Page(a) {
     private val body = col(a); override val view: View = page(top("Settings", a.square("circle-help", "Guide") { a.open(GuidePage(a)) }), body)
     private fun sw(k: String, t: String, d: String = "", then: (Boolean) -> Unit = {}) = a.toggle(t, d, s.store.on(k)) { s.store.set(k, it); then(it) }
     override fun show() = fill()
-    override fun on(e: Event) { if (e is Event.Changed && !typing) { val y = scroll(); fill(); body.post { (body.parent as View).scrollY = y } } }
+    /** What this page shows about the link. The clipboard's switches move by themselves, so they don't need everything drawn anew. */
+    private fun key() = s.pcs().joinToString { "${it.id}${it.name}${s.link.session(it.id) != null}" } + s.mine?.id; private var shown = ""; private var toPc: Line? = null; private var fromPc: Line? = null
+    override fun on(e: Event) { if (e is Event.Changed) s.share().let { toPc?.turned(it.toPc); fromPc?.turned(it.toPhone) }; if (e is Event.Changed && !typing && key() != shown) { val y = scroll(); fill(); body.post { (body.parent as View).scrollY = y } } }
     private val typing get() = body.findFocus() is EditText; private fun scroll() = (body.parent as? View)?.scrollY ?: 0
 
     private fun fill() {
-        body.removeAllViews()
+        body.removeAllViews(); shown = key()
         fun add(v: View) = body.addView(v, lp(MATCH_PARENT))
         val c = a
         add(c.section("Your PC")); val pcs = s.pcs()
@@ -35,7 +38,8 @@ class SettingsPage(a: MainActivity) : Page(a) {
         add(c.label("Light effects", 16f).apply { setPadding(c.dp(4), c.dp(16), 0, c.dp(8)) }); add(Pick(c, listOf(Triple("full", "", "Full"), Triple("calm", "", "Calm"), Triple("off", "", "Off")), s.store.word("fx")) { s.store.set("fx", it); Fx.level = it }); add(c.label("They only move while you touch, so a still screen costs no battery.", 13f, look.dim).apply { setPadding(c.dp(4), c.dp(8), 0, 0) })
         add(c.section("Trackpad and tilt")); add(c.group(c.slider("Pointer speed", s.store.num("speed"), .4f, 2.4f) { s.store.set("speed", it) }, c.slider("Tilt speed", s.store.num("tilt"), .4f, 2.4f) { s.store.set("tilt", it) }, c.slider("Scroll speed", s.store.num("scroll"), .4f, 2.4f) { s.store.set("scroll", it) }, sw("natural", "Scroll like a phone", "The page follows your fingers"), sw("haptic", "Feel the taps"), sw("awake", "Keep the screen on while controlling")))
         add(c.section("Gestures")); add(c.group(sw("auto", "Follow how I hold the phone", "Flat is the trackpad, leaning back is the remote"), sw("auto.aim", "Holding it up opens the camera", "For Point to grab, on the control screen only"), sw("tap", "Tap to click", "Off: use the buttons under the trackpad"), sw("three", "Three finger swipes"), sw("pinch", "Pinch to zoom")))
-        add(c.section("Clipboard")); add(c.group(sw("clip.in", "Copies on the PC come here"), sw("clip.pics", "Pictures too"), sw("clip.open", "Send what I copied when I open Sidekick", "Android shows a short notice when an app reads the clipboard"), sw("bridge", "Let my keyboard send copies", "Works with the Keyboard app by the same maker. No other app gets in.")))
+        val h = s.share(); toPc = if (s.mine == null) null else a.toggle("Copies here go to the PC", "By your keyboard, or when you open Sidekick. A tap on Copy to PC always works.", h.toPc) { s.turn(toPc = it) }; fromPc = if (s.mine == null) null else a.toggle("Copies on the PC come here", "The PC has the same two switches", h.toPhone) { s.turn(toPhone = it) }
+        add(c.section("Clipboard")); add(c.group(toPc, fromPc, Line(c, "", "Switches in Quick Settings", "One pull down, one tap", tail = Btn(c, "Add") { if (Build.VERSION.SDK_INT >= 33) Tiles.add(a) else a.sheet { close -> addView(c.label("Add them by hand", 20f, look.text, true)); addView(c.label("Pull down from the top twice, tap the pencil, and drag Clip to PC and Clip from PC up to the others.", 15f, look.dim), lp(MATCH_PARENT, t = c.dp(10))); addView(Btn(c, "Got it", kind = Kind.MAIN) { close() }, lp(MATCH_PARENT, t = c.dp(18))) } }).apply { name.maxLines = 2 }, sw("clip.pics", "Pictures too"), sw("clip.open", "Send what I copied when I open Sidekick", "Android shows a short notice when an app reads the clipboard"), sw("bridge", "Let my keyboard send copies", "Works with the Keyboard app by the same maker. No other app gets in.")))
         val pm = c.getSystemService(PowerManager::class.java)
         add(c.section("In the background")); add(c.group(sw("stay", "Stay connected", "So copies and files arrive while the app is closed. It shows a quiet notification.") { if (it) s.start() else c.stopService(Intent(c, com.uruj.sidekick.app.LinkService::class.java)) }, sw("boot", "Start with the phone"), if (pm.isIgnoringBatteryOptimizations(c.packageName)) null else Line(c, "", "Phone keeps closing it?", "Allow unrestricted battery use for Sidekick", tail = Btn(c, "Open") { try { c.startActivity(Intent(android.provider.Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS)) } catch (_: Exception) { } }).apply { name.maxLines = 2 }))
         add(c.section("What the PC may see")); add(c.group(if (s.things.photos) Line(c, "images", "Photos and videos", "Allowed") else Line(c, "images", "Photos and videos", "Not allowed yet", look.dim, Btn(c, "Allow") { a.permit(*s.things.photoPermissions()) { fill() } }), if (s.things.allFiles) Line(c, "folder", "All files", "Allowed") else Line(c, "folder", "All files", "To browse folders from the PC", look.dim, Btn(c, "Allow") { a.allFiles() }), sw("photos.here", "Photos from the PC go to the gallery", "Off: everything goes to Download, Sidekick")))

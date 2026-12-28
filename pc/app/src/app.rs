@@ -11,7 +11,7 @@ use tray_icon::{menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuI
 use wry::{DragDropEvent, WebContext, WebView, WebViewBuilder};
 
 #[derive(Debug)]
-enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, String), Send(Vec<PathBuf>), Drag(bool) }
+enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, String), Send(Vec<PathBuf>), Drag(bool), #[cfg(feature = "lab")] Menu }
 
 const PIPE: &str = r"\\.\pipe\sidekick-";
 fn pipe() -> String { let d = setup::data(); let h = sidekick_core::id::sha256(d.to_string_lossy().to_lowercase().as_bytes()); format!("{PIPE}{}", h[..8].iter().map(|b| format!("{b:02x}")).collect::<String>()) }
@@ -71,8 +71,9 @@ fn run(args: &[String]) -> Result<()> {
     #[cfg(feature = "lab")] if let Some(port) = args.iter().position(|a| a == "--lab").and_then(|i| args.get(i + 1)).and_then(|p| p.parse().ok()) { let (e, t, p) = (eng.clone(), tx.clone(), px.clone()); rt.spawn(async move { let _ = sidekick_core::lab::serve(port, e, t, page, Arc::new(move |v| lab(&v, &p))).await; }); }
 
     let _ = MenuEvent::receiver; let p = px.clone(); let show = MenuItem::with_id("show", "Open Sidekick", true, None); let send = MenuItem::with_id("send", "Send files…", true, None); let hold = CheckMenuItem::with_id("pause", "Pause phone\tCtrl+Alt+.", true, false, None); let quit = MenuItem::with_id("quit", "Quit", true, None);
-    let menu = Menu::new(); menu.append_items(&[&show, &send, &PredefinedMenuItem::separator(), &hold, &PredefinedMenuItem::separator(), &quit])?;
-    { let (p, e, rt) = (p.clone(), eng.clone(), rt.handle().clone()); MenuEvent::set_event_handler(Some(Arc::new(move |m: MenuEvent| match m.id.0.as_str() { "show" => { let _ = p.send_event(Ask::Show("")); } "quit" => { let _ = p.send_event(Ask::Quit); } "pause" => { let e = e.clone(); rt.spawn(async move { e.pause(!e.paused()) }); } "send" => { let p = p.clone(); std::thread::spawn(move || { let f = pick(false); if !f.is_empty() { let _ = p.send_event(Ask::Send(f)); } }); } _ => {} }))); }
+    let (out, inn) = (CheckMenuItem::with_id("clip_out", "Copies here go to the phone", true, true, None), CheckMenuItem::with_id("clip_in", "Copies on the phone come here", true, true, None));
+    let menu = Menu::new(); menu.append_items(&[&show, &send, &PredefinedMenuItem::separator(), &out, &inn, &PredefinedMenuItem::separator(), &hold, &PredefinedMenuItem::separator(), &quit])?;
+    { let (p, e, rt) = (p.clone(), eng.clone(), rt.handle().clone()); MenuEvent::set_event_handler(Some(Arc::new(move |m: MenuEvent| match m.id.0.as_str() { "show" => { let _ = p.send_event(Ask::Show("")); } "quit" => { let _ = p.send_event(Ask::Quit); } "pause" => { let e = e.clone(); rt.spawn(async move { e.pause(!e.paused()) }); } k @ ("clip_out" | "clip_in") => { let (e, o) = (e.clone(), k == "clip_out"); rt.spawn(async move { let s = e.settings(); let _ = e.share(o, !(if o { s.clip_out } else { s.clip_in })); }); } "send" => { let p = p.clone(); std::thread::spawn(move || { let f = pick(false); if !f.is_empty() { let _ = p.send_event(Ask::Send(f)); } }); } _ => {} }))); }
     { let p = p.clone(); TrayIconEvent::set_event_handler(Some(move |e: TrayIconEvent| if let TrayIconEvent::Click { button: MouseButton::Left, button_state: MouseButtonState::Up, .. } = e { let _ = p.send_event(Ask::Show("")); })); }
 
     let mut tray: Option<TrayIcon> = None; let mut face = ""; let mut win: Option<(Window, WebView)> = None; let mut ctx = WebContext::new(Some(setup::data().join("page"))); let mut told: Option<Instant> = None;
@@ -88,10 +89,12 @@ fn run(args: &[String]) -> Result<()> {
             }
             Event::UserEvent(a) => match a {
                 Ask::Show(go) => { match open(target, &mut win, &mut ctx, &px) { Ok(()) => { if let (Some((_, v)), false) = (&win, go.is_empty()) { let _ = v.evaluate_script(&format!("window.__ev&&__ev({{\"t\":\"go\",\"page\":\"{go}\"}})")); } } Err(e) => message(&format!("The window can't open, because Microsoft's WebView2 is missing or broken on this PC. It comes with Windows 11 and with Edge.\n\n{e}")) } }
+                #[cfg(feature = "lab")] Ask::Menu => if let Some(t) = &tray { t.show_menu() },
                 Ask::Quit => { win = None; tray = None; win::aim::quit(); *flow = ControlFlow::Exit }
                 Ask::Js(js) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&js); },
                 Ask::Drag(on) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&format!("window.__ev&&__ev({{\"t\":\"drag\",\"on\":{on}}})")); },
-                Ask::Tray => { let s = eng.state(); let on = s["phones"].as_array().into_iter().flatten().find(|p| p["on"] == true).and_then(|p| p["name"].as_str()).map(String::from); let paused = s["paused"] == true; hold.set_checked(paused); let f = if paused { "pause" } else if on.is_some() { "on" } else { "off" }; if let Some(t) = &tray { if f != face { let _ = t.set_icon(Some(picture(f))); face = f } let _ = t.set_tooltip(Some(match (&on, paused) { (_, true) => "Sidekick: phone is paused".to_string(), (Some(n), _) => format!("Sidekick: {n} is connected"), _ => "Sidekick: no phone here".into() })); } }
+                Ask::Tray => { let s = eng.state(); let on = s["phones"].as_array().into_iter().flatten().find(|p| p["on"] == true).and_then(|p| p["name"].as_str()).map(String::from); let paused = s["paused"] == true; hold.set_checked(paused); let c = &s["settings"]; let (o, i) = (c["clip_out"] == true, c["clip_in"] == true); out.set_checked(o); inn.set_checked(i);
+                    let way = match (o, i) { (true, true) => "", (true, false) => ". Clipboard: only to the phone", (false, true) => ". Clipboard: only from the phone", _ => ". Clipboard: off" }; let f = if paused { "pause" } else if on.is_some() { "on" } else { "off" }; if let Some(t) = &tray { if f != face { let _ = t.set_icon(Some(picture(f))); face = f } let _ = t.set_tooltip(Some(match (&on, paused) { (_, true) => "Sidekick: phone is paused".to_string(), (Some(n), _) => format!("Sidekick: {} is connected{way}", n.chars().take(40).collect::<String>()), _ => "Sidekick: no phone here".into() })); } }
                 Ask::Send(p) => { if let Err(e) = { let _g = rt.enter(); eng.send_files(p, None) } { toast(&eng, "Nothing was sent", &format!("{e:#}"), None) } else if win.is_none() { toast(&eng, "On its way to your phone", "", None) } }
                 Ask::Tell(k, w) => { let seen = win.as_ref().is_some_and(|(w, _)| w.is_focused()); match k.as_str() {
                     "asking" => { let _ = px.send_event(Ask::Show("home")); }
@@ -156,6 +159,7 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "monitors" => json!(win::shot::monitors().iter().map(|m| json!([m.x, m.y, m.w, m.h])).collect::<Vec<_>>()), "windows" => win::shot::list(),
         "place" => { unsafe { let _ = SetCursorPos(v["x"].as_i64().unwrap_or(0) as i32, v["y"].as_i64().unwrap_or(0) as i32); } Value::Null }
         "show" => { let _ = p.send_event(Ask::Show("")); Value::Null } "js" => { let _ = p.send_event(Ask::Js(v["js"].as_str().unwrap_or("").into())); Value::Null } "quit" => { let _ = p.send_event(Ask::Quit); Value::Null }
+        "menu" => { let _ = p.send_event(Ask::Menu); Value::Null }
         "clipboard" => json!(win::clip::describe()), "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
         "screen" => { let m = win::shot::monitors(); match win::shot::screen(m[0]).and_then(|i| Ok(i.save(v["path"].as_str().unwrap_or("screen.png"))?)) { Ok(()) => json!(true), Err(e) => json!(e.to_string()) } }
         "markers" => match win::aim::aim(v["on"] == true) { Ok(v) => v, Err(e) => json!(e.to_string()) },

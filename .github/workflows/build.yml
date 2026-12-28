@@ -67,6 +67,9 @@ jobs:
       - uses: actions/cache@v4
         with: { path: "~/.cargo/registry\npc/target", key: "lin-${{ hashFiles('pc/Cargo.lock') }}-${{ github.run_number }}", restore-keys: "lin-${{ hashFiles('pc/Cargo.lock') }}\nlin-" }
       - run: cargo build --manifest-path pc/Cargo.toml -p sidekick-core --features lab --example fake_pc & cd phone && ./gradlew --no-daemon :app:assembleRelease :app:assembleReleaseAndroidTest -PbuildNumber=${{ github.run_number }} && wait && mkdir ../out && cp app/build/outputs/apk/release/app-release.apk ../out/app.apk && cp app/build/outputs/apk/androidTest/release/app-release-androidTest.apk ../out/test.apk && cp ../pc/target/debug/examples/fake_pc ../out/ && cp -r ../pc/app/ui ../out/ui && ls -l ../out
+      - name: The published keyboard, and a hand to knock with in its name
+        run: |
+          curl -sfL -o out/keyboard.apk https://github.com/gazzycodes/keyboard/raw/apk/My-Keyboard.apk; b=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); j=$(ls -d $ANDROID_HOME/platforms/android-3[5-9]/android.jar | head -1); mkdir k && javac -d k -cp $j tools/ci/Keyboard.java && $b/d8 --min-api 31 --output out/keyboard.dex.jar k/*.class && mv out/keyboard.dex.jar out/keyboard.dex; ls -l out
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out, retention-days: 7 }
       - name: Put the app on its own branch

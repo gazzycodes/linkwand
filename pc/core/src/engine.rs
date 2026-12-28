@@ -24,10 +24,10 @@ pub struct Move {
 struct Pairing { offer: Offer, asking: Option<(String, String)>, answer: Option<oneshot::Sender<bool>> }
 
 pub struct Engine {
-    dir: PathBuf, me: Identity, pub desk: Arc<dyn Desk>, cfg: Mutex<Config>, tls: Arc<rustls::ServerConfig>,
+    dir: PathBuf, me: Identity, pub desk: Arc<dyn Desk>, cfg: Mutex<Config>, saving: Mutex<()>, tls: Arc<rustls::ServerConfig>,
     live: Mutex<HashMap<String, Arc<Live>>>, sides: tokio::sync::Mutex<HashMap<String, Arc<Side>>>, pairing: Mutex<Option<Pairing>>,
     moves: Mutex<VecDeque<Arc<Move>>>, clips: Mutex<VecDeque<(i64, bool, Clip)>>, offers: Mutex<VecDeque<(String, Vec<PathBuf>)>>,
-    last_clip: Mutex<[u8; 32]>, front: Mutex<Value>, media: Mutex<Value>, paused: AtomicBool, steer: Mutex<Option<Instant>>, aiming: Mutex<Option<Instant>>,
+    last_clip: Mutex<([u8; 32], Option<Instant>)>, front: Mutex<Value>, media: Mutex<Value>, paused: AtomicBool, steer: Mutex<Option<Instant>>, aiming: Mutex<Option<Instant>>,
     ui: broadcast::Sender<Value>, woke: Notify, next: AtomicU64, rt: tokio::runtime::Handle, find_port: u16,
 }
 
@@ -45,8 +45,8 @@ impl Engine {
             let w = w.clone();
             let allowed = Arc::new(move |p: &[u8; 32]| w.upgrade().is_some_and(|e| { let h = hex(p); e.cfg.lock().unwrap().phones.iter().any(|x| x.id == h) || e.pairing.lock().unwrap().as_ref().is_some_and(|p| p.offer.fresh()) }));
             Engine {
-                dir: dir.into(), tls: tls::config(&me, allowed).expect("tls"), me, desk, cfg: Mutex::new(cfg), live: Default::default(), sides: Default::default(), pairing: Default::default(), moves: Default::default(), clips: Default::default(),
-                offers: Default::default(), last_clip: Mutex::new([0; 32]), front: Mutex::new(Value::Null), media: Mutex::new(Value::Null), paused: AtomicBool::new(false), steer: Default::default(), aiming: Default::default(), ui, woke: Notify::new(), next: AtomicU64::new(1), rt: tokio::runtime::Handle::current(), find_port,
+                dir: dir.into(), tls: tls::config(&me, allowed).expect("tls"), me, desk, cfg: Mutex::new(cfg), saving: Default::default(), live: Default::default(), sides: Default::default(), pairing: Default::default(), moves: Default::default(), clips: Default::default(),
+                offers: Default::default(), last_clip: Mutex::new(([0; 32], None)), front: Mutex::new(Value::Null), media: Mutex::new(Value::Null), paused: AtomicBool::new(false), steer: Default::default(), aiming: Default::default(), ui, woke: Notify::new(), next: AtomicU64::new(1), rt: tokio::runtime::Handle::current(), find_port,
             }
         });
         for p in e.cfg.lock().unwrap().phones.clone() { e.rt.spawn(e.clone().tend(p.id)); }
@@ -61,7 +61,8 @@ impl Engine {
     fn poke(&self) { let _ = self.ui.send(json!({"t": "changed"})); }
     fn tell(&self, v: Value) { let _ = self.ui.send(v); }
     fn phone(&self, id: &str) -> Option<Phone> { self.cfg.lock().unwrap().phones.iter().find(|p| p.id == id).cloned() }
-    fn edit(&self, f: impl FnOnce(&mut Config)) -> Result<()> { let c = { let mut c = self.cfg.lock().unwrap(); f(&mut c); c.clone() }; config::save(&self.dir, &c) }
+    /// One at a time from the change to the written file, so two changes at once can't trip over each other or land in the wrong order.
+    fn edit(&self, f: impl FnOnce(&mut Config)) -> Result<()> { let _one = self.saving.lock().unwrap(); let c = { let mut c = self.cfg.lock().unwrap(); f(&mut c); c.clone() }; config::save(&self.dir, &c) }
     fn all(&self) -> Vec<Arc<Live>> { self.live.lock().unwrap().values().cloned().collect() }
     fn say(&self, awake: bool, v: Value) { for l in self.all() { if !awake || l.awake.load(Relaxed) { let _ = l.tx.send(Frame::msg(v.clone())); } } }
     pub fn inbox(&self) -> PathBuf { let d = self.settings().inbox.filter(|p| p.is_dir()).unwrap_or_else(|| self.desk.downloads()); let _ = std::fs::create_dir_all(&d); d }
@@ -126,7 +127,10 @@ impl Engine {
         }
     }
 
-    fn told(&self) -> Value { let s = self.settings(); json!({"control": s.control, "browse": s.browse, "change": s.change, "grab": s.grab, "shots": s.shots, "clip": s.clip_in, "paused": self.paused()}) }
+    fn told(&self) -> Value { let s = self.settings(); json!({"control": s.control, "browse": s.browse, "change": s.change, "grab": s.grab, "shots": s.shots, "clip": s.clip_in, "share": s.share(), "paused": self.paused()}) }
+    fn tell_phones(&self) { self.say(false, json!({"t": "settings", "settings": self.told()})); }
+    /// The phone turned one of the clipboard's switches, maybe while the two were apart.
+    fn shared(&self, v: &Value) { let mut s = self.settings(); if s.merge(v) { let _ = self.edit(|c| { c.settings.merge(v); }); self.tell_phones(); self.poke() } }
 
     async fn stay(self: Arc<Self>, p: &Phone, addr: SocketAddr, t: Tls) -> Result<()> {
         let (mut r, mut w) = tokio::io::split(t);
@@ -137,6 +141,8 @@ impl Engine {
         let l = Arc::new(Live { tx: tx.clone(), addr, name: name.clone(), model: hi["model"].as_str().unwrap_or("").chars().take(60).collect(), awake: AtomicBool::new(false), since: now(), end: Notify::new(), battery: Mutex::new(Value::Null) });
         self.live.lock().unwrap().insert(p.id.clone(), l.clone());
         let _ = self.edit(|c| if let Some(x) = c.phones.iter_mut().find(|x| x.id == p.id) { x.last = Some(addr.ip().to_string()); x.name = name.clone() });
+        // Told once more, because something may have been switched since the greeting was sent.
+        self.shared(&hi["share"]); let _ = tx.send(Frame::msg(json!({"t": "settings", "settings": self.told()})));
         self.poke(); self.desk.note("here", &name);
 
         let heard = Arc::new(Mutex::new(Instant::now()));
@@ -200,9 +206,11 @@ impl Engine {
                 self.poke()
             }
             "battery" => { *l.battery.lock().unwrap() = v; self.poke() }
-            "clip" => if self.settings().clip_in && !self.paused() {
+            "share" => self.shared(&v["share"]),
+            // What someone sends with a tap comes through even while copies don't come by themselves.
+            "clip" => if (self.settings().clip_in || v["asked"] == true) && !self.paused() {
                 let c = match v["kind"].as_str() { Some("text") => Clip::Text(v["text"].as_str().unwrap_or("").to_string()), Some("image") if blob.len() < frame::MAX => Clip::Image(blob), _ => return };
-                *self.last_clip.lock().unwrap() = clip_hash(&c);
+                *self.last_clip.lock().unwrap() = (clip_hash(&c), None);
                 self.keep_clip(true, c.clone());
                 self.rt.clone().spawn_blocking(move || { if let Err(e) = self.desk.set_clip(&c) { self.tell(json!({"t": "toast", "text": format!("Couldn't use the copied text: {e}")})) } else { self.tell(json!({"t": "clipped", "from": "phone"})); self.desk.note("clip", "") } });
             },
@@ -219,9 +227,11 @@ impl Engine {
     pub fn event(self: &Arc<Self>, e: Event) {
         match e {
             Event::Clip(c) => {
-                let s = self.settings(); if !s.clip_out || self.paused() || (!s.clip_pictures && matches!(c, Clip::Image(_))) { return }
-                let h = clip_hash(&c); { let mut l = self.last_clip.lock().unwrap(); if *l == h { return } *l = h }
-                self.send_clip(&c); self.keep_clip(false, c)
+                // What stays here now is forgotten at once. Nothing is kept for later, so switching on can't let old copies out.
+                let s = self.settings(); if !s.clip_out || self.paused() || (!s.clip_pictures && matches!(c, Clip::Image(_))) { *self.last_clip.lock().unwrap() = ([0; 32], None); return }
+                // What came from the phone doesn't go back. Some apps also report one copy twice.
+                let h = clip_hash(&c); { let mut l = self.last_clip.lock().unwrap(); if l.0 == h && l.1.is_none_or(|t| t.elapsed() < Duration::from_secs(2)) { return } *l = (h, Some(Instant::now())) }
+                self.send_clip(&c, false); self.keep_clip(false, c)
             }
             Event::Front(v) => { *self.front.lock().unwrap() = v.clone(); let mut v = v; v["t"] = json!("front"); self.say(true, v) }
             Event::Media(v) => { *self.media.lock().unwrap() = v.clone(); let mut v = v; v["t"] = json!("media"); self.say(true, v) }
@@ -231,8 +241,9 @@ impl Engine {
         }
     }
 
-    fn send_clip(&self, c: &Clip) {
-        let f = match c {
+    /// `asked`: someone pressed a button for just this one, so the phone takes it even while copies stay here.
+    fn send_clip(&self, c: &Clip, asked: bool) {
+        let mut f = match c {
             Clip::Text(t) if t.len() <= 1 << 20 => Frame::msg(json!({"t": "clip", "kind": "text", "text": t})),
             Clip::Text(_) => return,
             Clip::Image(b) => Frame::Msg(json!({"t": "clip", "kind": "image", "mime": "image/png"}), b.clone()),
@@ -242,10 +253,14 @@ impl Engine {
                 Frame::msg(json!({"t": "clip", "kind": "files", "offer": id, "count": f.len(), "files": list}))
             }
         };
+        if let (true, Frame::Msg(v, _)) = (asked, &mut f) { v["asked"] = json!(true) }
         for l in self.all() { let _ = l.tx.send(f.clone()); }
     }
 
-    pub fn pause(&self, on: bool) { self.paused.store(on, Relaxed); if on { self.desk.steering(false); *self.steer.lock().unwrap() = None; let _ = self.desk.aim(false); } self.say(false, json!({"t": "settings", "settings": self.told()})); self.poke(); self.desk.note(if on { "paused" } else { "resumed" }, "") }
+    /// Which way copies go by themselves: `out` is from this PC to the phone.
+    pub fn share(&self, out: bool, on: bool) -> Result<()> { self.edit(|c| c.settings.turn(out, on, now()))?; self.tell_phones(); self.poke(); Ok(()) }
+
+    pub fn pause(&self, on: bool) { self.paused.store(on, Relaxed); if on { self.desk.steering(false); *self.steer.lock().unwrap() = None; let _ = self.desk.aim(false); } self.tell_phones(); self.poke(); self.desk.note(if on { "paused" } else { "resumed" }, "") }
 
     /// Unpairs: the phone is turned away from this moment on, also if it's connected right now.
     pub fn forget(&self, id: &str) {
@@ -506,16 +521,16 @@ impl Engine {
             "unpair" => { self.forget(&s("id")); Value::Null }
             "pause" => { self.pause(v["on"] == true); Value::Null }
             "set" => {
-                let mut all = serde_json::to_value(self.settings())?; let k = s("key"); if all.get(&k).is_none() { bail!("no such setting") } all[&k] = v["value"].clone();
-                let new: config::Settings = serde_json::from_value(all)?; self.edit(|c| c.settings = new)?; self.say(false, json!({"t": "settings", "settings": self.told()})); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
+                let mut all = serde_json::to_value(self.settings())?; let k = s("key"); if let ("clip_out" | "clip_in", Some(on)) = (k.as_str(), v["value"].as_bool()) { self.share(k == "clip_out", on)?; self.tell(json!({"t": "set", "key": k})); return Ok(Value::Null) } if all.get(&k).is_none() { bail!("no such setting") } all[&k] = v["value"].clone();
+                let new: config::Settings = serde_json::from_value(all)?; self.edit(|c| c.settings = new)?; self.tell_phones(); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
             }
             "addrs" => { let a: Vec<String> = v["list"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim().to_string()).filter(|x| x.parse::<SocketAddr>().is_ok()).take(10).collect(); let n = a.len(); self.edit(|c| c.addrs = a)?; self.woke.notify_waiters(); self.poke(); json!(n) }
             "send" => json!(self.send_files(paths("paths"), to)?),
             "stop" => { if let Some(m) = self.moves.lock().unwrap().iter().find(|m| m.id == s("id")) { m.p.stop.store(true, Relaxed); if *m.state.lock().unwrap() == "wait" { *m.state.lock().unwrap() = "stopped" } } self.poke(); Value::Null }
             "tidy" => { self.moves.lock().unwrap().retain(|m| matches!(*m.state.lock().unwrap(), "go" | "wait")); self.poke(); Value::Null }
-            "clip" => { let c = self.clips.lock().unwrap().iter().find(|c| Some(c.0) == v["at"].as_i64()).map(|c| c.2.clone()).context("That copy is gone")?; if v["to"] == "phone" { self.send_clip(&c) } else { let e = self.clone(); *self.last_clip.lock().unwrap() = clip_hash(&c); tokio::task::spawn_blocking(move || e.desk.set_clip(&c)).await?? } Value::Null }
+            "clip" => { let c = self.clips.lock().unwrap().iter().find(|c| Some(c.0) == v["at"].as_i64()).map(|c| c.2.clone()).context("That copy is gone")?; if v["to"] == "phone" { self.send_clip(&c, true) } else { let e = self.clone(); *self.last_clip.lock().unwrap() = (clip_hash(&c), None); tokio::task::spawn_blocking(move || e.desk.set_clip(&c)).await?? } Value::Null }
             "clips_clear" => { self.clips.lock().unwrap().clear(); self.poke(); Value::Null }
-            "text" => { let c = Clip::Text(s("text")); self.send_clip(&c); self.keep_clip(false, c); Value::Null }
+            "text" => { let c = Clip::Text(s("text")); self.send_clip(&c, true); self.keep_clip(false, c); Value::Null }
             "find_phone" => { let id = self.pick(to)?; let l = self.live.lock().unwrap().get(&id).cloned().context("The phone isn't connected")?; let _ = l.tx.send(Frame::msg(json!({"t": "ring", "on": v["on"] != false}))); Value::Null }
             "ask" => { let id = self.pick(to)?; let (mut a, b) = self.ask(&id, v["q"].clone()).await?; if !b.is_empty() { a["data"] = json!(base64::Engine::encode(&base64::engine::general_purpose::STANDARD, &b)) } a }
             "fetch" => { let id = self.pick(to)?; let (e, w, t, d) = (self.clone(), v["items"].clone(), s("title"), v["dir"].as_str().map(PathBuf::from)); let open = v["open"] == true; self.rt.spawn(async move { if let Ok(g) = e.clone().fetch(id, w, t, d).await { if open { if let Some(p) = g.first().cloned() { let _ = tokio::task::spawn_blocking(move || e.desk.open(&p.to_string_lossy())).await; } } } }); Value::Null }

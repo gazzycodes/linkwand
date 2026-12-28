@@ -88,6 +88,26 @@ class E2e : Instrumentation() {
             val t = ArrayList<Long>(); open(); repeat(10) { i -> val s = System.nanoTime(); fake("text", "text" to "speed $i"); if (until(3000) { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "speed $i" }) t += (System.nanoTime() - s) / 1_000_000 }; check("copies are here fast", t.size == 10, "middle ${t.sorted().getOrNull(5)} ms with looking")
             fake("text", "text" to "same"); SystemClock.sleep(600); log(true); sh("input keyevent 3"); SystemClock.sleep(900); open(); SystemClock.sleep(1200); check("what came from the PC isn't sent back", "same" !in log())
         }
+        step("Switching the clipboard") {
+            fun pcHas(a: Boolean, b: Boolean) = until { state().getJSONObject("settings").let { it.getBoolean("clip_in") == a && it.getBoolean("clip_out") == b } }
+            fun copy(t: String) = main { board.setPrimaryClip(ClipData.newPlainText("x", t)) }
+            fun away() { sh("input keyevent 3"); SystemClock.sleep(900) }
+            fun sent(t: String, ms: Long = 5000) = until(ms) { t in log() }
+            fun here() = main { board.primaryClip?.getItemAt(0)?.text?.toString() }
+            open(); check("both ways are on", has("Both ways")); shot("09-ways"); tap("To PC"); check("one tap on the first screen turns copies to the PC off, there too", pcHas(false, true) && has("Only from the PC")); shot("09-ways-from")
+            copy("copied while off"); log(true); away(); open(); check("opening the app sends nothing", !sent("copied while off", 2500)); tap("Copy to PC"); check("a tap on Copy to PC still sends one", sent("copied while off"))
+            copy("still off"); log(true); away(); open(); tap("To PC"); check("on again", pcHas(true, true)); away(); open(); check("what was copied while off stays here", !sent("still off", 2500)); away(); copy("copied after"); open(); check("what is copied after it goes", sent("copied after"))
+            pc("set", "key" to "clip_out", "value" to false); check("turned on the PC, the phone shows it", has("Only to the PC")); fake("text", "text" to "stays on the PC"); SystemClock.sleep(1500); check("and nothing comes", here() == "copied after", here()); pc("set", "key" to "clip_out", "value" to true); SystemClock.sleep(1500); check("not later either", here() == "copied after", here()); fake("text", "text" to "comes again"); check("the next copy does", until { here() == "comes again" })
+            away(); for (t in listOf("ToPcTile", "FromPcTile")) sh("cmd statusbar add-tile $pkg/.app.$t"); sh("cmd statusbar expand-settings"); SystemClock.sleep(2500); shot("09-tiles")
+            fun tile(t: String, f: () -> Boolean) = (1..4).any { sh("cmd statusbar click-tile $pkg/.app.$t"); until(3500, f) }
+            fun one(k: String) = state().getJSONObject("settings").getBoolean(k)
+            check("Quick Settings turns copies to the PC off", tile("ToPcTile") { !one("clip_in") }); check("and copies from it", tile("FromPcTile") { !one("clip_out") }); SystemClock.sleep(800); shot("09-tiles-off"); check("and on again", tile("ToPcTile") { one("clip_in") } && tile("FromPcTile") { one("clip_out") }); sh("cmd statusbar collapse"); SystemClock.sleep(600)
+            val notes = targetContext.getSystemService(android.app.NotificationManager::class.java); fun note() = notes.activeNotifications.firstOrNull { it.id == 1 }?.notification
+            fun press(t: String) = note()?.actions?.firstOrNull { it.title.toString() == t }?.actionIntent?.send() != null
+            if (note() == null) say("        no notification on this Android without permission") else { check("the notification has both switches", until { note()!!.actions.map { it.title.toString() } == listOf("Send copy", "To PC: on", "From PC: on") }, note()!!.actions.map { it.title }); check("and turns them", press("From PC: on") && pcHas(true, false) && until { note()!!.actions.any { it.title.toString() == "From PC: off" } }); press("From PC: off"); check("both ways", pcHas(true, true)) }
+            // The door for the keyboard is closed to everyone else, this app included.
+            check("no other app gets in where the keyboard does", try { targetContext.contentResolver.call(Uri.parse("content://$pkg.bridge"), "copied", null, Bundle().apply { putString("text", "x") }); false } catch (_: SecurityException) { true })
+        }
         step("Files") {
             val big = "$home/big.bin"; val h = File(targetContext.cacheDir, "h"); pc("send", "paths" to JSONArray(listOf("$home/photo.png", "$home/note.txt"))); check("a photo lands in the gallery", until { rows(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, "_display_name=?", "photo.png").isNotEmpty() }); check("a file lands in Download", until { rows(downloads, "_display_name=?", "note.txt").isNotEmpty() })
             val t = System.nanoTime(); pc("send", "paths" to JSONArray(listOf(big))); check("150 MB arrive", until(90000) { rows(downloads, "_display_name=?", "big.bin").any { it.second == 150_000_000L } && state().getJSONArray("moves").getJSONObject(0).getString("state") == "done" }, "${150_000_000_000 / ((System.nanoTime() - t) / 1000) / 1000} MB/s")

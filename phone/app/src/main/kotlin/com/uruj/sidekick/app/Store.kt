@@ -6,6 +6,7 @@ import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
 import com.uruj.sidekick.core.Act
 import com.uruj.sidekick.link.Pc
+import com.uruj.sidekick.link.Share
 import com.uruj.sidekick.link.obj
 import org.json.JSONArray
 import org.json.JSONObject
@@ -31,7 +32,7 @@ class Store(c: Context) {
     fun word(k: String): String = p.getString(k, DEFAULTS[k] as? String ?: "")!!
     fun set(k: String, v: Any) = p.edit().apply { when (v) { is Boolean -> putBoolean(k, v); is Float -> putFloat(k, v); is String -> putString(k, v) } }.apply()
 
-    fun pcs(): List<Pc> = try { JSONArray(p.getString("pcs", "[]")).let { a -> (0 until a.length()).map { Pc.of(a.getJSONObject(it)) } } } catch (_: Exception) { emptyList() }
+    fun pcs(): List<Pc> = try { JSONArray(p.getString("pcs", "[]")).let { a -> (0 until a.length()).map { a.getJSONObject(it).let { j -> val pc = Pc.of(j); /* From before both devices shared the switches. */ if (j.has("share") || p.getBoolean("clip.in", true)) pc else pc.copy(share = Share(toPhone = false)) } } } } catch (_: Exception) { emptyList() }
     fun save(l: List<Pc>) = p.edit().putString("pcs", JSONArray(l.map { it.json() }).toString()).apply()
 
     /** The user's own buttons: for one app on the PC, or for "all". */
@@ -40,7 +41,7 @@ class Store(c: Context) {
 
     companion object {
         val DEFAULTS: Map<String, Any> = mapOf(
-            "stay" to true, "boot" to true, "clip.in" to true, "clip.open" to true, "clip.pics" to true,
+            "stay" to true, "boot" to true, "clip.open" to true, "clip.pics" to true,
             "auto" to true, "auto.aim" to true, "tap" to true, "natural" to true, "three" to true, "pinch" to true, "haptic" to true, "awake" to true, "speed" to 1f, "tilt" to 1f, "scroll" to 1f,
             "theme" to "aurora", "fx" to "full", "photos.here" to true, "bridge" to true, "seen" to false)
     }

@@ -37,7 +37,11 @@ class Sidekick private constructor(val c: Context) : Host {
     override val keys get() = id.keys
     override val cert: ByteArray get() = id.cert.encoded
     override fun pcs() = list
-    override fun save(pcs: List<Pc>) { list = pcs; store.save(pcs) }
+    override fun save(pcs: List<Pc>) {
+        // Copies to a PC start again: what was copied while they were off stays here, also when the app is opened next.
+        if (pcs.any { n -> n.share.toPc && list.any { it.id == n.id && !it.share.toPc } }) store.p.edit().putLong("clip.since", System.currentTimeMillis()).apply()
+        list = pcs; store.save(pcs)
+    }
     override fun sink(op: JSONObject) = things.sink(op, store.on("photos.here"))
     override fun items(op: JSONObject) = things.items(op)
     override fun answer(q: JSONObject) = things.answer(q)
@@ -60,6 +64,11 @@ class Sidekick private constructor(val c: Context) : Host {
         main.post { for (f in ears) f(e) }
     }
     private var greeted: Session? = null
+
+    /** The PC the clipboard's switches are about: the connected one, else the one it is waiting for. */
+    val mine: Pc? get() = link.now?.pc ?: list.firstOrNull()
+    fun share(id: String? = mine?.id) = if (id == null) Share() else link.share(id)
+    fun turn(toPc: Boolean? = null, toPhone: Boolean? = null) { mine?.let { link.turn(it.id, toPc, toPhone) } }
 
     fun shown(on: Boolean) { visible = on; link.now?.let { it.send("awake", "on" to on); greeted = it }; if (on) { start(); link.now?.ping() } }
 
@@ -84,25 +93,30 @@ class Sidekick private constructor(val c: Context) : Host {
     private val board get() = c.getSystemService(ClipboardManager::class.java)
     @Volatile private var lastSent = ""
     private fun clip(e: Event.Clip) {
-        if (!store.on("clip.in")) return; val j = e.msg.json
+        // What someone sends from the PC with a click comes through even while copies don't come by themselves.
+        val j = e.msg.json; if (!share(e.from.pc.id).toPhone && !j.optBoolean("asked")) return
         when (j.optString("kind")) {
             "text" -> { val t = j.optString("text"); lastSent = "t$t"; main.post { board.setPrimaryClip(ClipData.newPlainText(MARK, t)) } }
             "image" -> if (store.on("clip.pics")) { val f = File(c.cacheDir, "clip").apply { mkdirs() }.let { File(it, "copied.png") }; f.writeBytes(e.msg.blob); lastSent = "p"; main.post { board.setPrimaryClip(ClipData(MARK, arrayOf("image/png"), ClipData.Item(Files.uri(c, f)))) } }
             "files" -> { offer = j; Notes.offered(c, j) }
         }
     }
-    enum class Copied { SENT, NOTHING, NO_PC, SAME, OFF }
+    enum class Copied { SENT, ONCE, NOTHING, NO_PC, SAME, OFF }
+    /** Whether copies go to this PC without anyone asking. */
+    private fun flows(s: Session) = share(s.pc.id).toPc && !s.paused && (s.shares || s.allows("clip"))
     /** Sends what is on this phone's clipboard. Android shows it only to the app on screen. */
     fun sendClip(asked: Boolean): Copied {
-        val s = link.now ?: return Copied.NO_PC; if (!s.allows("clip")) return Copied.OFF
-        val d = board.primaryClipDescription ?: return Copied.NOTHING; if (!asked && (d.label == MARK || d.timestamp == store.p.getLong("clip.at", 0))) return Copied.SAME
+        val s = link.now ?: return Copied.NO_PC; val on = flows(s); if (!on && (!asked || s.paused || !s.shares && !s.allows("clip"))) return Copied.OFF
+        val d = board.primaryClipDescription ?: return Copied.NOTHING; if (!asked && (d.label == MARK || d.timestamp == store.p.getLong("clip.at", 0) || d.timestamp <= store.p.getLong("clip.since", 0))) return Copied.SAME
+        val sent = if (on) Copied.SENT else Copied.ONCE
         // What a password manager marks as private is sent only when asked for.
         if (!asked && Build.VERSION.SDK_INT >= 24 && d.extras?.getBoolean("android.content.extra.IS_SENSITIVE") == true) return Copied.SAME
         store.p.edit().putLong("clip.at", d.timestamp).apply(); val i = board.primaryClip?.takeIf { it.itemCount > 0 }?.getItemAt(0) ?: return Copied.NOTHING
-        val u = i.uri; if (u != null && d.hasMimeType("image/*")) { link.later { picture(u)?.let { s.send(Frame.Msg(obj("t" to "clip", "kind" to "image", "mime" to "image/png"), it)) } }; return Copied.SENT }
-        val t = i.coerceToText(c)?.toString().orEmpty(); if (t.isEmpty()) return Copied.NOTHING; if (!asked && lastSent == "t$t") return Copied.SAME; sendText(t); return Copied.SENT
+        val u = i.uri; if (u != null && d.hasMimeType("image/*")) { link.later { picture(u)?.let { s.send(Frame.Msg(obj("t" to "clip", "kind" to "image", "mime" to "image/png", "asked" to asked), it)) } }; return sent }
+        val t = i.coerceToText(c)?.toString().orEmpty(); if (t.isEmpty()) return Copied.NOTHING; if (!asked && lastSent == "t$t") return Copied.SAME; sendText(t, asked); return sent
     }
-    fun sendText(t: String): Boolean { val s = link.now ?: return false; lastSent = "t$t"; s.send("clip", "kind" to "text", "text" to t.take(1 shl 20)); return true }
+    /** [asked]: someone tapped for just this text, so it goes even while copies stay here by themselves. */
+    fun sendText(t: String, asked: Boolean): Boolean { val s = link.now ?: return false; if (if (asked) s.paused else !flows(s)) return false; lastSent = "t$t"; s.send("clip", "kind" to "text", "text" to t.take(1 shl 20), "asked" to asked); return true }
     private fun picture(u: Uri): ByteArray? = try { val b = c.contentResolver.openInputStream(u)!!.use { BitmapFactory.decodeStream(it) }; ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray().takeIf { it.size < 20 shl 20 } } catch (_: Exception) { null }
 
     /** Sends files, photos or anything shared with the app. */
@@ -132,6 +146,7 @@ class LinkService : Service() {
         val s = Sidekick.of(this); try { if (Build.VERSION.SDK_INT >= 34) startForeground(1, Notes.steady(s), android.content.pm.ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE) else startForeground(1, Notes.steady(s)) } catch (_: Exception) { stopSelf(); return START_NOT_STICKY }
         if (i?.action == "off") { s.store.set("stay", false); stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); if (!s.visible) s.link.stop(); return START_NOT_STICKY }
         if (i?.action == "quiet") s.quiet()
+        if (i?.action == "toPc") s.turn(toPc = !s.share().toPc) else if (i?.action == "toPhone") s.turn(toPhone = !s.share().toPhone)
         if (s.pcs().isEmpty()) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf(); return START_NOT_STICKY }
         s.link.start(); return START_STICKY
     }
@@ -150,9 +165,11 @@ object Notes {
     fun steady(s: Sidekick): Notification {
         val c = s.c; channel(c, "link", "Connection", NotificationManager.IMPORTANCE_MIN); val on = s.link.now
         return Notification.Builder(c, "link").setSmallIcon(R.drawable.ic_note).setContentTitle(if (on != null) "Connected to ${on.name}" else "Looking for ${s.pcs().firstOrNull()?.name ?: "your PC"}").setContentIntent(home(c)).setOngoing(true).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET)
-            .apply { if (on != null) { addAction(Notification.Action.Builder(null, "Send clipboard", go(c, Intent(c, ClipActivity::class.java), 2)).build()); addAction(Notification.Action.Builder(null, "Control PC", home(c, "control")).build()) } }.build()
+            .apply { if (on != null) { addAction(Notification.Action.Builder(null, "Send copy", go(c, Intent(c, ClipActivity::class.java), 2)).build()) }
+                if (s.mine != null) { val h = s.share(); setContentText("Clipboard: ${words(h)}"); for ((k, t, v) in listOf(Triple("toPc", "To PC", h.toPc), Triple("toPhone", "From PC", h.toPhone))) addAction(Notification.Action.Builder(null, "$t: ${if (v) "on" else "off"}", PendingIntent.getService(c, k.hashCode(), Intent(c, LinkService::class.java).setAction(k), PendingIntent.FLAG_IMMUTABLE)).build()) } }.build()
     }
-    fun refresh(s: Sidekick) { val k = "${s.link.now?.name}"; if (k == last) return; last = k; ClipTile.refresh(s.c); if (s.store.on("stay") && s.pcs().isNotEmpty() && s.link.running) try { man(s.c).notify(1, steady(s)) } catch (_: Exception) { } }
+    fun words(h: Share) = when { h.off -> "off"; !h.toPhone -> "only to the PC"; !h.toPc -> "only from the PC"; else -> "both ways" }
+    fun refresh(s: Sidekick) { val h = s.share(); val k = "${s.link.now?.name} ${s.mine?.id} ${h.toPc} ${h.toPhone}"; if (k == last) return; last = k; Tiles.refresh(s.c); if (s.store.on("stay") && s.pcs().isNotEmpty() && s.link.running) try { man(s.c).notify(1, steady(s)) } catch (_: Exception) { } }
     fun arrived(c: Context, m: Move) {
         channel(c, "files", "Files from the PC", NotificationManager.IMPORTANCE_DEFAULT); val u = Uri.parse(m.got.firstOrNull() ?: return)
         val open = if (m.got.size == 1 && u.scheme == "content") go(c, Intent.createChooser(Intent(Intent.ACTION_VIEW).setDataAndType(u, c.contentResolver.getType(u) ?: "*/*").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION), null), m.id.hashCode()) else home(c, "moves")
@@ -186,7 +203,7 @@ class Bridge : ContentProvider() {
     override fun call(method: String, arg: String?, extras: Bundle?): Bundle {
         val c = context!!; val s = Sidekick.of(c); val who = callingPackage; if (who == null || !trusted(c, who) || !s.store.on("bridge")) throw SecurityException("not for this app")
         return Bundle().apply { when (method) {
-            "copied" -> { val t = extras?.getString("text").orEmpty(); putBoolean("sent", t.isNotEmpty() && s.link.now?.allows("clip") == true && s.sendText(t)) }
+            "copied" -> { val t = extras?.getString("text").orEmpty(); putBoolean("sent", t.isNotEmpty() && s.sendText(t, false)) }
             "there" -> putBoolean("there", s.link.now != null).also { putString("name", s.link.now?.name) }
         } }
     }

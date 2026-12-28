@@ -44,15 +44,19 @@ function nav() {
   const h = `<div class="me"><i>${I('smartphone')}</i><b>Sidekick</b></div>` + PAGES.map(([k, i, n]) => `${k === 'settings' ? '<div class="gap"></div>' : ''}<button data-go="${k}" title="${n}" ${page === k ? 'aria-current="page"' : ''}>${I(i)}<span>${n}</span>${k === 'moves' && live ? `<b class="n">${live}</b>` : ''}</button>`).join('');
   const n = $('#nav'); if (n.dataset.h !== h) { n.innerHTML = h; n.dataset.h = h; }
 }
+$('#top').onclick = (e) => { const b = e.target.closest('[data-way]'); if (!b) return; const k = b.dataset.way, v = !S.settings[k]; b.setAttribute('aria-checked', v); S.settings[k] = v; if (v) burst(k === 'clip_out', 8); run(call('set', { key: k, value: v })); };
 $('#nav').onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
 function go(p) { page = p; $('#page').scrollTop = 0; $('#page').dataset.p = ''; paint(); }
 
+/** The clipboard's two switches. The phone has the same two. */
+const WAYS = [['clip_out', 'arrow-up-right', 'To phone', 'Copies here go to the phone'], ['clip_in', 'arrow-down-left', 'From phone', 'Copies on the phone come here']];
+const ways = () => { const s = S.settings; return s.clip_out && s.clip_in ? 'both ways' : s.clip_out ? 'only to the phone' : s.clip_in ? 'only from the phone' : 'off'; };
 function head() {
   const p = phone(); const b = p?.battery;
   const state = !p ? '<small>No phone yet</small>' : S.paused ? '<small>Paused</small>' : p.on ? `<small>${S.steering ? 'is steering this PC' : 'connected'}</small>` : '<small>looking for it on your Wi-Fi</small>';
   const h = `<div class="who"><span class="dot ${S.paused ? 'wait' : p?.on ? 'on' : p ? 'wait' : ''}"></span><b>${esc(p ? p.name : S.name)}</b>${state}${p?.on && b?.level != null ? `<small class="row" style="gap:5px">${I(b.charging ? 'battery-charging' : 'battery')}${b.level}%</small>` : ''}</div>` +
-    (p ? `<button class="b ${S.paused ? 'go' : 'stop'}" id="pause">${I(S.paused ? 'play' : 'pause')}${S.paused ? 'Let the phone in again' : 'Pause phone'}</button>` : '');
-  const t = $('#top'); if (t.dataset.h !== h) { t.innerHTML = h; t.dataset.h = h; $('#pause') && ($('#pause').onclick = () => run(call('pause', { on: !S.paused }))); }
+    (p ? `<div class="ways" role="group" aria-label="Clipboard" title="Clipboard: ${ways()}">${I('clipboard')}${WAYS.map(([k, i, n, d]) => `<button role="switch" aria-checked="${!!S.settings[k]}" aria-label="${d}" data-way="${k}" id="w-${k}">${I(i)}${n}<i></i></button>`).join('')}</div><button class="b ${S.paused ? 'go' : 'stop'}" id="pause">${I(S.paused ? 'play' : 'pause')}${S.paused ? 'Let the phone in again' : 'Pause phone'}</button>` : '');
+  const t = $('#top'); if (t.dataset.h !== h) { const f = document.activeElement?.id; const w = t.querySelector('.ways'); if (w && t.dataset.k === h.replace(/aria-checked="\w+"|title="[^"]*"/g, '')) { w.title = `Clipboard: ${ways()}`; WAYS.forEach(([k]) => $('#w-' + k).setAttribute('aria-checked', !!S.settings[k])); t.dataset.h = h; return; } t.innerHTML = h; t.dataset.h = h; t.dataset.k = h.replace(/aria-checked="\w+"|title="[^"]*"/g, ''); if (f) document.getElementById(f)?.focus(); $('#pause') && ($('#pause').onclick = () => run(call('pause', { on: !S.paused }))); }
 }
 
 function paint() {
@@ -82,7 +86,7 @@ function home(m) {
   <div><div class="head"><h2 style="flex:1">Lately</h2>${recent > 4 ? '<button class="b" id="all">See all</button>' : ''}</div><div class="list" id="moves"></div></div>${S.phones.length > 1 ? `<p class="dim small">${S.phones.length} phones are paired. See Settings.</p>` : ''}</div>`;
   if (put(m, 'home', h, () => {
     $('#send').onclick = pick; $('#photos').onclick = () => go('phone'); $('#ring').onclick = () => { sub.ring = !sub.ring; run(call('find_phone', { on: sub.ring })); paint(); };
-    $('#note').onsubmit = (e) => { e.preventDefault(); const t = $('#text').value; if (!t) return; $('#text').value = ''; run(call('text', { text: t }).then(() => { toast("It's on your phone's clipboard"); burst(); })); };
+    $('#note').onsubmit = (e) => { e.preventDefault(); const t = $('#text').value; if (!t) return; $('#text').value = ''; run(call('text', { text: t }).then(() => { toast("It's on your phone's clipboard"); burst(true); })); };
     $('#all') && ($('#all').onclick = () => go('moves'));
   })) { drawn = null; scene(); }
   drawMoves(4); if (drawn !== p.on + S.settings.theme) scene();
@@ -93,7 +97,7 @@ async function pick() { if (!native) { toast('Drop files on the window'); return
 let drawn = null, beams = [], raf = 0, lastBeam = 0;
 const css = (n) => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 function scene() { const p = phone(); drawn = (p?.on) + S.settings.theme; frame(performance.now(), true); }
-function burst() { if (S?.settings.motion === 'off') return; for (let i = 0; i < 14; i++) beams.push({ t: performance.now() + i * 45, d: 900, y: Math.random() - .5, out: false }); tick(); }
+function burst(out = false, n = 14) { if (S?.settings.motion === 'off') return; for (let i = 0; i < n; i++) beams.push({ t: performance.now() + i * 45, d: 900, y: Math.random() - .5, out }); tick(); }
 function pulse() { const n = performance.now(); if (S.settings.motion === 'off' || n - lastBeam < 180) return; const m = S.moves.find((m) => m.state === 'go'); if (!m) return; lastBeam = n; for (let i = 0; i < 6; i++) beams.push({ t: n + i * 80, d: 1000, y: Math.random() - .5, out: m.out }); tick(); }
 function tick() { if (!raf && $('#link') && !document.hidden) raf = requestAnimationFrame((t) => { raf = 0; frame(t); if (beams.length) tick(); }); }
 function frame(t) {
@@ -133,7 +137,7 @@ function moves(m) { put(m, 'moves', `<div><div class="head"><h1>Transfers</h1><b
 
 function copies(m) {
   const on = phone()?.on; const row = (c) => `<div class="it"><span class="ic ${c.phone ? 'in' : ''}">${I(c.kind === 'image' ? 'image' : c.kind === 'files' ? 'file' : 'clipboard')}</span><div class="t"><div>${c.kind === 'image' ? 'A picture' : esc(c.text)}</div><small>${c.phone ? 'From the phone' : 'From this PC'} ${when(c.at)}${c.kind === 'text' && c.len > 60 ? `, ${c.len} characters` : c.kind === 'files' ? `, ${c.len} file${c.len > 1 ? 's' : ''}` : ''}</small></div><button class="b" data-here="${c.at}">Copy here</button><button class="b" data-there="${c.at}" ${on ? '' : 'disabled'}>To phone</button></div>`;
-  put(m, 'copies', `<div><div class="head"><h1>Copies</h1><button class="b" id="wipe" ${S.clips.length ? '' : 'disabled'}>${I('trash-2')}Forget all</button></div><p class="dim" style="margin-bottom:14px">The last 30 things copied on either side. They're kept only until Sidekick closes, and what a password manager marks as private never gets here.</p><div class="list">${S.clips.length ? S.clips.map(row).join('') : `<div class="empty">${I('clipboard')}<b>Nothing copied yet</b>Copy something on this PC and it's on your phone a moment later.</div>`}</div></div>`, () => { $('#wipe').onclick = () => run(call('clips_clear')); m.onclick = (e) => { const b = e.target.closest('[data-here],[data-there]'); if (!b) return; const h = b.dataset.here; run(call('clip', { at: +(h || b.dataset.there), to: h ? 'pc' : 'phone' }).then(() => toast(h ? 'Copied' : "It's on your phone's clipboard"))); }; });
+  put(m, 'copies', `<div><div class="head"><h1>Copies</h1><button class="b" id="wipe" ${S.clips.length ? '' : 'disabled'}>${I('trash-2')}Forget all</button></div><p class="dim" style="margin-bottom:14px">The last 30 things copied on either side. They're kept only until Sidekick closes, and what a password manager marks as private never gets here.${S.settings.clip_out && S.settings.clip_in ? '' : ` Copies go ${S.settings.clip_out || S.settings.clip_in ? ways() : 'nowhere'} right now, so ${S.settings.clip_out ? 'what you copy on the phone' : S.settings.clip_in ? 'what you copy here' : 'nothing new'} ${S.settings.clip_out || S.settings.clip_in ? 'isn\'t listed' : 'is listed'}. The switches are at the top.`}</p><div class="list">${S.clips.length ? S.clips.map(row).join('') : `<div class="empty">${I('clipboard')}<b>Nothing copied yet</b>${S.settings.clip_out ? "Copy something on this PC and it's on your phone a moment later." : 'Copies on this PC stay here right now.'}</div>`}</div></div>`, () => { $('#wipe').onclick = () => run(call('clips_clear')); m.onclick = (e) => { const b = e.target.closest('[data-here],[data-there]'); if (!b) return; const h = b.dataset.here; run(call('clip', { at: +(h || b.dataset.there), to: h ? 'pc' : 'phone' }).then(() => toast(h ? 'Copied' : "It's on your phone's clipboard"))); }; });
 }
 
 // ---- looking around the phone ----
@@ -189,10 +193,10 @@ function settings(m) {
   });
 }
 
-const TIPS = [['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops.'], ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'], ['scan-line', 'Point to grab', 'Hold the phone up at this screen, tap a window, and its file or page is on your phone. Swipe up to throw something back.'], ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'], ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'], ['images', 'Phone photos', 'Browse the phone here and save what you want, without a cable.'], ['pause', 'Stop it', 'The Pause button at the top, or Ctrl Alt . on this keyboard, stops the phone at once.'], ['shield-check', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'], ['lock', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.']];
+const TIPS = [['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops.'], ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'], ['scan-line', 'Point to grab', 'Hold the phone up at this screen, tap a window, and its file or page is on your phone. Swipe up to throw something back.'], ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'], ['arrow-down-left', 'Clipboard on and off', 'Two switches at the top: copies to the phone, and copies from it. The phone has the same two. They are in the menu beside the clock too. While a way is off nothing is kept for later, and To phone still sends just that one.'], ['send', 'Send files', 'Drop them on this window, or right click a file, Send to, My phone. On the phone, use Share and pick Sidekick.'], ['images', 'Phone photos', 'Browse the phone here and save what you want, without a cable.'], ['pause', 'Stop it', 'The Pause button at the top, or Ctrl Alt . on this keyboard, stops the phone at once.'], ['shield-check', 'Private', 'Only a phone you paired gets in. Everything is encrypted and stays on your own network. There is no account.'], ['lock', 'What it can\'t do', 'Windows keeps the lock screen, the "allow changes" question and apps run as administrator out of reach. Use the real mouse there.']];
 function guide(m) { put(m, 'guide', `<div><h1 style="margin-bottom:16px">What you can do</h1><div class="guide">${TIPS.map(([i, t, d]) => `<div class="card"><span class="ic">${I(i)}</span><h2>${t}</h2><p class="dim">${d}</p></div>`).join('')}</div></div>`); }
 
 // Files dropped in a normal browser have no path; the app's own window handles drops itself.
 addEventListener('contextmenu', (e) => { if (!e.target.closest('input')) e.preventDefault(); });
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { refresh(); } });
-refresh().then(() => { if (S && S.pairing && !S.phones.length) go('home'); if (S && S.phones.length) setTimeout(burst, 250); });
+refresh().then(() => { if (S && S.pairing && !S.phones.length) go('home'); if (S && S.phones.length) setTimeout(() => burst(), 250); });
