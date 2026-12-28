@@ -18,7 +18,7 @@ class Aimed(val dir: File, val phone: Folder, val link: Link, val pc: String, va
     private fun put(id: Long, x: Int, y: Int, w: Int, h: Int) { fake("put", "id" to id, "x" to x, "y" to y, "w" to w, "h" to h); Thread.sleep(700) }
     private fun click(x: Int, y: Int) { fake("place", "x" to x, "y" to y); Thread.sleep(120); input(intArrayOf(2, 0, 1)); input(intArrayOf(2, 0, 0)); Thread.sleep(500) }
     private fun grab(x: Int, y: Int) = ask("grab", "m" to 0, "x" to x, "y" to y)
-    private fun near(px: Int, py: Int, r: Int) = ask("near", "m" to 0, "x" to px, "y" to py, "r" to r).let { j -> if (j.getJSONArray("spots").length() == 0 && j.optString("how") != "") println("    nothing near $px,$py: ${j.optString("how")}"); list(j.getJSONArray("spots")) to "${j.optInt("ms")} ms, ${j.optInt("asked")} places, ${j.getJSONArray("spots").length()} found" }
+    private fun near(px: Int, py: Int, r: Int) = ask("near", "m" to 0, "x" to px, "y" to py, "r" to r).let { j -> if (j.getJSONArray("spots").length() == 0 && j.optString("how") != "") println("    nothing near $px,$py: ${j.optString("how")}"); list(j.getJSONArray("spots")) to "${j.optInt("ms")} ms, ${j.getJSONArray("spots").length()} found" }
     private fun JSONObject.around(px: Int, py: Int) = getJSONArray("box").let { b -> px >= b.getInt(0) - 1 && px <= b.getInt(0) + b.getInt(2) + 1 && py >= b.getInt(1) - 1 && py <= b.getInt(1) + b.getInt(3) + 1 }
     private fun paths(g: JSONObject) = list(g.getJSONArray("items")).map { it.optString("path").ifEmpty { it.optString("url") } }
     private fun picture(n: String) = fake("screen", "path" to File(shots, "$n.png").absolutePath)
