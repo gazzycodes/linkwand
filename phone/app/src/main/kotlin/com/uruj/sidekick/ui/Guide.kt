@@ -4,7 +4,6 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.uruj.sidekick.app.Brand
@@ -41,7 +40,7 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
             Tip("touchpad", "Trackpad", "Slide to move, tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps.", page("Open the trackpad") { ControlPage(it, "pad") }),
             Tip("keyboard", "Typing on the PC", "Tap Type, and this phone's keyboard opens. What you type appears on the PC, in any language."),
             Tip("tv", "Lean back", "Hold the round pad and turn the phone: the pointer follows your hand. Let go and it stays. Tap to click. Media, volume, lock and sleep are there too.", page("Open the remote") { ControlPage(it, "remote") }),
-            Tip("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap the pencil beside them to add your own keys or texts."),
+            Tip("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap More to see all of them, and Change these buttons there to pick, sort or add your own keys and texts. The first ones in the list are the ones always in view."),
             Tip("compass", "It follows your hand", "On these pages, lay the phone flat for the trackpad, lean back for the remote, hold it up for the camera. The Auto switch turns that off, and every mode has its own button."),
             Tip("sliders-horizontal", "Make it feel right", "Tap Tune on the trackpad, the remote or while you aim. Pick Usual, Exact, Quick or Calm, or move the sliders, and try it on the pad above while you do. Reset takes you back.", page("Tune the trackpad") { ControlPage(it, "pad", true) }), Tip("move", "Gestures", "Tap to click and each gesture can be switched off in Settings.", settings())),
         "Grab" to listOf(
@@ -83,11 +82,14 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
     }
 
     private val heads = HashMap<String, View>(); private val list = col(a) { setPadding(dp(16), dp(2), dp(16), dp(28)) }; private val scroll = ScrollView(a).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(list) }
+    private val tabs = Strip(a, "guide"); private var mark = -1
+    /** The chapter on the screen is the one that's lit. */
+    private fun light() { val y = scroll.scrollY + a.dp(40); val end = scroll.getChildAt(0).height - scroll.height; val k = if (end > 0 && scroll.scrollY >= end - 2) parts.size - 1 else parts.indices.lastOrNull { (heads[parts[it].first]?.top ?: 0) <= y } ?: 0; if (k == mark) return; mark = k; tabs.buttons.forEachIndexed { i, v -> val b = v as Btn; val on = i == k; b.background = a.touch(if (on) look.a else look.high, a.dp(14).toFloat(), if (on) 0 else look.line); b.text.setTextColor(if (on) look.on else look.text); b.isSelected = on }; tabs.reveal(tabs.buttons[k]) }
     override val view: View = col(a) {
         addView(top("Guide"), lp(MATCH_PARENT))
-        addView(HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; addView(row(a) { setPadding(a.dp(16), a.dp(2), a.dp(8), a.dp(8)); parts.forEach { (n, _) -> addView(Btn(a, n, tall = 44) { jump(n, true) }, lp(WRAP_CONTENT, r = a.dp(8))) } }) }, lp(MATCH_PARENT))
+        parts.forEach { (n, _) -> tabs.add(Btn(a, n) { jump(n, true) }) }; addView(tabs, lp(MATCH_PARENT, l = a.dp(16), t = a.dp(2), r = a.dp(16), b = a.dp(8)))
         parts.forEach { (n, tips) -> val h = a.section(n); heads[n] = h; list.addView(h, lp(MATCH_PARENT)); tips.forEach { list.addView(card(it), lp(MATCH_PARENT, b = a.dp(10))) } }
-        addView(scroll, lp(MATCH_PARENT, 0, 1f))
+        addView(scroll, lp(MATCH_PARENT, 0, 1f)); scroll.setOnScrollChangeListener { _, _, _, _, _ -> light() }; scroll.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> light() }
     }
     override fun show() { if (first.isNotEmpty()) view.post { jump(first, false) } }
     private fun jump(n: String, move: Boolean) { val y = heads[n]?.top ?: return; if (move && Fx.level != "off") scroll.smoothScrollTo(0, y) else scroll.scrollTo(0, y) }

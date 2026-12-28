@@ -19,7 +19,6 @@ import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.view.WindowInsets
 import android.view.WindowManager
 import android.widget.FrameLayout
-import android.widget.HorizontalScrollView
 import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ScrollView
@@ -97,17 +96,17 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val status = a.label("", 14f, look.dim).apply { gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
     private val scenes = Pick(a, listOf(Triple("face", "user", "Face"), Triple("desk", "square", "Desk"), Triple("away", "coffee", "Away")), "face") { w.scene(it) }
     private val meaning = a.label("", 14f, look.dim).apply { minLines = 2 }
-    private val torch = a.square("flashlight", "Light", 52) { w.torch(!w.torch) }
-    private val lock = a.square("lock", "Lock focus and light", 52) { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
-    private val mine = a.square("monitor", "Show what others see", 52) { peek(!peeking) }
-    private val rest = a.square("moon", "Rest the screen", 52) { sleep(true) }
-    private val tools = row(a)
+    private val torch = Mini(a, "Light", "flashlight") { w.torch(!w.torch) }
+    private val lock = Mini(a, "Lock", "lock", "Lock focus and light") { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
+    private val mine = Mini(a, "Result", "monitor", "Show what others see") { peek(!peeking) }
+    private val rest = Mini(a, "Dark", "moon", "Rest the screen") { sleep(true) }
+    private val tools = Grid(a, 66, 4)
     private val zoom = col(a)
-    private val looks = row(a)
+    private val looks = Strip(a, "looks")
     private val lookBox = col(a)
     private val reactions = col(a) {
         addView(a.section("Reactions"))
-        addView(row(a) { for ((k, i, n) in REACTIONS) addView(named(a.square(i, n, 52) { w.react(k); tapFeel() }, n), side(childCount)) })
+        addView(Grid(a, 66, 4).apply { for ((k, i, n) in REACTIONS) addView(Mini(a, n, i) { w.react(k); tapFeel() }) })
     }
     private val first = col(a)
     private val more = col(a)
@@ -132,7 +131,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
 
     private fun build() {
         val c = a.resources.configuration
-        val wide = c.screenWidthDp > c.screenHeightDp
+        val wide = a.wide
         val key = "$wide ${c.screenWidthDp}"
         if (key == built) return
         built = key
@@ -167,16 +166,8 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     }
 
     private fun buildTools() {
-        for ((b, n) in listOf(torch to "Light", lock to "Lock", mine to "Result", rest to "Dark")) tools.addView(named(b, n), side(tools.childCount))
+        for (b in listOf(torch, lock, mine, rest)) tools.addView(b)
     }
-
-    /** A picture alone leaves people guessing, so the button's word stands below it. */
-    private fun named(b: Btn, word: String) = col(a) {
-        addView(b, lp(MATCH_PARENT))
-        addView(a.label(word, 13f, look.dim, false, 1).apply { gravity = Gravity.CENTER; importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }, lp(MATCH_PARENT, t = a.dp(4)))
-    }
-
-    private fun side(before: Int) = lp(0, WRAP_CONTENT, 1f, l = if (before > 0) a.dp(8) else 0)
 
     private fun buildMore() {
         val quality = Pick(a, listOf(Triple("1080", "", "Sharpest"), Triple("720", "", "Lighter")), w.pc.optInt("lines", 1080).toString()) { w.set("lines", it.toInt()) }
@@ -194,9 +185,9 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         first.removeAllViews()
         if (s.store.on("cam.seen")) return
         first.addView(a.group(
-            Line(a, "smartphone", "Stand the phone up", "Sideways gives the best picture. Lean it on something, or use a small stand.").apply { more.maxLines = 3 },
-            Line(a, "video", "Tap Go live", "Nothing on the PC can switch this camera on. Only you can.").apply { more.maxLines = 3 },
-            Line(a, "monitor", "Pick Sidekick Webcam", "In Zoom, Meet, Teams or any other call on the PC.").apply { more.maxLines = 3 }), lp(MATCH_PARENT))
+            Line(a, "smartphone", "Stand the phone up", "Sideways gives the best picture. Lean it on something, or use a small stand."),
+            Line(a, "video", "Tap Go live", "Nothing on the PC can switch this camera on. Only you can."),
+            Line(a, "monitor", "Pick Sidekick Webcam", "In Zoom, Meet, Teams or any other call on the PC.")), lp(MATCH_PARENT))
         first.addView(Btn(a, "Got it", "check") { s.store.set("cam.seen", true); buildFirst() }, lp(MATCH_PARENT, t = a.dp(10), b = a.dp(14)))
     }
 
@@ -258,7 +249,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         else -> "Face shows you, Desk shows your table, Away hides you behind a card."
     }
 
-    private fun mark(b: Btn, on: Boolean) { b.pic?.color = if (on) look.a else look.text; b.isSelected = on }
+    private fun mark(b: Mini, on: Boolean) { b.pic?.color = if (on) look.a else look.text; b.isSelected = on }
 
     private fun words(): String {
         val seen = w.pc.optJSONArray("watching")
@@ -295,18 +286,19 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         val all = w.pc.optJSONArray("looks") ?: return
         val key = all.toString() + w.pc.optString("look")
         if (key == looksFor) return
-        val at = (lookBox.getChildAt(1) as? HorizontalScrollView)?.scrollX ?: 0
         looksFor = key
         lookBox.removeAllViews()
-        looks.removeAllViews()
+        looks.clear()
         (looks.parent as? ViewGroup)?.removeView(looks)
         for (i in 0 until all.length()) {
             val one = all.getJSONObject(i)
             val id = one.optString("id")
-            looks.addView(Btn(a, one.optString("name"), "", if (id == w.pc.optString("look")) Kind.MAIN else Kind.PLAIN, 44) { w.pick(id); if (!peeking) peek(true) }, lp(WRAP_CONTENT, l = if (i > 0) a.dp(8) else 0))
+            val b = Btn(a, one.optString("name"), "", if (id == w.pc.optString("look")) Kind.MAIN else Kind.PLAIN) { w.pick(id); if (!peeking) peek(true) }
+            looks.add(b)
+            if (id == w.pc.optString("look")) looks.reveal(b, false)
         }
         lookBox.addView(a.section("Looks"))
-        lookBox.addView(HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; addView(looks); post { scrollTo(at, 0) } }, lp(MATCH_PARENT))
+        lookBox.addView(looks, lp(MATCH_PARENT))
     }
 
     // ---- doing things ----
