@@ -124,7 +124,8 @@ class E2e : Instrumentation() {
         SystemClock.sleep(3000)
         shot("72-webcam-live")
         check("Android shows that the camera is live", "Your camera is live" in shade())
-        if (Build.VERSION.SDK_INT >= 34) { val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun live() = nm.activeNotifications.any { it.id == 11 }; check("its notification is in the shade", away("Your camera is live")); check("swiped away", until(1000) { !live() }); check("and back by itself, because the camera goes on", until(5000) { live() }); sh("cmd statusbar collapse"); SystemClock.sleep(900) }
+        if (Build.VERSION.SDK_INT >= 34) { val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun live() = nm.activeNotifications.any { it.id == 11 }
+            check("its notification is in the shade", away("Your camera is live")); check("swiped away", until(1000) { !live() }); check("and back by itself, because the camera goes on", until(5000) { live() }); sh("cmd statusbar collapse"); SystemClock.sleep(900) }
         check("as a service of the camera kind", "sidekick/.webcam.WebcamService" in sh("dumpsys activity services $pkg"))
         val before = ticks()
         val count = shown()
