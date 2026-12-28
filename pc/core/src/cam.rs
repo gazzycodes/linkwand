@@ -1,7 +1,7 @@
 //! The webcam's line: the phone sends its camera over it, already compressed, and hears back what to do.
 //!
-//! Only the phone opens this line, so the camera can't be started from the PC. Each picture is one `Chunk` that starts
-//! with a small `Head`. Everything else is an ordinary message.
+//! Only the phone opens this line, so the camera can't be started from the PC. Each picture, and each piece of sound
+//! once the microphone is on, is one `Chunk` that starts with a small `Head`. Everything else is an ordinary message.
 use crate::files;
 use crate::frame::{self, Frame};
 use anyhow::{bail, Result};
@@ -19,7 +19,7 @@ pub type Back = Box<dyn Fn(Value, Vec<u8>) + Send + Sync>;
 pub trait Cam: Send + Sync + 'static {
     /// A phone went live. Returns the number of this run, and what the phone should know first.
     fn start(&self, phone: &str, format: &Value, back: Back) -> Result<(u64, Value)>;
-    /// One compressed picture.
+    /// One compressed picture, or a piece of sound: 48000 samples a second, two bytes each.
     fn picture(&self, run: u64, head: Head, coded: Vec<u8>);
     /// Something else the phone said during its run.
     fn heard(&self, run: u64, v: &Value);
@@ -41,6 +41,10 @@ pub struct Head {
     pub front: bool,
     /// Quarter turns clockwise that make it upright.
     pub turn: u8,
+    /// This is sound. Its `number` is then when it was taken, in the phone's milliseconds.
+    pub sound: bool,
+    /// When a picture was taken, the lower half of the phone's milliseconds. 0 when the phone doesn't say.
+    pub taken: u16,
     pub number: u32,
 }
 
@@ -48,8 +52,9 @@ impl Head {
     pub const SIZE: usize = 8;
 
     pub fn encode(self) -> [u8; Head::SIZE] {
-        let n = self.number.to_be_bytes();
-        [self.key as u8 | (self.front as u8) << 1, self.turn, 0, 0, n[0], n[1], n[2], n[3]]
+        let (n, t) = (self.number.to_be_bytes(), self.taken.to_be_bytes());
+        let marks = self.key as u8 | (self.front as u8) << 1 | (self.sound as u8) << 2;
+        [marks, self.turn, t[0], t[1], n[0], n[1], n[2], n[3]]
     }
 
     /// Takes the head off the front of a chunk.
@@ -59,7 +64,9 @@ impl Head {
         }
         let coded = chunk.split_off(Head::SIZE);
         let number = u32::from_be_bytes([chunk[4], chunk[5], chunk[6], chunk[7]]);
-        Ok((Head { key: chunk[0] & 1 != 0, front: chunk[0] & 2 != 0, turn: chunk[1] % 4, number }, coded))
+        let marks = |bit: u8| chunk[0] & bit != 0;
+        let taken = u16::from_be_bytes([chunk[2], chunk[3]]);
+        Ok((Head { key: marks(1), front: marks(2), sound: marks(4), turn: chunk[1] % 4, taken, number }, coded))
     }
 }
 
@@ -117,7 +124,7 @@ mod tests {
     #[test]
     fn heads_survive_the_trip() {
         for (key, front, turn, number) in [(true, false, 0, 0), (false, true, 3, u32::MAX), (true, true, 1, 77)] {
-            let head = Head { key, front, turn, number };
+            let head = Head { key, front, turn, sound: number == 77, taken: 60_000, number };
             let mut chunk = head.encode().to_vec();
             chunk.extend([1, 2, 3]);
             assert_eq!(Head::split(chunk).unwrap(), (head, vec![1, 2, 3]));

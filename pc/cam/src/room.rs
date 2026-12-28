@@ -4,8 +4,9 @@
 //! graphics card back. A second one waits for programs that open or close the camera.
 use crate::book::Book;
 use crate::chooser::Chooser;
-use crate::ends::{Eyes, Picture, Show, Watcher};
+use crate::ends::{Eyes, Picture, Show, Speakers, Watcher};
 use crate::scene::{Allowed, Director};
+use crate::sound::Sound;
 use anyhow::Result;
 use serde_json::{json, Value};
 use sidekick_core::cam::{Back, Cam, Head};
@@ -44,6 +45,7 @@ pub struct Parts {
     pub folder: PathBuf,
     pub show: Arc<dyn Show>,
     pub eyes: Box<dyn Fn() -> Result<Box<dyn Eyes>> + Send + Sync>,
+    pub speakers: Arc<dyn Speakers>,
     pub window: Tell,
     /// Reaches every paired phone that is connected, live or not.
     pub phones: Tell,
@@ -52,6 +54,8 @@ pub struct Parts {
 pub struct Room {
     pub(crate) parts: Parts,
     inner: Mutex<Inner>,
+    /// Has a lock of its own, because sound doesn't wait for pictures. Where both are needed, `inner` comes first.
+    sound: Mutex<Sound>,
     bell: Condvar,
 }
 
@@ -227,7 +231,8 @@ impl Inner {
 impl Room {
     pub fn open(parts: Parts) -> Arc<Room> {
         let inner = Inner { book: Book::load(&parts.folder), ..Inner::default() };
-        let room = Arc::new(Room { parts, inner: Mutex::new(inner), bell: Condvar::new() });
+        let sound = Mutex::new(Sound::new(parts.speakers.clone()));
+        let room = Arc::new(Room { parts, inner: Mutex::new(inner), sound, bell: Condvar::new() });
         let (a, b) = (room.clone(), room.clone());
         std::thread::Builder::new().name("webcam".into()).spawn(move || Drawing::new(a).run()).expect("a thread");
         std::thread::Builder::new().name("webcam door".into()).spawn(move || b.mind_the_door()).expect("a thread");
@@ -236,6 +241,27 @@ impl Room {
 
     pub(crate) fn lock(&self) -> MutexGuard<'_, Inner> {
         self.inner.lock().unwrap_or_else(|broken| broken.into_inner())
+    }
+
+    fn sound(&self) -> MutexGuard<'_, Sound> {
+        self.sound.lock().unwrap_or_else(|broken| broken.into_inner())
+    }
+
+    /// The microphone, switched at the phone or off from here. Both ends hear how it went.
+    pub(crate) fn microphone(&self, on: bool) {
+        let chosen = self.lock().book.mic.clone();
+        self.sound().switch(on, &chosen);
+        self.change(|i| i.news = true)
+    }
+
+    /// Another place to play it, perhaps.
+    pub(crate) fn settle_sound(&self) {
+        let chosen = self.lock().book.mic.clone();
+        self.sound().settle(&chosen)
+    }
+
+    pub(crate) fn sound_level(&self) -> f32 {
+        self.sound().level()
     }
 
     /// Changes something and wakes the drawing thread for it.
@@ -383,6 +409,7 @@ impl Room {
             "lines": if i.slow { 720 } else { i.book.studio.lines },
             "tilt": i.book.tilt,
             "cover": i.book.cover,
+            "mic": self.sound().for_phone(&i.book.mic),
         })
     }
 }
@@ -425,6 +452,12 @@ impl Cam for Room {
     }
 
     fn picture(&self, run: u64, head: Head, coded: Vec<u8>) {
+        if head.sound {
+            if !self.sound().hear(head.number, &coded) {
+                self.change(|i| i.news = true)
+            }
+            return;
+        }
         self.change(|i| {
             if let Some(live) = i.live.as_mut().filter(|l| l.run == run) {
                 live.last_picture = Some(Instant::now());
@@ -434,6 +467,9 @@ impl Cam for Room {
     }
 
     fn heard(&self, run: u64, v: &Value) {
+        if v["t"] == "mic" && self.lock().live.as_ref().is_some_and(|l| l.run == run) {
+            return self.microphone(v["on"] == true);
+        }
         let scene = || serde_json::from_value::<Scene>(v["to"].clone()).ok();
         self.change(|i| {
             let Some(live) = i.live.as_mut().filter(|l| l.run == run) else { return };
@@ -484,6 +520,9 @@ impl Cam for Room {
     }
 
     fn end(&self, run: u64) {
+        if self.lock().live.as_ref().is_some_and(|l| l.run == run) {
+            self.sound().switch(false, "")
+        }
         self.change(|i| {
             if i.live.as_ref().is_some_and(|l| l.run == run) {
                 i.live = None;
@@ -496,6 +535,7 @@ impl Cam for Room {
     }
 
     fn stop(&self, why: &str) {
+        self.sound().switch(false, "");
         let live = self.change(|i| {
             i.coded.clear();
             i.news = true;
@@ -532,6 +572,7 @@ impl Cam for Room {
             "problem": i.problem,
             "card": i.card,
             "slow": i.slow,
+            "mic": self.sound().state(&i.book.mic),
             "show": show,
         })
     }
@@ -572,6 +613,8 @@ struct Drawing {
     /// A picture went missing, so nothing can be read until one comes that stands for itself.
     wants_key: bool,
     turn: u8,
+    /// When the newest picture was taken, as the phone says it.
+    taken: u16,
     /// More turns, for the desk.
     over: u8,
     chooser: Chooser,
@@ -596,6 +639,7 @@ impl Drawing {
             idle: None,
             wants_key: true,
             turn: 0,
+            taken: 0,
             over: 0,
             pretend: false,
         }
@@ -682,7 +726,7 @@ impl Drawing {
                 Ok(true) => {
                     new = true;
                     self.wants_key = false;
-                    self.turn = c.head.turn
+                    (self.turn, self.taken) = (c.head.turn, c.head.taken)
                 }
                 Ok(false) => self.wants_key = false,
                 Err(_) => {
@@ -761,6 +805,9 @@ impl Drawing {
             drawn?;
             if watched {
                 self.room.parts.show.show(&self.out)
+            }
+            if new {
+                self.room.sound().shown(self.taken)
             }
             self.outline(scene);
             self.preview(page, peeks)?;

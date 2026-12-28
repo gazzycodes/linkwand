@@ -13,11 +13,13 @@ mod chooser;
 mod ends;
 #[cfg(feature = "lab")]
 pub mod lab;
-mod mic;
+pub mod mic;
 mod room;
 mod scene;
+mod sound;
 pub mod sps;
 
-pub use ends::{Eyes, Picture, Show, Watcher};
+pub use ends::{Eyes, Mute, Picture, Player, Show, Speakers, Watcher};
+pub use mic::{Outlet, Stream};
 pub use room::{Parts, Room};
 pub use sidekick_studio::out::Out;

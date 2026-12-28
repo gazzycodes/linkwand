@@ -65,6 +65,7 @@ fn set() -> Set {
     let parts = Parts {
         folder: folder.path().into(),
         show: stage.clone(),
+        speakers: Arc::new(sidekick_cam::Mute),
         eyes: Box::new(|| Ok(Box::new(Pretend(Figure::new(640, 360))))),
         window: Box::new(|_| {}),
         phones: Box::new(move |v| heard.lock().unwrap().push(v)),
@@ -135,6 +136,17 @@ fn soon(what: &str, mut done: impl FnMut() -> bool) {
         assert!(Instant::now() < end, "never happened: {what}");
         std::thread::sleep(Duration::from_millis(15))
     }
+}
+
+#[test]
+fn a_microphone_needs_somewhere_to_go() {
+    let mut s = set();
+    s.live();
+    s.room.heard(s.run, &json!({"t": "mic", "on": true}));
+    let mic = &s.room.state()["mic"];
+    assert_eq!((&mic["on"], &mic["cable"]), (&json!(false), &json!(false)));
+    assert!(mic["problem"].as_str().unwrap().contains("virtual cable"), "{mic}");
+    soon("the phone hears why", || s.told("now").iter().any(|v| v["mic"]["why"].is_string() && v["mic"]["on"] == false));
 }
 
 #[test]

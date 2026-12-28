@@ -16,7 +16,12 @@ pub fn answer(room: &Room, v: &Value) -> Result<Value> {
     let folder = &room.parts.folder;
     match text("do") {
         "cam:state" => return Ok(room.state()),
-        "cam:set" => room.change(|i| i.book.patch(&v["patch"]).map(|_| i.changed()))?,
+        "cam:set" => {
+            room.change(|i| i.book.patch(&v["patch"]).map(|_| i.changed()))?;
+            if v["patch"]["mic"].is_string() {
+                room.settle_sound()
+            }
+        }
         "cam:look" => room.change(|i| i.book.use_look(text("id")).map(|_| i.changed()))?,
         "cam:save" => {
             let id = room.change(|i| i.book.save_look(text("name")).inspect(|_| i.changed()))?;
@@ -39,6 +44,12 @@ pub fn answer(room: &Room, v: &Value) -> Result<Value> {
                 bail!("The phone's camera isn't on")
             }
         }
+        // Off from here, and on only at the phone: nobody at this PC can start to listen.
+        "cam:mute" => {
+            room.to_phone(json!({"mic": false}));
+            room.microphone(false)
+        }
+        "cam:level" => return Ok(json!(room.sound_level())),
         "cam:want" => room.invite(""),
         "cam:stop" => room.stop("Stopped on the PC"),
         "cam:picture" => {

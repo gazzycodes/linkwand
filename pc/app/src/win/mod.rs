@@ -8,6 +8,7 @@ pub mod keys;
 pub mod setup;
 pub mod shell;
 pub mod shot;
+pub mod sound;
 pub mod video;
 pub mod words;
 
