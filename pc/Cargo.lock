@@ -2290,6 +2290,14 @@ dependencies = [
 ]
 
 [[package]]
+name = "sidekick-lens"
+version = "0.1.0"
+dependencies = [
+ "windows",
+ "windows-core",
+]
+
+[[package]]
 name = "signal-hook-registry"
 version = "1.4.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"

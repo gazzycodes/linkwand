@@ -1,0 +1,40 @@
+# Tries the webcam on real Windows machines while it is being built.
+name: webcam
+on:
+  push: { branches: [webcam, "webcam-*"] }
+permissions: { contents: write }
+concurrency: { group: "webcam-${{ github.ref }}", cancel-in-progress: true }
+jobs:
+  lens:
+    runs-on: ${{ matrix.on }}
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { on: windows-latest, native: x86_64 }
+          - { on: windows-11-arm, native: aarch64 }
+          - { on: windows-2022, native: x86_64 }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/cache@v4
+        with: { path: "~/.cargo/registry\npc/target", key: "lens-${{ matrix.on }}-${{ github.run_number }}", restore-keys: "lens-${{ matrix.on }}-" }
+      - name: Build
+        env: { RUSTFLAGS: "-C target-feature=+crt-static" }
+        run: |
+          foreach ($t in @('x86_64','i686','${{ matrix.native }}') | Select-Object -Unique) {
+            rustup target add "$t-pc-windows-msvc"
+            cargo build --release --manifest-path pc/Cargo.toml -p sidekick-lens --lib --examples --target "$t-pc-windows-msvc"
+            if ($LASTEXITCODE) { exit 1 }
+          }
+          dir pc/target/*/release/*.dll
+      - name: Look at it
+        timeout-minutes: 14
+        shell: powershell
+        run: ./tools/webcam/lens.ps1 -Native ${{ matrix.native }}
+      - name: Put the pictures and the report on a branch
+        if: always()
+        shell: bash
+        run: |
+          cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam ${{ github.run_number }}" && git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-lens-${{ matrix.on }}
