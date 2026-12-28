@@ -1,7 +1,7 @@
 //! Puts it all together: a picture from the phone goes in, the finished one comes out.
 use crate::figure::Figure;
 use crate::flight::Flight;
-use crate::frame::{Colours, Frame};
+use crate::frame::{Colours, Frame, Smaller};
 use crate::gpu::{Behind, For, Gpu, Plan, Told};
 use crate::person::Mask;
 use crate::look::{colour, number, Backdrop, Look, Scene, Settings, AIR, EDGES, FRAMES, MADE, STYLES};
@@ -34,6 +34,8 @@ pub struct Studio {
     /// Somebody is choosing a look, so the person is needed even when the current look leaves the room alone.
     pub choosing: bool,
     pub took: Took,
+    slow: bool,
+    smaller: Smaller,
 }
 
 /// The shape of the latest picture. Its pixels are on the graphics card already.
@@ -72,8 +74,11 @@ pub enum Source<'a> {
 impl Studio {
     /// `folder` holds own pictures and the drawn words.
     pub fn new(folder: &Path, settings: Settings, pretend: bool) -> Result<Studio> {
+        let gpu = Gpu::new(pretend)?;
         let mut studio = Studio {
-            gpu: Gpu::new(pretend)?,
+            slow: gpu.pretend && (cfg!(windows) || std::env::var_os("SIDEKICK_SLOW").is_some()),
+            smaller: Smaller::default(),
+            gpu,
             finder: Finder::new()?,
             folder: folder.into(),
             settings: Settings::default(),
@@ -103,10 +108,10 @@ impl Studio {
         &self.gpu.name
     }
 
-    /// True without a usable graphics card. The picture is kept at 720 lines then. Test machines never have a card, and
-    /// the ones that aren't Windows leave the size alone, so that it can be tried.
+    /// True without a usable graphics card. The picture is much smaller then, so that it still moves. Test machines never
+    /// have a card, and the ones that aren't Windows leave the size alone, so that it can be tried.
     pub fn slow(&self) -> bool {
-        self.gpu.pretend && cfg!(windows)
+        self.slow
     }
 
     pub fn lost(&self) -> bool {
@@ -164,18 +169,20 @@ impl Studio {
 
     /// Draws the next picture.
     pub fn picture(&mut self, source: Source, out: &mut Out) -> Result<()> {
-        let size = if self.slow() { (1280, 720) } else { self.settings.canvas() };
+        let size = if self.slow { (640, 360) } else { self.settings.canvas() };
         let began = Instant::now();
         let look = self.settings.look.clone();
         let drawn = match source {
             Source::Drawn(figure) => Some(figure),
             _ => None,
         };
-        let still = drawn.map(|d| d.frame());
+        let mut smaller = std::mem::take(&mut self.smaller);
         let frame = match source {
-            Source::Camera(frame) => Some(frame),
-            _ => still.as_ref(),
+            Source::Camera(frame) => Some(*frame),
+            _ => drawn.map(|d| d.frame()),
         };
+        let frame = frame.map(|f| if self.slow { smaller.of(&f) } else { f });
+        let frame = frame.as_ref();
         let live = frame.filter(|_| self.scene != Scene::Away);
         let cut = self.scene == Scene::Face && look.cuts();
         let mut mask = None;
@@ -205,6 +212,7 @@ impl Studio {
         self.gpu.draw(For::Out, &told, &plan, &flying);
         self.gpu.fetch(For::Out, &mut out.bytes)?;
         (out.width, out.height) = size;
+        self.smaller = smaller;
         self.took.draw = began.elapsed().as_secs_f32() * 1000.0 - self.took.find;
         self.count += 1;
         // Leaves the processor some air: with less than a third of the time left, the person is found every other time.

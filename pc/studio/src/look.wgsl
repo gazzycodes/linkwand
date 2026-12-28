@@ -37,7 +37,18 @@ struct Spot { @builtin(position) at: vec4f, @location(0) uv: vec2f };
   return Spot(vec4f(p, 0.0, 1.0), vec2f(p.x * 0.5 + 0.5, 0.5 - p.y * 0.5));
 }
 
+//! card
 fn look(t: texture_2d<f32>, uv: vec2f) -> vec4f { return textureSampleLevel(t, smooth_, uv, 0.0); }
+//! hand
+// The same worked out by hand. The stand-in for a graphics card in Windows is many times quicker this way.
+fn look(t: texture_2d<f32>, uv: vec2f) -> vec4f {
+  let size = vec2i(textureDimensions(t)); let at = uv * vec2f(size) - 0.5; let low = floor(at); let part = at - low;
+  let a = clamp(vec2i(low), vec2i(0), size - 1); let b = min(a + 1, size - 1);
+  let top = mix(textureLoad(t, a, 0), textureLoad(t, vec2i(b.x, a.y), 0), part.x);
+  let foot = mix(textureLoad(t, vec2i(a.x, b.y), 0), textureLoad(t, b, 0), part.x);
+  return mix(top, foot, part.y);
+}
+//! end
 fn bright(c: vec3f) -> f32 { return dot(c, vec3f(0.2126, 0.7152, 0.0722)); }
 
 //@ noise:

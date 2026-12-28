@@ -85,6 +85,39 @@ impl Frame<'_> {
     }
 }
 
+/// A smaller copy of a picture, for PCs that have to draw without a graphics card.
+#[derive(Default)]
+pub struct Smaller {
+    light: Vec<u8>,
+    tint: Vec<u8>,
+}
+
+impl Smaller {
+    /// Averages squares of pixels until the shorter side is about 360 lines.
+    pub fn of<'a>(&'a mut self, f: &Frame<'a>) -> Frame<'a> {
+        let by = (f.width.min(f.height) / 360).max(1);
+        if by == 1 {
+            return *f;
+        }
+        let (width, height) = (f.width / by / 2 * 2, f.height / by / 2 * 2);
+        average(f.light, f.stride, [width, height], by, 1, &mut self.light);
+        average(f.tint, f.stride, [width / 2, height / 2], by, 2, &mut self.tint);
+        Frame { width, height, stride: width, light: &self.light, tint: &self.tint, ..*f }
+    }
+}
+
+/// `each`: how many bytes stand side by side for one pixel.
+fn average(from: &[u8], stride: usize, [width, height]: [usize; 2], by: usize, each: usize, to: &mut Vec<u8>) {
+    to.clear();
+    for y in 0..height {
+        for i in 0..width * each {
+            let left = i / each * by * each + i % each;
+            let row = |r: usize| (0..by).map(move |c| from[(y * by + r) * stride + left + c * each] as usize);
+            to.push(((0..by).flat_map(row).sum::<usize>() / (by * by)) as u8)
+        }
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -107,5 +140,17 @@ mod tests {
                 assert_eq!(at(x, y) > 200, (x, y) == corner, "turn {turn}, corner {x} {y}");
             }
         }
+    }
+
+    #[test]
+    fn a_smaller_picture_keeps_its_place_and_colours() {
+        let light: Vec<u8> = (0..1920 * 1080).map(|i| if i % 1920 < 960 { 40 } else { 200 }).collect();
+        let tint: Vec<u8> = (0..1920 * 540).map(|i| if i % 2 == 0 { 90 } else { 150 }).collect();
+        let f = Frame { width: 1920, height: 1080, stride: 1920, light: &light, tint: &tint, turn: 1, colours: Colours::default() };
+        let mut small = Smaller::default();
+        let s = small.of(&f);
+        assert_eq!((s.width, s.height, s.stride, s.turn), (640, 360, 640, 1));
+        assert_eq!((s.light[0], s.light[639], s.light.len()), (40, 200, 640 * 360));
+        assert_eq!((s.tint[0], s.tint[1], s.tint.len()), (90, 150, 640 * 180));
     }
 }

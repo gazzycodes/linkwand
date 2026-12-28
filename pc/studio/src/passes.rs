@@ -40,13 +40,13 @@ fn gather(name: &str, seen: &mut Vec<String>, text: &mut String) {
     }
 }
 
-/// Keeps one of the pieces between `//! name` lines, and everything outside of them.
-fn choose(text: &str, piece: &str) -> String {
+/// Keeps these of the pieces between `//! name` lines, and everything outside of them.
+fn choose(text: &str, pieces: [&str; 2]) -> String {
     let (mut out, mut keep) = (String::new(), true);
     for line in text.lines() {
         match line.trim().strip_prefix("//! ") {
             Some("end") => keep = true,
-            Some(name) => keep = name == piece,
+            Some(name) => keep = pieces.contains(&name),
             None if keep => out += &format!("{line}\n"),
             None => (),
         }
@@ -55,26 +55,29 @@ fn choose(text: &str, piece: &str) -> String {
 }
 
 /// The whole program for a pass. `compose_glow` is the part `compose` with its piece `glow`, `air_2` is the part `air`
-/// for the second kind of weather and `near_2` the same in front of the person.
-fn program(name: &str) -> (String, &str) {
+/// for the second kind of weather and `near_2` the same in front of the person. `card` says whether there is a real
+/// graphics card.
+fn program(name: &str, card: bool) -> (String, &str) {
     let mut text = String::new();
     let whole = ["scene_", "style_", "plane_"].iter().any(|k| name.starts_with(k));
     let (entry, piece) = if whole { (name, "") } else { name.split_once('_').unwrap_or((name, "")) };
     let near = entry == "near";
     let entry = if near { "air" } else { entry };
     gather(entry, &mut vec![], &mut text);
-    let text = choose(&text, piece);
+    let text = choose(&text, [piece, if card { "card" } else { "hand" }]);
     (if entry == "air" { text.replace("KIND", piece).replace("NEAR", &near.to_string()) } else { text }, entry)
 }
 
 pub struct Layouts {
     pub all: wgpu::BindGroupLayout,
     pub flying: wgpu::BindGroupLayout,
+    /// Whether a real graphics card draws.
+    pub card: bool,
 }
 
 fn make(device: &wgpu::Device, layouts: &Layouts, name: &str) -> wgpu::RenderPipeline {
     let began = std::time::Instant::now();
-    let (text, entry) = program(name);
+    let (text, entry) = program(name, layouts.card);
     let source = wgpu::ShaderSource::Wgsl(text.into());
     let module = device.create_shader_module(wgpu::ShaderModuleDescriptor { label: Some(name), source });
     let quad = entry == "fly";
@@ -184,12 +187,13 @@ mod tests {
         all.extend(named("compose", &EDGES[1..]));
         all.extend((1..AIR.len()).flat_map(|k| [format!("air_{k}"), format!("near_{k}")]));
         for name in all {
-            let (text, entry) = program(&name);
+            let (text, entry) = program(&name, true);
             assert!(text.contains(&format!("fn {entry}(")), "{name}");
             assert!(!text.contains("KIND") && !text.contains("NEAR") && !text.contains("//!"), "{name}");
         }
-        let glow = program("compose_glow").0;
+        let glow = program("compose_glow", false).0;
         assert!(glow.contains("flow * near") && !glow.contains("shade") && glow.contains("look(t3, p)"));
-        assert!(!program("compose").0.contains("flow * near"));
+        assert!(glow.contains("textureLoad") && !glow.contains("textureSample"));
+        assert!(!program("compose", true).0.contains("flow * near"));
     }
 }

@@ -184,7 +184,7 @@ impl Gpu {
             ..Default::default()
         });
         let empty = picture(&device, 1, 1, COLOUR);
-        let passes = Passes::new(&device, Layouts { all: layout.clone(), flying: flying_layout });
+        let passes = Passes::new(&device, Layouts { all: layout.clone(), flying: flying_layout, card: info.device_type != wgpu::DeviceType::Cpu });
         Ok(Gpu {
             name: info.name,
             pretend: info.device_type == wgpu::DeviceType::Cpu,
