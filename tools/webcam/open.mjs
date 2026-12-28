@@ -29,7 +29,7 @@ export async function open(program, page, { seconds = 70, more = [], shown = fal
   const url = `http://localhost:${server.address().port}/`;
   const flags = firefox
     ? [...(shown ? [] : ['-headless']), '-no-remote', '-profile', profile, url]
-    : [...(shown ? [`--app=${url}`] : ['--headless=new']), '--no-first-run', '--no-default-browser-check', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${profile}`, ...more, ...(shown ? [] : [url])];
+    : [...(shown ? [`--app=${url}`] : ['--headless=new']), '--no-first-run', '--no-default-browser-check', '--test-type', '--use-fake-ui-for-media-stream', '--autoplay-policy=no-user-gesture-required', `--user-data-dir=${profile}`, ...more, ...(shown ? [] : [url])];
   const child = spawn(program, flags, { stdio: 'ignore' });
   setTimeout(() => tell({ error: `no answer in ${seconds} seconds` }), seconds * 1000);
   const said = await answer;

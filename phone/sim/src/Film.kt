@@ -50,6 +50,7 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
         Thread {
             var next = System.nanoTime()
             var i = 0
+            var turn = 0
             while (rolling) {
                 // A real encoder makes a fresh start at once. A film has to go back to its beginning.
                 if (again) { again = false; i = 0 }
@@ -61,7 +62,8 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
                 }
                 next += 33_333_333
                 Thread.sleep(((next - System.nanoTime()) / 1_000_000).coerceAtLeast(0))
-                if (i % 30 == 0) line?.say("about", "lens" to "0", "zoom" to 1, "least" to 1, "most" to 8, "lenses" to JSONArray(listOf(obj("id" to "0", "name" to "Back"))))
+                // Once a second, like the real one, also while nobody looks: a phone that says nothing counts as gone.
+                if (turn++ % 30 == 0) line?.say("about", "lens" to "0", "zoom" to 1, "least" to 1, "most" to 8, "lenses" to JSONArray(listOf(obj("id" to "0", "name" to "Back"))))
             }
         }.apply { isDaemon = true; start() }
     }
