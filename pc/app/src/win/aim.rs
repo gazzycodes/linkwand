@@ -203,7 +203,7 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: boo
         let kind = |e: &IUIAutomationElement| e.CachedControlType().unwrap_or_default(); let place = |e: &IUIAutomationElement| e.CachedBoundingRectangle().unwrap_or_default(); let name = |e: &IUIAutomationElement| e.CachedName().map(|n| n.to_string()).unwrap_or_default();
         let page = |e: &IUIAutomationElement| kind(e) == UIA_DocumentControlTypeId || kind(e) == UIA_WindowControlTypeId || e.CachedNativeWindowHandle().is_ok_and(|w| w == h);
         let top = |e: &IUIAutomationElement| page(e) || kind(e) != UIA_HyperlinkControlTypeId && holds(&place(e));
-        let ask = || { let p = POINT { x, y }; if GetAncestor(WindowFromPoint(p), GA_ROOT) != h { return None } let e = a.ElementFromPointBuildCache(p, &c).ok()?; note(&|| format!("{},{} is {} {}", p.x, p.y, kind(&e).0, name(&e).chars().take(9).collect::<String>())); Some(e) };
+        let ask = |dx: f64, dy: f64| { let p = POINT { x: x + dx as i32, y: y + dy as i32 }; if GetAncestor(WindowFromPoint(p), GA_ROOT) != h { return None } let e = a.ElementFromPointBuildCache(p, &c).ok()?; note(&|| format!("{},{} is {} {}", p.x, p.y, kind(&e).0, name(&e).chars().take(9).collect::<String>())); Some(e) };
         let mut seen = std::collections::HashSet::new(); let mut new = |e: &IUIAutomationElement| { let b = place(e); seen.insert((kind(e).0, b.left, b.top, b.right, b.bottom, name(e))) };
         // Goes into everything given and keeps the links.
         let dig = |first: Vec<IUIAutomationElement>, new: &mut dyn FnMut(&IUIAutomationElement) -> bool, out: &mut Vec<(i32, String, String, RECT)>| { let mut todo: std::collections::VecDeque<_> = first.into(); while let Some(e) = todo.pop_front() {
@@ -215,22 +215,25 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: boo
             if t.elapsed() > Duration::from_millis(60) { note(&|| format!("{n} pieces in {} ms", t.elapsed().as_millis())); *LONG.lock().unwrap() = Some((h.0 as isize, std::time::Instant::now(), t.elapsed())); end.set(end.get().max(start.elapsed() + Duration::from_millis(120))) }
         } };
         if !long() {
-            let Some(mut e) = ask() else { return Ok(()) }; if !page(&e) { nap(8); e = ask().unwrap_or(e) }
+            let Some(mut e) = ask(0.0, 0.0) else { return Ok(()) }; if !page(&e) { nap(8); e = ask(0.0, 0.0).unwrap_or(e) }
             for _ in 0..40 { if top(&e) || late() { break } let Ok(n) = walk.GetParentElementBuildCache(&e, &c) else { break }; e = n }
             dig(vec![e], &mut new, &mut out); return Ok(())
         }
-        // Here only neighbours are asked.
-        let Some(mut e) = ask() else { return Ok(()) }; for wait in [14, 24, 30, 40, 50] { nap(wait); if let Some(b) = ask() { e = b } if !page(&e) { break } }
-        let mut found = vec![];
-        for _ in 0..40 {
-            if top(&e) || !new(&e) || late() { break } if far(&place(&e)) <= q { found.push(e.clone()) }
-            for back in [false, true] { let (mut n, mut off) = (e.clone(), 0); for _ in 0..60 {
-                let Ok(m) = (if back { walk.GetPreviousSiblingElementBuildCache(&n, &c) } else { walk.GetNextSiblingElementBuildCache(&n, &c) }) else { break }; if late() { break }
-                if far(&place(&m)) <= q { off = 0; if new(&m) { found.push(m.clone()) } else { break } } else { off += 1; if off > 3 { break } } n = m;
-            } }
-            let Ok(n) = walk.GetParentElementBuildCache(&e, &c) else { break }; e = n;
+        // Here only neighbours are asked. The aim can lie in the gap between two of them, so a few places around it are tried too.
+        for (n, (kx, ky)) in [(0.0, 0.0), (0.0, 0.16), (0.0, -0.16), (0.45, 0.0), (-0.45, 0.0), (0.0, 0.6), (0.0, -0.6)].into_iter().enumerate() {
+            if late() || !out.is_empty() { break } let Some(mut e) = ask(kx * r, ky * r) else { continue };
+            for wait in [14, 24, 30].into_iter().take(if n == 0 { 3 } else { 1 }) { if n > 0 && !page(&e) { break } nap(wait); if let Some(b) = ask(kx * r, ky * r) { e = b } if !page(&e) { break } }
+            let mut found = vec![];
+            for _ in 0..40 {
+                if top(&e) || !new(&e) || late() { break } if far(&place(&e)) <= q { found.push(e.clone()) }
+                for back in [false, true] { let (mut n, mut off) = (e.clone(), 0); for _ in 0..60 {
+                    let Ok(m) = (if back { walk.GetPreviousSiblingElementBuildCache(&n, &c) } else { walk.GetNextSiblingElementBuildCache(&n, &c) }) else { break }; if late() { break }
+                    if far(&place(&m)) <= q { off = 0; if new(&m) { found.push(m.clone()) } else { break } } else { off += 1; if off > 3 { break } } n = m;
+                } }
+                let Ok(n) = walk.GetParentElementBuildCache(&e, &c) else { break }; e = n;
+            }
+            found.sort_by_key(|e| far(&place(e))); dig(found, &mut new, &mut out);
         }
-        found.sort_by_key(|e| far(&place(e))); dig(found, &mut new, &mut out);
         Ok(()) } })();
     out.sort_by_key(|o| o.0); out
 }
