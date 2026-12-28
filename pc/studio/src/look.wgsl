@@ -311,17 +311,18 @@ fn weather(p: vec2f, near: bool) -> vec3f {
   return out;
 }
 
-fn styled(c0: vec3f, p: vec2f, s: vec2f) -> vec3f {
+// `own`: how much of what is here comes from the camera. The rest has no lines of its own to draw.
+fn styled(c0: vec3f, p: vec2f, s: vec2f, own: f32) -> vec3f {
   let kind = i32(told.style.x); let t = told.clock.x; let y = bright(c0); var c = c0;
   switch kind {
     case 1: { c = pow(max(c0, vec3f(0.0)), vec3f(0.94, 1.0, 1.08)); c = mix(c, c * c * (3.0 - 2.0 * c), 0.45); c += vec3f(-0.02, 0.012, 0.035) * (1.0 - y) + vec3f(0.045, 0.018, -0.035) * y; c = 0.035 + c * 0.95; }
     case 2: { let k = clamp((y - 0.06) * 1.18, 0.0, 1.0); c = vec3f(mix(k, k * k * (3.0 - 2.0 * k), 0.8)); }
     case 3: { let side = smoothstep(0.15, 0.85, p.x + (y - 0.5) * 0.25); let lit = mix(told.first.rgb, told.second.rgb, side); c = mix(vec3f(0.02, 0.01, 0.06), lit, smoothstep(0.02, 0.62, y)); c = mix(c, vec3f(1.0), smoothstep(0.62, 1.0, y) * 0.85); c = mix(c, c0, 0.22); }
-    case 4: { var g = vec3f(0.0); for (var i = 1; i < 17; i++) { let a = f32(i) * 2.39996; let r = sqrt(f32(i) / 16.0) * 0.035; let n = look(t0, s + vec2f(cos(a) * told.source.y * told.source.z, sin(a)) * r).rgb; g += n * n; } g = g / 16.0; c = 1.0 - (1.0 - c0) * (1.0 - g * 0.7); c = mix(c, vec3f(1.0, 0.86, 0.9) * bright(c), 0.18); }
+    case 4: { var g = vec3f(0.0); for (var i = 1; i < 17; i++) { let a = f32(i) * 2.39996; let r = sqrt(f32(i) / 16.0) * 0.035; let n = look(t0, s + vec2f(cos(a) * told.source.y * told.source.z, sin(a)) * r).rgb; g += n * n; } g = g / 16.0 * own; c = 1.0 - (1.0 - c0) * (1.0 - g * 0.7); c = mix(c, vec3f(1.0, 0.86, 0.9) * bright(c), 0.18); }
     case 5: { let line = 0.78 + 0.22 * sin(p.y * told.canvas.y * 1.05); let roll = smoothstep(0.03, 0.0, abs(fract(p.y - t * 0.13) - 0.5)); let k = pow(y, 0.85); c = told.first.rgb * k * 1.25 * line + vec3f(1.0) * pow(k, 5.0) * 0.6 + told.first.rgb * roll * 0.22; c *= 0.95 + 0.05 * sin(t * 31.0); }
-    case 6: { let o = told.source.zw * 1.6; let gx = bright(look(t0, s + vec2f(o.x, 0.0)).rgb) - bright(look(t0, s - vec2f(o.x, 0.0)).rgb); let gy = bright(look(t0, s + vec2f(0.0, o.y)).rgb) - bright(look(t0, s - vec2f(0.0, o.y)).rgb); let ink = smoothstep(0.1, 0.3, length(vec2f(gx, gy)) * 1.5); let step1 = floor(y * 5.0 + 0.5) / 5.0; c = c0 / max(y, 0.04) * mix(step1, y, 0.2); c = mix(vec3f(bright(c)), c, 1.55); let dot1 = length(fract(p * told.canvas.xy / 7.0) - 0.5); c *= mix(1.0, smoothstep(0.1, 0.45, dot1 + y * 0.9), 0.3); c = mix(c, vec3f(0.04, 0.03, 0.08), ink); }
+    case 6: { let o = told.source.zw * 1.6; let gx = bright(look(t0, s + vec2f(o.x, 0.0)).rgb) - bright(look(t0, s - vec2f(o.x, 0.0)).rgb); let gy = bright(look(t0, s + vec2f(0.0, o.y)).rgb) - bright(look(t0, s - vec2f(0.0, o.y)).rgb); let ink = smoothstep(0.1, 0.3, length(vec2f(gx, gy)) * 1.5) * own; let step1 = floor(y * 5.0 + 0.5) / 5.0; c = c0 / max(y, 0.04) * mix(step1, y, 0.2); c = mix(vec3f(bright(c)), c, 1.55); let dot1 = length(fract(p * told.canvas.xy / 7.0) - 0.5); c *= mix(1.0, smoothstep(0.1, 0.45, dot1 + y * 0.9), 0.3); c = mix(c, vec3f(0.04, 0.03, 0.08), ink); }
     case 7: { let k = clamp(y * 1.12, 0.0, 1.0); c = clamp(vec3f(k * 3.0 - 0.75, sin(k * 3.1416) * 1.05 * smoothstep(0.25, 0.9, k) + smoothstep(0.75, 1.0, k), sin(k * 6.2832) * 0.75 * step(k, 0.5) + smoothstep(0.82, 1.0, k)), vec3f(0.0), vec3f(1.0)); }
-    case 8: { let beat = step(0.72, noise(vec2f(t * 2.3, 1.0))); let band = floor(p.y * 26.0); let shift = (hash(vec2f(band, floor(t * 11.0))) - 0.5) * 0.09 * beat * step(0.6, hash(vec2f(band, floor(t * 7.0) + 3.0))) + 0.0028; c = vec3f(look(t0, s + vec2f(shift, 0.0)).r, c0.g, look(t0, s - vec2f(shift, 0.0)).b); c = mix(c, c * (0.88 + 0.12 * sin(p.y * told.canvas.y * 2.0)), 0.8) + (hash(p * 900.0 + t) - 0.5) * 0.07; }
+    case 8: { let beat = step(0.72, noise(vec2f(t * 2.3, 1.0))); let band = floor(p.y * 26.0); let shift = (hash(vec2f(band, floor(t * 11.0))) - 0.5) * 0.09 * beat * step(0.6, hash(vec2f(band, floor(t * 7.0) + 3.0))) + 0.0028; c = mix(c0, vec3f(look(t0, s + vec2f(shift, 0.0)).r, c0.g, look(t0, s - vec2f(shift, 0.0)).b), own); c = mix(c, c * (0.88 + 0.12 * sin(p.y * told.canvas.y * 2.0)), 0.8) + (hash(p * 900.0 + t) - 0.5) * 0.07; }
     default: {}
   }
   return mix(c0, c, told.style.y);
@@ -359,7 +360,7 @@ fn box_edge(p: vec2f, half1: vec2f, r: f32) -> f32 { let q = abs(p) - half1 + r;
     }
     if (told.air.x > 0.5) { back += weather(p, false); }
     out = mix(back, person, m);
-    out = styled(clamp(out, vec3f(0.0), vec3f(1.0)), p, s);
+    out = styled(clamp(out, vec3f(0.0), vec3f(1.0)), p, s, select(1.0, m, changed && told.back.x > 1.5));
     if (told.air.z > 0.5) { out += weather(p, true); }
   }
   let corner = (p - 0.5) * vec2f(1.1, 1.25); out *= 1.0 - told.style.z * smoothstep(0.12, 0.62, dot(corner, corner)) * 0.85;
