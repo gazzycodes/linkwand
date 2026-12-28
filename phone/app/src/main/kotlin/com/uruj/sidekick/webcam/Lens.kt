@@ -10,6 +10,7 @@ import android.hardware.camera2.params.MeteringRectangle
 import android.media.MediaCodec
 import android.os.Build
 import android.os.Handler
+import android.util.Log
 import android.util.Range
 import android.util.Size
 import android.view.Surface
@@ -147,7 +148,7 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         if (to.isEmpty()) return
         try {
             d.createCaptureSession(to, object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(s: CameraCaptureSession) { if (device === d && to == drawn()) { session = s; push() } }
+                override fun onConfigured(s: CameraCaptureSession) { Log.i("sidekick", "camera ${d.id} draws on ${to.size}"); if (device === d && to == drawn()) { session = s; push() } }
                 override fun onConfigureFailed(s: CameraCaptureSession) { if (device === d && to == drawn()) broke("The camera didn't start") }
             }, h)
         } catch (_: Exception) {

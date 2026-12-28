@@ -7,35 +7,47 @@ import android.media.MediaFormat
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.util.Log
 import android.util.Size
 import android.view.Surface
 import com.uruj.sidekick.link.CamLine
 
 /** Compresses what the camera draws on [surface], on the phone's own video chip. */
-class Encoder(size: Size, rate: Int, bits: Int, handler: Handler, private val picture: (ByteArray, Boolean) -> Unit, private val broke: () -> Unit) {
+class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, private val picture: (ByteArray, Boolean) -> Unit, private val broke: () -> Unit) {
     val surface: Surface
-    private val codec: MediaCodec = MediaCodec.createEncoderByType(TYPE)
+    private val codec: MediaCodec
     private var words = ByteArray(0)
     @Volatile private var alive = true
 
     init {
-        codec.setCallback(object : MediaCodec.Callback() {
-            override fun onInputBufferAvailable(c: MediaCodec, i: Int) {}
-            override fun onOutputBufferAvailable(c: MediaCodec, i: Int, info: MediaCodec.BufferInfo) = take(i, info)
-            override fun onError(c: MediaCodec, e: MediaCodec.CodecException) { if (alive) broke() }
-            override fun onOutputFormatChanged(c: MediaCodec, f: MediaFormat) {}
-        }, handler)
-        surface = try {
-            configure(size, rate, bits, true)
-        } catch (_: Exception) {
-            // Some chips refuse one of the finer wishes. The plain ones work everywhere.
-            codec.reset()
-            configure(size, rate, bits, false)
-        }
+        // Some chips refuse one of the finer wishes. The plain ones work everywhere.
+        val (c, s) = try { ready(size, rate, bits, true) } catch (_: Exception) { ready(size, rate, bits, false) }
+        codec = c
+        surface = s
         codec.start()
     }
 
-    private fun configure(size: Size, rate: Int, bits: Int, fine: Boolean): Surface {
+    /** A codec of its own for each try: one that has said no forgets who listens to it. */
+    private fun ready(size: Size, rate: Int, bits: Int, fine: Boolean): Pair<MediaCodec, Surface> {
+        val c = MediaCodec.createEncoderByType(TYPE)
+        try {
+            c.setCallback(object : MediaCodec.Callback() {
+                override fun onInputBufferAvailable(c: MediaCodec, i: Int) {}
+                override fun onOutputBufferAvailable(c: MediaCodec, i: Int, info: MediaCodec.BufferInfo) = take(c, i, info)
+                override fun onError(c: MediaCodec, e: MediaCodec.CodecException) { Log.w(TAG, "video chip: $e"); if (alive) broke() }
+                override fun onOutputFormatChanged(c: MediaCodec, f: MediaFormat) {}
+            }, handler)
+            val s = configure(c, size, rate, bits, fine)
+            Log.i(TAG, "video chip ${c.name}, $size, ${if (fine) "all wishes" else "plain"}")
+            return c to s
+        } catch (e: Exception) {
+            Log.i(TAG, "video chip ${c.name} says no: $e")
+            c.release()
+            throw e
+        }
+    }
+
+    private fun configure(codec: MediaCodec, size: Size, rate: Int, bits: Int, fine: Boolean): Surface {
         val f = MediaFormat.createVideoFormat(TYPE, size.width, size.height)
         f.setInteger(MediaFormat.KEY_COLOR_FORMAT, MediaCodecInfo.CodecCapabilities.COLOR_FormatSurface)
         f.setInteger(MediaFormat.KEY_BIT_RATE, bits)
@@ -57,7 +69,7 @@ class Encoder(size: Size, rate: Int, bits: Int, handler: Handler, private val pi
         return codec.createInputSurface()
     }
 
-    private fun take(i: Int, info: MediaCodec.BufferInfo) {
+    private fun take(codec: MediaCodec, i: Int, info: MediaCodec.BufferInfo) {
         if (!alive) return
         try {
             val b = codec.getOutputBuffer(i) ?: return
@@ -104,6 +116,7 @@ class Encoder(size: Size, rate: Int, bits: Int, handler: Handler, private val pi
     }
 
     companion object {
+        private const val TAG = "sidekick"
         const val TYPE = MediaFormat.MIMETYPE_VIDEO_AVC
         private const val CBR = MediaCodecInfo.EncoderCapabilities.BITRATE_MODE_CBR
         private val NONE = ByteArray(0)
