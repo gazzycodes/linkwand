@@ -96,6 +96,16 @@ impl Set {
         }
     }
 
+    /// Films until the scene is this one, because a busy computer draws slowly. Then a little longer: it has to stay.
+    fn becomes(&mut self, what: &[u8], scene: &str, why: &str) {
+        let end = Instant::now() + Duration::from_secs(8);
+        while self.scene() != scene && Instant::now() < end {
+            self.film(what, 66)
+        }
+        self.film(what, 200);
+        assert_eq!(self.scene(), scene, "{why}")
+    }
+
     fn look(&self, names: &[&str]) {
         let all = names.iter().map(|n| Watcher { name: n.to_string(), size: (1280, 720) });
         *self.stage.looking.lock().unwrap() = all.collect();
@@ -196,21 +206,20 @@ fn tilt_cover_and_buttons_change_the_scene() {
     s.live();
     s.film(b"p", 200);
     s.room.heard(s.run, &json!({"t": "tilt", "to": "desk"}));
-    s.film(b"p", 100);
-    assert_eq!(s.scene(), "desk");
+    s.becomes(b"p", "desk", "tipped over");
     s.room.heard(s.run, &json!({"t": "tilt", "to": "face"}));
-    s.film(b"d", 900);
-    assert_eq!(s.scene(), "away", "a hand over the lens");
-    s.film(b"p", 200);
-    assert_eq!(s.scene(), "face");
+    s.becomes(b"d", "away", "a hand over the lens");
+    s.becomes(b"p", "face", "the hand is gone");
     s.ui(json!({"do": "cam:scene", "to": "away"}));
+    s.becomes(b"p", "away", "the button");
+    s.room.heard(s.run, &json!({"t": "tilt", "to": "desk"}));
     s.film(b"p", 200);
-    assert_eq!(s.scene(), "away");
+    assert_eq!(s.scene(), "away", "picking the phone up doesn't end a break");
+    s.room.heard(s.run, &json!({"t": "tilt", "to": "face"}));
     s.ui(json!({"do": "cam:set", "patch": {"tilt": false}}));
     s.ui(json!({"do": "cam:scene", "to": "face"}));
     s.room.heard(s.run, &json!({"t": "tilt", "to": "desk"}));
-    s.film(b"p", 100);
-    assert_eq!(s.scene(), "face", "tilting is switched off");
+    s.becomes(b"p", "face", "tilting is switched off");
 }
 
 #[test]

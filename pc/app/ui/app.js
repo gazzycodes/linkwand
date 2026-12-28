@@ -315,7 +315,7 @@ const TIPS = [
   ['Webcam', [
     ['video', 'Phone as webcam', 'Tap Webcam on the phone, then Go live, and pick Sidekick Webcam in your call. Looks, backgrounds, light and your name are on the Webcam page here.'],
     ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face. The Face, Desk and Away buttons do the same.'],
-    ['coffee', 'Short break', 'Put a hand over the lens, or press Away: others see your away card instead of you.'],
+    ['coffee', 'Short break', 'Put a hand over the lens, or press Away: others see your away card instead of you. After the button only Face or Desk shows you again, so you can pick the phone up.'],
     ['power', 'When it ends', 'The phone always shows that it is live, and one tap there stops it. The Stop button here does too. The phone rests its camera while no program looks.']]],
   ['Stop and private', [
     ['pause', 'Stop it', 'The Pause button at the top, or <kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> on this keyboard, stops the phone at once. In Settings you can switch off single things, like the mouse or seeing the screen.'],

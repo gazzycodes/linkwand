@@ -1,5 +1,6 @@
 //! Which scene is on. The phone's posture and a hand over the lens change it by themselves, and a button always wins
-//! until the phone moves again.
+//! until the phone moves again. Away is the exception: chosen with a button, only a button ends it, because picking the
+//! phone up during a break must not show anybody.
 use sidekick_studio::look::Scene;
 use std::time::{Duration, Instant};
 
@@ -43,7 +44,7 @@ impl Director {
     pub fn choose(&mut self, scene: Scene, may: Allowed) {
         self.chosen = None;
         // Choosing what would be on anyway hands control back to the phone.
-        if self.scene(may) != scene {
+        if scene == Scene::Away || self.scene(may) != scene {
             self.chosen = Some(scene)
         }
     }
@@ -52,8 +53,13 @@ impl Director {
     pub fn moved(&mut self, looks: Scene) {
         if looks != self.looks {
             self.looks = looks;
-            self.chosen = None
+            self.release()
         }
+    }
+
+    /// The phone has a say again, unless somebody is on a break.
+    fn release(&mut self) {
+        self.chosen = self.chosen.filter(|c| *c == Scene::Away)
     }
 
     pub fn saw(&mut self, dark: bool, now: Instant) {
@@ -62,13 +68,13 @@ impl Director {
             self.dark_since = None;
             if self.covered {
                 self.covered = false;
-                self.chosen = None
+                self.release()
             }
         } else if self.has_seen && !self.covered {
             let since = *self.dark_since.get_or_insert(now);
             if now - since >= COVERED {
                 self.covered = true;
-                self.chosen = None
+                self.release()
             }
         }
     }
@@ -107,15 +113,37 @@ mod tests {
     #[test]
     fn a_button_wins_until_the_phone_moves() {
         let mut d = Director::default();
-        d.choose(Scene::Away, ALL);
+        d.choose(Scene::Desk, ALL);
         d.moved(Scene::Face);
-        assert_eq!(d.scene(ALL), Scene::Away, "nothing moved");
+        assert_eq!(d.scene(ALL), Scene::Desk, "nothing moved");
         d.moved(Scene::Desk);
-        assert_eq!(d.scene(ALL), Scene::Desk);
+        assert!(!d.is_chosen());
         d.choose(Scene::Face, ALL);
         assert!(d.is_chosen());
         d.choose(Scene::Desk, ALL);
         assert!(!d.is_chosen(), "the phone says desk anyway");
+    }
+
+    #[test]
+    fn only_a_button_ends_a_break_that_a_button_began() {
+        let mut d = Director::default();
+        let start = Instant::now();
+        let at = |ms: u64| start + Duration::from_millis(ms);
+        d.saw(false, at(0));
+        d.choose(Scene::Away, ALL);
+        d.moved(Scene::Desk);
+        assert_eq!(d.scene(ALL), Scene::Away, "the phone was picked up");
+        d.saw(true, at(100));
+        d.saw(true, at(900));
+        d.saw(false, at(1000));
+        assert_eq!(d.scene(ALL), Scene::Away, "a hand came and went");
+        d.choose(Scene::Desk, ALL);
+        assert_eq!(d.scene(ALL), Scene::Desk);
+        d.saw(true, at(2000));
+        d.saw(true, at(2900));
+        d.choose(Scene::Away, ALL);
+        d.saw(false, at(3000));
+        assert_eq!(d.scene(ALL), Scene::Away, "the button was pressed while a hand was there");
     }
 
     #[test]
