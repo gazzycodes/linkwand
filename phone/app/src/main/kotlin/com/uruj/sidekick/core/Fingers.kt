@@ -22,6 +22,7 @@ class Fingers(private val out: Out) {
     var tapping = true; var three = true; var pinch = true; var tap = TAP; var width = 400f
     /** When [tick] should be called, or -1. */
     var wake = -1L; private set
+    val busy get() = f.isNotEmpty() || held || again || upAt >= 0
 
     private class F(val id: Int, var x: Float, var y: Float) { val x0 = x; val y0 = y; var lx = x; var ly = y }
     private val f = ArrayList<F>(); private var most = 0; private var start = 0L; private var last = 0L; private var moved = false; private var mode = ' '; private var held = false; private var upAt = -1L; private var again = false; private var vx = 0f; private var vy = 0f; private var gap = 0f; private var gap0 = 0f; private var done = false; private var rail = false

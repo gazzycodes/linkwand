@@ -4,6 +4,9 @@ New-Item -ItemType Directory -Force shots | Out-Null
 function Say($ok, $what, $more = '') { if ($ok) { "  ok    $what  ($more)" } else { $script:bad++; "  FAIL  $what  ($more)" } }
 Start-Transcript shots/report.txt | Out-Null
 "Windows $([Environment]::OSVersion.Version)"
+# A short run keeps to what the commit's own words say: "only: ...". The word rights means the part about programs run as administrator.
+if ($env:GITHUB_REF_NAME -eq 'try-windows-links') { $m = (git log -1 --format=%B) -match '^only: '; if ($m) { $env:ONLY = "$m".Substring(6) } }
+if ($env:ONLY -eq 'rights') { & tools/rights.ps1 | Tee-Object -Variable said | Out-Host; $bad = @($said | Where-Object { $_ -like '  FAIL*' }).Count; "$bad problems"; Stop-Transcript | Out-Null; if ($bad) { exit 1 }; exit 0 }
 $env:SIDEKICK_DATA = "$env:RUNNER_TEMP\lab"
 $p = Start-Process out/lab.exe '--portable','--lab','47180' -PassThru
 Start-Sleep 3
@@ -19,6 +22,8 @@ Say ($s.settings.clip_in -eq $false -and $s.settings.clip_out -eq $true) 'the cl
 Stop-Process -Id $p.Id -Force
 if (Test-Path "$env:SIDEKICK_DATA\last-problem.txt") { Get-Content "$env:SIDEKICK_DATA\last-problem.txt"; $bad++ }
 $env:SIDEKICK_DATA = $null
+
+& tools/rights.ps1 | Tee-Object -Variable said | Out-Host; $bad += @($said | Where-Object { $_ -like '  FAIL*' }).Count
 
 'Installing like a person would'
 $dl = "$env:RUNNER_TEMP\dl"; New-Item -ItemType Directory -Force $dl | Out-Null; Copy-Item out/Sidekick.exe $dl
