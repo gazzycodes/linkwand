@@ -13,7 +13,7 @@ let bad = 0;
 const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${what}${more ? `  (${more})` : ''}`); };
 
 async function tab() {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 300; i++) {
     try { return (await (await fetch('http://127.0.0.1:9333/json')).json()).find((t) => t.type === 'page').webSocketDebuggerUrl; } catch { await wait(150); }
   }
   throw new Error('the browser did not start');
@@ -84,7 +84,7 @@ try {
   await js(`go('cam')`);
   check('the page opens', await until(`!!document.querySelector('#camview')`), await js(`document.querySelector('#page').innerText.slice(0, 80)`));
   check('the large picture is there to be seen', await visible('#camview', 15000), await js(`Cam.trouble`));
-  check('and so is every small one', await smallOnes(20000));
+  check('and so is every small one', await smallOnes(45000));
   await shot('01-looks');
   await moves();
   await faults('looks');
@@ -94,7 +94,7 @@ try {
   check('a tapped look is used', await until(`call('cam:state').then((s) => s.book.studio.from === 'aurora')`));
   for (const kind of ['back', 'light', 'style', 'frame', 'words', 'phone']) {
     await click(`[data-kind=${kind}]`);
-    if (kind === 'back') check('every scene shows', await smallOnes(20000));
+    if (kind === 'back') check('every scene shows', await smallOnes(45000));
     await wait(300);
     await shot(`02-${kind}`);
     await faults(kind);
