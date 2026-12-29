@@ -1,5 +1,7 @@
 # LinkWand
 
+<picture><source media="(prefers-color-scheme: dark)" srcset="art/linkwand-dark.svg"><img alt="LinkWand" src="art/linkwand-light.svg" width="420"></picture>
+
 Your phone and your Windows PC working as one: a shared clipboard, files and photos both ways, and the phone as trackpad, keyboard, remote and "point to grab" camera.
 
 ## Get it
