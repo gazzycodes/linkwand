@@ -65,3 +65,5 @@ kbd{font:600 12px "Segoe UI",sans-serif;border:1px solid var(--line);border-bott
 /* The whole line works the switch at its end. */
 .set:has(>.sw){cursor:pointer}.set:has(>.sw):hover{background:color-mix(in srgb,var(--a) 7%,transparent)}
 @media(max-width:860px){#dock .ic,#dock #none .wide{display:none}#dock #none{padding:0 13px}}
+/* Small tools move to the next line together, and a note keeps room for its words before the button beside it. */
+.head .tools{flex:none}@media(max-width:600px){.head .tools{gap:8px}}.card.wrap>span.sp{flex:1 1 210px}
