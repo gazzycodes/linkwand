@@ -166,6 +166,17 @@ try {
     await wait(900);
     await shot(`09-${theme}`);
   }
+  // On a slow start the page is open before anything is known about the camera.
+  const slowly = await js(`(async () => {
+    const known = Cam.state;
+    Cam.state = null;
+    const watching = watchSound(++Cam.turn).then(() => 'fine', String);
+    await new Promise((done) => setTimeout(done, 500));
+    Cam.state = known;
+    Cam.turn++;
+    return watching;
+  })()`);
+  check('the sound meter waits for a PC that answers slowly', slowly === 'fine', slowly);
   const before = await state('numbers');
   check('nothing went wrong on the way', problems.length === 0, problems.slice(0, 3).join(' | '));
   console.log(`  numbers: ${JSON.stringify(before)}, card: ${await state('card')}`);

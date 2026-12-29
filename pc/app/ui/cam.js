@@ -327,7 +327,7 @@ function lookForCables() {
 async function watchSound(turn) {
   while (turn === Cam.turn) {
     lookForCables();
-    const seen = !document.hidden && page === 'cam' && Cam.state.mic.on && $('.meter b');
+    const seen = !document.hidden && page === 'cam' && Cam.state?.mic.on && $('.meter b');
     if (seen) seen.style.width = `${Math.sqrt(await call('cam:level').catch(() => 0)) * 100}%`;
     await new Promise((done) => setTimeout(done, seen ? 80 : 400));
   }
