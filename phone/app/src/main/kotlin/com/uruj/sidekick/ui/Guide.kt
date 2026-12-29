@@ -17,7 +17,7 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
     private val parts: List<Pair<String, List<Tip>>> = listOf(
         "Start" to listOf(
             Tip("qr-code", "Pair with your PC", "Both have to be on the same Wi-Fi. You do this once.", "Scan a code" to { it.open(PairPage(it)) }, listOf("Open Sidekick on the PC. Its first page shows a code.", "Here, tap Scan the code and point the camera at it.", "Say yes on the PC.")),
-            Tip("house", "The first page", "Four big buttons open the trackpad, the remote, Point to grab and your PC's files. Below them are the clipboard's two switches, Send files, Send a folder and Copy to PC, and at the end what moved lately."),
+            Tip("house", "The first page", "Four big buttons open the trackpad, the remote, Point to grab and your PC's files. Below them are the webcam, the clipboard's two switches, Send files, Send a folder and Copy to PC, and at the end what moved lately. When a permission is still missing, a card near the top says so."),
             Tip("monitor", "More than one PC or phone", "Pair each of them the same way. In Settings, Pair another PC; on the PC, Settings, Show code.", settings())),
         "Permissions" to listOf(
             Tip("shield-check", "You decide what the PC sees", "Photos, files, notifications, camera and running in the background are asked one at a time after pairing. You can say no to each, and everything else keeps working. Settings shows what is on and what is off, with a button beside it.", settings("See what is on")),
