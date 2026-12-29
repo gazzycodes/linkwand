@@ -159,7 +159,7 @@ impl Cable {
             all[all.len().saturating_sub(RATE * 6)..].to_vec()
         };
         let l = alike(&last, &recording);
-        json!({"least": l.least, "half": l.half, "worst": l.worst, "pieces": l.pieces})
+        json!({"least": l.least, "half": l.half, "worst": l.worst, "bad": l.bad, "pieces": l.pieces})
     }
 
     /// The test phone claps each time its film begins. How much later than the picture is that heard, in milliseconds?

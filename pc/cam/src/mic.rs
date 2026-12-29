@@ -183,6 +183,9 @@ pub struct Likeness {
     pub half: f32,
     /// The worst piece: how much like it, how loud it is, and where in the sound, in seconds.
     pub worst: (f32, f32, f32),
+    /// Up to eight bad pieces: when, how much like it, and for each half where in the recording it fits best and how
+    /// well. It tells whether something is missing, or sounds different.
+    pub bad: Vec<[f32; 6]>,
 }
 
 /// Compares what was heard with a recording that went round and round, in pieces of 62.5 ms. Silent ones don't count.
@@ -236,7 +239,18 @@ pub fn alike(heard: &[f32], recording: &[f32]) -> Likeness {
     let mut all: Vec<_> = heard.chunks_exact(piece).enumerate().filter(loud_enough).map(told).collect();
     all.sort_by(|a, b| a.0.total_cmp(&b.0));
     let at = |i: usize| all.get(i).copied().unwrap_or_default();
-    Likeness { pieces: all.len(), least: at(all.len() / 20).0, half: at(all.len() / 2).0, worst: at(0) }
+    let fits = |p: &[f32]| {
+        let all = source.windows(p.len()).enumerate().map(|(i, s)| (i as f32 * 6.0 / RATE as f32, like(p, s)));
+        all.max_by(|a, b| a.1.total_cmp(&b.1)).unwrap_or_default()
+    };
+    let explain = |t: &(f32, f32, f32)| {
+        let from = (t.2 / 0.0625).round() as usize * piece;
+        let (a, b) = heard[from..from + piece].split_at(piece / 2);
+        let (a, b) = (fits(a), fits(b));
+        [t.2, t.0, a.0, a.1, b.0, b.1]
+    };
+    let bad = all.iter().take_while(|t| t.0 < 0.9).take(8).map(explain).collect();
+    Likeness { bad, pieces: all.len(), least: at(all.len() / 20).0, half: at(all.len() / 2).0, worst: at(0) }
 }
 
 /// Something that sound can be played into.
