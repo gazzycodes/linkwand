@@ -159,14 +159,19 @@ pub fn clear() {
     if exe.exists() {
         return; // Its settings stay as long as it does. The next start tries again.
     }
-    // The camera's library may still be open in a program that shows the webcam. Then it goes at a later start.
-    for d in ["page", "studio", "camera"] {
-        let _ = std::fs::remove_dir_all(from.join(d));
+    // The page's own browser lives on for some seconds after its window, and the camera's library may still be open in a
+    // program that shows the webcam. What can't go now goes at a later start: the settings file stays until all of it is gone.
+    let left = || ["page", "studio", "camera"].iter().filter(|d| std::fs::remove_dir_all(from.join(d)).is_err() && from.join(d).exists()).count();
+    for _ in 0..30 {
+        if left() == 0 {
+            break;
+        }
+        std::thread::sleep(Duration::from_millis(500));
     }
     for f in ["sidekick.json.new", "sidekick.broken.json", "last-problem.txt"] {
         let _ = std::fs::remove_file(from.join(f));
     }
-    if !from.join("camera").exists() {
+    if !["page", "studio", "camera"].iter().any(|d| from.join(d).exists()) {
         let _ = std::fs::remove_file(from.join("sidekick.json"));
         let _ = std::fs::remove_dir(&from);
     }
