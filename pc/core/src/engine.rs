@@ -187,7 +187,7 @@ impl Engine {
             let up = held.release(); if !up.is_empty() { e.desk.input(&up) }
             end
         }) };
-        let mut asked: Option<Instant> = None; let mut clock = std::time::SystemTime::now();
+        let mut asked: Option<Instant> = None; /* When the phone was last asked something: one that steers without a pause is never quiet, but it has to hear from here too. */ let mut spoke = Instant::now(); let mut clock = std::time::SystemTime::now();
         let end = loop {
             tokio::select! {
                 e = &mut reader => break e?,
@@ -199,7 +199,7 @@ impl Engine {
                     match asked {
                         Some(a) if *heard.lock().unwrap() > a => asked = None,
                         Some(a) if a.elapsed() > Duration::from_secs(if l.awake.load(Relaxed) { 5 } else { 12 }) => break anyhow::anyhow!("the phone went quiet"),
-                        None if quiet.as_secs() >= limit => { let _ = l.tx.send(Frame::msg(json!({"t": "ping"}))); asked = Some(Instant::now()) }
+                        None if quiet.as_secs() >= limit || (quiet.as_secs() < 4 && spoke.elapsed().as_secs() >= 50) => { let _ = l.tx.send(Frame::msg(json!({"t": "ping"}))); asked = Some(Instant::now()); spoke = Instant::now() }
                         _ => {}
                     }
                 }

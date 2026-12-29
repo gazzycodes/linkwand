@@ -15,6 +15,8 @@ fun scenario(dir: File, real: Boolean) {
     val phone = Folder(File(dir, "a"), "Test Phone"); val link = Link(phone, 47111); link.start()
     val stranger = Folder(File(dir, "b"), "Stranger")
 
+    // While one thing is being worked on, a run can keep to it. It never counts as the full test.
+    val only = System.getenv("ONLY").orEmpty(); fun step(n: String, f: () -> Unit) { if (only.isEmpty() || n == "Pairing" || only in n) com.uruj.sidekick.sim.step(n, f) else println("LEFT OUT: $n") }
     step("Pairing") {
         ui("pair", "on" to true); val p = state().getJSONObject("pairing"); val o = Offer.parse(p.getString("link"))!!
         check("the code can be read", o.name.isNotEmpty(), o.name); check("nonsense is not a code", Offer.parse("https://example.com") == null && Offer.parse("sidekick://pair?v=1") == null)
@@ -131,6 +133,12 @@ fun scenario(dir: File, real: Boolean) {
         until { s().allows("control") }; log(true); val t = System.nanoTime(); repeat(2000) { s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))) }; check("2000 moves", until { log().count { it.optString("input").startsWith("Move") } == 2000 }, "${(System.nanoTime() - t) / 1_000_000} ms")
         val bad = s(); bad.send(Frame.Input(byteArrayOf(99))); check("rubbish ends the link, and it comes back", until { link.now != null && link.now !== bad })
         s().send("open", "url" to "file:///C:/Windows/System32/calc.exe"); s().send("open", "url" to "https://example.com/"); check("only web pages open", until { log().any { it.optString("open") == "https://example.com/" } } && log().none { it.optString("open").startsWith("file") })
+    }
+
+    if (!real) step("Steering for minutes without a pause") {
+        // Neither side may take the other for dead only because all the words go one way.
+        val at = s(); val t = System.nanoTime(); var gone = -1L; while (System.nanoTime() - t < 170_000_000_000) { if (link.now !== at) { gone = (System.nanoTime() - t) / 1_000_000_000; break }; at.send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); Thread.sleep(100) }
+        check("170 seconds on the same line", gone < 0, if (gone < 0) "it held" else "gone after $gone s"); until { link.now != null }
     }
 
     step("Strangers") {

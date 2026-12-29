@@ -93,7 +93,9 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
     /** The PC's folder for what it gets, in words, like "Downloads, From phone". */
     fun place(photos: Boolean) = settings.optString(if (photos) "album" else "into").ifEmpty { "Downloads, From phone" }
 
-    fun send(f: Frame) { if (alive) out.offer(f) }
+    fun send(f: Frame) { if (alive) { out.offer(f); if (f is Frame.Input) { val t = System.nanoTime(); if (t - heard > LONG && t - sent > LONG / 3) ping() } } }
+    /** A PC asks a silent phone whether it's there, but one that steers without a pause is never silent. So after a minute without a word from the PC the phone asks, or it would take the line for dead. */
+    private val LONG = 60_000_000_000L
     fun send(t: String, vararg kv: Pair<String, Any?>) = send(Frame.msg(t, *kv))
     /** Sends it only when it differs from the last time. */
     fun news(t: String, j: JSONObject) { val v = j.toString(); if (said.put(t, v) != v) send(Frame.Msg(j.put("t", t))) }
