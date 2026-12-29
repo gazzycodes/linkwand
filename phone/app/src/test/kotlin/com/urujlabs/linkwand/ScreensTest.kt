@@ -108,6 +108,15 @@ class ScreensTest {
         val aim = ControlPage(a, "pad"); a.open(aim); tap(a, "Grab"); Rig.idle(); tap(a, "Picture"); Rig.idle(); Thread.sleep(900); shot(a, "26-picture"); val v = Rig.all(aim.view).first { it is AimView }; val at = MotionEvent.obtain(0, 0, 0, v.width * .2f, v.height * .44f, 0); v.dispatchTouchEvent(at); v.dispatchTouchEvent(MotionEvent.obtain(0, 60, 1, at.x, at.y, 0)); Rig.idle(); Thread.sleep(900); shot(a, "27-grabbed"); Rig.yes("the file under the finger", Rig.all(a.window.decorView).any { (it as? android.widget.TextView)?.text?.contains("Report.pdf") == true }); a.back()
         live(a, "aurora")
     }
+    /** The card at the bottom follows the finger up over the picture, whole, and flies off when let go. */
+    @Test fun throwing() {
+        val a = Rig.open(Manifest.permission.CAMERA); Rig.pair(); val aim = ControlPage(a, "pad"); a.open(aim); tap(a, "Grab"); Rig.idle(500); val h = Rig.all(aim.view).first { it is HandCard } as HandCard; h.load(android.graphics.Bitmap.createBitmap(200, 200, android.graphics.Bitmap.Config.ARGB_8888).apply { eraseColor(0xFFFF8800.toInt()) }, "Photo", "Swipe it up"); shot(a, "38-rest")
+        fun drawn(): android.graphics.Bitmap { val v = a.window.decorView; return android.graphics.Bitmap.createBitmap(v.width, v.height, android.graphics.Bitmap.Config.ARGB_8888).also { v.draw(android.graphics.Canvas(it)) } }
+        fun orange(b: android.graphics.Bitmap) = (0 until b.height step 6).flatMap { y -> (0 until b.width step 6).filter { x -> b.getPixel(x, y) == 0xFFFF8800.toInt() }.map { y } }
+        val was = orange(drawn()); val d = a.resources.displayMetrics.density; val t = android.os.SystemClock.uptimeMillis(); fun ev(k: Int, y: Float, ms: Long) { val e = MotionEvent.obtain(t, t + ms, k, h.width / 2f, h.height / 2f, 0); e.offsetLocation(0f, y - h.translationY); h.onTouchEvent(MotionEvent.obtain(t, t + ms, k, h.width / 2f, 2000 + y, 0)) }
+        ev(0, 0f, 0); for (i in 1..10) ev(2, -24 * d * i, 20L * i); val now = orange(drawn()); shot(a, "38-thrown"); Rig.yes("it can be seen whole on its way up", was.size > 20 && now.size > was.size * .9 && Math.abs(now.average() - was.average() + 240 * d) < 12 * d, "${was.size} points at ${was.average().toInt()}, then ${now.size} at ${now.average().toInt()}")
+        ev(3, -240 * d, 300); Rig.idle(400); Rig.yes("not let go to send, it goes back", h.translationY == 0f, h.translationY)
+    }
     /** The card after a grab: the link under the aim, the whole page one tap away, the words, the picture, and never more than three things to do. */
     @Test fun links() { val a = Rig.open(); Rig.pair(); val aim = ControlPage(a, "pad"); a.open(aim); tap(a, "Grab"); Rig.idle(); tap(a, "Picture"); Rig.idle(); Thread.sleep(900); Rig.idle(); val v = Rig.all(aim.view).first { it is AimView }
         fun at(x: Float, y: Float) { val e = MotionEvent.obtain(0, 0, 0, v.width * x, v.height * y, 0); v.dispatchTouchEvent(e); v.dispatchTouchEvent(MotionEvent.obtain(0, 60, 1, e.x, e.y, 0)); Rig.idle(); Thread.sleep(700); Rig.idle() }
