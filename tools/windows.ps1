@@ -1,7 +1,7 @@
 # Uses the finished Windows app on a real Windows desktop: first with a simulated phone, then the way a person installs and removes it.
 $ErrorActionPreference = 'Continue'; $bad = 0
 # The last version called Sidekick, for the test that comes from it.
-$env:LAST_SIDEKICK = 'https://github.com/gazzycodes/sidekick/raw/d3a6b289df9aba176423485a17009f19bb8d97ef/Sidekick.exe'
+$env:LAST_SIDEKICK = 'https://github.com/gazzycodes/sidekick/raw/1aa26e7266927cf57597939717ba198811d69e4d/Sidekick.exe'
 New-Item -ItemType Directory -Force shots | Out-Null
 function Say($ok, $what, $more = '') { if ($ok) { "  ok    $what  ($more)" } else { $script:bad++; "  FAIL  $what  ($more)" } }
 Start-Transcript shots/report.txt | Out-Null
