@@ -178,6 +178,10 @@ impl Cable {
             }
             quiet = if v.abs() > 0.05 { 0 } else { quiet + 1 }
         }
+        // The first one follows a long tone without a pause, and only in a pause can the sound come to its place unheard.
+        if later.len() > 1 {
+            later.remove(0);
+        }
         let mean = later.iter().sum::<f64>() / later.len().max(1) as f64;
         let most = later.iter().fold(0.0f64, |m, v| m.max((v - mean).abs()));
         json!({"claps": later.len(), "later": mean, "apart": most, "each": later})
