@@ -296,5 +296,6 @@ class Bridge : ContentProvider() {
     override fun insert(u: Uri, v: ContentValues?): Uri? = null
     override fun delete(u: Uri, s: String?, a: Array<String>?) = 0
     override fun update(u: Uri, v: ContentValues?, s: String?, a: Array<String>?) = 0
-    companion object { val KEYBOARDS = mapOf("com.uruj.keyboard" to "f566d9ccf9455750c091c8b5efadc637a913dacc524d7cf9c84ca1acc1207859") }
+    /** The same keyboard under its present name and its next one, both signed with the same key. */
+    companion object { private const val KEY = "f566d9ccf9455750c091c8b5efadc637a913dacc524d7cf9c84ca1acc1207859"; val KEYBOARDS = mapOf("com.uruj.keyboard" to KEY, "com.urujlabs.thumbolt" to KEY) }
 }
