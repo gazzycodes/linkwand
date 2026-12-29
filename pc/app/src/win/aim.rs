@@ -187,13 +187,17 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
 /// Built from Chrome, as a whole or only in the part under this place, like many of today's apps that look like Windows apps.
 fn chromy(h: HWND, x: i32, y: i32) -> bool { shot::class(h).starts_with("Chrome_WidgetWin") || shot::class(unsafe { WindowFromPoint(POINT { x, y }) }).starts_with("Chrome_") }
 thread_local! { static HOW: std::cell::RefCell<String> = const { std::cell::RefCell::new(String::new()) }; }
+/// A window whose page has so many pieces that listing them took long, and until when that counts.
+static LONG: Mutex<Option<(isize, std::time::Instant, Duration)>> = Mutex::new(None);
+fn full(h: HWND) -> bool { LONG.lock().unwrap().is_some_and(|(w, t, d)| w == h.0 as isize && t.elapsed() < d * 8) }
+
 /// Chrome, Edge and all apps built from them answer "what is at this place" from memory. After an empty place they go on saying "only the page" for every
 /// place, until they had a moment without a question. So one place is asked, then it goes up to the part that holds the whole circle, and from there down
 /// again through everything that reaches into the circle. Where a page has so many pieces side by side that listing them takes long, only the neighbours
 /// of what is found are asked, to both sides for as long as they reach into the circle, and the long way only now and then, so that it stays a small part
 /// of the time. `sure` always takes the long way: for a grab that found nothing right under the aim. Every link counts by its own box, never by an answer from memory.
 fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: bool) -> Vec<(i32, String, String, RECT)> {
-    static LONG: Mutex<Option<(isize, std::time::Instant, Duration)>> = Mutex::new(None); let long = || !sure && LONG.lock().unwrap().is_some_and(|(w, t, d)| w == h.0 as isize && t.elapsed() < d * 8);
+    let long = || !sure && full(h);
     let start = std::time::Instant::now(); let end = std::cell::Cell::new(Duration::from_millis(ms)); let late = || start.elapsed() > end.get(); let q = r as i32; let mut out: Vec<(i32, String, String, RECT)> = vec![];
     let far = |b: &RECT| if b.right <= b.left || b.bottom <= b.top { q } else { (((b.left - x).max(x - b.right).max(0) as f64).hypot((b.top - y).max(y - b.bottom).max(0) as f64)) as i32 };
     let holds = |b: &RECT| b.left <= x - q && b.right >= x + q && b.top <= y - q && b.bottom >= y + q; let nap = |n: u64| std::thread::sleep(Duration::from_millis(n));
@@ -239,9 +243,11 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: boo
 }
 
 type Found = (String, String, RECT);
+struct Kept { h: isize, pic: [i32; 4], print: Vec<Option<[u8; 3]>>, own: Vec<(String, String, [i32; 4])>, at: std::time::Instant }
 /// A thumbnail at this place that has no link anybody could read, and the title it belongs to: one, or a few when that isn't clear.
-fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64) -> Option<(RECT, Vec<Found>)> {
-    static LAST: Mutex<Option<(isize, [i32; 4], Vec<(String, String, [i32; 4])>, std::time::Instant)>> = Mutex::new(None); let start = std::time::Instant::now();
+/// With `kept` only what is known from a moment ago counts, which takes no question to the browser.
+fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Option<(RECT, Vec<Found>)> {
+    static LAST: Mutex<Option<Kept>> = Mutex::new(None); if kept && LAST.lock().unwrap().as_ref().is_none_or(|o| o.h != h.0 as isize) { return None }
     let m = *shot::monitors().iter().find(|m| m.has(x, y))?; let b = shot::bounds(h); let (rw, rh) = ((670.0 * k) as i32, (530.0 * k) as i32);
     let (l, t) = ((x - rw).max(b.x).max(m.x), (y - rh).max(b.y).max(m.y)); let (r, d) = ((x + rw).min(b.x + b.w).min(m.x + m.w), (y + rh).min(b.y + b.h).min(m.y + m.h)); if r - l < 80 || d - t < 60 { return None }
     let px = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }).ok()?; 
@@ -249,21 +255,29 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64) -> Option<(RECT, Ve
     let mut blind = vec![]; unsafe { let mut last = None; while let Ok(s) = FindWindowExW(None, last, w!("SidekickLight"), None) { if s.is_invalid() || blind.len() > 60 { break } last = Some(s); let mut q = RECT::default(); if IsWindowVisible(s).as_bool() && GetWindowRect(s, &mut q).is_ok() { blind.push(card::Rect { l: q.left - l, t: q.top - t, r: q.right - l, b: q.bottom - t }) } } }
     let (p, look) = card::picture(&px, r - l, d - t, x - l, y - t, k, &blind)?; let pic = RECT { left: p.l + l, top: p.t + t, right: p.r + l, bottom: p.b + t };
     let same = |q: &[i32; 4]| [pic.left, pic.top, pic.right, pic.bottom].iter().zip(q).all(|(a, b)| (a - b).abs() <= 3); let rect = |q: &[i32; 4]| RECT { left: q[0], top: q[1], right: q[2], bottom: q[3] };
-    if let Some((w, q, v, at)) = &*LAST.lock().unwrap() { if *w == h.0 as isize && same(q) && at.elapsed() < Duration::from_millis(1800) { return Some((pic, v.iter().map(|(u, n, b)| (u.clone(), n.clone(), rect(b))).collect())) } }
+    // The same place and the same picture there: then it is the same thing. After scrolling another picture can lie in the very same place.
+    let print = card::print(&px, r - l, p, &blind);
+    if let Some(o) = &*LAST.lock().unwrap() { if o.h == h.0 as isize && same(&o.pic) && o.at.elapsed() < Duration::from_millis(if o.own.len() == 1 { 6000 } else { 1800 }) && card::alike(&o.print, &print) { return Some((pic, o.own.iter().map(|(u, n, b)| (u.clone(), n.clone(), rect(b))).collect())) } } if kept { return None }
     let u = |v: f64| (v * k) as i32; let (cx, cy) = ((pic.left + pic.right) / 2, (pic.top + pic.bottom) / 2); let mut all: Vec<Found> = vec![]; let here = |x: i32, y: i32| unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) } == h;
     fn add(all: &mut Vec<Found>, f: Found) { if !all.iter().any(|o| o.0 == f.0 && o.2 == f.2) { all.push(f) } }
-    if chromy(h, x, y) {
+    let chrome = chromy(h, x, y);
+    if chrome && !full(h) {
         let q = ((pic.right - pic.left).max(pic.bottom - pic.top) / 2) as f64 + 60.0 * k; for (_, a1, n, b) in inside(a, h, cx, cy, q, 240, false) { add(&mut all, (a1, n, b)) }
         // A title far to the left of its picture, as in lists of results.
         for f in [130.0, 300.0] { let (px, py) = (pic.left - u(f), pic.top + u(14.0)); if px > b.x && here(px, py) { for (_, a1, n, b) in inside(a, h, px, py, 70.0 * k, 90, false) { add(&mut all, (a1, n, b)) } } }
-    } else { unsafe {
+    }
+    // Firefox answers for a place, and nothing else quickly. On a very full page that is the only quick way in the others too: right where the title is written.
+    if !chrome || all.is_empty() || full(h) { unsafe {
         let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let up = is(UIA_HyperlinkControlTypeId).and_then(|l| a.CreateOrCondition(&l, &is(UIA_DocumentControlTypeId)?)).and_then(|w| a.CreateTreeWalker(&w)).ok()?;
         let mut at: Vec<(i32, i32)> = vec![]; for f in [10.0, 22.0, 38.0] { for g in [14.0, 30.0] { at.push((pic.right + u(g), pic.top + u(f))) } at.push((pic.left - u(26.0), pic.top + u(f))); at.push((pic.left - u(200.0), pic.top + u(f))) }
         for f in [12.0, 24.0, 38.0] { for g in [12.0, 62.0] { at.push((pic.left + u(g), pic.bottom + u(f))); at.push((pic.left + u(g), pic.top - u(f))) } at.push((cx, pic.bottom + u(f))) }
         // Only where something is written, the closest first: each question costs this browser several milliseconds.
         let far = |q: &(i32, i32)| (pic.left - q.0).max(q.0 - pic.right).max(0) + (pic.top - q.1).max(q.1 - pic.bottom).max(0) + if q.0 < pic.left || q.1 < pic.top { u(24.0) } else { 0 };
         at.retain(|q| { let c = card::Rect { l: q.0 - l - u(13.0), r: q.0 - l + u(13.0), t: q.1 - t - u(7.0), b: q.1 - t + u(7.0) }; look.full(c) > 0.02 || look.seen(c) < 0.6 }); at.sort_by_key(far);
-        for (px, py) in at { if start.elapsed() > Duration::from_millis(420) { break } if !here(px, py) || all.iter().any(|o| px >= o.2.left && px < o.2.right && py >= o.2.top && py < o.2.bottom) { continue } let Ok(e) = a.ElementFromPoint(POINT { x: px, y: py }).and_then(|e| up.NormalizeElement(&e)) else { continue }; if e.CurrentControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId) { continue }
+        let began = std::time::Instant::now(); let mut empty = chrome;
+        for (px, py) in at { if began.elapsed() > Duration::from_millis(if all.is_empty() { 900 } else { 420 }) { break } if !here(px, py) || all.iter().any(|o| px >= o.2.left && px < o.2.right && py >= o.2.top && py < o.2.bottom) { continue }
+            // After an empty place Chrome needs a moment, or it says the same for every other place.
+            if chrome && empty { std::thread::sleep(Duration::from_millis(18)) } empty = true; let Ok(e) = a.ElementFromPoint(POINT { x: px, y: py }).and_then(|e| up.NormalizeElement(&e)) else { continue }; if e.CurrentControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId) { continue } empty = false;
             let v = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); let b = e.CurrentBoundingRectangle().unwrap_or_default(); if sidekick_core::engine::web(&v) && b.right > b.left { add(&mut all, (v, e.CurrentName().map(|n| n.to_string()).unwrap_or_default(), b)) } }
     } }
     // A part of the page around the picture that isn't much larger says where the card ends.
@@ -273,7 +287,7 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64) -> Option<(RECT, Ve
     let put = |b: &RECT| card::Rect { l: b.left - l, t: b.top - t, r: b.right - l, b: b.bottom - t }; all.retain(|f| f.1.chars().any(char::is_alphanumeric)); let boxes: Vec<card::Rect> = all.iter().map(|f| put(&f.2)).collect();
     let own = card::owner(p, &boxes, &look, frame.as_ref().map(put), k);
     let mut v: Vec<Found> = vec![]; for i in own { if !v.iter().any(|o| o.0 == all[i].0) { v.push(all[i].clone()) } } if v.is_empty() { return None }
-    *LAST.lock().unwrap() = Some((h.0 as isize, [pic.left, pic.top, pic.right, pic.bottom], v.iter().map(|(u, n, b)| (u.clone(), n.clone(), [b.left, b.top, b.right, b.bottom])).collect(), std::time::Instant::now())); Some((pic, v))
+    *LAST.lock().unwrap() = Some(Kept { h: h.0 as isize, pic: [pic.left, pic.top, pic.right, pic.bottom], print, own: v.iter().map(|(u, n, b)| (u.clone(), n.clone(), [b.left, b.top, b.right, b.bottom])).collect(), at: std::time::Instant::now() }); Some((pic, v))
 }
 fn both(a: &RECT, b: &RECT) -> RECT { RECT { left: a.left.min(b.left), top: a.top.min(b.top), right: a.right.max(b.right), bottom: a.bottom.max(b.bottom) } }
 fn tidy(n: &str, most: usize) -> String { n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(most).collect() }
@@ -311,7 +325,7 @@ fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
     // With a link right under the aim the others are only an extra. Without one, a grab is worth the long way.
     if web && chromy(h, x, y) { for (far, u, n, b) in inside(&a, h, x, y, 34.0 * scale, 500, out.is_empty()) { if !out.iter().any(|o| o.1["url"] == u.as_str()) { out.push((far.max(1), json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(160).collect::<String>(), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": (far as f64 / scale) as i32}))) } } }
     // On a thumbnail whose own link nobody can read, its title's counts.
-    if web && !out.iter().any(|o| o.0 == 0) { if let Some((pic, v)) = thumb(&a, h, x, y, scale) { let one = v.len() == 1; for (u, n, b) in v { let b = if one { both(&pic, &b) } else { b }; out.retain(|o| o.1["url"] != u.as_str()); out.push((if one { 0 } else { 1 }, json!({"kind": "link", "url": u, "name": tidy(&n, 160), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": if one { 0 } else { 1 }, "card": true}))) } } }
+    if web && !out.iter().any(|o| o.0 == 0) { if let Some((pic, v)) = thumb(&a, h, x, y, scale, false) { let one = v.len() == 1; for (u, n, b) in v { let b = if one { both(&pic, &b) } else { b }; out.retain(|o| o.1["url"] != u.as_str()); out.push((if one { 0 } else { 1 }, json!({"kind": "link", "url": u, "name": tidy(&n, 160), "box": [b.left, b.top, b.right - b.left, b.bottom - b.top], "far": if one { 0 } else { 1 }, "card": true}))) } } }
     out.sort_by_key(|l| l.0); out.into_iter().take(3).map(|l| l.1).collect()
 }
 
@@ -433,9 +447,9 @@ pub fn grab(v: &Value) -> Result<Value> {
 }
 
 /// On a thumbnail without a link of its own the aim holds its title's, and the frame goes round both. A grab then asks at the title itself.
-fn on_thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, area: &Area, mut v: Vec<Value>) -> Vec<Value> {
+fn on_thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, area: &Area, mut v: Vec<Value>, kept: bool) -> Vec<Value> {
     let n = |s: &Value, i: usize| s["box"][i].as_i64().unwrap_or(0) as i32; let (ax, ay) = (x - area.x, y - area.y); if v.iter().any(|s| ax >= n(s, 0) && ax < n(s, 0) + n(s, 2) && ay >= n(s, 1) && ay < n(s, 1) + n(s, 3)) { return v }
-    let Some((pic, own)) = thumb(a, h, x, y, k) else { return v }; let one = own.len() == 1;
+    let Some((pic, own)) = thumb(a, h, x, y, k, kept) else { return v }; let one = own.len() == 1;
     for (u, name, b) in own { let f = if one { both(&pic, &b) } else { b }; let tall = b.bottom - b.top > (30.0 * k) as i32; let at = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
         // Something can lie over the title. Then the picture itself is the place to ask.
         let at = if unsafe { GetAncestor(WindowFromPoint(POINT { x: at.0, y: at.1 }), GA_ROOT) } == h || !one { at } else { ((pic.left + pic.right) / 2, (pic.top + pic.bottom) / 2) };
@@ -454,13 +468,15 @@ pub fn near(v: &Value) -> Result<Value> {
         let a = quick()?; let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let stop = is(UIA_DocumentControlTypeId)?;
         let what = if files { a.CreateOrCondition(&is(UIA_ListItemControlTypeId)?, &is(UIA_DataItemControlTypeId)?)? } else { a.CreateOrCondition(&is(UIA_HyperlinkControlTypeId)?, &stop)? }; let up = a.CreateTreeWalker(&what)?;
         let k = shot::dpi(&area); let r = v["r"].as_f64().unwrap_or(90.0).clamp(30.0, 260.0); let (sx, sy) = ((22.0 * k).max(r / 3.0), (9.0 * k).max(r / 9.0));
+        // Still on the thumbnail of a moment ago: nothing has to be asked.
+        if let (true, Some(h)) = (web, h) { let v = on_thumb(&a, h, x, y, k, &area, vec![], true); if v.len() == 1 { return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "how": "kept"})) } }
         if h.is_some_and(|h| chromy(h, x, y)) {
             let h = h.unwrap(); let l = inside(&a, h, x, y, r, 260, false); let v: Vec<Value> = l.into_iter().take(40).filter_map(|(_, u, n, b)| {
                 // A link over two lines has a hole in its box at the start of the first one, but never at the start of the last.
                 let tall = b.bottom - b.top > (30.0 * k) as i32; let (ax, ay) = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
                 if GetAncestor(WindowFromPoint(POINT { x: ax, y: ay }), GA_ROOT) != h { return None } // something lies over it
                 Some(json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect::<String>(), "box": [b.left - area.x, b.top - area.y, b.right - b.left, b.bottom - b.top], "at": [ax - area.x, ay - area.y]})) }).collect();
-            let how = HOW.with(|w| w.take()); let v = if web { on_thumb(&a, h, x, y, k, &area, v) } else { v };
+            let how = HOW.with(|w| w.take()); let v = if web { on_thumb(&a, h, x, y, k, &area, v, false) } else { v };
             return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "how": how}))
         }
         let mut at: Vec<(f64, i32, i32)> = vec![]; for i in -9..=9 { for j in -3..=3 { let (dx, dy) = (j as f64 * sx, i as f64 * sy); let d = dx.hypot(dy); if d <= r * 1.05 { at.push((d, x + dx as i32, y + dy as i32)) } } } at.sort_by(|a, b| a.0.total_cmp(&b.0));
@@ -480,7 +496,7 @@ pub fn near(v: &Value) -> Result<Value> {
             if !(b.bottom - b.top > (30.0 * k) as i32 && !files) { boxes.push(b) } else if out.iter().any(|q: &Value| q["url"] == o["url"] && q["name"] == o["name"]) { continue }
             out.push(o); if out.len() >= 40 { break }
         }
-        if let (true, Some(h)) = (web, h) { out = on_thumb(&a, h, x, y, k, &area, out) }
+        if let (true, Some(h)) = (web, h) { out = on_thumb(&a, h, x, y, k, &area, out, false) }
         Ok(json!({"spots": out, "base": base, "ms": start.elapsed().as_millis() as u64, "asked": asked}))
     })
 }

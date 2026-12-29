@@ -51,6 +51,15 @@ pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64, blind: &[Rect]
     None
 }
 
+/// A few points of the picture, to know it again a moment later. Those below a marker say nothing.
+pub fn print(px: &[u8], w: i32, p: Rect, blind: &[Rect]) -> Vec<Option<[u8; 3]>> {
+    let (nx, ny) = (14, 10); (0..nx * ny).map(|i| { let (x, y) = (p.l + (p.r - p.l) * (2 * (i % nx) + 1) / (2 * nx), p.t + (p.b - p.t) * (2 * (i / nx) + 1) / (2 * ny)); if blind.iter().any(|b| b.has(x, y)) { return None } px.get(((y * w + x) * 4) as usize..)?.get(..3).map(|c| [c[0], c[1], c[2]]) }).collect()
+}
+pub fn alike(a: &[Option<[u8; 3]>], b: &[Option<[u8; 3]>]) -> bool {
+    let both: Vec<_> = a.iter().zip(b).filter_map(|(a, b)| Some((a.as_ref()?, b.as_ref()?))).collect(); let same = both.iter().filter(|(a, b)| a.iter().zip(b.iter()).all(|(p, q)| p.abs_diff(*q) <= 24)).count();
+    a.len() == b.len() && both.len() * 3 > a.len() && same * 10 >= both.len() * 9
+}
+
 /// Which of these links belongs to the picture: one, or a few when it isn't clear, or none. `inside` is a frame of the page's own around the picture,
 /// if it has one: what lies outside of it belongs to something else. The links are given as places, in the same pixels as the picture.
 pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64) -> Vec<usize> {
@@ -112,6 +121,9 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
         let mut p = Page::new(900, 700, WHITE); p.link(200, 170, 200, 20, "above"); p.photo(200, 202, 200, 120); p.link(200, 336, 200, 20, "below"); let mut v = p.at(300, 260); v.sort(); assert_eq!(v, ["above", "below"]);
         // Words, an empty place, a small face, a film that fills most of the page, a picture that is cut off: no picture with a title.
         let mut p = Page::new(1200, 900, DARK); p.words(100, 100, 500, 20); p.words(100, 124, 500, 20); p.photo(100, 200, 40, 36); assert_eq!(p.at(300, 110), ["no picture"]); assert_eq!(p.at(700, 500), ["no picture"]); assert_eq!(p.at(118, 215), ["no picture"]); p.photo(150, 260, 900, 560); assert_eq!(p.at(600, 500), ["no picture"]); let mut p = Page::new(400, 300, DARK); p.photo(-40, 60, 200, 120); assert_eq!(p.at(60, 100), ["no picture"]);
+        // The same picture is known again, also with a marker over its corner. Another one in the same place isn't.
+        let mut a = Page::new(600, 400, [255, 255, 255]); a.photo(40, 40, 300, 168); let mut b = Page::new(600, 400, [255, 255, 255]); b.seed = 99; b.photo(40, 40, 300, 168); let p = Rect { l: 40, t: 40, r: 340, b: 208 }; let m = [Rect { l: 0, t: 0, r: 120, b: 100 }];
+        assert!(alike(&print(&a.px, 600, p, &[]), &print(&a.px, 600, p, &m))); assert!(!alike(&print(&a.px, 600, p, &[]), &print(&b.px, 600, p, &[]))); assert!(!alike(&print(&a.px, 600, p, &[]), &print(&a.px, 600, p, &[p])));
         // A picture with no title near it.
         let mut p = Page::new(900, 700, DARK); p.photo(300, 200, 240, 135); p.link(300, 420, 200, 20, "far below"); assert!(p.at(400, 260).is_empty());
         // The page says where a card ends: what lies outside is left out.
