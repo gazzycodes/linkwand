@@ -1,7 +1,7 @@
 //! Stand-ins for the parts that are Windows, so all the rest runs and is tested on any computer. Never in what people
 //! install.
 use crate::ends::{Eyes, Picture, Player, Show, Speakers, Watcher};
-use crate::mic::{measure, Outlet, Stream, RATE};
+use crate::mic::{alike, measure, Outlet, Stream, RATE};
 use crate::sps;
 use anyhow::{Context, Result};
 use openh264::decoder::{Decoder, DecoderConfig, Flush};
@@ -112,6 +112,9 @@ impl Show for Memory {
         if v["claps"] == true {
             return Ok(self.cable.claps(&self.seen.lock().unwrap()));
         }
+        if let Some(file) = v["like"].as_str() {
+            return Ok(self.cable.like(&std::fs::read(file)?));
+        }
         if v["heard"] == true {
             return Ok(self.cable.report());
         }
@@ -146,6 +149,17 @@ impl Cable {
         let mut told = measure(&all[all.len().saturating_sub(RATE * 2)..]);
         told["seconds"] = json!(all.len() as f32 / RATE as f32);
         told
+    }
+
+    /// How much the last six seconds are like a plain sound file: 48000 samples a second, one channel.
+    fn like(&self, file: &[u8]) -> Value {
+        let recording: Vec<f32> = file[44..].chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect();
+        let last = {
+            let all = self.heard.lock().unwrap();
+            all[all.len().saturating_sub(RATE * 6)..].to_vec()
+        };
+        let l = alike(&last, &recording);
+        json!({"least": l.least, "half": l.half, "worst": l.worst, "pieces": l.pieces})
     }
 
     /// The test phone claps each time its film begins. How much later than the picture is that heard, in milliseconds?

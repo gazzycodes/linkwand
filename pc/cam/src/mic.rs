@@ -12,8 +12,9 @@ const PER_MS: f64 = RATE as f64 / 1000.0;
 const SPARE: f64 = 35.0;
 /// Further off than this it jumps. Below, it plays a little faster or slower, and nobody hears that.
 const JUMP: f64 = 140.0;
-/// Off by more than this it uses the next quiet moment, between two words, to come closer. Nobody hears that either.
-const NEAR: f64 = 15.0;
+/// Off by more than this it uses quiet moments, between two words, until it is near again. Nobody hears that either.
+const FAR: f64 = 40.0;
+const NEAR: f64 = 8.0;
 /// So little is quiet, and so many samples of it are worth using: 5 ms.
 const QUIET: f32 = 0.01;
 const MOMENT: usize = 240;
@@ -40,6 +41,8 @@ pub struct Stream {
     /// 0 when silent, 1 when playing, in between while fading.
     loud: f32,
     last: f32,
+    /// It is too far from where it should be, and uses quiet moments.
+    comes_closer: bool,
     /// What is left of the sound before a jump. It dies away under the new one, because a sudden end would click.
     left: f32,
     level: f32,
@@ -103,7 +106,8 @@ impl Stream {
         let Some(late) = self.late() else { return out.fill(0.0) };
         // Where the sound should be, and how far it is from there.
         let mut behind = now - late - self.first;
-        while behind > NEAR && self.is_quiet_for(MOMENT) {
+        self.comes_closer = behind.abs() > if self.comes_closer { NEAR } else { FAR };
+        while self.comes_closer && behind > 0.0 && self.is_quiet_for(MOMENT) {
             self.waiting.drain(..MOMENT);
             self.moments += 1;
             self.first += MOMENT as f64 / PER_MS;
@@ -116,7 +120,7 @@ impl Stream {
             self.first += skip as f64 / PER_MS;
             self.begin_anew()
         }
-        let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0 || behind < -NEAR && self.is_quiet_for(out.len());
+        let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0 || self.comes_closer && behind < 0.0 && self.is_quiet_for(out.len());
         let pace = 1.0 + (behind / 1000.0 * 0.4).clamp(-0.008, 0.008);
         if self.waiting.len() < 2 && self.loud == 1.0 {
             self.dry += 1
