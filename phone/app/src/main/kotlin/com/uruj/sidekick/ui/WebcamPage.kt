@@ -473,9 +473,10 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     /** Says what is missing, and that nothing has to be done for a call to work. */
     private fun noCable() { a.sheet { close ->
         addView(a.label("Your PC needs a virtual cable for this", 20f, look.text, true))
-        for (t in CABLE) addView(a.label(t, 15f, look.dim), lp(MATCH_PARENT, t = a.dp(10)))
-        addView(Btn(context, "Try again", "refresh-cw") { close(); if (w.micName != null) useMic() else w.listen(true) }, lp(MATCH_PARENT, t = a.dp(18)))
-        addView(Btn(context, "Keep the PC's microphone", "check", Kind.MAIN) { close() }, lp(MATCH_PARENT, t = a.dp(10)))
+        addView(a.label("Or simply use your PC's own microphone in the call. It works as it is.", 15f, look.dim), lp(MATCH_PARENT, t = a.dp(10)))
+        addView(Btn(context, "Keep the PC's microphone", "check", Kind.MAIN) { close() }, lp(MATCH_PARENT, t = a.dp(14)))
+        for (t in CABLE) addView(a.label(t, 15f, look.dim), lp(MATCH_PARENT, t = a.dp(12)))
+        addView(Btn(context, "Try again", "refresh-cw") { close(); if (w.micName != null) useMic() else w.listen(true) }, lp(MATCH_PARENT, t = a.dp(16)))
     } }
 
     private fun other() {
@@ -618,9 +619,10 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         const val REST = 60_000L
         const val SPEAK = "Use this phone's microphone"
         val CABLE = listOf(
-            "The simple way is to use your PC's own microphone in the call. It works as it is.",
-            "Windows lets an app be a camera, but not a microphone. That takes a driver, and Sidekick never installs one behind your back.",
-            "If you want this phone's microphone, install a virtual audio cable on the PC yourself, for example VB-CABLE by VB-Audio. Its maker asks for a donation at home, and for a licence at work. Then try again here, and choose CABLE Output as the microphone in your call.")
+            "For this phone's microphone, Windows needs a driver, and Sidekick never installs one behind your back. You can do it yourself:",
+            "1. On the PC, install a virtual audio cable, for example VB-CABLE by VB-Audio. Its maker asks for a donation at home, and for a licence at work.",
+            "2. Restart the PC. If it's quiet then, choose your own speakers again under the sound icon beside the clock.",
+            "3. Try again here, and choose CABLE Output as the microphone in your call.")
         val REACTIONS = listOf(Triple("hearts", "heart", "Hearts"), Triple("confetti", "party-popper", "Confetti"), Triple("stars", "star", "Stars"), Triple("fireworks", "rocket", "Fireworks"))
         val HELP = listOf(
             "Go live" to "Only a tap on this phone turns the camera on. While it's live, a notification says so, and one tap there stops it.",

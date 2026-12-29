@@ -232,6 +232,15 @@ class ScreensTest {
                 Rig.idle(300)
             }
         }
+        webcam("LIVE", obj("mic" to obj("on" to false)))
+        a.now!!.show()
+        Rig.idle(300)
+        tap(a, "Use this phone's microphone")
+        Rig.until { org.robolectric.shadows.ShadowDialog.getLatestDialog()?.isShowing == true }
+        Rig.idle(300)
+        val cable = org.robolectric.shadows.ShadowDialog.getLatestDialog()
+        Rig.shoot(cable.window!!.decorView, "$n-cable")
+        cable.dismiss()
         webcam("OFF")
         tap(a, "How it works")
         shot(a, "$n-help")

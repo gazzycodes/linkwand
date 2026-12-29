@@ -21,6 +21,7 @@ const AIR = { none: 'None', snow: 'Snow', embers: 'Embers', rain: 'Rain', bubble
 const FRAMES = { none: 'None', card: 'Rounded card', circle: 'Circle', neon: 'Neon', cinema: 'Cinema bars' };
 const REACTIONS = [['hearts', 'heart', 'Hearts'], ['confetti', 'party-popper', 'Confetti'], ['stars', 'star', 'Stars'], ['fireworks', 'rocket', 'Fireworks']];
 const SCENES = [['face', 'user', 'Face', 'Shows you'], ['desk', 'square', 'Desk', 'Shows your table'], ['away', 'coffee', 'Away', 'Hides you']];
+const QUIET = 'If this PC goes quiet after you installed a cable, Windows made the cable its speaker. Choose your own speakers again under the sound icon beside the clock.';
 
 const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, turn: 0, small: new Map(), trouble: '', wordsFor: '' };
 const book = () => Cam.state.book;
@@ -105,11 +106,12 @@ const PARTS = {
   sound() {
     const m = Cam.state.mic, chosen = m.outlets.find((o) => o.id === m.to);
     const own = '<p class="dim">Your call can simply use this PC\'s own microphone. For that there is nothing to do here.</p>';
-    const none = part('The phone as microphone', own, '<p class="dim">To use the phone\'s microphone instead, Windows needs a virtual audio cable. That is a driver, so Sidekick never installs one by itself. If you want it, install one yourself, for example VB-CABLE by VB-Audio. Its maker asks for a donation at home, and for a licence at work. It then shows up here.</p>');
+    const none = part('The phone as microphone', own, '<p class="dim">To use the phone\'s microphone instead, Windows needs a virtual audio cable. That is a driver, so Sidekick never installs one by itself. If you want it, install one yourself, for example VB-CABLE by VB-Audio. Its maker asks for a donation at home, and for a licence at work. After you restart the PC it shows up here.</p>', `<p class="dim">${QUIET}</p>`);
     const how = m.on ? '' : `<ol><li>Go live on the phone.</li><li>There, tap <b>Use this phone's microphone</b>.</li><li>In your call, choose <b>${esc(m.microphone)}</b> as the microphone.</li></ol>`;
     const list = [...(chosen ? [] : ['<option value="">Choose one</option>']), ...m.outlets.map((o) => `<option value="${esc(o.id)}"${o.id === m.to ? ' selected' : ''}>${esc(o.name)}</option>`)].join('');
     const into = part('Where the sound goes', `<select class="field" id="micto" aria-label="Where the sound goes">${list}</select>`,
-      `<p class="dim small">${chosen && !chosen.cable ? 'This doesn\'t look like a virtual cable. You will hear the phone there, and your call may not.' : 'A virtual cable passes it on to your call. Any other output only plays it here.'}</p>`);
+      `<p class="dim small">${chosen && !chosen.cable ? 'This doesn\'t look like a virtual cable. You will hear the phone there, and your call may not.' : 'A virtual cable passes it on to your call. Any other output only plays it here.'}</p>`,
+      chosen && chosen.cable ? `<p class="dim small">${QUIET}</p>` : '');
     const now = m.on ? `<p class="dim">It's on. In your call, choose <b>${esc(m.microphone)}</b> as the microphone. You can mute it here. Only the phone can switch it on again.</p>` : `${own}<p class="dim">To use the phone's microphone instead:</p>${how}`;
     return (chosen ? part('The phone as microphone', now) : none) + (m.outlets.length ? into : '');
   },
