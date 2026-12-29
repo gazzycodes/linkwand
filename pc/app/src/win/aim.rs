@@ -253,7 +253,7 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Opti
     static LAST: Mutex<Option<Kept>> = Mutex::new(None); if kept && LAST.lock().unwrap().as_ref().is_none_or(|o| o.h != h.0 as isize) { return None }
     let m = *shot::monitors().iter().find(|m| m.has(x, y))?; let b = shot::bounds(h); let (rw, rh) = ((670.0 * k) as i32, (530.0 * k) as i32);
     let (l, t) = ((x - rw).max(b.x).max(m.x), (y - rh).max(b.y).max(m.y)); let (r, d) = ((x + rw).min(b.x + b.w).min(m.x + m.w), (y + rh).min(b.y + b.h).min(m.y + m.h)); if r - l < 80 || d - t < 60 { return None }
-    let Ok(px) = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }) else { why("no shot"); return None };
+    let Ok(px) = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }) else { why("no shot"); return None }; let px = std::rc::Rc::new(px); SEEN.with(|s| s.replace(Some((l, t, r, d, px.clone()))));
     // The markers for the phone and the lock may lie over the page. What is below them can't be seen, so they count for nothing.
     let mut blind = vec![]; unsafe { let mut last = None; while let Ok(s) = FindWindowExW(None, last, w!("SidekickLight"), None) { if s.is_invalid() || blind.len() > 60 { break } last = Some(s); let mut q = RECT::default(); if IsWindowVisible(s).as_bool() && GetWindowRect(s, &mut q).is_ok() { blind.push(card::Rect { l: q.left - l, t: q.top - t, r: q.right - l, b: q.bottom - t }) } } }
     let Some((p, look)) = card::picture(&px, r - l, d - t, x - l, y - t, k, &blind) else { why("no picture there"); return None }; let pic = RECT { left: p.l + l, top: p.t + t, right: p.r + l, bottom: p.b + t };
@@ -296,11 +296,14 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Opti
     let mut v: Vec<Found> = vec![]; for i in own { if !v.iter().any(|o| o.0 == all[i].0) { v.push(all[i].clone()) } } if v.is_empty() { why(&format!("{} links near, none fits", all.len())); return spare }
     *LAST.lock().unwrap() = Some(Kept { h: h.0 as isize, pic: [pic.left, pic.top, pic.right, pic.bottom], print, own: v.iter().map(|(u, n, b)| (u.clone(), n.clone(), [b.left, b.top, b.right, b.bottom])).collect(), at: std::time::Instant::now() }); Some((pic, v))
 }
+thread_local! { /** What the screen showed at the look before this one, within the same question: taking it again would cost a whole frame. */ static SEEN: std::cell::RefCell<Option<(i32, i32, i32, i32, std::rc::Rc<Vec<u8>>)>> = const { std::cell::RefCell::new(None) } }
+/// Lets go of that picture when the question is answered.
+struct Unsee; impl Drop for Unsee { fn drop(&mut self) { SEEN.with(|s| s.take()); } }
 /// Whether a picture is drawn at this place that isn't most of what is seen there, like a film that plays. When nothing else is known of it, the phone lets its owner choose.
 fn drawn(h: HWND, x: i32, y: i32, k: f64) -> bool {
     let u = |v: f64| (v * k) as i32; let b = shot::bounds(h); let Some(m) = shot::monitors().into_iter().find(|m| m.has(x, y)) else { return false };
     let (l, t) = ((x - u(230.0)).max(b.x).max(m.x), (y - u(180.0)).max(b.y).max(m.y)); let (r, d) = ((x + u(230.0)).min(b.x + b.w).min(m.x + m.w), (y + u(180.0)).min(b.y + b.h).min(m.y + m.h)); if r - l < 60 || d - t < 60 { return false }
-    let Ok(px) = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }) else { return false }; let at = |dx: f64, dy: f64| card::busy(&px, r - l, d - t, x - l + u(dx), y - t + u(dy), u(18.0));
+    let (l, t, r, d, px) = match SEEN.with(|s| s.take()) { Some(s) if s.0 <= l && s.1 <= t && s.2 >= r && s.3 >= d => s, _ => { let Ok(px) = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }) else { return false }; (l, t, r, d, std::rc::Rc::new(px)) } }; let at = |dx: f64, dy: f64| card::busy(&px, r - l, d - t, x - l + u(dx), y - t + u(dy), u(18.0));
     at(0.0, 0.0) && !(at(-200.0, 0.0) && at(200.0, 0.0) && at(0.0, -150.0) && at(0.0, 150.0))
 }
 fn both(a: &RECT, b: &RECT) -> RECT { RECT { left: a.left.min(b.left), top: a.top.min(b.top), right: a.right.max(b.right), bottom: a.bottom.max(b.bottom) } }
@@ -434,7 +437,7 @@ fn page_name(t: &str) -> String {
 #[cfg(test)] #[test] fn names_of_pages() { for (t, n) in [("Example Domain - Profile 1 - Microsoft\u{200b} Edge", "Example Domain"), ("A - B - Google Chrome", "A - B"), ("News and 3 more pages - Personal - Microsoft\u{200b} Edge", "News"), ("Mail", "Mail"), ("Links \u{2014} Mozilla Firefox", "Links")] { assert_eq!(page_name(t), n) } }
 
 pub fn grab(v: &Value) -> Result<Value> {
-    let (x, y, area) = spot(v)?; com(move || {
+    let (x, y, area) = spot(v)?; com(move || { let _s = Unsee;
         let Some(h) = under(x, y) else {
             // Nothing but the desktop there: an icon, or the wallpaper.
             if let Some(p) = item_at(x, y).and_then(|n| match desktop_view() { Some(d) => d.file(&n), None => named(&shell::desktops(), &n.name) }) { return Ok(json!({"title": p.file_name().map(|n| n.to_string_lossy()), "app": "Desktop", "items": [file(&p)]})) }
@@ -476,7 +479,7 @@ fn on_thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, area: &Area, mut
 /// first, none twice inside something already found, and only for as long as it stays unnoticed. What is missing then comes with the next question.
 /// With `all` somebody looks at a still picture of that part and waits for everything in it, so it may take a second.
 pub fn near(v: &Value) -> Result<Value> {
-    let (x, y, area) = spot(v)?; com(move || unsafe {
+    let (x, y, area) = spot(v)?; com(move || unsafe { let _s = Unsee;
         let start = std::time::Instant::now(); let h = under(x, y); let exe = h.map(|h| front::app(h).0).unwrap_or("explorer".into()); let files = exe == "explorer"; let web = BROWSERS.contains(&exe.as_str());
         // What a grab takes here when it is none of the small things, so that the phone can say so beforehand.
         let title = h.map(shot::title).unwrap_or_default(); let (base, name) = match h { None => ("desktop", String::new()), Some(h) if shot::shut(h) => ("shut", front::app(h).1), Some(_) if web => ("page", page_name(&title)), Some(_) if files => ("folder", title.strip_suffix(" - File Explorer").unwrap_or(&title).to_string()), Some(h) => ("window", front::app(h).1) };
