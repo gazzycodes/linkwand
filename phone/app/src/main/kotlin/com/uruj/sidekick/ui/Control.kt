@@ -331,7 +331,7 @@ class AimBody(p: ControlPage) : ControlPage.Body(p) {
     private fun watch() { view.removeCallbacks(eye); retries = 0; retried = SystemClock.uptimeMillis(); if (isBlind) { isBlind = false; here.isEnabled = true; here.alpha = 1f }; if (alive && !picture) view.postDelayed(eye, 300) }
 
     private fun seen(l: List<Seen>, w: Int, h: Int) { val m = aimer ?: return; val v = m.see(l, w, h, cam.zoom.toDouble()); keep(); val t = cam.toView ?: return
-        if (v != null) { if (!found) { found = true; say("Aim at something, then tap Grab") }; lost = 0; over.found(v.monitor, v.face.then(t), v.loose) } else { over.found(-1, null); lost++
+        if (v != null) { if (!found) { found = true; say("Aim at something, then tap Grab") }; lost = 0; over.found(v.monitor, v.face.then(t), if (m.stale) max(v.loose, 4.0) else v.loose) } else { over.found(-1, null); lost++
             // Nothing for a second: from across the room the markers are too small, so look closer, step by step, and start over.
             if (lost == 18) { found = false; say("Point at the monitor") }; if (lost % 26 == 0 && zoomStep >= 0 && cam.most > 1.5f) { zoomStep = (zoomStep + 1) % 4; cam.zoom = floatArrayOf(1f, 2f, 3.2f, 5f)[zoomStep] } } }
 

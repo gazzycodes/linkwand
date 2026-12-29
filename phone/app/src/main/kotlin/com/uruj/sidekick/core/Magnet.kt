@@ -100,7 +100,7 @@ class Magnet(var pull: Float = .5f, var calm: Float = .4f) {
             return all.filter { it.small && it.key != held.key && (it.url.isEmpty() || it.url != held.url) && !(it.x <= held.x + 1 && it.y <= held.y + 1 && it.x + it.w >= held.x + held.w - 1 && it.y + it.h >= held.y + held.h - 1) && it.far(x, y) / unit - mine < room }.sortedBy { it.far(x, y) }
         }
         /** A hand that aims at one thing doesn't come closer to its neighbour than this, in dp. */
-        var SURE = .8
+        const val SURE = .8
         /** Things so close together that the hand can hardly tell them apart. */
         fun crowded(x: Double, y: Double, unit: Double, all: List<Spot>): Boolean {
             val l = all.filter { it.small && it.far(x, y) / unit < 12 }; if (l.size < 2) return false; val n = l.minByOrNull { it.far(x, y) } ?: return false

@@ -246,7 +246,8 @@ class Aimer(val marks: List<Mark>, /** How curved each monitor is, once it is kn
     /** [loose] is how far off the aim can be, in dp on the phone: from close by one marker has to speak for a large part of the monitor, and more so while nobody knows how that is curved. */
     class View(val monitor: Int, val face: Face, val count: Int, val loose: Double = 0.0)
     var view: View? = null; private set
-    private var missed = 0; private val byId = marks.associateBy { it.id }
+    private var missed = 0; /** The markers are out of the picture right now, and [view] is from a moment ago. */ val stale get() = missed > 0
+    private val byId = marks.associateBy { it.id }
 
     /** [w] and [h] are the size of the picture the markers were found in, [zoom] how much closer it is than the lens shows by itself. */
     fun see(list: List<Seen>, w: Int = 1280, h: Int = 960, zoom: Double = 1.0): View? {
