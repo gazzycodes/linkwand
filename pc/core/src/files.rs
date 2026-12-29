@@ -10,7 +10,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering::Relaxed};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 use tokio::io::{AsyncRead, AsyncWrite};
 
-pub const PART: &str = ".sidekick-part";
+pub const PART: &str = ".linkwand-part";
 
 /// Makes a name from the other device safe to create here: one plain file name, never a path, never a Windows device.
 pub fn clean(name: &str) -> String {

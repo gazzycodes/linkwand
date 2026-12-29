@@ -1,4 +1,4 @@
-# Everybody's PC runs Sidekick with ordinary rights and some programs, like Task Manager, as administrator. Windows shields those from it.
+# Everybody's PC runs LinkWand with ordinary rights and some programs, like Task Manager, as administrator. Windows shields those from it.
 # This machine runs everything as administrator, so here the app is started with ordinary rights.
 $ErrorActionPreference = 'Continue'
 function Say($ok, $what, $more = '') { if ($ok) { "  ok    $what  ($more)" } else { "  FAIL  $what  ($more)" } }
@@ -18,8 +18,8 @@ public class Low {
 }
 '@
 icacls $d /grant '*S-1-1-0:(OI)(CI)F' | Out-Null
-$env:SIDEKICK_DATA = "$d\data"; New-Item -ItemType Directory -Force "$d\data" | Out-Null
-$cmd = '"' + $d + '\lab.exe" --portable --lab 47185'; $r = [Low]::Start($cmd, $d); "  NOTE  app: $r"; $env:SIDEKICK_DATA = $null
+$env:LINKWAND_DATA = "$d\data"; New-Item -ItemType Directory -Force "$d\data" | Out-Null
+$cmd = '"' + $d + '\lab.exe" --portable --lab 47185'; $r = [Low]::Start($cmd, $d); "  NOTE  app: $r"; $env:LINKWAND_DATA = $null
 $cmd = 'powershell -NoProfile -ExecutionPolicy Bypass -File ' + $d + '\window.ps1 -Name Plain -X 60 -Y 80 -Out ' + $d + '\plain.txt'; $r = [Low]::Start($cmd, $d); "  NOTE  window: $r"
 $args2 = '-NoProfile -ExecutionPolicy Bypass -WindowStyle Hidden -File ' + $d + '\window.ps1 -Name Shielded -X 520 -Y 80 -Out ' + $d + '\admin.txt'; $admin = Start-Process powershell $args2 -PassThru; Start-Sleep 9
 function Lab($o) { try { Invoke-RestMethod -Method Post -Uri http://127.0.0.1:47185/fake -Body ($o | ConvertTo-Json -Compress -Depth 5) } catch { "$_" } }

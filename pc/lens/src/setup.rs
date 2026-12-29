@@ -1,5 +1,5 @@
-//! Puts the camera into Windows' list, and takes it out again. Sidekick itself calls this, never another program.
-use crate::{ids, show, NAME};
+//! Puts the camera into Windows' list, and takes it out again. LinkWand itself calls this, never another program.
+use crate::{ids, show, BEFORE, NAME};
 use std::path::Path;
 use windows::core::{s, w, Error, Interface, Result, GUID, HRESULT, HSTRING, PCWSTR};
 use windows::Win32::Foundation::{E_NOTIMPL, ERROR_FILE_NOT_FOUND, WIN32_ERROR};
@@ -181,8 +181,8 @@ fn wake() -> Result<()> {
 }
 
 /// The camera as Windows 11 lists it, for this person, until it's taken out again.
-fn camera() -> Result<IMFVirtualCamera> {
-    let (name, id) = (HSTRING::from(NAME), HSTRING::from(braced(&ids::SOURCE)));
+fn camera(name: &str) -> Result<IMFVirtualCamera> {
+    let (name, id) = (HSTRING::from(name), HSTRING::from(braced(&ids::SOURCE)));
     let mut out = std::ptr::null_mut();
     unsafe {
         create()?(
@@ -207,7 +207,9 @@ fn camera() -> Result<IMFVirtualCamera> {
 pub fn show_source() -> Result<()> {
     unsafe {
         wake()?;
-        let camera = camera()?;
+        // The one with the earlier name goes first, or both would be on every list.
+        let _ = camera(BEFORE).and_then(|c| c.Remove());
+        let camera = camera(NAME)?;
         camera.Start(None)
     }
 }
@@ -215,7 +217,8 @@ pub fn show_source() -> Result<()> {
 pub fn hide_source() -> Result<()> {
     unsafe {
         wake()?;
-        let camera = camera()?;
+        let _ = camera(BEFORE).and_then(|c| c.Remove());
+        let camera = camera(NAME)?;
         camera.Remove()
     }
 }

@@ -1,10 +1,10 @@
 //! `looks <picture or "figure"> <folder> [look]`: every ready made look on one picture, and how long each takes.
 //! `looks speed <folder>`: only how long, on the drawn person, in both sizes.
-use sidekick_studio::frame::{Colours, Frame};
-use sidekick_studio::look::{ready_made, Scene, Settings};
-use sidekick_studio::figure::Figure;
-use sidekick_studio::out::Out;
-use sidekick_studio::studio::{Source, Studio};
+use linkwand_studio::frame::{Colours, Frame};
+use linkwand_studio::look::{ready_made, Scene, Settings};
+use linkwand_studio::figure::Figure;
+use linkwand_studio::out::Out;
+use linkwand_studio::studio::{Source, Studio};
 use std::path::Path;
 
 fn main() -> anyhow::Result<()> {

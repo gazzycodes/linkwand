@@ -1,6 +1,6 @@
-package com.uruj.sidekick.sim
+package com.urujlabs.linkwand.sim
 
-import com.uruj.sidekick.core.*
+import com.urujlabs.linkwand.core.*
 import kotlin.math.*
 
 /** Checks for the phone's own arithmetic. */
@@ -9,7 +9,7 @@ object Logic {
         step("Typing") {
             fun play(vararg s: String): String { var pc = StringBuilder(); var old = ""; for (n in s) { val d = Typed.step(old, n); repeat(d.back) { val e = pc.length; if (e > 0) pc.setLength(e - if (e > 1 && Character.isSurrogatePair(pc[e - 2], pc[e - 1])) 2 else 1) }; pc.append(d.text); old = n }; return pc.toString() }
             for (c in listOf(listOf("h", "he", "hel", "help ", "help me"), listOf("teh", "the "), listOf("a", "a 😀", "a 😁", "a"), listOf("kal milte", "kal milte hain", "kal"), listOf("x😀y", "x😀", "x", ""), listOf("abc", "aXc"), listOf("नमस्", "नमस्ते"))) check("\"${c.last()}\" arrives the same", play(*c.toTypedArray()) == c.last(), play(*c.toTypedArray()))
-            check("shortcuts", Vk.parse("Ctrl+Shift+T") == listOf(17, 16, 84) && Vk.parse("ctrl + +") == null || Vk.parse("Ctrl++") == listOf(17, 187)); check("not a key", Vk.parse("Ctrl+Banana") == null && Vk.parse("") == null); check("every ready button works", (listOf("chrome", "explorer", "code", "winword", "powerpnt", "vlc", "teams", "?").flatMap { Sets.forApp(it, "") } + Sets.forApp("chrome", "x - YouTube")).all { it.valid() && (it.icon.isEmpty() || it.icon in com.uruj.sidekick.core.IconData.PATHS) })
+            check("shortcuts", Vk.parse("Ctrl+Shift+T") == listOf(17, 16, 84) && Vk.parse("ctrl + +") == null || Vk.parse("Ctrl++") == listOf(17, 187)); check("not a key", Vk.parse("Ctrl+Banana") == null && Vk.parse("") == null); check("every ready button works", (listOf("chrome", "explorer", "code", "winword", "powerpnt", "vlc", "teams", "?").flatMap { Sets.forApp(it, "") } + Sets.forApp("chrome", "x - YouTube")).all { it.valid() && (it.icon.isEmpty() || it.icon in com.urujlabs.linkwand.core.IconData.PATHS) })
         }
         step("Fingers") {
             class Rec : Fingers.Out { val l = ArrayList<String>(); override fun move(dx: Float, dy: Float, ms: Float) { if (l.lastOrNull() != "move") l.add("move") }; override fun button(b: Int, down: Boolean) { l.add((if (down) "down" else "up") + b) }; override fun scroll(dx: Float, dy: Float) { if (l.lastOrNull() != "scroll") l.add("scroll") }; override fun fling(vx: Float, vy: Float) { l.add("fling") }; override fun zoom(steps: Int) { l.add(if (steps > 0) "in" else "out") }; override fun swipe(dir: Char) { l.add("swipe$dir") }; override fun feel() {} }
@@ -64,10 +64,10 @@ object Logic {
             for ((n, f) in listOf<Pair<String, Posture.() -> List<Hold>>>("put down" to { go(38.0, 3.0, 800, 1.0) + go(3.0, 3.0, 2500) }, "raised" to { go(38.0, 90.0, 900, 1.0) + go(90.0, 90.0, 2500, 1.5) })) flips(38.0, f).let { check("a real change still counts, $n 60 times", it == 60, it) }
         }
         step("The clipboard's switches") {
-            val r = kotlin.random.Random(5); var bad = 0; repeat(4000) { var a = com.uruj.sidekick.link.Share(); var b = com.uruj.sidekick.link.Share(); val skew = r.nextLong(-9000, 9000)
+            val r = kotlin.random.Random(5); var bad = 0; repeat(4000) { var a = com.urujlabs.linkwand.link.Share(); var b = com.urujlabs.linkwand.link.Share(); val skew = r.nextLong(-9000, 9000)
                 repeat(14) { i -> when (r.nextInt(4)) { 0 -> a = a.turn(pc = r.nextBoolean(), now = 1_000_000L + i * 50); 1 -> b = b.turn(pc = r.nextBoolean(), now = 1_000_000L + i * 50 + skew); 2 -> b = b.turn(phone = r.nextBoolean(), now = 1_000_000L + i * 50 + skew); else -> { val x = a.merge(b); b = b.merge(a); a = x; if (a != b) bad++ } } }
                 val x = a.merge(b); b = b.merge(a); a = x; val t = a.turn(pc = !a.toPc, now = 5); if (a != b || b.merge(t) != t || t.merge(b) != t) bad++ }
-            check("both devices always agree, and a turn while connected always counts", bad == 0, bad); val s = com.uruj.sidekick.link.Share(toPc = false, pcAt = 77); check("they survive being written down", com.uruj.sidekick.link.Share.of(org.json.JSONObject(s.json().toString())) == s); check("a missing half is nothing", com.uruj.sidekick.link.Share.of(org.json.JSONObject("{\"pc\":true}")) == null)
+            check("both devices always agree, and a turn while connected always counts", bad == 0, bad); val s = com.urujlabs.linkwand.link.Share(toPc = false, pcAt = 77); check("they survive being written down", com.urujlabs.linkwand.link.Share.of(org.json.JSONObject(s.json().toString())) == s); check("a missing half is nothing", com.urujlabs.linkwand.link.Share.of(org.json.JSONObject("{\"pc\":true}")) == null)
         }
         step("Tilt") {
             fun sweep(gx: Float, gy: Float, gz: Float, w: Triple<Float, Float, Float>): Pair<Int, Int> { val t = Tilt(); repeat(60) { t.gravity(gx, gy, gz) }; var x = 0; var y = 0; repeat(50) { val m = t.turn(w.first, w.second, w.third, 0.01f); x += m.first; y += m.second }; return x / 8 to y / 8 }

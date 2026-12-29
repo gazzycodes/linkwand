@@ -5,7 +5,7 @@ import java.lang.reflect.Method;
 /** Test only: knocks at the door for the keyboard the way the keyboard would, in the name of the one that is installed. Needs root, so it works on test phones only. */
 public class Keyboard {
     public static void main(String[] a) throws Exception {
-        String door = "com.uruj.sidekick.bridge";
+        String door = "com.urujlabs.linkwand.bridge";
         Object am = Class.forName("android.app.ActivityManager").getMethod("getService").invoke(null);
         Object held = am.getClass().getMethod("getContentProviderExternal", String.class, int.class, IBinder.class, String.class).invoke(am, door, 0, new Binder(), "*cmd*");
         Object p = held.getClass().getField("provider").get(held);

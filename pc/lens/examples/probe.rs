@@ -1,4 +1,4 @@
-//! For tests on a real Windows: `feed` plays the part of Sidekick, `list` and `mf` the part of a video app.
+//! For tests on a real Windows: `feed` plays the part of LinkWand, `list` and `mf` the part of a video app.
 #[cfg(not(windows))]
 fn main() {}
 
@@ -14,7 +14,7 @@ fn main() {
 #[cfg(windows)]
 #[allow(non_snake_case)]
 mod windows_only {
-    use sidekick_lens::{setup, share};
+    use linkwand_lens::{setup, share};
     use std::path::Path;
     use std::time::{Duration, Instant};
     use windows::core::{interface, IUnknown, IUnknown_Vtbl, Interface, Result, BOOL, GUID, HRESULT};
@@ -136,12 +136,12 @@ mod windows_only {
             let each = each.expect("no cameras at all");
             let camera: IBaseFilter = loop {
                 let mut one = [None];
-                assert!(each.Next(&mut one, None).0 == 0, "no Sidekick camera");
+                assert!(each.Next(&mut one, None).0 == 0, "no LinkWand camera");
                 let one = one[0].take().unwrap();
                 let bag: IPropertyBag = one.BindToStorage(None, None)?;
                 let mut name = VARIANT::default();
                 bag.Read(windows::core::w!("FriendlyName"), &mut name, None)?;
-                if name.to_string().contains("Sidekick") {
+                if name.to_string().contains("LinkWand") {
                     break one.BindToObject(None, None)?;
                 }
             };
@@ -231,7 +231,7 @@ mod windows_only {
     fn look(count: u32) -> Result<()> {
         unsafe {
             let all = cameras()?;
-            let (name, camera) = all.into_iter().find(|c| c.0.contains("Sidekick")).expect("no Sidekick camera");
+            let (name, camera) = all.into_iter().find(|c| c.0.contains("LinkWand")).expect("no LinkWand camera");
             println!("opening {name}");
             let source: IMFMediaSource = camera.ActivateObject()?;
             let reader = MFCreateSourceReaderFromMediaSource(&source, None)?;

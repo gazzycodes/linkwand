@@ -1,15 +1,15 @@
 plugins { id("com.android.application"); id("org.jetbrains.kotlin.android") }
 
 android {
-    namespace = "com.uruj.sidekick"
+    namespace = "com.urujlabs.linkwand"
     compileSdk = 35
     defaultConfig {
-        applicationId = "com.uruj.sidekick"
+        applicationId = "com.urujlabs.linkwand"
         minSdk = 29
         targetSdk = 35
         versionCode = (project.findProperty("buildNumber") as String?)?.toInt() ?: 1
         versionName = "0.$versionCode"
-        testInstrumentationRunner = "com.uruj.sidekick.E2e"
+        testInstrumentationRunner = "com.urujlabs.linkwand.E2e"
     }
     buildTypes {
         release {

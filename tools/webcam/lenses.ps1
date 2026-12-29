@@ -7,9 +7,9 @@ foreach ($kind in @(@('x86_64', 'x64'), @('i686', 'x86'), @('aarch64', 'arm64'))
   $target = "$($kind[0])-pc-windows-msvc"; $made = "pc/target/$target/release"
   rustup target add $target
   [string[]]$what = if ($Probes) { '--lib', '--examples' } else { '--lib' }
-  cargo build --release --manifest-path pc/Cargo.toml -p sidekick-lens @what --target $target
+  cargo build --release --manifest-path pc/Cargo.toml -p linkwand-lens @what --target $target
   if ($LASTEXITCODE) { exit 1 }
-  Copy-Item "$made/sidekick_lens.dll" "out/lens-$($kind[1]).dll"
+  Copy-Item "$made/linkwand_lens.dll" "out/lens-$($kind[1]).dll"
   if ($Probes) { Copy-Item "$made/examples/probe.exe" "out/probe-$($kind[1]).exe" }
 }
 Get-ChildItem out | Format-Table Name, Length

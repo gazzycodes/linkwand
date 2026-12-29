@@ -1,4 +1,4 @@
-//! What others see while Sidekick isn't running: a dark card with a small phone and a lens on it.
+//! What others see while LinkWand isn't running: a dark card with a small phone and a lens on it.
 use crate::picture::Nv12;
 
 /// Draws the card. It holds no words, because some programs mirror the picture.

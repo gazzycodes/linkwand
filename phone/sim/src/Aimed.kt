@@ -1,7 +1,7 @@
-package com.uruj.sidekick.sim
+package com.urujlabs.linkwand.sim
 
-import com.uruj.sidekick.core.*
-import com.uruj.sidekick.link.*
+import com.urujlabs.linkwand.core.*
+import com.urujlabs.linkwand.link.*
 import org.json.JSONArray
 import org.json.JSONObject
 import kotlin.math.min
@@ -208,7 +208,7 @@ class Aimed(val dir: File, val phone: Folder, val link: Link, val pc: String, va
     }
     fun otherWords() {
         // Some apps don't let anybody take a picture of their window. This app's own one plays that part.
-        fake("show"); until(8000) { windows().any { it.getString("title") == "Sidekick" } }; windows().firstOrNull { it.getString("title") == "Sidekick" }?.getLong("id")?.let { me -> val on = fake("shut", "id" to me, "on" to true); fun no(t: String) = try { ask(t, "window" to me, "m" to 0, "x" to 10, "y" to 10).toString().take(80) } catch (e: Exception) { e.message ?: "" }
+        fake("show"); until(8000) { windows().any { it.getString("title") == "LinkWand" } }; windows().firstOrNull { it.getString("title") == "LinkWand" }?.getLong("id")?.let { me -> val on = fake("shut", "id" to me, "on" to true); fun no(t: String) = try { ask(t, "window" to me, "m" to 0, "x" to 10, "y" to 10).toString().take(80) } catch (e: Exception) { e.message ?: "" }
             check("a window that wants to stay private: no words, no picture", "doesn't let" in no("read") && "doesn't let" in no("shot"), "$on ${no("read")} ${no("shot")}"); fake("shut", "id" to me, "on" to false) } ?: check("this app's own window, to try it on", false, fake("windows"))
         val f = folder("words", "letter.txt").let { File(it, "letter.txt") }; f.writeText("Dear reader,\r\nthis is line two with the number 90125.\r\nBye"); ProcessBuilder("notepad.exe", f.path).start(); val w = win { it.startsWith("letter") } ?: return check("Notepad opened", false, fake("windows")); put(w, 60, 60, 700, 450)
         fun read(how: String = "") = try { ask("read", "window" to w, "m" to 0, "x" to 300, "y" to 300, "how" to how) } catch (e: Exception) { obj("err" to e.message) }

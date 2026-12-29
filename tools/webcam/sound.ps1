@@ -10,7 +10,7 @@ function Until($seconds, $f) { $end = (Get-Date).AddSeconds($seconds); while ((G
 function Mic { (Pc @{ do = 'cam:state' }).mic }
 
 Copy-Item out/lab.exe C:\sound\lab.exe -Force
-"`$env:SIDEKICK_DATA = 'C:\sound\data'; Start-Process C:\sound\lab.exe '--portable','--lab','47190'; Set-Content C:\sound\in.txt here" | Set-Content C:\sound\in.ps1
+"`$env:LINKWAND_DATA = 'C:\sound\data'; Start-Process C:\sound\lab.exe '--portable','--lab','47190'; Set-Content C:\sound\in.txt here" | Set-Content C:\sound\in.ps1
 $word = 'P!' + [guid]::NewGuid().ToString('N').Substring(0, 14) + 'x9'
 New-LocalUser listener -Password (ConvertTo-SecureString $word -AsPlainText -Force) | Out-Null
 Add-LocalGroupMember Administrators listener; Add-LocalGroupMember 'Remote Desktop Users' listener
@@ -27,7 +27,7 @@ Say (Until 20 { $null = Pc @{ do = 'cam:outlets' }; (Mic).outlets.Count -gt 0 })
 $out = (Mic).outlets | Select-Object -First 1
 Say (!(Mic).to) 'loudspeakers are never chosen by themselves'
 
-$env:SIDEKICK_SING = '1'
+$env:LINKWAND_SING = '1'
 $sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47190',"$env:RUNNER_TEMP\singer",'stream','tools/webcam/figure.h264','60','shots/sang.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/singer.txt
 Say (Until 30 { (Pc @{ do = 'cam:state' }).live }) 'a phone is live'
 Say (Until 10 { (Mic).problem }) 'without a cable the microphone stays off, and the window says why' (Mic).problem
@@ -48,7 +48,7 @@ Add-Type -AssemblyName System.Speech
 $form = New-Object System.Speech.AudioFormat.SpeechAudioFormatInfo 48000, ([System.Speech.AudioFormat.AudioBitsPerSample]::Sixteen), ([System.Speech.AudioFormat.AudioChannel]::Mono)
 $speak = New-Object System.Speech.Synthesis.SpeechSynthesizer
 $speak.SetOutputToWaveFile('C:\sound\voice.wav', $form); $speak.Speak('Good morning everybody. Can you hear me well? Today we look at the garden plans, the budget, and who brings the cake.'); $speak.Dispose()
-$env:SIDEKICK_SING = 'C:\sound\voice.wav'
+$env:LINKWAND_SING = 'C:\sound\voice.wav'
 Say (Until 70 { !(Pc @{ do = 'cam:state' }).live }) 'the first phone has left'; Start-Sleep 3
 $sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47190',"$env:RUNNER_TEMP\speaker",'stream','tools/webcam/figure.h264','40','shots/spoke.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/speaker.txt
 Say (Until 40 { (Mic).on }) 'a phone speaks' "$((Mic).problem)"

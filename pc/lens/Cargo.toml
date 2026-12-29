@@ -1,5 +1,5 @@
 [package]
-name = "sidekick-lens"
+name = "linkwand-lens"
 description = "The webcam that other Windows programs see"
 version.workspace = true
 edition.workspace = true

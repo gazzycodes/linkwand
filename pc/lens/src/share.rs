@@ -1,6 +1,6 @@
-//! The shared memory between Sidekick and the programs that show its camera.
+//! The shared memory between LinkWand and the programs that show its camera.
 //!
-//! Sidekick writes each picture into one of three slots and then says which one is newest, so nobody ever waits for
+//! LinkWand writes each picture into one of three slots and then says which one is newest, so nobody ever waits for
 //! anybody. Only this Windows user and the camera service of Windows can open any of it.
 use crate::picture::{self, Nv12};
 use std::sync::atomic::{fence, AtomicU32, AtomicU64, Ordering::*};
@@ -18,6 +18,7 @@ use windows::Win32::System::SystemInformation::{GetSystemTimePreciseAsFileTime, 
 use windows::Win32::System::Threading::*;
 
 /// Changes whenever the layout below does, so an old library never reads a new layout.
+/// It still has the app's first name, so that a camera Windows 11 took in before the renaming goes on working until it is renewed.
 const BASE: &str = "SidekickLens-1";
 pub const MOST: (u32, u32) = (2560, 1440);
 const SLOTS: usize = 3;
@@ -159,7 +160,7 @@ fn name(prefix: &str, what: &str) -> HSTRING {
     HSTRING::from(format!("{prefix}{BASE}-{what}"))
 }
 
-/// Sidekick's end.
+/// LinkWand's end.
 pub struct Writer {
     pictures: Memory,
     watchers: Memory,
@@ -264,7 +265,7 @@ pub struct Reader {
 }
 
 impl Reader {
-    /// None when Sidekick isn't running.
+    /// None when LinkWand isn't running.
     pub fn open() -> Option<Reader> {
         prefixes().iter().find_map(|p| Reader::open_at(p).ok())
     }
@@ -287,7 +288,7 @@ impl Reader {
         })
     }
 
-    /// Tells Sidekick that someone looks, in which size, and that they still do.
+    /// Tells LinkWand that someone looks, in which size, and that they still do.
     pub fn here(&mut self, kind: u32, width: u32, height: u32) {
         let Some(memory) = &self.watchers else { return };
         let now = unsafe { GetTickCount64() };
@@ -370,7 +371,7 @@ impl Drop for Reader {
     }
 }
 
-/// Where to look for Sidekick. The camera service lives outside of everybody's desktop, so it tries each of them.
+/// Where to look for LinkWand. The camera service lives outside of everybody's desktop, so it tries each of them.
 fn prefixes() -> Vec<String> {
     let mut session = 0;
     unsafe {

@@ -2,7 +2,7 @@
 use super::{front, shell, shot::{self, Area}};
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
-use sidekick_core::{card, marks};
+use linkwand_core::{card, marks};
 use std::path::{Path, PathBuf};
 use std::sync::{mpsc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime};
@@ -19,7 +19,7 @@ pub struct Sprite { pub h: HWND }
 impl Sprite {
     pub fn new(x: i32, y: i32, w: i32, h: i32) -> Result<Sprite> {
         unsafe {
-            let i = GetModuleHandleW(None)?; let c = w!("SidekickLight"); extern "system" fn proc(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT { unsafe { DefWindowProcW(h, m, a, b) } }
+            let i = GetModuleHandleW(None)?; let c = w!("LinkWandLight"); extern "system" fn proc(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT { unsafe { DefWindowProcW(h, m, a, b) } }
             RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: i.into(), lpszClassName: c, ..Default::default() });
             Ok(Sprite { h: CreateWindowExW(WS_EX_LAYERED | WS_EX_TRANSPARENT | WS_EX_TOPMOST | WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE, c, w!(""), WS_POPUP, x, y, w, h, None, None, Some(i.into()), None)? })
         }
@@ -160,7 +160,7 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
         if GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) == h {
             // A page can hold other pages. The outermost one is what the address bar would say.
             let mut e = a.ElementFromPoint(POINT { x, y }).and_then(|e| up.NormalizeElement(&e)).ok(); let mut found = None;
-            for _ in 0..12 { let Some(d) = e else { break }; let v = value(&d); if v.contains("://") && sidekick_core::engine::web(&v) { found = Some(v) } e = up.GetParentElement(&d).ok() }
+            for _ in 0..12 { let Some(d) = e else { break }; let v = value(&d); if v.contains("://") && linkwand_core::engine::web(&v) { found = Some(v) } e = up.GetParentElement(&d).ok() }
             if found.is_some() { return found }
         }
         let root = a.ElementFromHandle(h).ok()?; let c = a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(UIA_EditControlTypeId.0)).ok()?; let top = shot::bounds(h).y; let list = root.FindAll(TreeScope_Descendants, &c).ok()?;
@@ -168,17 +168,17 @@ fn address(h: HWND, x: i32, y: i32) -> Option<String> {
             // The page's own text fields are not the address bar.
             let e = list.GetElement(i).ok()?; let r = e.CurrentBoundingRectangle().unwrap_or_default(); if r.top - top > 220 || up.GetParentElement(&e).is_ok() { continue } let v = value(&e);
             if v.is_empty() || v.contains(' ') || !v.contains('.') && !v.contains("localhost") { continue }
-            if v.contains("://") { if sidekick_core::engine::web(&v) { return Some(v) } continue }
+            if v.contains("://") { if linkwand_core::engine::web(&v) { return Some(v) } continue }
             // Address bars hide whether it is http or https, but the page of the open tab knows. A browser gets its pages ready for reading only once someone asks, so the first look may come too early.
             let bare = |u: &str| u.split_once("://").map(|x| x.1).unwrap_or(u).trim_end_matches('/').trim_start_matches("www.").to_lowercase();
             let mut open = None;
             for _ in 0..5 {
-                if let Ok(l) = root.FindAll(TreeScope_Descendants, &page) { for k in 0..l.Length().unwrap_or(0).min(8) { if let Ok(d) = l.GetElement(k) { let u = value(&d); if sidekick_core::engine::web(&u) { if bare(&u) == bare(&v) { return Some(u) } open = open.or(Some(u)) } } } }
+                if let Ok(l) = root.FindAll(TreeScope_Descendants, &page) { for k in 0..l.Length().unwrap_or(0).min(8) { if let Ok(d) = l.GetElement(k) { let u = value(&d); if linkwand_core::engine::web(&u) { if bare(&u) == bare(&v) { return Some(u) } open = open.or(Some(u)) } } } }
                 // Something half typed is in the bar: the page that is there counts.
                 if open.is_some() { return open }
                 std::thread::sleep(Duration::from_millis(120));
             }
-            let u = format!("https://{v}"); if sidekick_core::engine::web(&u) { return Some(u) }
+            let u = format!("https://{v}"); if linkwand_core::engine::web(&u) { return Some(u) }
         }
         None
     }
@@ -212,7 +212,7 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: boo
         // Goes into everything given and keeps the links.
         let dig = |first: Vec<IUIAutomationElement>, new: &mut dyn FnMut(&IUIAutomationElement) -> bool, out: &mut Vec<(i32, String, String, RECT)>| { let mut todo: std::collections::VecDeque<_> = first.into(); while let Some(e) = todo.pop_front() {
             if late() || out.len() >= if ms > 1000 { 300 } else { 60 } { break } let b = place(&e);
-            if kind(&e) == UIA_HyperlinkControlTypeId { let u = e.GetCachedPropertyValue(UIA_ValueValuePropertyId).ok().and_then(|v| BSTR::try_from(&v).ok()).map(|v| v.to_string()).unwrap_or_default(); if b.right > b.left && b.bottom > b.top && sidekick_core::engine::web(&u) && !out.iter().any(|o| o.1 == u && o.3 == b) { out.push((far(&b), u, name(&e), b)) } continue }
+            if kind(&e) == UIA_HyperlinkControlTypeId { let u = e.GetCachedPropertyValue(UIA_ValueValuePropertyId).ok().and_then(|v| BSTR::try_from(&v).ok()).map(|v| v.to_string()).unwrap_or_default(); if b.right > b.left && b.bottom > b.top && linkwand_core::engine::web(&u) && !out.iter().any(|o| o.1 == u && o.3 == b) { out.push((far(&b), u, name(&e), b)) } continue }
             let t = std::time::Instant::now(); let Ok(l) = e.FindAllBuildCache(TreeScope_Children, &any, &c) else { continue }; let n = l.Length().unwrap_or(0);
             let mut v: Vec<(i32, IUIAutomationElement)> = (0..n.min(4000)).filter_map(|i| l.GetElement(i).ok()).map(|k| (far(&place(&k)), k)).filter(|(d, k)| *d <= q && new(k)).collect(); v.sort_by_key(|k| k.0); todo.extend(v.into_iter().map(|k| k.1));
             // That was too much to do it again soon, but what it brought is still looked through.
@@ -255,7 +255,7 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Opti
     let (l, t) = ((x - rw).max(b.x).max(m.x), (y - rh).max(b.y).max(m.y)); let (r, d) = ((x + rw).min(b.x + b.w).min(m.x + m.w), (y + rh).min(b.y + b.h).min(m.y + m.h)); if r - l < 80 || d - t < 60 { return None }
     let Ok(px) = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }) else { why("no shot"); return None }; let px = std::rc::Rc::new(px); SEEN.with(|s| s.replace(Some((l, t, r, d, px.clone()))));
     // The markers for the phone and the lock may lie over the page. What is below them can't be seen, so they count for nothing.
-    let mut blind = vec![]; unsafe { let mut last = None; while let Ok(s) = FindWindowExW(None, last, w!("SidekickLight"), None) { if s.is_invalid() || blind.len() > 60 { break } last = Some(s); let mut q = RECT::default(); if IsWindowVisible(s).as_bool() && GetWindowRect(s, &mut q).is_ok() { blind.push(card::Rect { l: q.left - l, t: q.top - t, r: q.right - l, b: q.bottom - t }) } } }
+    let mut blind = vec![]; unsafe { let mut last = None; while let Ok(s) = FindWindowExW(None, last, w!("LinkWandLight"), None) { if s.is_invalid() || blind.len() > 60 { break } last = Some(s); let mut q = RECT::default(); if IsWindowVisible(s).as_bool() && GetWindowRect(s, &mut q).is_ok() { blind.push(card::Rect { l: q.left - l, t: q.top - t, r: q.right - l, b: q.bottom - t }) } } }
     let Some((p, look)) = card::picture(&px, r - l, d - t, x - l, y - t, k, &blind) else { why("no picture there"); return None }; let pic = RECT { left: p.l + l, top: p.t + t, right: p.r + l, bottom: p.b + t };
     let same = |q: &[i32; 4]| [pic.left, pic.top, pic.right, pic.bottom].iter().zip(q).all(|(a, b)| (a - b).abs() <= 3); let rect = |q: &[i32; 4]| RECT { left: q[0], top: q[1], right: q[2], bottom: q[3] };
     // The same place and the same picture there: then it is the same thing. After scrolling another picture can lie in the very same place.
@@ -285,7 +285,7 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Opti
         for (px, py) in at { if began.elapsed() > Duration::from_millis(if all.is_empty() { 900 } else { 420 }) { break } if !here(px, py) || all.iter().any(|o| px >= o.2.left && px < o.2.right && py >= o.2.top && py < o.2.bottom) { continue }
             // After an empty place Chrome needs a moment, or it says the same for every other place.
             if chrome && empty { std::thread::sleep(Duration::from_millis(18)) } empty = true; let Ok(e) = a.ElementFromPoint(POINT { x: px, y: py }).and_then(|e| up.NormalizeElement(&e)) else { continue }; if e.CurrentControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId) { continue } empty = false;
-            let v = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); let b = e.CurrentBoundingRectangle().unwrap_or_default(); if sidekick_core::engine::web(&v) && b.right > b.left { add(&mut all, (v, e.CurrentName().map(|n| n.to_string()).unwrap_or_default(), b)) } }
+            let v = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); let b = e.CurrentBoundingRectangle().unwrap_or_default(); if linkwand_core::engine::web(&v) && b.right > b.left { add(&mut all, (v, e.CurrentName().map(|n| n.to_string()).unwrap_or_default(), b)) } }
     } }
     // A part of the page around the picture that isn't much larger says where the card ends.
     let frame = unsafe { (|| { let walk = a.ControlViewWalker().ok()?; let mut e = a.ElementFromPoint(POINT { x: cx, y: cy }).ok()?; for _ in 0..12 {
@@ -332,7 +332,7 @@ fn links(h: HWND, x: i32, y: i32, scale: f64, web: bool) -> Vec<Value> {
             // A browser that is busy answers late. Waiting a little longer is better than saying that there is nothing.
             if start.elapsed() > Duration::from_millis(if out.is_empty() { 2600 } else { 1200 }) { break } let p = POINT { x: x + dx, y: y + dy };
             let Some(l) = a.ElementFromPoint(p).ok().and_then(|e| link(&e)) else { continue };
-            let u = l.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); if !sidekick_core::engine::web(&u) || seen.contains(&u) { continue }
+            let u = l.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); if !linkwand_core::engine::web(&u) || seen.contains(&u) { continue }
             let b = l.CurrentBoundingRectangle().unwrap_or_default(); let name = l.CurrentName().map(|n| n.to_string()).unwrap_or_default(); let name = name.split_whitespace().collect::<Vec<_>>().join(" ");
             // How far the aim is from it, in pixels. A link that runs over two lines has a hole in its box, so the point that found it counts too.
             let far = if (dx, dy) == (0, 0) { 0 } else { (((b.left - x).max(x - b.right).max(0).pow(2) + (b.top - y).max(y - b.bottom).max(0).pow(2)) as f64).sqrt().max(((dx * dx + dy * dy) as f64).sqrt() * 0.5) as i32 };
@@ -408,7 +408,7 @@ fn in_title(title: &str) -> Option<PathBuf> {
     None
 }
 #[cfg(test)] #[test] fn paths_in_titles() {
-    let d = std::env::temp_dir().join("sidekick titles"); std::fs::create_dir_all(&d).unwrap(); let f = d.join("My notes - old (2).txt"); std::fs::write(&f, "x").unwrap(); let s = f.to_string_lossy().to_string();
+    let d = std::env::temp_dir().join("linkwand titles"); std::fs::create_dir_all(&d).unwrap(); let f = d.join("My notes - old (2).txt"); std::fs::write(&f, "x").unwrap(); let s = f.to_string_lossy().to_string();
     for t in [format!("{s} - Editor"), format!("{s} • (project) - Editor"), format!("*{s} - Editor"), format!("{s}* - Editor"), s.clone()] { assert_eq!(in_title(&t), Some(f.clone()), "{t}") }
     for t in ["Untitled - Editor", "C: - Editor", "http://example.com/a.txt - Browser", "C:\\no such\\file.txt - Editor"] { assert_eq!(in_title(t), None, "{t}") } let _ = std::fs::remove_dir_all(d);
 }
@@ -512,7 +512,7 @@ pub fn near(v: &Value) -> Result<Value> {
             if !files { let q = (6.0 * k) as i32; if px < b.left || px >= b.right || py < b.top || py >= b.bottom { b = RECT { left: b.left.min(px - q), top: b.top.min(py - q), right: b.right.max(px + q), bottom: b.bottom.max(py + q) } } }
             let name = e.CurrentName().map(|n| n.to_string()).unwrap_or_default().split_whitespace().collect::<Vec<_>>().join(" ");
             let mut o = json!({"kind": "file", "name": name.chars().take(120).collect::<String>(), "box": [b.left - area.x, b.top - area.y, b.right - b.left, b.bottom - b.top], "at": [px - area.x, py - area.y]});
-            if files { if name.is_empty() { continue } } else { let u = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); if !sidekick_core::engine::web(&u) { continue } o["kind"] = json!("link"); o["url"] = json!(u) }
+            if files { if name.is_empty() { continue } } else { let u = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); if !linkwand_core::engine::web(&u) { continue } o["kind"] = json!("link"); o["url"] = json!(u) }
             // A link over two lines has a box with a hole in it, where others can lie.
             if !(b.bottom - b.top > (30.0 * k) as i32 && !files) { boxes.push(b) } else if out.iter().any(|q: &Value| q["url"] == o["url"] && q["name"] == o["name"]) { continue }
             out.push(o); if out.len() >= most { break }
@@ -558,7 +558,7 @@ pub fn portrait(v: &Value) -> Result<(Value, Vec<u8>)> {
 /// For tests: puts a window somewhere, in front of the others.
 #[cfg(feature = "lab")] pub fn put(v: &Value) -> Value { let n = |k: &str| v[k].as_i64().unwrap_or(0) as i32; unsafe { let h = HWND(v["id"].as_i64().unwrap_or(0) as _); let _ = ShowWindow(h, SW_RESTORE); let r = SetWindowPos(h, Some(HWND_TOP), n("x"), n("y"), n("w"), n("h"), SWP_SHOWWINDOW); json!([r.is_ok(), SetForegroundWindow(h).as_bool()]) } }
 #[cfg(test)] #[test] fn documents_that_are_open() {
-    let p = std::env::temp_dir().join("sidekick open document.txt"); std::fs::write(&p, "x").unwrap(); let q = p.clone();
+    let p = std::env::temp_dir().join("linkwand open document.txt"); std::fs::write(&p, "x").unwrap(); let q = p.clone();
     com(move || unsafe { let m = CreateFileMoniker(&windows::core::HSTRING::from(q.as_os_str()))?; let t = GetRunningObjectTable(0)?; let k = t.Register(ROTFLAGS_REGISTRATIONKEEPSALIVE, &m.cast::<windows::core::IUnknown>()?, &m)?; let l = running(); t.Revoke(k)?; assert!(l.iter().any(|x| same(x, &q)), "{l:?}"); Ok(()) }).unwrap(); let _ = std::fs::remove_file(p);
 }
 

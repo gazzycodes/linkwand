@@ -1,12 +1,12 @@
 [package]
-name = "sidekick-cam"
+name = "linkwand-cam"
 description = "Takes the phone's camera, runs it through the studio and shows it to other programs"
 version.workspace = true
 edition.workspace = true
 
 [dependencies]
-sidekick-core = { path = "../core" }
-sidekick-studio = { path = "../studio" }
+linkwand-core = { path = "../core" }
+linkwand-studio = { path = "../studio" }
 anyhow = "1"
 base64 = "0.22"
 image = { version = "0.25", default-features = false, features = ["jpeg", "png", "webp", "bmp"] }
@@ -20,7 +20,7 @@ tempfile = "3"
 tokio = { version = "1", features = ["full"] }
 
 [features]
-lab = ["sidekick-core/lab", "dep:openh264"]
+lab = ["linkwand-core/lab", "dep:openh264"]
 
 [[example]]
 name = "fake_studio"

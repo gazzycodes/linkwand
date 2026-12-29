@@ -1,10 +1,10 @@
 //! The whole room with a phone, programs and a window made of tests. The drawing is real, so it needs a graphics card
 //! or a stand-in for one.
 use serde_json::{json, Value};
-use sidekick_cam::{Eyes, Parts, Picture, Room, Show, Watcher};
-use sidekick_core::cam::{Cam, Head};
-use sidekick_studio::figure::Figure;
-use sidekick_studio::out::Out;
+use linkwand_cam::{Eyes, Parts, Picture, Room, Show, Watcher};
+use linkwand_core::cam::{Cam, Head};
+use linkwand_studio::figure::Figure;
+use linkwand_studio::out::Out;
 use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -65,7 +65,7 @@ fn set() -> Set {
     let parts = Parts {
         folder: folder.path().into(),
         show: stage.clone(),
-        speakers: Arc::new(sidekick_cam::Mute),
+        speakers: Arc::new(linkwand_cam::Mute),
         eyes: Box::new(|| Ok(Box::new(Pretend(Figure::new(640, 360))))),
         window: Box::new(|_| {}),
         phones: Box::new(move |v| heard.lock().unwrap().push(v)),

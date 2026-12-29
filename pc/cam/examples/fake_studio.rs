@@ -1,9 +1,9 @@
-//! `cargo run -p sidekick-cam --features lab --example fake_studio -- <folder> <port>`: the whole PC side without
+//! `cargo run -p linkwand-cam --features lab --example fake_studio -- <folder> <port>`: the whole PC side without
 //! Windows, webcam included. Its window is at `http://127.0.0.1:<port>`.
-use sidekick_cam::lab::{SoftEyes, Memory};
-use sidekick_cam::{Eyes, Parts, Room};
-use sidekick_core::cam::Cam;
-use sidekick_core::desk::Event;
+use linkwand_cam::lab::{SoftEyes, Memory};
+use linkwand_cam::{Eyes, Parts, Room};
+use linkwand_core::cam::Cam;
+use linkwand_core::desk::Event;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, OnceLock};
 
@@ -18,7 +18,7 @@ fn page(address: &str) -> Option<(Vec<u8>, &'static str)> {
     if path.contains("..") {
         return None;
     }
-    let folder = std::env::var("SIDEKICK_UI").unwrap_or(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/ui").into());
+    let folder = std::env::var("LINKWAND_UI").unwrap_or(concat!(env!("CARGO_MANIFEST_DIR"), "/../app/ui").into());
     let bytes = std::fs::read(Path::new(&folder).join(&path[1..])).ok()?;
     let kind = match path.rsplit('.').next() {
         Some("html") => "text/html; charset=utf-8",
@@ -30,7 +30,7 @@ fn page(address: &str) -> Option<(Vec<u8>, &'static str)> {
 }
 
 fn eyes() -> anyhow::Result<Box<dyn Eyes>> {
-    let record = std::env::var_os("SIDEKICK_RECORD").map(PathBuf::from);
+    let record = std::env::var_os("LINKWAND_RECORD").map(PathBuf::from);
     Ok(Box::new(SoftEyes::new(record)?))
 }
 
@@ -53,5 +53,5 @@ async fn main() -> anyhow::Result<()> {
         let _ = ROOM.set(room.clone());
         Some(room as Arc<dyn Cam>)
     };
-    sidekick_core::lab::fake(folder, args[2].parse()?, page, cam).await
+    linkwand_core::lab::fake(folder, args[2].parse()?, page, cam).await
 }

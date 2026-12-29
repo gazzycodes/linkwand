@@ -1,4 +1,4 @@
-//! Dragging photos, files and folders of the phone's out of Sidekick's window. They aren't on this PC yet, so nothing Windows could hand
+//! Dragging photos, files and folders of the phone's out of LinkWand's window. They aren't on this PC yet, so nothing Windows could hand
 //! over exists. Instead a small card follows the pointer and names the folder below it, and once let go they are fetched into that folder,
 //! with the same progress, the same Try again and whole folders like any other transfer.
 use super::{aim::{self, Sprite}, shot};
@@ -19,7 +19,7 @@ fn hit(k: VIRTUAL_KEY) -> bool { unsafe { GetAsyncKeyState(k.0 as i32) != 0 } }
 fn at() -> (i32, i32) { let mut p = POINT::default(); unsafe { let _ = GetCursorPos(&mut p); } (p.x, p.y) }
 fn name(p: &Path) -> String { p.file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_else(|| p.display().to_string()) }
 
-/// Follows the pointer until the button is let go. `own` is Sidekick's window: letting go there puts everything back.
+/// Follows the pointer until the button is let go. `own` is LinkWand's window: letting go there puts everything back.
 pub fn start(title: String, own: isize, end: impl FnOnce(End) + Send + 'static) {
     if BUSY.swap(true, Relaxed) { return end(End::Back) }
     std::thread::spawn(move || {

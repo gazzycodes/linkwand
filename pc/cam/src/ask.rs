@@ -4,8 +4,8 @@ use crate::room::{Job, Room};
 use anyhow::{bail, Context, Result};
 use base64::Engine;
 use serde_json::{json, Value};
-use sidekick_core::cam::Cam;
-use sidekick_studio::look::{Scene, REACTIONS};
+use linkwand_core::cam::Cam;
+use linkwand_studio::look::{Scene, REACTIONS};
 use std::path::Path;
 
 /// The words the window draws, and nothing else, may be written this way.

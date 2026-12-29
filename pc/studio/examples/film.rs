@@ -1,6 +1,6 @@
 //! `film <file>`: three seconds of the drawn person, who sways a little, as raw pictures for a video encoder. Along the
 //! top each picture carries its own number as black and white blocks, so tests can tell how old it is at the other end.
-use sidekick_studio::figure::Figure;
+use linkwand_studio::figure::Figure;
 use std::io::Write;
 
 const PICTURES: usize = 90;

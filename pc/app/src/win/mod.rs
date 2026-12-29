@@ -1,5 +1,6 @@
 //! Windows, as the engine sees it.
 pub mod aim;
+pub mod before;
 pub mod cam;
 pub mod carry;
 pub mod clip;
@@ -16,11 +17,11 @@ pub mod words;
 
 use anyhow::{bail, Result};
 use serde_json::{json, Value};
-use sidekick_core::{desk::{Clip, Desk}, input::Input};
+use linkwand_core::{desk::{Clip, Desk}, input::Input};
 use std::path::{Path, PathBuf};
 use std::sync::{atomic::Ordering::Relaxed, Arc, Mutex};
-use sidekick_cam::Room;
-use sidekick_core::cam::Cam;
+use linkwand_cam::Room;
+use linkwand_core::cam::Cam;
 use windows::Win32::{Foundation::*, Security::Cryptography::*, System::{Power::SetSuspendState, Shutdown::LockWorkStation, SystemInformation::*}};
 
 /// Told to the window: phone came, someone wants to pair, and so on.

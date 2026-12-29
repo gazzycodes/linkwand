@@ -1,4 +1,4 @@
-// A video call in a real browser: it opens Sidekick Webcam, reads the number that every picture of the film carries,
+// A video call in a real browser: it opens LinkWand Webcam, reads the number that every picture of the film carries,
 // and works out how long each took from the phone to here.
 // usage: node call.mjs <name> <program> <file with "number time" lines from the phone> [--shown | --words <picture>]
 // With --words it reads the away card instead: are the words of that picture there, and which way round?
@@ -25,8 +25,8 @@ async function readWords(x, card) {
 }
 (async () => {
   await navigator.mediaDevices.getUserMedia({ video: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
-  const ours = (await navigator.mediaDevices.enumerateDevices()).find((d) => d.kind === 'videoinput' && d.label.includes('Sidekick'));
-  if (!ours) return say({ error: 'Sidekick Webcam is not on the list' });
+  const ours = (await navigator.mediaDevices.enumerateDevices()).find((d) => d.kind === 'videoinput' && d.label.includes('LinkWand'));
+  if (!ours) return say({ error: 'LinkWand Webcam is not on the list' });
   const stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: ours.deviceId }, width: 1920, height: 1080, frameRate: 30 } });
   v.srcObject = stream; await v.play(); await wait(3000);
   const x = c.getContext('2d', { willReadFrequently: true }); c.width = v.videoWidth; c.height = v.videoHeight;

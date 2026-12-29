@@ -8,7 +8,7 @@ use openh264::decoder::{Decoder, DecoderConfig, Flush};
 use openh264::formats::YUVSource;
 use openh264::OpenH264API;
 use serde_json::{json, Value};
-use sidekick_studio::out::Out;
+use linkwand_studio::out::Out;
 use std::io::Write;
 use std::path::PathBuf;
 use std::collections::VecDeque;

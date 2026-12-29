@@ -1,8 +1,8 @@
 //! Plays the phone's sound into one of this PC's outputs. When that is a virtual cable, its other end is a microphone
 //! for calls. Windows itself has no way to become a microphone without a driver.
 use anyhow::{Context, Result};
-use sidekick_cam::mic::RATE;
-use sidekick_cam::{Outlet, Player, Speakers, Stream};
+use linkwand_cam::mic::RATE;
+use linkwand_cam::{Outlet, Player, Speakers, Stream};
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Arc, Mutex};

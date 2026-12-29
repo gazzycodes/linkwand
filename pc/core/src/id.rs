@@ -25,9 +25,9 @@ impl Identity {
     pub fn new() -> Result<Identity> {
         let k = rcgen::KeyPair::generate_for(&rcgen::PKCS_ECDSA_P256_SHA256)?;
         // The name inside says nothing about the person or the machine.
-        let mut p = rcgen::CertificateParams::new(vec!["sidekick".to_string()])?;
+        let mut p = rcgen::CertificateParams::new(vec!["linkwand".to_string()])?;
         p.distinguished_name = rcgen::DistinguishedName::new();
-        p.distinguished_name.push(rcgen::DnType::CommonName, "sidekick");
+        p.distinguished_name.push(rcgen::DnType::CommonName, "linkwand");
         p.not_before = rcgen::date_time_ymd(2020, 1, 1);
         p.not_after = rcgen::date_time_ymd(2099, 1, 1);
         Ok(Identity { cert: p.self_signed(&k)?.der().to_vec(), key: k.serialize_der() })

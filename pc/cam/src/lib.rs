@@ -22,4 +22,4 @@ pub mod sps;
 pub use ends::{Eyes, Mute, Picture, Player, Show, Speakers, Watcher};
 pub use mic::{Outlet, Stream};
 pub use room::{Parts, Room};
-pub use sidekick_studio::out::Out;
+pub use linkwand_studio::out::Out;

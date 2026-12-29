@@ -104,7 +104,7 @@ pub enum Source<'a> {
 
 /// Whether drawing without a graphics card is slow here. Windows' own way of it is, others aren't. Tests can say it.
 fn slow() -> bool {
-    std::env::var("SIDEKICK_SLOW").map_or(cfg!(windows), |v| v != "0")
+    std::env::var("LINKWAND_SLOW").map_or(cfg!(windows), |v| v != "0")
 }
 
 impl Studio {

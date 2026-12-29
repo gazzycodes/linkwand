@@ -1,8 +1,8 @@
 //! `face [picture]`: where the face is found, in a picture or in the drawn person, and how long that takes.
-use sidekick_studio::face::FaceFinder;
-use sidekick_studio::figure::{Figure, Stance};
-use sidekick_studio::frame::{Colours, Frame};
-use sidekick_studio::person::Face;
+use linkwand_studio::face::FaceFinder;
+use linkwand_studio::figure::{Figure, Stance};
+use linkwand_studio::frame::{Colours, Frame};
+use linkwand_studio::person::Face;
 
 fn main() -> anyhow::Result<()> {
     let mut finder = FaceFinder::new()?;

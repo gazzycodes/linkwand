@@ -1,7 +1,7 @@
-package com.uruj.sidekick.sim
+package com.urujlabs.linkwand.sim
 
-import com.uruj.sidekick.core.*
-import com.uruj.sidekick.link.*
+import com.urujlabs.linkwand.core.*
+import com.urujlabs.linkwand.link.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.awt.Toolkit
@@ -30,7 +30,7 @@ fun real(dir: File) {
     fun place(c: JComponent) { val p = c.locationOnScreen; val k = f.graphicsConfiguration.defaultTransform.scaleX; val x = ((p.x + c.width / 2) * k * 65536 / mw).toInt(); val y = ((p.y + c.height / 2) * k * 65536 / mh).toInt(); input(6, 0, x shr 8, x, y shr 8, y) }
 
     // While one thing is being worked on, a run can keep to the steps with these words in their name. It never counts as the full test.
-    val only = System.getenv("ONLY").orEmpty().split("|").filter { it.isNotBlank() }; fun step(n: String, f: () -> Unit) { if (only.isEmpty() || only.any { it in n }) com.uruj.sidekick.sim.step(n, f) else println("LEFT OUT: $n") }
+    val only = System.getenv("ONLY").orEmpty().split("|").filter { it.isNotBlank() }; fun step(n: String, f: () -> Unit) { if (only.isEmpty() || only.any { it in n }) com.urujlabs.linkwand.sim.step(n, f) else println("LEFT OUT: $n") }
     if (only.isNotEmpty()) SwingUtilities.invokeAndWait { f.isVisible = false }
     step("Mouse") {
         fake("place", "x" to 300, "y" to 300); Thread.sleep(100); input(1, 80 * 8 shr 8, 80 * 8 and 255, (-40 * 8 shr 8) and 255, -40 * 8 and 255); check("moves exactly", until(2000) { cursor() == 380 to 260 }, cursor())

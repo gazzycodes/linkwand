@@ -1,5 +1,5 @@
 //! Moves the pointer and presses keys, the way a real mouse and keyboard would.
-use sidekick_core::input::Input;
+use linkwand_core::input::Input;
 use std::sync::Mutex;
 use windows::Win32::{Foundation::POINT, UI::{Input::KeyboardAndMouse::*, WindowsAndMessaging::*}};
 

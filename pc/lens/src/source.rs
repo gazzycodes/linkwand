@@ -399,7 +399,7 @@ impl IMFGetService_Impl for Source_Impl {
     }
 }
 
-/// This camera has no knobs of its own. They are in Sidekick's window and on the phone.
+/// This camera has no knobs of its own. They are in LinkWand's window and on the phone.
 impl IKsControl_Impl for Source_Impl {
     fn KsProperty(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
         Err(ERROR_SET_NOT_FOUND.to_hresult().into())

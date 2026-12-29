@@ -10,7 +10,7 @@ svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stro
 button,input,select{font:inherit;color:inherit}button{cursor:pointer}
 :focus-visible{outline:2px solid var(--a);outline-offset:2px}
 #nav{width:196px;flex:none;padding:16px 12px;display:flex;flex-direction:column;gap:4px;background:var(--bg2);border-right:1px solid var(--line)}
-#nav .me{display:flex;align-items:center;gap:10px;font-weight:650;font-size:16px;padding:4px 10px 16px}#nav .me i{width:26px;height:26px;border-radius:9px;background:linear-gradient(135deg,var(--a),var(--b));display:grid;place-items:center;color:var(--on)}#nav .me i svg{width:16px;height:16px;stroke-width:2.4}
+#nav .me{display:flex;align-items:center;gap:10px;font-weight:650;font-size:16px;padding:4px 10px 16px}#nav .me{--lw1:#1fdc95;--lw2:#a4ffde}[data-theme=paper] #nav .me{--lw1:#0a9c65;--lw2:#22cf93}#nav .me i{width:28px;height:28px;flex:none;display:grid;place-items:center}#nav .me i svg{width:28px;height:28px;display:block}#nav .me i svg{width:16px;height:16px;stroke-width:2.4}
 #nav button{display:flex;align-items:center;gap:12px;min-height:40px;padding:0 12px;border:1px solid transparent;border-radius:11px;background:none;color:var(--dim);text-align:left}#nav button:hover{background:var(--card2);color:var(--text)}#nav button[aria-current]{background:var(--card2);color:var(--text);border-color:var(--line)}#nav button[aria-current] svg{color:var(--a)}
 #nav .gap{flex:1}#nav .n{margin-left:auto;font-size:12px;background:var(--a);color:var(--on);border-radius:9px;padding:0 7px;font-weight:650}
 #main{flex:1;min-width:0;display:flex;flex-direction:column}

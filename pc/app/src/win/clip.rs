@@ -1,6 +1,6 @@
 //! The clipboard: notices what is copied here, and puts here what was copied on the phone.
 use anyhow::{bail, Context, Result};
-use sidekick_core::desk::{Clip, Event};
+use linkwand_core::desk::{Clip, Event};
 use std::path::PathBuf;
 use std::sync::OnceLock;
 use tokio::sync::mpsc::UnboundedSender;
@@ -31,7 +31,7 @@ fn read() -> Option<Clip> {
     let _o = Open::new(None).ok()?;
     unsafe {
         // Password managers mark what must not be passed on. That is respected here. So is what this app put there itself.
-        for f in [w!("ExcludeClipboardContentFromMonitorProcessing"), w!("Clipboard Viewer Ignore"), w!("SidekickFromPhone")] { if IsClipboardFormatAvailable(format(f)).is_ok() { return None } }
+        for f in [w!("ExcludeClipboardContentFromMonitorProcessing"), w!("Clipboard Viewer Ignore"), w!("LinkWandFromPhone")] { if IsClipboardFormatAvailable(format(f)).is_ok() { return None } }
         for f in [w!("CanIncludeInClipboardHistory"), w!("CanUploadToCloudClipboard")] { let f = format(f); if IsClipboardFormatAvailable(f).is_ok() && bytes(f).is_some_and(|b| b.len() >= 4 && b[..4] == [0; 4]) { return None } }
         if IsClipboardFormatAvailable(CF_HDROP.0 as u32).is_ok() {
             let h = HDROP(GetClipboardData(CF_HDROP.0 as u32).ok()?.0); let n = DragQueryFileW(h, u32::MAX, None); let mut v = vec![];
@@ -72,7 +72,7 @@ fn plain_dib(b: &[u8]) -> Result<Vec<u8>> {
 pub fn write(c: &Clip) -> Result<()> {
     let hwnd = HWND(WND.load(std::sync::atomic::Ordering::Relaxed) as _);
     // Prepared before opening, so the clipboard is held only for a moment.
-    let mut parts: Vec<(u32, Vec<u8>)> = vec![(format(w!("SidekickFromPhone")), vec![1])];
+    let mut parts: Vec<(u32, Vec<u8>)> = vec![(format(w!("LinkWandFromPhone")), vec![1])];
     match c {
         Clip::Text(t) => parts.push((CF_UNICODETEXT.0 as u32, t.replace("\r\n", "\n").replace('\n', "\r\n").encode_utf16().chain([0]).flat_map(|u| u.to_le_bytes()).collect())),
         Clip::Image(b) => {
@@ -108,7 +108,7 @@ extern "system" fn proc(h: HWND, m: u32, wp: WPARAM, lp: LPARAM) -> LRESULT {
 pub fn watch(tx: UnboundedSender<Event>) {
     let _ = TX.set(tx);
     std::thread::spawn(|| unsafe {
-        let i = GetModuleHandleW(None).unwrap_or_default(); let c = w!("SidekickEars");
+        let i = GetModuleHandleW(None).unwrap_or_default(); let c = w!("LinkWandEars");
         RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: i.into(), lpszClassName: c, ..Default::default() });
         let Ok(h) = CreateWindowExW(WINDOW_EX_STYLE(0), c, w!(""), WINDOW_STYLE(0), 0, 0, 0, 0, None, None, Some(i.into()), None) else { return };
         WND.store(h.0 as isize, std::sync::atomic::Ordering::Relaxed);

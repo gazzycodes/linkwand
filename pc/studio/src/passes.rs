@@ -111,7 +111,7 @@ fn make(device: &wgpu::Device, layouts: &Layouts, name: &str) -> wgpu::RenderPip
         multiview_mask: None,
         cache: None,
     });
-    if std::env::var_os("SIDEKICK_TIMES").is_some() {
+    if std::env::var_os("LINKWAND_TIMES").is_some() {
         eprintln!("  {name}: ready after {} ms", began.elapsed().as_millis())
     }
     made

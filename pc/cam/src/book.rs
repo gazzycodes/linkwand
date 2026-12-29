@@ -2,7 +2,7 @@
 use anyhow::{bail, Context, Result};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use sidekick_studio::look::{ready_made, Backdrop, Look, Named, Settings, MADE};
+use linkwand_studio::look::{ready_made, Backdrop, Look, Named, Settings, MADE};
 use std::path::{Path, PathBuf};
 
 /// Enough for anybody, and it keeps the list and the file small.
@@ -117,7 +117,7 @@ pub fn add_picture(folder: &Path, file: &Path) -> Result<String> {
     let mut limits = image::Limits::default();
     limits.max_alloc = Some(600 << 20);
     reader.limits(limits);
-    let picture = reader.decode().context("Sidekick can't read that picture. JPG, PNG, WebP and BMP work.")?;
+    let picture = reader.decode().context("LinkWand can't read that picture. JPG, PNG, WebP and BMP work.")?;
     let small = picture.thumbnail(2560, 2560).to_rgb8();
     let time = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH)?.as_millis();
     let name = format!("own-{time}.jpg");

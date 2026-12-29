@@ -178,7 +178,7 @@ mod tests {
         assert!(q.bytes[..640 * 360].iter().all(|b| b.abs_diff(150) <= 1));
     }
 
-    /// `cargo test --release -p sidekick-lens -- --ignored --nocapture` says how long scaling takes.
+    /// `cargo test --release -p linkwand-lens -- --ignored --nocapture` says how long scaling takes.
     #[test]
     #[ignore]
     fn how_fast() {

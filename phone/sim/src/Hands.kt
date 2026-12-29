@@ -1,6 +1,6 @@
-package com.uruj.sidekick.sim
+package com.urujlabs.linkwand.sim
 
-import com.uruj.sidekick.core.*
+import com.urujlabs.linkwand.core.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File

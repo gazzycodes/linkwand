@@ -581,7 +581,7 @@ impl Engine {
             "unpair" => { self.forget(&s("id")); Value::Null }
             "pause" => { self.pause(v["on"] == true); Value::Null }
             "set" => {
-                let mut all = serde_json::to_value(self.settings())?; let k = s("key"); if let ("clip_out" | "clip_in", Some(on)) = (k.as_str(), v["value"].as_bool()) { self.share(k == "clip_out", on)?; self.tell(json!({"t": "set", "key": k})); return Ok(Value::Null) } if all.get(&k).is_none() { bail!("no such setting") } all[&k] = v["value"].clone(); if let ("inbox" | "photos", Some(d)) = (k.as_str(), v["value"].as_str()) { if !files::writable(Path::new(d)) { bail!("Sidekick can't save in that folder. Choose another one") } self.places.0.lock().unwrap().remove(Path::new(d)); }
+                let mut all = serde_json::to_value(self.settings())?; let k = s("key"); if let ("clip_out" | "clip_in", Some(on)) = (k.as_str(), v["value"].as_bool()) { self.share(k == "clip_out", on)?; self.tell(json!({"t": "set", "key": k})); return Ok(Value::Null) } if all.get(&k).is_none() { bail!("no such setting") } all[&k] = v["value"].clone(); if let ("inbox" | "photos", Some(d)) = (k.as_str(), v["value"].as_str()) { if !files::writable(Path::new(d)) { bail!("LinkWand can't save in that folder. Choose another one") } self.places.0.lock().unwrap().remove(Path::new(d)); }
                 let new: config::Settings = serde_json::from_value(all)?; let off = !new.webcam; self.edit(|c| c.settings = new)?; if off { self.stop_cam("Switched off on the PC") } self.tell_phones(); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
             }
             "addrs" => { let a: Vec<String> = v["list"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim().to_string()).filter(|x| x.parse::<SocketAddr>().is_ok()).take(10).collect(); let n = a.len(); self.edit(|c| c.addrs = a)?; self.woke.notify_waiters(); self.poke(); json!(n) }
@@ -619,7 +619,7 @@ fn short(p: &Path) -> String { let n = |p: &Path| p.file_name().map(|n| n.to_str
 /// What was picked, as people see it: a whole folder counts as one thing and goes by its own name.
 fn title(l: &files::Load) -> String { let mut all = std::collections::HashSet::new(); let mut first = ""; for n in l.items.iter().map(|i| i.name.as_str()).chain(l.empty.iter().map(|e| e.as_str())) { let n = n.trim_start_matches('/').split('/').next().unwrap_or(n); if all.is_empty() { first = n } all.insert(n); } if all.len() < 2 { first.into() } else { format!("{first} and {} more", all.len() - 1) } }
 /// Where the phone's side of this app is.
-const APP: &str = "https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.apk";
+const APP: &str = "https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.apk";
 /// Only web pages may be opened by the other side, never programs or files.
 pub fn web(u: &str) -> bool { let l = u.trim().to_lowercase(); (l.starts_with("https://") || l.starts_with("http://")) && u.len() < 8000 && !u.chars().any(|c| c.is_control() || c == '"') }
 

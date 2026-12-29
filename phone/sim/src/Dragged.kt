@@ -1,7 +1,7 @@
-package com.uruj.sidekick.sim
+package com.urujlabs.linkwand.sim
 
-import com.uruj.sidekick.core.*
-import com.uruj.sidekick.link.*
+import com.urujlabs.linkwand.core.*
+import com.urujlabs.linkwand.link.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -32,7 +32,7 @@ class Dragged(val dir: File, val phone: Folder, val shots: File, val send: (IntA
         File(box, "in/deeper/still").mkdirs(); File(box, "nothing here").mkdirs(); for (n in listOf("LICENSE", "naïve 日本 🙂.txt", "a & b (1) #% 'q'.tar.gz", ".hidden", long)) File(box, "in/$n").writeText(n); File(box, "in/deeper/x.bin").writeBytes(ByteArray(300_000) { (it * 7).toByte() }); File(home, "single.txt").writeText("one")
         val link = runCatching { java.nio.file.Files.createSymbolicLink(File(box, "round").toPath(), home.toPath()) }.isSuccess
         val phones = File(phone.photos, "Trips").apply { mkdirs() }; File(phones, "day 1/none").mkdirs(); File(phones, "day 1/notes.txt").writeText("n"); File(phones, "map.pdf").writeText("m"); File(phones, "ticket.pdf").writeText("t"); phone.inbox.deleteRecursively(); phone.inbox.mkdirs()
-        ps("(New-Object -ComObject Shell.Application).MinimizeAll()"); Thread.sleep(1500); fake("show"); Thread.sleep(1500); val me = all("windows").firstOrNull { it.getString("title") == "Sidekick" }?.getLong("id"); val ex = window(home); if (me == null || ex == null) { check("both windows are there", false, fake("windows")); return }
+        ps("(New-Object -ComObject Shell.Application).MinimizeAll()"); Thread.sleep(1500); fake("show"); Thread.sleep(1500); val me = all("windows").firstOrNull { it.getString("title") == "LinkWand" }?.getLong("id"); val ex = window(home); if (me == null || ex == null) { check("both windows are there", false, fake("windows")); return }
         put(me, 556, 0, 466, 640); put(ex, 0, 0, 640, 640); page("go('home')")
         val hold = spot(ex, "Box") ?: return check("the folder is on the screen", false)
         drag(hold, 800 to 330, { picture("70-drop-to-send") }); check("a folder dropped on the window goes over", done(), last()); val got = File(phone.inbox, "Box")
@@ -47,7 +47,7 @@ class Dragged(val dir: File, val phone: Folder, val shots: File, val send: (IntA
         val pack = spot(me, "day 1"); val target = spot(ex, "Box"); if (pack == null || target == null) check("both folders are on the screen", false) else { drag(pack, target, { says = fake("carry").toString(); picture("75-a-folder-onto-a-folder") }); check("the card names the folder below", "Box" in says, says); check("a whole folder lands inside it", until { File(box, "day 1/notes.txt").isFile && File(box, "day 1/none").isDirectory }, tree(box)) }
         fake("put", "id" to ex, "x" to 0, "y" to 260, "w" to 640, "h" to 380); Thread.sleep(700); val desk = link_("desktop"); File(desk, "map.pdf").delete(); val ticket = spot(me, "map.pdf")
         if (ticket != null) { drag(ticket, 330 to 130, { says = fake("carry").toString(); picture("76-to-the-desktop") }); check("to the desktop", until { File(desk, "map.pdf").isFile }, "$says ${desk.list()?.toList()}"); File(desk, "map.pdf").delete()
-            val n = state().getJSONArray("moves").length(); drag(ticket, 330 to 130, stop = { send(intArrayOf(4, 0, 27, 1)); send(intArrayOf(4, 0, 27, 0)); Thread.sleep(300) }); Thread.sleep(600); check("Esc puts it back", state().getJSONArray("moves").length() == n && !File(desk, "map.pdf").exists()); drag(ticket, 800 to 200); check("so does letting go on Sidekick", state().getJSONArray("moves").length() == n && !File(desk, "map.pdf").exists()) }
+            val n = state().getJSONArray("moves").length(); drag(ticket, 330 to 130, stop = { send(intArrayOf(4, 0, 27, 1)); send(intArrayOf(4, 0, 27, 0)); Thread.sleep(300) }); Thread.sleep(600); check("Esc puts it back", state().getJSONArray("moves").length() == n && !File(desk, "map.pdf").exists()); drag(ticket, 800 to 200); check("so does letting go on LinkWand", state().getJSONArray("moves").length() == n && !File(desk, "map.pdf").exists()) }
         // A click is still a click after all this.
         spot(me, "map.pdf")?.let { click(it) }; check("a click still chooses", spot(me, "1 chosen", 4000) != null, fake("find", "id" to me, "name" to "chosen", "part" to true)); page("none()"); picture("77-after"); ps("(New-Object -ComObject Shell.Application).Windows() | ForEach-Object { \$_.Quit() }")
         // Larger than 4 GB, where old counters end. Windows makes it in a moment, and every byte is still read, sent and checked.

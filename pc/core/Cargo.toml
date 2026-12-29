@@ -1,5 +1,5 @@
 [package]
-name = "sidekick-core"
+name = "linkwand-core"
 version.workspace = true
 edition.workspace = true
 

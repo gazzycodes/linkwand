@@ -6,11 +6,11 @@
 use super::{front, setup, video::WindowsEyes};
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
-use sidekick_cam::{Out, Parts, Room, Show, Watcher};
-use sidekick_core::desk::Event;
-use sidekick_core::id::sha256;
-use sidekick_lens::setup as lens;
-use sidekick_lens::share::Writer;
+use linkwand_cam::{Out, Parts, Room, Show, Watcher};
+use linkwand_core::desk::Event;
+use linkwand_core::id::sha256;
+use linkwand_lens::setup as lens;
+use linkwand_lens::share::Writer;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -64,7 +64,7 @@ fn put(folder: &Path, name: &str, bytes: &[u8]) -> Result<PathBuf> {
 
 fn add_older() -> Result<()> {
     let folder = folder();
-    let files = [put(&folder, "sidekick-64", native())?, put(&folder, "sidekick-32", X86)?];
+    let files = [put(&folder, "linkwand-64", native())?, put(&folder, "linkwand-32", X86)?];
     lens::add_show(&files[0], lens::Bits::B64)?;
     lens::add_show(&files[1], lens::Bits::B32)?;
     // Libraries of earlier versions. Those still in use go next time.
@@ -87,8 +87,12 @@ fn has_older() -> bool {
 // ---- the way of Windows 11 ----
 
 fn programs() -> PathBuf {
+    under_programs("LinkWand Webcam")
+}
+
+fn under_programs(name: &str) -> PathBuf {
     let base = std::env::var_os("ProgramW6432").or(std::env::var_os("ProgramFiles"));
-    base.map(PathBuf::from).unwrap_or("C:\\Program Files".into()).join("Sidekick Webcam")
+    base.map(PathBuf::from).unwrap_or("C:\\Program Files".into()).join(name)
 }
 
 /// Whether the library that is in place is the one of this version.
@@ -100,15 +104,17 @@ fn is_current() -> bool {
 /// changed gets in.
 pub fn as_administrator(what: &str) -> Result<()> {
     if what == "in" {
-        let file = put(&programs(), "sidekick", native())?;
+        let file = put(&programs(), "linkwand", native())?;
         lens::add_source(&file)?;
         for f in std::fs::read_dir(programs())?.flatten().filter(|f| f.path() != file) {
             let _ = std::fs::remove_file(f.path());
         }
+        let _ = std::fs::remove_dir_all(under_programs(linkwand_lens::BEFORE));
         return Ok(());
     }
     lens::remove_source()?;
     let _ = std::fs::remove_dir_all(programs());
+    let _ = std::fs::remove_dir_all(under_programs(linkwand_lens::BEFORE));
     Ok(())
 }
 
@@ -173,7 +179,7 @@ fn off_mark() -> PathBuf {
     setup::data().join("studio").join("off")
 }
 
-/// Takes everything out again, when Sidekick goes.
+/// Takes everything out again, when LinkWand goes.
 pub fn remove() {
     remove_older();
     let _ = remove_newer();

@@ -8,7 +8,7 @@ ${SAY}
 (async () => {
   await navigator.mediaDevices.getUserMedia({ video: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
   const all = (await navigator.mediaDevices.enumerateDevices()).filter((d) => d.kind === 'videoinput');
-  const ours = all.filter((d) => d.label.includes('Sidekick'));
+  const ours = all.filter((d) => d.label.includes('LinkWand'));
   const out = { seen: all.map((d) => d.label), tries: [] };
   for (const d of ours) for (const [width, height] of [[1280, 720], [1920, 1080], [640, 480]]) {
     const t = { label: d.label, wanted: width + 'x' + height };

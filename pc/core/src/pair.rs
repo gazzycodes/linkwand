@@ -14,12 +14,12 @@ impl Offer {
     pub fn fresh(&self) -> bool { self.born.elapsed() < LIFE }
     /// The key both sides use to find each other while pairing.
     pub fn find_key(&self) -> [u8; 32] { tag(&self.secret, &[b"find"]) }
-    pub fn link(&self) -> String { format!("sidekick://pair?v=1&s={}&f={}&n={}", b64(&self.secret), b64(&self.print), escape(&self.name)) }
+    pub fn link(&self) -> String { format!("linkwand://pair?v=1&s={}&f={}&n={}", b64(&self.secret), b64(&self.print), escape(&self.name)) }
     pub fn phone_proof(&self, phone: &[u8]) -> [u8; 32] { tag(&self.secret, &[b"phone", phone, &self.print]) }
     pub fn check(&self, phone: &[u8], proof: &[u8]) -> bool { self.fresh() && same(&self.phone_proof(phone), proof) }
 
     pub fn parse(link: &str) -> Result<Offer> {
-        let q = link.strip_prefix("sidekick://pair?").context("not a pairing code")?;
+        let q = link.strip_prefix("linkwand://pair?").or(link.strip_prefix("sidekick://pair?")).context("not a pairing code")?;
         let get = |k: &str| q.split('&').find_map(|p| p.split_once('=').filter(|(a, _)| *a == k).map(|(_, v)| v.to_string()));
         if get("v").as_deref() != Some("1") { bail!("made by another version") }
         Ok(Offer {
@@ -56,7 +56,9 @@ mod tests {
             let o = Offer::new([7; 32], n); let p = Offer::parse(&o.link()).unwrap();
             assert_eq!((p.secret, p.print, p.name.as_str()), (o.secret, o.print, n));
         }
-        for bad in ["", "https://x", "sidekick://pair?v=2&s=a&f=b", "sidekick://pair?v=1&s=AAAA&f=AAAA"] { assert!(Offer::parse(bad).is_err()); }
+        // A code shown by a version from before the renaming.
+        let o = Offer::new([7; 32], "PC"); assert_eq!(Offer::parse(&o.link().replace("linkwand", "sidekick")).unwrap().secret, o.secret);
+        for bad in ["", "https://x", "linkwand://pair?v=2&s=a&f=b", "linkwand://pair?v=1&s=AAAA&f=AAAA"] { assert!(Offer::parse(bad).is_err()); }
     }
     #[test]
     fn proof_is_bound_to_both_devices() {

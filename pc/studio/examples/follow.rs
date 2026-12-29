@@ -1,13 +1,13 @@
 //! `follow <folder>`: a drawn person moves in front of a camera that stands upright or lies on its side. Measured is
 //! where the head lands on the way out, which way the picture goes, and how long it trails. Pictures go to the folder.
 //! The head is looked for in the finished picture itself, so nothing here believes what the studio says of itself.
-use sidekick_studio::face::FaceFinder;
-use sidekick_studio::figure::{Figure, Stance};
-use sidekick_studio::frame::{Colours, Frame};
-use sidekick_studio::look::{ready_made, Framing, Scene, Settings};
-use sidekick_studio::out::Out;
-use sidekick_studio::person::Face;
-use sidekick_studio::studio::{Source, Studio};
+use linkwand_studio::face::FaceFinder;
+use linkwand_studio::figure::{Figure, Stance};
+use linkwand_studio::frame::{Colours, Frame};
+use linkwand_studio::look::{ready_made, Framing, Scene, Settings};
+use linkwand_studio::out::Out;
+use linkwand_studio::person::Face;
+use linkwand_studio::studio::{Source, Studio};
 use std::path::Path;
 
 const EACH: f32 = 1.0 / 30.0;

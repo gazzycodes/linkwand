@@ -3,7 +3,7 @@ their mind in the phone's settings, someone at the PC who asks, and an update fr
 Run: python3 allow.py <android version> <folder for pictures> [old apk, new apk: both signed with the same key]"""
 import json, re, subprocess, sys, threading, time, urllib.request, xml.etree.ElementTree as X
 
-api, out = int(sys.argv[1]), sys.argv[2]; PKG = "com.uruj.sidekick"; bad = good = 0
+api, out = int(sys.argv[1]), sys.argv[2]; PKG = "com.urujlabs.linkwand"; bad = good = 0
 
 def adb(*a, t=60):
     try: return subprocess.run(["adb", *a], capture_output=True, timeout=t).stdout.decode(errors="replace")
@@ -154,7 +154,7 @@ def no_to_all():
     check("no to everything still gets to the end", asked[-1] == "Ready to use", asked); shot("7-all-no"); check("the PC knows", may("photos") == "no" and may("background") == "no", phone().get("may")); tap("Done"); check("and nobody nags", has("Connected") and not has("still off", 1)); check("copies work all the same", bool(post("/fake", t="text", text="without anything") is None))
     tap("Settings"); check("Settings show what is off", has("The PC can't show your photos")); shot("8-settings-off"); n = find("Photos and videos"); y = n["box"][1]; allow = min((x for x in nodes() if x["text"] == "Allow"), key=lambda x: abs(x["box"][1] - y)); hit(allow)
     if sees(*NO, s=6): shot("8-second"); tap(*NO); allow = min((x for x in nodes() if x["text"] == "Allow"), key=lambda x: abs(x["box"][1] - y)); hit(allow)
-    check("after two times no: the way through the phone's settings", has("Android no longer asks")); shot("8-no-longer"); tap("Open settings"); check("Sidekick's own page there", until(lambda: any(x["pkg"] == "com.android.settings" for x in nodes()) and has("Sidekick", 1), 12)); shot("8-page")
+    check("after two times no: the way through the phone's settings", has("Android no longer asks")); shot("8-no-longer"); tap("Open settings"); check("LinkWand's own page there", until(lambda: any(x["pkg"] == "com.android.settings" for x in nodes()) and has("LinkWand", 1), 12)); shot("8-page")
     for p in (["READ_MEDIA_IMAGES", "READ_MEDIA_VIDEO"] if api >= 33 else ["READ_EXTERNAL_STORAGE"] + (["WRITE_EXTERNAL_STORAGE"] if api < 30 else [])): sh(f"pm grant {PKG} android.permission.{p}")
     sh("input keyevent 4"); time.sleep(1); check("allowed there: Settings say so", not has("The PC can't show your photos", 2) and has("Allowed")); check("and the PC knows", until(lambda: may("photos") == "yes", 10))
 
@@ -166,6 +166,7 @@ def some_photos():
 
 def update():
     old, new = sys.argv[3], sys.argv[4]
+    if open(old, "rb").read()[:4096] == open(new, "rb").read()[:4096]: print("        no published version with this app id yet, so this one is put over itself")
     for p in pc("state")["phones"]: pc("unpair", id=p["id"])
     adb("uninstall", PKG + ".test"); adb("uninstall", PKG); put(old); adb("forward", "tcp:47111", "tcp:47111"); sh(f"dumpsys deviceidle whitelist -{PKG}"); pair(); time.sleep(2)
     if sees(*YES, s=5): tap(*YES)

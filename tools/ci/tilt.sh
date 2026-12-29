@@ -13,7 +13,7 @@ echo "- Tilting"
 pc '{"do":"cam:show","v":{"watch":["Meetings"]}}' >/dev/null
 pc '{"do":"cam:look","id":"natural"}' >/dev/null
 hold 9.7:0.4:0.6
-adb shell am start -n com.uruj.sidekick/.ui.MainActivity -a open.webcam.live --es page webcam.live >/dev/null
+adb shell am start -n com.urujlabs.linkwand/.ui.MainActivity -a open.webcam.live --es page webcam.live >/dev/null
 is "live again after a new start" .flows true 100
 sleep 3; save side; is "on its side it shows the face" .scene face; shape "on its side" 16:9
 hold 3.0:0.4:9.2; t=$(date +%s%N); is "tipped over, the picture cuts to the desk" .scene desk; echo "        after $((($(date +%s%N) - t) / 1000000)) ms"

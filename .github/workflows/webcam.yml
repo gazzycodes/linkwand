@@ -15,10 +15,10 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/cache@v4
         with: { path: "~/.cargo/registry\npc/target", key: "shader-${{ github.run_number }}", restore-keys: "shader-" }
-      - env: { SIDEKICK_SLOW: "0", SIDEKICK_TIMES: "1", CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
+      - env: { LINKWAND_SLOW: "0", LINKWAND_TIMES: "1", CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
         shell: bash
         run: |
-          cargo build --release --manifest-path pc/Cargo.toml -p sidekick-studio --example looks
+          cargo build --release --manifest-path pc/Cargo.toml -p linkwand-studio --example looks
           pc/target/release/examples/looks.exe figure looks 2>&1 | tee looks.txt; [ ${PIPESTATUS[0]} = 0 ] && [ $(grep -c "  ok  " looks.txt) = 16 ] && ! grep -qiE "graphics card:|panicked" looks.txt
       - if: always()
         shell: bash
@@ -41,11 +41,11 @@ jobs:
         env: { RUSTFLAGS: "-C target-feature=+crt-static" }
         run: ./tools/webcam/lenses.ps1 -Probes
       - name: The app
-        env: { RUSTFLAGS: "-C target-feature=+crt-static", SIDEKICK_LENSES: "${{ github.workspace }}/out", CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
+        env: { RUSTFLAGS: "-C target-feature=+crt-static", LINKWAND_LENSES: "${{ github.workspace }}/out", CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
         run: |
-          cargo build --release --manifest-path pc/Cargo.toml -p sidekick --features lab
+          cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab
           if ($LASTEXITCODE) { exit 1 }
-          copy pc/target/release/sidekick.exe out/lab.exe
+          copy pc/target/release/linkwand.exe out/lab.exe
           dir out
       - run: gradle -q -p phone/sim installDist
       - run: Copy-Item -Recurse phone/sim/build/install/sim out/sim
@@ -104,7 +104,7 @@ jobs:
         with: { path: "~/.cargo/registry\npc/target", key: "webcam-lin-${{ github.run_number }}", restore-keys: "webcam-lin-" }
       - run: sudo apt-get install -y -q mesa-vulkan-drivers >/dev/null
       - env: { CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
-        run: cargo build --release --manifest-path pc/Cargo.toml -p sidekick-cam --features lab --example fake_studio && mkdir -p out && cp pc/target/release/examples/fake_studio out/
+        run: cargo build --release --manifest-path pc/Cargo.toml -p linkwand-cam --features lab --example fake_studio && mkdir -p out && cp pc/target/release/examples/fake_studio out/
       - uses: actions/upload-artifact@v4
         with: { name: webcam-pc, path: out, retention-days: 3 }
       - name: The page
@@ -118,7 +118,7 @@ jobs:
       - name: The parts
         if: ${{ always() && !contains(github.event.head_commit.message, '[only') }}
         env: { CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }
-        run: cargo test --release --manifest-path pc/Cargo.toml -p sidekick-studio -p sidekick-cam -p sidekick-core --features sidekick-cam/lab
+        run: cargo test --release --manifest-path pc/Cargo.toml -p linkwand-studio -p linkwand-cam -p linkwand-core --features linkwand-cam/lab
       - name: Put the pictures and the report on a branch
         if: always()
         run: |

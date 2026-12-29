@@ -1,11 +1,11 @@
-package com.uruj.sidekick.sim
+package com.urujlabs.linkwand.sim
 
-import com.uruj.sidekick.core.Box
-import com.uruj.sidekick.core.Outline
-import com.uruj.sidekick.core.Sight
-import com.uruj.sidekick.core.Sizes
-import com.uruj.sidekick.core.Stand
-import com.uruj.sidekick.link.*
+import com.urujlabs.linkwand.core.Box
+import com.urujlabs.linkwand.core.Outline
+import com.urujlabs.linkwand.core.Sight
+import com.urujlabs.linkwand.core.Sizes
+import com.urujlabs.linkwand.core.Stand
+import com.urujlabs.linkwand.link.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -259,7 +259,7 @@ fun film(link: Link, film: Film, seconds: Int, to: File) {
     man.noted = { number, at -> times.write("$number $at\n"); times.flush() }
     man.live()
     man.roll()
-    val song = System.getenv("SIDEKICK_SING")
+    val song = System.getenv("LINKWAND_SING")
     val sings = song != null
     if (sings) man.sing(File(song).takeIf { it.exists() })
     for (second in 1..seconds) {

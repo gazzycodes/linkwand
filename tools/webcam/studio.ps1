@@ -41,7 +41,7 @@ function Marked($which, $name) { Js "document.querySelectorAll('[data-eye]').for
 "graphics: $((Get-CimInstance Win32_VideoController).Name -join ', ')"
 foreach ($k in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam', 'HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged') { New-Item -Force -Path $k | Out-Null; Set-ItemProperty $k Value Allow }
 
-$env:SIDEKICK_DATA = "$env:RUNNER_TEMP\studio"
+$env:LINKWAND_DATA = "$env:RUNNER_TEMP\studio"
 $app = Start-Process out/lab.exe '--portable','--lab','47180' -PassThru
 Say (Until 15 { (Pc @{ do = 'cam:state' }).book }) 'the app starts, with a webcam in it'
 $s = Pc @{ do = 'cam:state' }
@@ -85,7 +85,7 @@ $call = Start-Process node 'tools/webcam/call.mjs','call-seen',"`"$($browsers.Ed
 Start-Sleep 12; $w = (Pc @{ do = 'cam:state' }).watching; Say ($w.name -match 'Edge') 'the app says which program looks' ($w.name -join ', '); Picture 'call'
 $call.WaitForExit(30000) | Out-Null; Get-Content shots/seen.txt
 # What Meet shows of oneself is flipped by Meet. This reads what the camera itself hands out.
-$null = Pc @{ do = 'cam:scene'; to = 'away' }; $words = (Get-ChildItem -Recurse -Filter away.png $env:SIDEKICK_DATA | Select-Object -First 1).FullName
+$null = Pc @{ do = 'cam:scene'; to = 'away' }; $words = (Get-ChildItem -Recurse -Filter away.png $env:LINKWAND_DATA | Select-Object -First 1).FullName
 Say ([bool]$words) 'the away card has its words' $words
 foreach ($b in 'Edge', 'Firefox') { if (Test-Path $browsers[$b]) { node tools/webcam/call.mjs "away-$b" $browsers[$b] shots/sent.txt --words $words | Out-Host; if ($LASTEXITCODE) { $script:bad++ } } }
 $null = Pc @{ do = 'cam:scene'; to = 'face' }
@@ -101,6 +101,6 @@ $null = Pc @{ do = 'cam:show'; v = @{ way = 'older'; on = $false } }
 Say (!(Pc @{ do = 'cam:state' }).show.older) 'and it can be taken off the lists again'
 Say (!$app.HasExited) 'still running after all that'
 Stop-Process -Id $app.Id -Force
-if (Test-Path "$env:SIDEKICK_DATA\last-problem.txt") { Get-Content "$env:SIDEKICK_DATA\last-problem.txt"; $script:bad++ }
+if (Test-Path "$env:LINKWAND_DATA\last-problem.txt") { Get-Content "$env:LINKWAND_DATA\last-problem.txt"; $script:bad++ }
 "$script:bad problems"; Stop-Transcript | Out-Null
 if ($script:bad) { exit 1 }

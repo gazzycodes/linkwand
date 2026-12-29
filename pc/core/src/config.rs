@@ -61,9 +61,9 @@ pub struct Config { pub cert: String, pub key: String, pub phones: Vec<Phone>, p
 
 pub fn load(dir: &Path, desk: &dyn Desk) -> Result<(Config, Identity)> {
     std::fs::create_dir_all(dir).with_context(|| format!("can't make {}", dir.display()))?;
-    let file = dir.join("sidekick.json");
+    let file = dir.join("linkwand.json");
     let mut c: Config = match std::fs::read(&file) {
-        Ok(b) => serde_json::from_slice(&b).unwrap_or_else(|_| { let _ = std::fs::rename(&file, dir.join("sidekick.broken.json")); Config::default() }),
+        Ok(b) => serde_json::from_slice(&b).unwrap_or_else(|_| { let _ = std::fs::rename(&file, dir.join("linkwand.broken.json")); Config::default() }),
         Err(_) => Config::default(),
     };
     let old = (|| -> Result<Identity> { Ok(Identity { cert: unb64(&c.cert)?, key: desk.unseal(&unb64(&c.key)?)? }) })().ok().filter(|i| !i.cert.is_empty() && !i.key.is_empty());
@@ -78,9 +78,9 @@ pub fn load(dir: &Path, desk: &dyn Desk) -> Result<(Config, Identity)> {
 }
 
 pub fn save(dir: &Path, c: &Config) -> Result<()> {
-    let tmp = dir.join("sidekick.json.new");
+    let tmp = dir.join("linkwand.json.new");
     { let mut f = std::fs::File::create(&tmp)?; std::io::Write::write_all(&mut f, &serde_json::to_vec_pretty(c)?)?; f.sync_all()?; }
-    std::fs::rename(&tmp, dir.join("sidekick.json"))?;
+    std::fs::rename(&tmp, dir.join("linkwand.json"))?;
     Ok(())
 }
 

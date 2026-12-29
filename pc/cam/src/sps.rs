@@ -1,6 +1,6 @@
 //! Reads the part of an H.264 stream that says how large its pictures are and what its colours mean. Decoders keep some
 //! of it to themselves, and phones differ in which colours they send.
-use sidekick_studio::frame::Colours;
+use linkwand_studio::frame::Colours;
 
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct About {

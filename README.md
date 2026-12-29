@@ -1,11 +1,11 @@
-# Sidekick (working name)
+# LinkWand (working name)
 
 Your phone and your Windows PC working as one: a shared clipboard, files and photos both ways, and the phone as trackpad, keyboard, remote and "point to grab" camera.
 
 ## Get it
 
-1. **PC:** [Sidekick.exe](https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.exe) for Windows 11, and for Windows 10 where it can. It isn't signed yet, so Windows may show "Windows protected your PC" the first time and names no publisher. Where Smart App Control is on, Windows may refuse unsigned apps altogether.
-2. **Phone:** [Sidekick.apk](https://github.com/gazzycodes/sidekick/raw/apk/Sidekick.apk) for Android 10 and newer.
+1. **PC:** [LinkWand.exe](https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.exe) for Windows 11, and for Windows 10 where it can. It isn't signed yet, so Windows may show "Windows protected your PC" the first time and names no publisher. Where Smart App Control is on, Windows may refuse unsigned apps altogether.
+2. **Phone:** [LinkWand.apk](https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.apk) for Android 10 and newer.
 3. Open both, scan the code on the PC with the phone, and say yes on the PC.
 
 Both have to be on the same network. New versions install over the old ones. If they don't find each other, guest networks often keep devices apart, and the PC's Settings take the phone's address by hand, which the phone shows under its own Settings.
@@ -40,8 +40,8 @@ Both have to be on the same network. New versions install over the old ones. If 
 
 - **Only a tap on the phone turns the camera on.** The PC can ask for it, and the phone then shows a notification. While it is live the phone says so, and one tap there stops it. When the screen goes off the camera does too, unless you choose otherwise.
 - **The picture takes the same link** as everything else: encrypted, to the paired PC, on your own network. When nobody looks, the camera rests.
-- **Which programs can use it:** Sidekick adds itself to the camera list that most programs read, for you alone and without an administrator. On Windows 11 a button reaches the rest, like the Camera app; for that Windows asks an administrator once. On Windows 10 the Camera app and some programs from the Microsoft Store can't show it.
-- **The microphone is off until it's tapped on the phone.** A call can always keep the PC's own one. The phone's sound takes the same link and is played into a virtual audio cable, which the call then uses as its microphone. Windows needs such a driver for that. Sidekick has none and installs none, and says so when there is none. Mute really closes the microphone, and the PC can mute it but never switch it on.
+- **Which programs can use it:** LinkWand adds itself to the camera list that most programs read, for you alone and without an administrator. On Windows 11 a button reaches the rest, like the Camera app; for that Windows asks an administrator once. On Windows 10 the Camera app and some programs from the Microsoft Store can't show it.
+- **The microphone is off until it's tapped on the phone.** A call can always keep the PC's own one. The phone's sound takes the same link and is played into a virtual audio cable, which the call then uses as its microphone. Windows needs such a driver for that. LinkWand has none and installs none, and says so when there is none. Mute really closes the microphone, and the PC can mute it but never switch it on.
 
 What Windows keeps for itself: the lock screen, "allow this app to make changes", and programs that run as administrator, like Task Manager, can't be steered from the phone. The pointer moves across them with a small lock beside it, and the phone says which program it is.
 

@@ -14,12 +14,12 @@ panic = "unwind"
 strip = true
 
 # These work on every picture, so here speed counts more than size.
-[profile.release.package.sidekick-studio]
+[profile.release.package.linkwand-studio]
 opt-level = 3
-[profile.release.package.sidekick-lens]
+[profile.release.package.linkwand-lens]
 opt-level = 3
 
-[profile.release.package.sidekick-cam]
+[profile.release.package.linkwand-cam]
 opt-level = 3
 
 [profile.dev]

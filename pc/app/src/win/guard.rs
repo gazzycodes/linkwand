@@ -2,7 +2,7 @@
 //! program stop there without a word. This keeps the pointer moving anyway, so nobody gets trapped, lets go of whatever was held, and tells
 //! the phone what Windows didn't let through. No click, key or scroll ever gets into a shielded window this way: what is shielded stays shielded.
 use super::{aim::Sprite, front, keys, shot};
-use sidekick_core::input::Input;
+use linkwand_core::input::Input;
 use std::collections::HashMap;
 use std::sync::{atomic::{AtomicBool, AtomicU64, Ordering::Relaxed}, Mutex};
 use std::time::{Duration, Instant};
@@ -102,8 +102,8 @@ fn mark() {
 fn free(app: bool) -> (bool, u128) {
     let t = Instant::now(); let ok = std::thread::spawn(move || unsafe {
         use windows::{core::w, Win32::System::LibraryLoader::GetModuleHandleW}; let Ok(i) = GetModuleHandleW(None) else { return false }; extern "system" fn proc(h: HWND, m: u32, a: WPARAM, b: LPARAM) -> LRESULT { unsafe { DefWindowProcW(h, m, a, b) } }
-        let c = w!("SidekickFront"); RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: i.into(), lpszClassName: c, ..Default::default() });
-        let Ok(h) = CreateWindowExW(WS_EX_LAYERED | if app { WS_EX_APPWINDOW } else { WS_EX_TOOLWINDOW }, c, w!("Sidekick"), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, 0, 0, 1, 1, None, None, Some(i.into()), None) else { return false }; let _ = SetLayeredWindowAttributes(h, COLORREF(0), 0, LWA_ALPHA);
+        let c = w!("LinkWandFront"); RegisterClassW(&WNDCLASSW { lpfnWndProc: Some(proc), hInstance: i.into(), lpszClassName: c, ..Default::default() });
+        let Ok(h) = CreateWindowExW(WS_EX_LAYERED | if app { WS_EX_APPWINDOW } else { WS_EX_TOOLWINDOW }, c, w!("LinkWand"), WS_POPUP | WS_MINIMIZEBOX | WS_SYSMENU, 0, 0, 1, 1, None, None, Some(i.into()), None) else { return false }; let _ = SetLayeredWindowAttributes(h, COLORREF(0), 0, LWA_ALPHA);
         let pump = |ms: u64, done: &dyn Fn() -> bool| { let end = Instant::now() + Duration::from_millis(ms); let mut m = MSG::default(); loop { while PeekMessageW(&mut m, None, 0, 0, PM_REMOVE).as_bool() { DispatchMessageW(&m); } if done() { return true } if Instant::now() > end { return false } std::thread::sleep(Duration::from_millis(2)) } };
         let _ = ShowWindow(h, SW_SHOWMINIMIZED); pump(20, &|| false); let _ = ShowWindow(h, SW_RESTORE); let mut ok = pump(300, &|| GetForegroundWindow() == h);
         if ok {

@@ -1509,6 +1509,83 @@ dependencies = [
 ]
 
 [[package]]
+name = "linkwand"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "image",
+ "linkwand-cam",
+ "linkwand-core",
+ "linkwand-lens",
+ "serde_json",
+ "tao",
+ "tokio",
+ "tray-icon",
+ "windows",
+ "winresource",
+ "wry",
+]
+
+[[package]]
+name = "linkwand-cam"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "image",
+ "linkwand-core",
+ "linkwand-studio",
+ "openh264",
+ "serde",
+ "serde_json",
+ "tempfile",
+ "tokio",
+]
+
+[[package]]
+name = "linkwand-core"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "base64 0.22.1",
+ "if-addrs",
+ "image",
+ "qrcode",
+ "rcgen",
+ "ring",
+ "rustls",
+ "serde",
+ "serde_json",
+ "socket2",
+ "tempfile",
+ "tokio",
+ "tokio-rustls",
+ "tokio-util",
+]
+
+[[package]]
+name = "linkwand-lens"
+version = "0.1.0"
+dependencies = [
+ "windows",
+ "windows-core",
+]
+
+[[package]]
+name = "linkwand-studio"
+version = "0.1.0"
+dependencies = [
+ "anyhow",
+ "bytemuck",
+ "image",
+ "pollster",
+ "serde",
+ "serde_json",
+ "wgpu",
+]
+
+[[package]]
 name = "linux-raw-sys"
 version = "0.12.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -2593,83 +2670,6 @@ name = "shlex"
 version = "2.0.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
-
-[[package]]
-name = "sidekick"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "image",
- "serde_json",
- "sidekick-cam",
- "sidekick-core",
- "sidekick-lens",
- "tao",
- "tokio",
- "tray-icon",
- "windows",
- "winresource",
- "wry",
-]
-
-[[package]]
-name = "sidekick-cam"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "image",
- "openh264",
- "serde",
- "serde_json",
- "sidekick-core",
- "sidekick-studio",
- "tempfile",
- "tokio",
-]
-
-[[package]]
-name = "sidekick-core"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "base64 0.22.1",
- "if-addrs",
- "image",
- "qrcode",
- "rcgen",
- "ring",
- "rustls",
- "serde",
- "serde_json",
- "socket2",
- "tempfile",
- "tokio",
- "tokio-rustls",
- "tokio-util",
-]
-
-[[package]]
-name = "sidekick-lens"
-version = "0.1.0"
-dependencies = [
- "windows",
- "windows-core",
-]
-
-[[package]]
-name = "sidekick-studio"
-version = "0.1.0"
-dependencies = [
- "anyhow",
- "bytemuck",
- "image",
- "pollster",
- "serde",
- "serde_json",
- "wgpu",
-]
 
 [[package]]
 name = "signal-hook-registry"

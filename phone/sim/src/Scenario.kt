@@ -1,6 +1,6 @@
-package com.uruj.sidekick.sim
+package com.urujlabs.linkwand.sim
 
-import com.uruj.sidekick.link.*
+import com.urujlabs.linkwand.link.*
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.File
@@ -16,10 +16,10 @@ fun scenario(dir: File, real: Boolean) {
     val stranger = Folder(File(dir, "b"), "Stranger")
 
     // While one thing is being worked on, a run can keep to it. It never counts as the full test.
-    val only = System.getenv("ONLY").orEmpty(); fun step(n: String, f: () -> Unit) { if (only.isEmpty() || n == "Pairing" || only in n) com.uruj.sidekick.sim.step(n, f) else println("LEFT OUT: $n") }
+    val only = System.getenv("ONLY").orEmpty(); fun step(n: String, f: () -> Unit) { if (only.isEmpty() || n == "Pairing" || only in n) com.urujlabs.linkwand.sim.step(n, f) else println("LEFT OUT: $n") }
     step("Pairing") {
         ui("pair", "on" to true); val p = state().getJSONObject("pairing"); val o = Offer.parse(p.getString("link"))!!
-        check("the code can be read", o.name.isNotEmpty(), o.name); check("nonsense is not a code", Offer.parse("https://example.com") == null && Offer.parse("sidekick://pair?v=1") == null)
+        check("the code can be read", o.name.isNotEmpty(), o.name); check("nonsense is not a code", Offer.parse("https://example.com") == null && Offer.parse("linkwand://pair?v=1") == null)
         val wrong = Offer(ByteArray(16), o.print, o.name); link.pair(wrong); Thread.sleep(1500); check("a wrong secret isn't even found", phone.pcs().isEmpty() && state().getJSONObject("pairing").isNull("asking"))
         val t = System.nanoTime(); link.pair(o)
         check("the PC asks who it is", until { !state().getJSONObject("pairing").isNull("asking") }, state().getJSONObject("pairing").opt("asking"))
@@ -96,7 +96,7 @@ fun scenario(dir: File, real: Boolean) {
         link.lost(); check("back after the link broke", until { link.now != null })
         val x = link.put(pc.id, (1..12).map { item(big, "trip/$it.bin") }); until(20000) { x.p.done > 200_000_000 }; val before = x.p.files; link.stop(); check("waits while there's no network", until { x.state == "wait" }); Thread.sleep(500); link.start()
         check("goes on by itself", until(60000) { x.state == "done" }, "after $before of 12 files"); check("one folder, nothing doubled", File(inbox, "trip").list()!!.size == 12 && !File(inbox, "trip (2)").exists(), File(inbox, "trip").list()!!.size)
-        check("no leftovers", inbox.walk().none { it.name.endsWith(".sidekick-part") && it.path.contains("trip") })
+        check("no leftovers", inbox.walk().none { it.name.endsWith(".linkwand-part") && it.path.contains("trip") })
     }
 
     step("Folders chosen on the PC") {

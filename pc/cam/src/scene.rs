@@ -1,7 +1,7 @@
 //! Which scene is on. The phone's posture and a hand over the lens change it by themselves, and a button always wins
 //! until the phone moves again. Away is the exception: chosen with a button, only a button ends it, because picking the
 //! phone up during a break must not show anybody.
-use sidekick_studio::look::Scene;
+use linkwand_studio::look::Scene;
 use std::time::{Duration, Instant};
 
 /// How long the lens has to be covered, so a finger that slips doesn't count.

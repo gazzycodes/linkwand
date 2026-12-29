@@ -2,7 +2,7 @@
 //!
 //! Some editions of Windows come without it, so it's looked up while running. Everything else works there too.
 use anyhow::{bail, Context, Result};
-use sidekick_cam::{sps, Eyes, Picture};
+use linkwand_cam::{sps, Eyes, Picture};
 use windows::core::{s, w, Interface, HRESULT, PCSTR};
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::Com::{CoCreateInstance, CoInitializeEx, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED};

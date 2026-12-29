@@ -1,5 +1,5 @@
 [package]
-name = "sidekick-studio"
+name = "linkwand-studio"
 description = "Finds the person in a picture and puts the look on it"
 version.workspace = true
 edition.workspace = true

@@ -1,6 +1,6 @@
 //! Which app is in front, what is playing, how loud it is.
 use serde_json::{json, Value};
-use sidekick_core::desk::Event;
+use linkwand_core::desk::Event;
 use std::collections::HashMap;
 use std::sync::{atomic::{AtomicBool, Ordering::Relaxed}, Mutex, OnceLock};
 use tokio::sync::mpsc::UnboundedSender;

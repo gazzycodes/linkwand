@@ -1,8 +1,8 @@
 //! What the room needs from the computer it runs on.
 use crate::mic::{Outlet, Stream};
 use anyhow::Result;
-use sidekick_studio::frame::{Colours, Frame};
-use sidekick_studio::out::Out;
+use linkwand_studio::frame::{Colours, Frame};
+use linkwand_studio::out::Out;
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
 

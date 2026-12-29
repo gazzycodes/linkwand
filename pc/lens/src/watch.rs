@@ -1,10 +1,10 @@
-//! Hands out pictures at the pace a program asked for, whatever Sidekick is doing.
+//! Hands out pictures at the pace a program asked for, whatever LinkWand is doing.
 use crate::idle;
 use crate::picture::Nv12;
 use crate::share::Reader;
 use std::time::{Duration, Instant};
 
-/// After this long without a new picture, Sidekick counts as gone.
+/// After this long without a new picture, LinkWand counts as gone.
 const GONE: Duration = Duration::from_secs(4);
 
 pub struct Watch {
@@ -13,7 +13,7 @@ pub struct Watch {
     every: Duration,
     reader: Option<Reader>,
     tried: Option<Instant>,
-    /// When something new last came from Sidekick.
+    /// When something new last came from LinkWand.
     fresh: Option<Instant>,
     given: Option<Instant>,
     raw: Nv12,
@@ -40,7 +40,7 @@ impl Watch {
     /// Waits for the next picture and gives it. When nothing new comes in time, it's the last one again.
     pub fn next(&mut self) -> &Nv12 {
         self.keep_pace();
-        self.look_for_sidekick();
+        self.look_for_linkwand();
         let patience = self.patience();
         match &mut self.reader {
             Some(reader) => {
@@ -60,14 +60,14 @@ impl Watch {
         if !self.card && self.fresh.is_none_or(|t| t.elapsed() > GONE) {
             self.now = idle::card(self.size.0, self.size.1);
             self.card = true;
-            // A new start of Sidekick may have made new memory.
+            // A new start of LinkWand may have made new memory.
             self.reader = None;
         }
         self.given = Some(Instant::now());
         &self.now
     }
 
-    /// Sidekick may draw more often than this program wants.
+    /// LinkWand may draw more often than this program wants.
     fn keep_pace(&self) {
         let Some(given) = self.given else { return };
         let soonest = self.every.mul_f64(0.8);
@@ -82,7 +82,7 @@ impl Watch {
         self.given.map_or(Duration::from_millis(5), |g| limit.saturating_sub(g.elapsed()))
     }
 
-    fn look_for_sidekick(&mut self) {
+    fn look_for_linkwand(&mut self) {
         if self.reader.is_some() || self.tried.is_some_and(|t| t.elapsed() < Duration::from_millis(700)) {
             return;
         }

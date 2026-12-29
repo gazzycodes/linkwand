@@ -18,7 +18,7 @@ def conv(e):
         p = a["points"].replace(","," ").split(); s = "M"+" ".join(p[:2])+"".join("L"+" ".join(p[i:i+2]) for i in range(2,len(p),2)); return s + ("z" if t=="polygon" else "")
     return ""
 src, out, names = sys.argv[1], sys.argv[2], sys.argv[3:]
-L = ["package com.uruj.sidekick.core", "", "/** Icon outlines on a 24 by 24 sheet, from Lucide (ISC licence, see licenses/lucide.txt). Made by tools/data/icons.py. */", "object IconData {", "    val PATHS: Map<String, String> = mapOf("]
+L = ["package com.urujlabs.linkwand.core", "", "/** Icon outlines on a 24 by 24 sheet, from Lucide (ISC licence, see licenses/lucide.txt). Made by tools/data/icons.py. */", "object IconData {", "    val PATHS: Map<String, String> = mapOf("]
 for i in sorted(set(names)):
     d = "|".join(conv(e) for e in E.parse(os.path.join(src, i + ".svg")).getroot())
     L.append(f'        "{i}" to "{d.strip()}",')
