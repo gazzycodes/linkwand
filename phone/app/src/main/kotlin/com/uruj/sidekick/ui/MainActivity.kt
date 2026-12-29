@@ -31,7 +31,7 @@ abstract class Page(val a: MainActivity) {
     open val dark get() = false
 
     /** A title with a way back, and what belongs beside it. */
-    protected fun top(title: String, vararg tail: View) = row(c) { setPadding(dp(6), dp(6), dp(12), dp(6)); addView(c.square("arrow-left", "Back") { a.back() }.apply { background = c.touch(Color.TRANSPARENT, dp(14).toFloat()) }); addView(c.label(title, 20f, look.text, true, 1).apply { if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }, lp(0, WRAP_CONTENT, 1f, l = dp(4))); tail.forEach { addView(it, lp(WRAP_CONTENT, l = dp(8))) } }
+    protected fun top(title: String, vararg tail: View) = row(c) { setPadding(dp(6), dp(6), dp(12), dp(6)); addView(c.square("arrow-left", "Back") { a.back() }.apply { background = c.touch(Color.TRANSPARENT, dp(14).toFloat()) }); addView(c.label(title, 20f, look.text, true, 3).whole().apply { if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }, lp(0, WRAP_CONTENT, 1f, l = dp(4))); tail.forEach { addView(it, lp(WRAP_CONTENT, l = dp(8))) } }
     protected fun page(head: View, body: LinearLayout) = col(c) { addView(head, lp(MATCH_PARENT)); addView(ScrollView(c).apply { isFillViewport = true; clipToPadding = false; isVerticalScrollBarEnabled = false; body.setPadding(dp(16), dp(4), dp(16), dp(24)); addView(body, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }, lp(MATCH_PARENT, 0, 1f)) }
 }
 
@@ -42,7 +42,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); s = Sidekick.of(this); Look.use(s.store, this); Fx.level = s.store.word("fx")
-        frame = FrameLayout(this).apply { setBackgroundColor(look.bg) }; setContentView(frame); edges(); s.hear(ear); s.start(); open(HomePage(this)); arrive(intent)
+        frame = FrameLayout(this).apply { setBackgroundColor(look.bg) }; setContentView(frame); frame.setOnDragListener(Drop(this, frame)); edges(); s.hear(ear); s.start(); open(HomePage(this)); arrive(intent)
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); intent = i; arrive(i) }
     private fun arrive(i: Intent) {
@@ -111,11 +111,11 @@ class MainActivity : Activity() {
             addView(Btn(context, if (n == Need.BRAND) "I've done it" else "Not now") { gone = true; if (n == Need.BRAND) s.store.set("brand.done", true); close(); then() }, lp(MATCH_PARENT, t = dp(8)))
         }.setOnDismissListener { if (!gone) then() }
     }
-    fun steps(l: List<String>) = col(this) { l.forEachIndexed { i, t -> addView(row(context) { gravity = Gravity.TOP; isBaselineAligned = false; addView(label("${i + 1}", 14f, look.a, true).apply { gravity = Gravity.CENTER; background = shape(look.high, dp(9).toFloat()) }, lp(dp(26), dp(26), r = dp(11))); addView(label(t, 15f), lp(0, WRAP_CONTENT, 1f, t = dp(3))) }, lp(MATCH_PARENT, t = if (i > 0) dp(12) else 0)) } }
+    fun steps(l: List<String>) = col(this) { l.forEachIndexed { i, t -> addView(row(context) { gravity = Gravity.TOP; isBaselineAligned = false; addView(label("${i + 1}", 14f, look.a, true).apply { gravity = Gravity.CENTER; background = shape(look.high, dp(9).toFloat()) }, lp((dp(26) * resources.configuration.fontScale.coerceAtLeast(1f)).toInt(), (dp(26) * resources.configuration.fontScale.coerceAtLeast(1f)).toInt(), r = dp(11))); addView(label(t, 15f), lp(0, WRAP_CONTENT, 1f, t = dp(3))) }, lp(MATCH_PARENT, t = if (i > 0) dp(12) else 0)) } }
     fun pick(then: (List<Uri>) -> Unit) { picked = then; try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT).addCategory(Intent.CATEGORY_OPENABLE).setType("*/*").putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true), 2) } catch (_: Exception) { toast("This phone has no file picker") } }
     private var spot: ((Uri) -> Unit)? = null
     /** Android's own window for choosing a folder. */
-    fun folder(from: Uri? = null, then: (Uri) -> Unit) { spot = then; try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(Intent.EXTRA_LOCAL_ONLY, true).apply { if (from != null) putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUriUsingTree(from, android.provider.DocumentsContract.getTreeDocumentId(from))) }.addFlags(com.uruj.sidekick.app.Folders.BOTH or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION), 3) } catch (_: Exception) { spot = null; toast("This phone has no folder window") } }
+    fun folder(from: Uri? = null, then: (Uri) -> Unit) { spot = then; try { startActivityForResult(Intent(Intent.ACTION_OPEN_DOCUMENT_TREE).putExtra(Intent.EXTRA_LOCAL_ONLY, true)/* Android 10 opens an empty list and hides the phone's own storage in there otherwise. */.putExtra("android.provider.extra.SHOW_ADVANCED", true).apply { if (from == null && Build.VERSION.SDK_INT <= 29) putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUri("com.android.externalstorage.documents", "primary:")) }.apply { if (from != null) putExtra(android.provider.DocumentsContract.EXTRA_INITIAL_URI, android.provider.DocumentsContract.buildDocumentUriUsingTree(from, android.provider.DocumentsContract.getTreeDocumentId(from))) }.addFlags(com.uruj.sidekick.app.Folders.BOTH or Intent.FLAG_GRANT_PERSISTABLE_URI_PERMISSION or Intent.FLAG_GRANT_PREFIX_URI_PERMISSION), 3) } catch (_: Exception) { spot = null; toast("This phone has no folder window") } }
     override fun onActivityResult(q: Int, r: Int, d: Intent?) { super.onActivityResult(q, r, d); if (q == 3) { val f = spot; spot = null; d?.data?.takeIf { r == RESULT_OK }?.let { f?.invoke(it) }; return }; if (q == 2 && r == RESULT_OK && d != null) { val l = d.clipData?.let { c -> (0 until c.itemCount).map { c.getItemAt(it).uri } } ?: listOfNotNull(d.data); picked?.invoke(l) }; picked = null }
 
     // ---- small things ----

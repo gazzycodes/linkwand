@@ -8,7 +8,8 @@ import kotlin.math.*
  * screens report them at 60, 120 and 144 a second. Each step the PC would get is looked at.
  */
 object Setoff {
-    class Touch(val t: Long, val x: Float, val y: Float)
+    /** [with] came in one piece with it, after the phone was busy. */
+    class Touch(val t: Long, val x: Float, val y: Float, val with: List<Touch> = emptyList())
     /** [speed] in dp a second. A finger needs a moment to get going, and [late] is how far many screens let it go before they say so, all at once. */
     fun touches(hz: Int, speed: Float, angle: Double, late: Float, rest: Long = 40, ms: Long = 700, seed: Int = 1): List<Touch> { val r = kotlin.random.Random(seed); val out = ArrayList<Touch>(); var way = 0.0; var told = false; var k = 1; var t = 0.0
         while (t < ms) { val dt = 1000.0 / hz; t = k++ * dt; if (t > rest) { val v = speed / 1000.0 * min(1.0, (t - rest) / 45.0); way += v * dt }
@@ -16,9 +17,9 @@ object Setoff {
         return out }
     /** The steps in pixels along the way and beside it, with their times. */
     class Step(val t: Long, val along: Double, val beside: Double)
-    fun steps(l: List<Touch>, angle: Double, feel: Feel = Feel.USUAL): Pair<List<Step>, List<String>> { val p = Pointer(feel.of(Knob.SPEED), feel.of(Knob.BOOST), feel.of(Knob.STEADY)); val out = ArrayList<Step>(); val clicks = ArrayList<String>(); var now = 0L
+    fun steps(l: List<Touch>, angle: Double, feel: Feel = Feel.USUAL, missed: Boolean = true): Pair<List<Step>, List<String>> { val p = Pointer(feel.of(Knob.SPEED), feel.of(Knob.BOOST), feel.of(Knob.STEADY)); val out = ArrayList<Step>(); val clicks = ArrayList<String>(); var now = 0L
         val f = Fingers(object : Fingers.Out { override fun move(dx: Float, dy: Float, ms: Float) { val (x, y) = p.move(dx, dy, ms); out.add(Step(now, (x * cos(angle) + y * sin(angle)) / 8, (y * cos(angle) - x * sin(angle)) / 8)) }; override fun button(b: Int, down: Boolean) { clicks.add("$now ${if (down) "down" else "up"}") }; override fun scroll(dx: Float, dy: Float) {}; override fun fling(vx: Float, vy: Float) {}; override fun zoom(steps: Int) {}; override fun swipe(dir: Char) {}; override fun feel() {} })
-        f.tap = feel.of(Knob.TAP).toLong(); f.down(0, 200f, 200f, 0); for (q in l) { while (f.wake in 0..q.t) { now = f.wake; f.tick(f.wake) }; now = q.t; f.move(intArrayOf(0), floatArrayOf(q.x), floatArrayOf(q.y), q.t) }; f.up(0, (l.lastOrNull()?.t ?: 0) + 8); return out to clicks }
+        f.tap = feel.of(Knob.TAP).toLong(); f.down(0, 200f, 200f, 0); for (q in l) { if (missed) q.with.let { w -> f.missed(intArrayOf(0), w.size, { _, h -> w[h].x }, { _, h -> w[h].y }) { h -> w[h].t } }; while (f.wake in 0..q.t) { now = f.wake; f.tick(f.wake) }; now = q.t; f.move(intArrayOf(0), floatArrayOf(q.x), floatArrayOf(q.y), q.t) }; f.up(0, (l.lastOrNull()?.t ?: 0) + 8); return out to clicks }
     /** What each step would be with nothing held back: the finger's own way with today's speeds. */
     private fun plain(l: List<Touch>, angle: Double): Map<Long, Double> { val p = Pointer(); return l.zipWithNext().associate { (a, b) -> val (x, y) = p.move(b.x - a.x, b.y - a.y, (b.t - a.t).coerceAtLeast(1).toFloat()); b.t to (x * cos(angle) + y * sin(angle)) / 8 } }
 
@@ -38,6 +39,12 @@ object Setoff {
         check("a slow finger: still for a third of a second at most, and even at 4 dp a second it moves instead of picking up", still.filterKeys { it >= 6 }.values.all { it in 0..333 } && still[4]!! in 0..419, still.entries.joinToString { "${it.key} dp a second: ${if (it.value < 0) "picks up instead" else "${it.value} ms"}" })
         // A pixel or two, right after touching.
         val near = (0..7).map { d -> val a = d * PI / 4; val l = ArrayList<Touch>(); var w = 0.0; var t = 0L; while (w < 4.0) { t += 8; if (t > 60) w += .008 * 8; l.add(Touch(t, (200 + cos(a) * w).toFloat(), (200 + sin(a) * w).toFloat())) }; steps(l, a).let { (s, c) -> s.sumOf { it.along } to c.size } }; check("a nudge of 4 dp in half a second: a pixel or two", near.all { it.first in .8..3.4 && it.second == 0 }, near.map { "%.1f".format(it.first) })
+        // The same small nudge while the phone is busy for a moment, at every moment of it: what the screen saw meanwhile comes in one piece with the next touch.
+        val whole = (1..55).map { k -> val w = max(0L, k * 8L - 40) * .01; Touch(k * 8L, (200 + w).toFloat(), 200f) }; val usual = steps(whole, 0.0).first.sumOf { it.along }
+        fun busy(from: Long, ms: Long): List<Touch> { val hit = whole.filter { it.t >= from && it.t < from + ms }; val rest = whole - hit.toSet(); if (hit.isEmpty()) return whole; val next = rest.firstOrNull { it.t >= from + ms }; val last = next ?: hit.last(); return rest.filter { it.t < from } + Touch(last.t, last.x, last.y, if (next != null) hit else hit.dropLast(1)) + rest.filter { it.t > last.t } }
+        for (ms in listOf(50L, 100L, 150L, 200L, 300L)) {
+            fun least(missed: Boolean) = (8L..430L step 8).minOf { from -> steps(busy(from, ms), 0.0, missed = missed).first.sumOf { it.along } }
+            val now = least(true); check("a nudge loses nothing when the phone is busy for $ms ms", now >= usual - .3, "%.1f px at least, %.1f px undisturbed, %.1f px if only the last touch counted".format(now, usual, least(false))) }
         // Nothing that isn't a slide moves the pointer.
         val r = kotlin.random.Random(5); var moved = 0; var clicked = 0; repeat(400) { val ms = 40L + r.nextLong(150); val dx = r.nextFloat() * 6 - 3; val dy = r.nextFloat() * 6 - 3; val l = (1..(ms / 8).toInt()).map { k -> Touch(k * 8L, 200 + dx * k * 8 / ms, 200 + dy * k * 8 / ms) }; val (s, c) = steps(l, 0.0); if (s.isNotEmpty()) moved++; if (c.size == 1) clicked++ }; check("400 taps with a rolling finger: each clicks, none moves the pointer", moved == 0 && clicked == 400, "$moved moved, $clicked clicked")
         var picked = 0; repeat(200) { val l = (1..70).map { k -> val q = 1 - exp(-k / 6.0); Touch(k * 8L, (200 + 1.8 * q + (r.nextFloat() - .5) * .5).toFloat(), (200 - 1.1 * q + (r.nextFloat() - .5) * .5).toFloat()) }; val (s, c) = steps(l, 0.0); if (s.isEmpty() && c.firstOrNull() == "420 down") picked++ }; check("200 resting fingers that settle and tremble: each picks up, none moves the pointer", picked == 200, picked)

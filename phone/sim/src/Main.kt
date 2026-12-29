@@ -28,9 +28,11 @@ class Folder(val dir: File, override val name: String) : Host {
     override fun pcs() = list
     override fun save(pcs: List<Pc>) { list = pcs }
     val inbox = File(dir, "inbox"); val photos = File(dir, "photos").apply { mkdirs() }
-    override fun sink(op: JSONObject): Sink = DirSink(inbox)
-    override fun items(op: JSONObject) = op.getJSONArray("items").let { a -> (0 until a.length()).map { File(photos, a.getString(it)) }.map { Item(it.name, it.length(), it.lastModified()) { it.inputStream() } } }
-    override fun answer(q: JSONObject) = when (q.optString("t")) { "photos" -> Frame.Msg(obj("items" to JSONArray(photos.list()!!.sorted()))); "thumb" -> Frame.Msg(JSONObject(), ByteArray(5000) { 7 }); else -> throw Refused("The phone doesn't know that") }
+    /** What the PC sees of this phone is the folder with the photos, under /p. */
+    private fun at(p: Any) = File(photos, ((p as? JSONObject)?.optString("path") ?: p.toString()).removePrefix("/p").trim('/')).also { if (".." in it.path) throw Refused("no") }
+    override fun sink(op: JSONObject): Sink = DirSink(op.optString("to").ifEmpty { null }?.let(::at) ?: inbox)
+    override fun items(op: JSONObject) = op.getJSONArray("items").let { a -> (0 until a.length()).map { at(a.get(it)) }.flatMap { d -> d.walkTopDown().filter { it.isFile }.map { f -> Item(if (f == d) d.name else d.name + "/" + f.relativeTo(d).path, f.length(), f.lastModified()) { f.inputStream() } } }.let { l -> Load(l, (0 until a.length()).map { at(a.get(it)) }.flatMap { d -> d.walkTopDown().filter { it.isDirectory && it.list()!!.isEmpty() }.map { if (it == d) d.name else d.name + "/" + it.relativeTo(d).path } }) } }
+    override fun answer(q: JSONObject) = when (q.optString("t")) { "photos" -> Frame.Msg(obj("items" to JSONArray(photos.list()!!.sorted()))); "thumb" -> Frame.Msg(JSONObject(), ByteArray(5000) { 7 }); "places" -> Frame.Msg(obj("all" to true, "places" to JSONArray(listOf(obj("name" to "Test storage", "kind" to "folder", "path" to "/p"))))); "ls" -> Frame.Msg(obj("path" to q.optString("path"), "items" to JSONArray(at(q.optString("path")).listFiles()!!.sortedWith(compareBy({ !it.isDirectory }, { it.name })).map { obj("n" to it.name, "d" to it.isDirectory, "s" to it.length(), "m" to it.lastModified()) }))); else -> throw Refused("The phone doesn't know that") }
     val events = java.util.concurrent.LinkedBlockingQueue<Event>()
     override fun event(e: Event) { if (e != Event.Changed) events.put(e) }
 }

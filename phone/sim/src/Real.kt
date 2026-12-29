@@ -17,7 +17,7 @@ import javax.swing.*
 fun real(dir: File) {
     val phone = Folder(File(dir, "a"), "Test Phone"); val link = Link(phone, 47111); link.start(); val shots = File(System.getProperty("shots") ?: "shots").apply { mkdirs() }
     ui("pair", "on" to true); Thread.sleep(1500); fake("show"); Thread.sleep(6000); fake("screen", "path" to File(shots, "1-pairing.png").absolutePath)
-    link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); until { !state().getJSONObject("pairing").isNull("asking") }; Thread.sleep(1200); fake("screen", "path" to File(shots, "2-asking.png").absolutePath); ui("answer", "yes" to true); check("paired with the real app", until { link.now != null })
+    link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); /* The first start on a cold machine can take long. */ val s0 = System.nanoTime(); until(60000) { !state().getJSONObject("pairing").isNull("asking") }; println("  the question was there after ${(System.nanoTime() - s0) / 1_000_000} ms"); Thread.sleep(1200); fake("screen", "path" to File(shots, "2-asking.png").absolutePath); ui("answer", "yes" to true); check("paired with the real app", until { link.now != null })
     val s = { link.now!! }; val pc = phone.pcs().first()
     fun input(vararg b: Int) = s().send(Frame.Input(ByteArray(b.size) { b[it].toByte() }))
     fun text(t: String) { val b = t.toByteArray(); s().send(Frame.Input(byteArrayOf(5, (b.size shr 8).toByte(), b.size.toByte()) + b)) }
@@ -40,7 +40,10 @@ fun real(dir: File) {
     }
     step("Remote: double click and drag with an unsteady hand") { SwingUtilities.invokeAndWait { f.isVisible = false }; Hands.windows(dir, shots, { input(*it) }, mw to mh); SwingUtilities.invokeAndWait { f.isVisible = true }; Thread.sleep(500) }
     step("Keyboard") {
-        place(field); input(2, 0, 1); input(2, 0, 0); until { field.isFocusOwner }; text("Héllo, wörld 你好 🌊 \"q\""); check("types any letters", until(5000) { field.text == "Héllo, wörld 你好 🌊 \"q\"" }, field.text)
+        place(field); input(2, 0, 1); input(2, 0, 0); until { field.isFocusOwner }
+        // This window draws the letters once before, since Java looks for the fonts of such signs for seconds the first time.
+        val signs = System.nanoTime(); SwingUtilities.invokeAndWait { field.text = "你好 🌊"; field.paintImmediately(0, 0, field.width, field.height) }; SwingUtilities.invokeAndWait { field.text = "" }; val drawn = (System.nanoTime() - signs) / 1_000_000
+        text("Héllo, wörld 你好 🌊 \"q\""); check("types any letters", until(5000) { field.text == "Héllo, wörld 你好 🌊 \"q\"" }, "${field.text}, drawing them took this window $drawn ms, and it answers in ${run { val b = System.nanoTime(); SwingUtilities.invokeAndWait { }; (System.nanoTime() - b) / 1_000_000 }} ms")
         for (k in listOf(17, 65)) input(4, 0, k, 1); for (k in listOf(65, 17)) input(4, 0, k, 0); text("abc"); check("Ctrl A, then typing over it", until(3000) { field.text == "abc" }, field.text)
         for (k in listOf(0x25, 0x25)) { input(4, 0, k, 1); input(4, 0, k, 0) }; text("-"); check("arrows", until(3000) { field.text == "a-bc" }, field.text); input(4, 0, 16, 1); input(4, 0, 0x24, 1); input(4, 0, 0x24, 0); input(4, 0, 16, 0); input(4, 0, 0x2E, 1); input(4, 0, 0x2E, 0); check("Shift Home, Delete", until(3000) { field.text == "bc" }, field.text)
         val t = System.nanoTime(); SwingUtilities.invokeAndWait { field.text = "" }; val long = "the quick brown fox ".repeat(20).trim(); text(long); check("400 letters at once", until(6000) { field.text == long }, "${(System.nanoTime() - t) / 1_000_000} ms")
@@ -72,6 +75,7 @@ fun real(dir: File) {
         link.ask(s(), "trash", "path" to File(inbox, "p.png").path); val bin = ProcessBuilder("powershell", "-NoProfile", "-Command", "(New-Object -ComObject Shell.Application).Namespace(10).Items() | ForEach-Object { \$_.Name }").start().inputStream.bufferedReader().readText(); check("deleted files are in the Recycle Bin", !File(inbox, "p.png").exists() && bin.contains("p"), bin.trim().take(80)); check("a whole drive can't be deleted", refused { link.ask(s(), "trash", "path" to "C:\\") } != null)
         check("ls on C:", link.ask(s(), "ls", "path" to "C:\\").json.getJSONArray("items").length() > 3); val sys = runCatching { link.ask(s(), "act", "what" to "volume", "to" to 30).json.toString() }; check("volume answers or says why", sys.isSuccess || sys.exceptionOrNull()?.message?.contains("sound") == true, sys)
     }
+    step("Dragging files in and out") { SwingUtilities.invokeAndWait { f.isVisible = false }; try { Dragged(dir, phone, shots) { input(*it) }.run() } finally { if (only.isEmpty()) SwingUtilities.invokeAndWait { f.isVisible = true } } }
     step("Point to grab") {
         SwingUtilities.invokeAndWait { f.isVisible = false }; val a = link.ask(s(), "aim", "on" to true).json.getJSONArray("monitors").getJSONObject(0); Thread.sleep(700); link.ask(s(), "aim", "on" to true, "keep" to true)
         val r = link.ask(s(), "shot", "m" to 0, "whole" to true); val i = ImageIO.read(ByteArrayInputStream(r.blob)); ImageIO.write(i, "png", File(shots, "5-markers.png")); val y = ByteArray(i.width * i.height) { val c = i.getRGB(it % i.width, it / i.width); ((c shr 16 and 255) * 3 / 10 + (c shr 8 and 255) * 6 / 10 + (c and 255) / 10).toByte() }
@@ -99,6 +103,7 @@ fun real(dir: File) {
     step("Point to grab with several documents") { aimed.documents() }
     step("The words of a window") { aimed.otherWords() }
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files\\Mozilla Firefox\\firefox.exe").map(::File).filter { it.exists() }.forEach { b -> step("Links and words in a page, ${b.nameWithoutExtension}") { aimed.words(b) } }
+    listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files\\Mozilla Firefox\\firefox.exe").map(::File).filter { it.exists() }.forEach { b -> step("Thumbnails, ${b.nameWithoutExtension}") { aimed.thumbs(b) } }
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" to false, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" to false, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" to true).filter { File(it.first).exists() }.forEach { (b, own) -> step("Cards and boxes in ${if (own) "another app" else File(b).nameWithoutExtension}") { aimed.deep(File(b), own) } }
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe").map(::File).filter { it.exists() }.forEach { b -> step("Point to grab with several pages, ${b.nameWithoutExtension}") { aimed.browser(b) } }
     step("The front app and what plays") { phone.events.clear(); s().send("awake", "on" to true); val e = phone.next<Event.Front>(); check("the phone hears which app is in front", e != null, e?.app) }

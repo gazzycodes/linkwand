@@ -72,7 +72,8 @@ class PadView(c: Context, val fingers: Fingers) : Alive(c) {
         if (e.actionMasked == 0) { ox = e.rawX - e.x; oy = e.rawY - e.y }
         val i = e.actionIndex; when (e.actionMasked) {
             0, 5 -> { parent.requestDisallowInterceptTouchEvent(true); used = true; if (e.actionMasked == 0) begin(); fingers.down(e.getPointerId(i), (e.getRawX(i) - ox) / d, (e.getRawY(i) - oy) / d, e.eventTime); if (e.actionMasked == 0 && Build.VERSION.SDK_INT >= 30) requestUnbufferedDispatch(e) }
-            2 -> fingers.move(IntArray(e.pointerCount) { e.getPointerId(it) }, FloatArray(e.pointerCount) { (e.getRawX(it) - ox) / d }, FloatArray(e.pointerCount) { (e.getRawY(it) - oy) / d }, e.eventTime)
+            2 -> { val ids = IntArray(e.pointerCount) { e.getPointerId(it) }; fingers.missed(ids, e.historySize, { i, h -> (e.getHistoricalX(i, h) + e.getRawX(i) - e.getX(i) - ox) / d }, { i, h -> (e.getHistoricalY(i, h) + e.getRawY(i) - e.getY(i) - oy) / d }) { h -> e.getHistoricalEventTime(h) }
+                fingers.move(ids, FloatArray(e.pointerCount) { (e.getRawX(it) - ox) / d }, FloatArray(e.pointerCount) { (e.getRawY(it) - oy) / d }, e.eventTime) }
             1, 6 -> fingers.up(e.getPointerId(i), e.eventTime); 3 -> fingers.cancel()
         }
         val gone = if (e.actionMasked == 6 || e.actionMasked == 1 || e.actionMasked == 3) i else -1
@@ -96,10 +97,11 @@ class PadView(c: Context, val fingers: Fingers) : Alive(c) {
             for (q in spots) if (q.e > 0) { val z = 96 * d * (.7f + .3f * q.e); p.style = Paint.Style.FILL; p.shader = RadialGradient(q.x, q.y, z, intArrayOf(Look.fade(look.a, .55f * q.e), Look.fade(look.b, .22f * q.e), 0), floatArrayOf(0f, .45f, 1f), Shader.TileMode.CLAMP); c.drawCircle(q.x, q.y, z, p); p.shader = null }
             for (q in rings) { p.style = Paint.Style.STROKE; p.strokeWidth = 3 * d * (1 - q.t); p.color = Look.fade(q.c, 1 - q.t); c.drawCircle(q.x, q.y, (18 + 92 * q.t) * d, p) }
         }
-        p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d; p.color = look.line; if (shut) { p.strokeWidth = 2.6f * d; p.color = WARNED; p.pathEffect = DashPathEffect(floatArrayOf(9 * d, 7 * d), 0f) }; val q = p.strokeWidth / 2; c.drawRoundRect(q, q, w - q, h - q, r, r, p); p.pathEffect = null; p.strokeWidth = 1.2f * d; if (shut) Icons.draw(c, "lock", (w - Fingers.RAIL * d) / 2, h * .3f, 34 * d, Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WARNED })
+        p.style = Paint.Style.STROKE; p.strokeWidth = 1.2f * d; p.color = look.line; if (shut) { p.strokeWidth = 2.6f * d; p.color = WARNED; p.pathEffect = DashPathEffect(floatArrayOf(9 * d, 7 * d), 0f) }; val q = p.strokeWidth / 2; c.drawRoundRect(q, q, w - q, h - q, r, r, p); p.pathEffect = null; p.strokeWidth = 1.2f * d; if (shut) Icons.draw(c, "lock", (w - Fingers.RAIL * d) / 2, h / 2, min(38 * d, h * .5f), Paint(Paint.ANTI_ALIAS_FLAG).apply { color = WARNED })
         // The strip for scrolling with one finger, marked so it can be found.
         val x = w - Fingers.RAIL * d; p.color = Look.fade(look.line, .8f); c.drawLine(x, 26 * d, x, h - 26 * d, p); val pc = Paint(Paint.ANTI_ALIAS_FLAG).apply { color = look.dim }; Icons.draw(c, "chevron-up", x + Fingers.RAIL * d / 2, 30 * d, 20 * d, pc); Icons.draw(c, "chevron-down", x + Fingers.RAIL * d / 2, h - 30 * d, 20 * d, pc)
-        if (!used) { p.style = Paint.Style.FILL; p.color = look.dim; p.textAlign = Paint.Align.CENTER; p.textSize = 15 * resources.displayMetrics.scaledDensity; hint.split('\n').forEachIndexed { i, t -> c.drawText(t, x / 2, h / 2 + (i * 24 - 8) * d, p) } }
+        // The hint keeps inside the pad with any letter size, and makes way for the lock.
+        if (!used && !shut) { p.style = Paint.Style.FILL; p.color = look.dim; p.textAlign = Paint.Align.CENTER; p.textSize = 15 * resources.displayMetrics.scaledDensity; val l = hint.split('\n'); p.textSize *= min(1f, (x - 24 * d) / l.maxOf { p.measureText(it) }); val row = p.textSize * 1.55f; if (h > row * l.size + 12 * d) l.forEachIndexed { i, t -> c.drawText(t, x / 2, h / 2 + (i - (l.size - 1) / 2f) * row + p.textSize * .35f, p) } }
     }
 
     private companion object { const val CODE = """

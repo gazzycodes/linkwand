@@ -39,7 +39,7 @@ interface Host {
     fun save(pcs: List<Pc>)
     fun sink(op: JSONObject): Sink
     /** Turns what the PC asked for into things to send. */
-    fun items(op: JSONObject): List<Item>
+    fun items(op: JSONObject): Load
     /** Answers a question from the PC. */
     fun answer(q: JSONObject): Frame.Msg
     fun event(e: Event)
@@ -225,7 +225,7 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
             "put" -> { val m = moves.firstOrNull { it.id == h.optString("batch") } ?: Move(h.optString("batch"), false, pc.id, h.optString("title")).also { add(it) }
                 if (m.p.stop) { pipe.write(Frame.Msg(obj("err" to "Stopped on the phone"))); drain(pipe, s); return }
                 settle(m, pipe, s) { h.remove("tree"); m.got = Batch.receive(pipe, host.sink(h), m.p, m.memo, m.id) } }
-            "get" -> { val items = try { host.items(h).also { if (it.isEmpty()) throw Refused("Those are no longer on the phone") } } catch (e: Exception) { pipe.write(Frame.Msg(obj("err" to (e.message ?: "Can't read that")))); drain(pipe, s); return }
+            "get" -> { val items = try { host.items(h).also { if (it.none) throw Refused("Those are no longer on the phone") } } catch (e: Exception) { pipe.write(Frame.Msg(obj("err" to (e.message ?: "Can't read that")))); drain(pipe, s); return }
                 val m = moves.firstOrNull { it.id == h.optString("batch") } ?: Move(h.optString("batch"), true, pc.id, label(items)).also { add(it) }
                 settle(m, pipe, s) { Batch.send(pipe, items, m.p) } }
         }
@@ -238,7 +238,8 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
         fun hold() { synchronized(gate) { while (!shut) gate.wait() } } }
 
     private fun drain(p: Pipe, s: Socket) { try { s.soTimeout = 2000; while (true) p.read() } catch (_: Exception) { } }
-    private fun label(i: List<Item>) = i[0].name.substringAfterLast('/') + if (i.size > 1) " and ${i.size - 1} more" else ""
+    /** What was picked, as people see it: a whole folder counts as one thing and goes by its own name. */
+    private fun label(i: List<Item>) = named(i.map { it.name })
     private fun add(m: Move) { moves.add(0, m); while (moves.size > 60) moves.removeAt(moves.size - 1); host.event(Event.Changed) }
 
     private fun settle(m: Move, p: Pipe, s: Socket, work: () -> Unit) {
@@ -293,8 +294,11 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
     }
     fun later(work: () -> Unit) { pool.execute { try { work() } catch (_: Exception) { } } }
 
+    fun put(pc: String, items: List<Item>, op: JSONObject = JSONObject()) = put(pc, Load(items), op)
+    private fun label(l: Load) = named(l.items.map { it.name } + l.empty)
+    private fun named(n: List<String>) = n.map { it.trimStart('/').substringBefore('/') }.distinct().let { it[0] + if (it.size > 1) " and ${it.size - 1} more" else "" }
     /** Sends files. A broken link is picked up where it stopped, for up to an hour. */
-    fun put(pc: String, items: List<Item>, op: JSONObject = JSONObject()): Move {
+    fun put(pc: String, items: Load, op: JSONObject = JSONObject()): Move {
         val m = Move(Id.hex(ByteArray(8).also { SecureRandom().nextBytes(it) }), true, pc, label(items)); m.hint = op; m.redo = { moves.remove(m); put(pc, items, JSONObject(op.toString())) }; add(m)
         op.put("op", "put").put("batch", m.id).put("title", m.title); pool.execute { keepTrying(m, op) { p -> Batch.send(p, items, m.p) } }; return m
     }

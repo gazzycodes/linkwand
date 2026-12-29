@@ -1,5 +1,7 @@
 package com.uruj.sidekick.ui
 
+import kotlin.math.abs
+import kotlin.math.max
 import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
@@ -63,7 +65,17 @@ fun Context.label(t: CharSequence, size: Float = 15f, color: Int = look.text, bo
 fun col(c: Context, f: LinearLayout.() -> Unit = {}) = LinearLayout(c).apply { orientation = LinearLayout.VERTICAL; f() }
 fun row(c: Context, f: LinearLayout.() -> Unit = {}) = LinearLayout(c).apply { gravity = Gravity.CENTER_VERTICAL; f() }
 fun lp(w: Int, h: Int = WRAP_CONTENT, weight: Float = 0f, l: Int = 0, t: Int = 0, r: Int = 0, b: Int = 0) = LinearLayout.LayoutParams(w, h, weight).apply { setMargins(l, t, r, b) }
+fun TextView.whole() = apply { hyphenationFrequency = android.text.Layout.HYPHENATION_FREQUENCY_NONE }
+/** A box that may look at its room before it lays itself out. */
+@SuppressLint("ViewConstructor")
+class Room(c: Context, private val look: Room.(Int, Int) -> Unit) : LinearLayout(c) { override fun onMeasure(ws: Int, hs: Int) { look(MeasureSpec.getSize(ws), MeasureSpec.getSize(hs)); super.onMeasure(ws, hs) } }
+fun View.see(on: Boolean) { val v = if (on) View.VISIBLE else View.GONE; if (visibility != v) visibility = v }
+/** Wide enough to put things side by side. A phone on its side is, half of it in split screen isn't. */
+val Context.wide get() = resources.configuration.let { it.screenWidthDp >= 560 && it.screenWidthDp > it.screenHeightDp }
 fun View.pad(h: Int, v: Int) = apply { setPadding(dp(h), dp(v), dp(h), dp(v)) }
+/** For words that come from outside, like file names and titles: only those may end in three dots. Everything the app says itself has to fit. */
+fun <T : View> T.foreign() = apply { setTag(FOREIGN, true) }
+const val FOREIGN = 0x7f0f0001
 fun View.tapFeel() { performHapticFeedback(HapticFeedbackConstants.VIRTUAL_KEY) }
 /** Something new is held: a light tick. It is held firmly: a clear one. It was taken: one that says so. */
 fun View.magnetFeel(f: Magnet.Feel) { performHapticFeedback(when (f) { Magnet.Feel.NEW -> HapticFeedbackConstants.CLOCK_TICK; Magnet.Feel.FIRM -> HapticFeedbackConstants.CONTEXT_CLICK; else -> return }) }
@@ -73,14 +85,23 @@ enum class Kind { MAIN, PLAIN, BAD }
 /** A button that looks like one: filled or outlined, never bare text. */
 @SuppressLint("ViewConstructor")
 class Btn(c: Context, t: String, icon: String = "", val kind: Kind = Kind.PLAIN, tall: Int = 48, wide: Boolean = true, click: () -> Unit) : LinearLayout(c) {
-    val text: TextView; val pic: IconView?
+    val text: TextView; val pic: IconView?; private val glow = Glow(this)
     init {
-        gravity = Gravity.CENTER; minimumHeight = dp(tall); minimumWidth = dp(48); val main = kind == Kind.MAIN; val fg = when (kind) { Kind.MAIN -> look.on; Kind.BAD -> if (look.light) 0xFFB3203A.toInt() else Look.BAD; else -> look.text }
+        gravity = Gravity.CENTER; minimumHeight = dp(maxOf(tall, 48)); minimumWidth = dp(48); val main = kind == Kind.MAIN; val fg = when (kind) { Kind.MAIN -> look.on; Kind.BAD -> if (look.light) 0xFFB3203A.toInt() else Look.BAD; else -> look.text }
         background = c.touch(if (main) look.a else look.high, dp(14).toFloat(), if (main) 0 else look.line, if (main) look.on else look.a); pad(if (t.isEmpty()) 0 else 16, 6); if (t.isEmpty()) contentDescription = icon
         pic = if (icon.isNotEmpty()) IconView(c, icon, 20f, fg).also { addView(it) } else null
-        text = c.label(t, 15f, fg, true, 2).apply { gravity = Gravity.CENTER; if (t.isEmpty()) visibility = GONE }; addView(text, lp(WRAP_CONTENT, l = if (icon.isNotEmpty() && t.isNotEmpty()) dp(9) else 0)); isClickable = true; isFocusable = true; setOnClickListener { click() }
+        text = c.label(t, 15f, fg, true, 3).apply { gravity = Gravity.CENTER; whole(); if (t.isEmpty()) visibility = GONE }; addView(text, lp(WRAP_CONTENT, l = if (icon.isNotEmpty() && t.isNotEmpty()) dp(9) else 0)); isClickable = true; isFocusable = true; setOnClickListener { click() }
     }
     fun label(s: String) { if (text.text != s) text.text = s }
+    private var usual = -1; private var size = 0f
+    /** Where the place is narrow, first the edges go, then the picture, then the letters get smaller. A word never breaks. */
+    override fun onMeasure(ws: Int, hs: Int) { if (text.visibility != GONE) { if (usual < 0) { usual = paddingLeft; size = text.textSize }
+            val w = if (MeasureSpec.getMode(ws) == MeasureSpec.UNSPECIFIED) Int.MAX_VALUE else MeasureSpec.getSize(ws); val q = Paint(text.paint).apply { textSize = size }; val word = text.text.split(' ', '\n').maxOf { q.measureText(it) }.toInt() + 1; val i = if (pic != null) dp(29) else 0
+            val side = if (word + i + 2 * usual <= w) usual else ((w - word - i) / 2).coerceIn(dp(5), usual); val icon = word + i + 2 * side <= w; val room = w - 2 * side - if (icon) i else 0; val px = if (word > room) size * max(.62f, room.toFloat() / word) else size
+            if (paddingLeft != side) setPadding(side, paddingTop, side, paddingBottom); if (pic != null) { val see = if (icon) VISIBLE else GONE; if (pic.visibility != see) { pic.visibility = see; (text.layoutParams as LayoutParams).leftMargin = if (icon) dp(9) else 0 } }; if (abs(text.textSize - px) > .5f) text.setTextSize(TypedValue.COMPLEX_UNIT_PX, px) }
+        super.onMeasure(ws, hs) }
+    override fun drawableStateChanged() { super.drawableStateChanged(); @Suppress("UNNECESSARY_SAFE_CALL") glow?.press(isPressed) }
+    override fun dispatchDraw(c: Canvas) { glow.draw(c, 14f); super.dispatchDraw(c) }
     override fun setEnabled(e: Boolean) { super.setEnabled(e); alpha = if (e) 1f else .4f; isClickable = e }
     override fun onInitializeAccessibilityNodeInfo(i: AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(i); i.className = Button::class.java.name }
 }
@@ -88,15 +109,21 @@ fun Context.square(icon: String, about: String, size: Int = 48, click: () -> Uni
 
 /** One line in a list. */
 @SuppressLint("ViewConstructor")
-class Line(c: Context, icon: String, title: String, sub: String = "", tint: Int = look.a, tail: View? = null, click: (() -> Unit)? = null) : LinearLayout(c) {
-    val name = c.label(title, 16f, look.text, false, 1); val more = c.label(sub, 13f, look.dim, false, 2); val pic = ImageView(c); val badge = IconView(c, icon, 20f, tint); val bar = Bar(c)
+class Line(c: Context, icon: String, title: String, sub: String = "", tint: Int = look.a, private val tail: View? = null, click: (() -> Unit)? = null) : LinearLayout(c) {
+    val name = c.label(title, 16f, look.text, false, 4).whole(); val more = c.label(sub, 13f, look.dim, false, 12).whole(); private val words: LinearLayout; val pic = ImageView(c); val badge = IconView(c, icon, 20f, tint); val bar = Bar(c)
     init {
         gravity = Gravity.CENTER_VERTICAL; minimumHeight = dp(62); pad(12, 9)
         if (icon.isNotEmpty()) addView(FrameLayout(c).apply { background = shape(look.high, dp(11).toFloat()); clipToOutline = true; addView(badge, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)); pic.scaleType = ImageView.ScaleType.CENTER_CROP; addView(pic, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT)) }, lp(dp(42), dp(42), r = dp(13)))
-        addView(col(c) { addView(name); addView(more, lp(MATCH_PARENT, t = dp(3))); more.visibility = if (sub.isEmpty()) GONE else VISIBLE; addView(bar, lp(MATCH_PARENT, dp(5), t = dp(7))); bar.visibility = GONE }, lp(0, WRAP_CONTENT, 1f)); if (tail != null) addView(tail, lp(WRAP_CONTENT, WRAP_CONTENT, l = dp(10)))
+        words = col(c) { addView(name); addView(more, lp(MATCH_PARENT, t = dp(3))); more.visibility = if (sub.isEmpty()) GONE else VISIBLE; addView(bar, lp(MATCH_PARENT, dp(5), t = dp(7))); bar.visibility = GONE }; addView(words, lp(0, WRAP_CONTENT, 1f)); if (tail != null) addView(tail, lp(WRAP_CONTENT, WRAP_CONTENT, l = dp(10)))
         if (click != null) { background = c.touch(Color.TRANSPARENT, 0f); isClickable = true; isFocusable = true; setOnClickListener { click() } }
     }
     fun sub(s: String) { if (more.text != s) more.text = s; more.visibility = if (s.isEmpty()) GONE else VISIBLE }
+    /** The title is somebody else's: a file, a page, a PC. It stays on one line and may end in dots. */
+    fun outside(lines: Int = 1, sub: Boolean = false) = apply { name.maxLines = lines; name.foreign(); if (sub) { more.maxLines = 2; more.foreign() } }
+    /** Where the words would get too little room beside a button, the button goes below them. */
+    override fun onMeasure(ws: Int, hs: Int) { val t = tail; if (t is Btn || t is LinearLayout) { val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED); t.measure(free, free); val rest = MeasureSpec.getSize(ws) - paddingLeft - paddingRight - (if (badge.parent != null) dp(55) else 0) - t.measuredWidth - dp(10)
+            val word = name.text.split(' ').maxOf { name.paint.measureText(it) }; val under = t.measuredWidth > dp(52) && (rest < 118 * resources.configuration.fontScale * context.dp || rest < word && name.getTag(FOREIGN) != true); if (under != (t.parent === words)) { (t.parent as? ViewGroup)?.removeView(t); if (under) words.addView(t, lp(WRAP_CONTENT, WRAP_CONTENT, t = dp(9))) else addView(t, lp(WRAP_CONTENT, WRAP_CONTENT, l = dp(10))) } }
+        super.onMeasure(ws, hs) }
 }
 class Bar(c: Context) : View(c) { private val p = Paint(Paint.ANTI_ALIAS_FLAG); var f = 0f; set(v) { if (v != field) { field = v; invalidate() } }
     override fun onDraw(c: Canvas) { val r = height / 2f; p.shader = null; p.color = look.high; c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p); p.shader = LinearGradient(0f, 0f, width.toFloat(), 0f, look.b, look.a, Shader.TileMode.CLAMP); c.drawRoundRect(0f, 0f, width * f.coerceIn(0f, 1f), height.toFloat(), r, r, p) } }
@@ -112,7 +139,7 @@ class Toggle(c: Context, on: Boolean) : View(c) {
     override fun onMeasure(w: Int, h: Int) = setMeasuredDimension(dp(50), dp(30))
     override fun onDraw(c: Canvas) { val r = height / 2f; val d = context.dp; p.style = Paint.Style.FILL; p.color = Look.mix(look.high, look.a, at); c.drawRoundRect(0f, 0f, width.toFloat(), height.toFloat(), r, r, p); p.style = Paint.Style.STROKE; p.strokeWidth = d; p.color = Look.mix(look.dim, look.a, at); c.drawRoundRect(d / 2, d / 2, width - d / 2, height - d / 2, r, r, p); p.style = Paint.Style.FILL; p.color = Look.mix(look.dim, look.on, at); c.drawCircle(r + (width - 2 * r) * at, r, r - 5 * d, p) }
 }
-fun Context.toggle(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit): Line { val t = Toggle(this, on); lateinit var l: Line; l = Line(this, "", title, sub, tail = t) { t.on = !t.on; l.stateDescription(t.on); l.tapFeel(); set(t.on) }; l.more.maxLines = 5; l.name.maxLines = 2; l.stateDescription(on)
+fun Context.toggle(title: String, sub: String, on: Boolean, set: (Boolean) -> Unit): Line { val t = Toggle(this, on); lateinit var l: Line; l = Line(this, "", title, sub, tail = t) { t.on = !t.on; l.stateDescription(t.on); l.tapFeel(); set(t.on) }; l.stateDescription(on)
     l.accessibilityDelegate = object : View.AccessibilityDelegate() { override fun onInitializeAccessibilityNodeInfo(h: View, i: AccessibilityNodeInfo) { super.onInitializeAccessibilityNodeInfo(h, i); i.className = Switch::class.java.name; i.isCheckable = true; i.isChecked = t.on } }; return l }
 /** Shows what was switched somewhere else. */
 fun Line.turned(on: Boolean) { for (i in 0 until childCount) (getChildAt(i) as? Toggle)?.let { if (it.on != on) { it.on = on; stateDescription(on) } } }
@@ -140,7 +167,10 @@ val Context.tight get() = resources.configuration.let { it.screenWidthDp / it.fo
 
 @SuppressLint("ViewConstructor")
 class Pick(c: Context, val items: List<Triple<String, String, String>>, var now: String, private val set: (String) -> Unit) : LinearLayout(c) {
-    init { background = shape(look.low, dp(15).toFloat(), look.line, dp(1)); setPadding(dp(4), dp(4), dp(4), dp(4)); items.forEach { (k, icon, t) -> val i = if (c.tight) "" else icon; addView(row(c) { tag = k; gravity = Gravity.CENTER; minimumHeight = dp(42); pad(3, 4); if (i.isNotEmpty()) addView(IconView(c, i, 17f)); addView(c.label(t, 14f, look.text, true, 1), lp(WRAP_CONTENT, l = if (i.isEmpty()) 0 else dp(5))); isClickable = true; isFocusable = true; setOnClickListener { tapFeel(); if (now != k) { choose(k); set(k) } } }, lp(WRAP_CONTENT, WRAP_CONTENT, 1f)) }; paint() }
+    init { background = shape(look.low, dp(15).toFloat(), look.line, dp(1)); setPadding(dp(3), dp(3), dp(3), dp(3)); items.forEach { (k, icon, t) -> val i = if (c.tight) "" else icon; addView(row(c) { tag = k; gravity = Gravity.CENTER; minimumHeight = dp(48); pad(3, 4); if (i.isNotEmpty()) addView(IconView(c, i, 17f)); addView(c.label(t, 14f, look.text, true, 1), lp(WRAP_CONTENT, l = if (i.isEmpty()) 0 else dp(5))); isClickable = true; isFocusable = true; setOnClickListener { tapFeel(); if (now != k) { choose(k); set(k) } } }, lp(WRAP_CONTENT, WRAP_CONTENT, 1f)) }; paint() }
+    /** Names that don't fit side by side stand one above the other. */
+    override fun onMeasure(ws: Int, hs: Int) { val free = MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED); var n = 0; for (i in 0 until childCount) getChildAt(i).let { it.measure(free, free); n += it.measuredWidth }; val up = if (n > MeasureSpec.getSize(ws) - paddingLeft - paddingRight) VERTICAL else HORIZONTAL
+        if (up != orientation) { orientation = up; for (i in 0 until childCount) getChildAt(i).layoutParams = if (up == VERTICAL) lp(MATCH_PARENT) else lp(WRAP_CONTENT, WRAP_CONTENT, 1f) }; super.onMeasure(ws, hs) }
     fun choose(k: String) { now = k; paint() }
     private fun paint() { for (i in 0 until childCount) { val v = getChildAt(i) as LinearLayout; val on = v.tag == now; v.isSelected = on; v.background = context.touch(if (on) look.a else Color.TRANSPARENT, dp(11).toFloat()); for (j in 0 until v.childCount) when (val x = v.getChildAt(j)) { is IconView -> x.color = if (on) look.on else look.dim; is TextView -> x.setTextColor(if (on) look.on else look.text) } } }
 }
@@ -148,9 +178,10 @@ class Pick(c: Context, val items: List<Triple<String, String, String>>, var now:
 fun Context.slider(title: String, v: Float, lo: Float, hi: Float, why: String = "", ends: Pair<String, String>? = null, set: (Float) -> Unit) = col(this) { pad(14, 12); addView(label(title, 16f)); if (why.isNotEmpty()) addView(label(why, 13f, look.dim), lp(MATCH_PARENT, t = dp(3))); addView(SeekBar(context).apply { max = 100; progress = Math.round((v - lo) / (hi - lo) * 100); progressTintList = ColorStateList.valueOf(look.a); thumbTintList = ColorStateList.valueOf(look.a); progressBackgroundTintList = ColorStateList.valueOf(look.dim); contentDescription = title; minimumHeight = dp(44); setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener { override fun onProgressChanged(s: SeekBar, p: Int, u: Boolean) { if (u) set(lo + (hi - lo) * p / 100) }; override fun onStartTrackingTouch(s: SeekBar) {}; override fun onStopTrackingTouch(s: SeekBar) { s.tapFeel() } }) }, lp(MATCH_PARENT, WRAP_CONTENT, t = dp(4))); if (ends != null) addView(row(this@slider) { pad(8, 0); addView(label(ends.first, 12f, look.dim), lp(0, WRAP_CONTENT, 1f)); addView(label(ends.second, 12f, look.dim)) }, lp(MATCH_PARENT)) }
 
 /** Buttons that wrap to the next line. */
-class Flow(c: Context, private val gap: Int = 8) : ViewGroup(c) {
-    override fun onMeasure(ws: Int, hs: Int) { val w = MeasureSpec.getSize(ws); val g = dp(gap); var x = 0; var y = 0; var h = 0; for (i in 0 until childCount) { val v = getChildAt(i); v.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED); if (x > 0 && x + v.measuredWidth > w) { x = 0; y += h + g; h = 0 }; x += v.measuredWidth + g; h = maxOf(h, v.measuredHeight) }; setMeasuredDimension(w, resolveSize(y + h, hs)) }
-    override fun onLayout(c: Boolean, l: Int, t: Int, r: Int, b: Int) { val w = r - l; val g = dp(gap); var x = 0; var y = 0; var h = 0; for (i in 0 until childCount) { val v = getChildAt(i); if (x > 0 && x + v.measuredWidth > w) { x = 0; y += h + g; h = 0 }; v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight); x += v.measuredWidth + g; h = maxOf(h, v.measuredHeight) } }
+class Flow(c: Context, private val gap: Int = 8, private val middle: Boolean = false) : ViewGroup(c) {
+    private fun rows(w: Int): List<List<View>> { val g = dp(gap); val out = ArrayList<ArrayList<View>>(); var x = 0; for (i in 0 until childCount) { val v = getChildAt(i); if (v.visibility == GONE) continue; if (out.isEmpty() || x + v.measuredWidth > w) { out.add(ArrayList()); x = 0 }; out.last().add(v); x += v.measuredWidth + g }; return out }
+    override fun onMeasure(ws: Int, hs: Int) { val w = MeasureSpec.getSize(ws); for (i in 0 until childCount) getChildAt(i).measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.AT_MOST), MeasureSpec.UNSPECIFIED); val r = rows(w); setMeasuredDimension(w, resolveSize(r.sumOf { it.maxOf { v -> v.measuredHeight } } + dp(gap) * (r.size - 1).coerceAtLeast(0), hs)) }
+    override fun onLayout(c: Boolean, l: Int, t: Int, r: Int, b: Int) { var y = 0; for (line in rows(r - l)) { var x = if (middle) (r - l - line.sumOf { it.measuredWidth } - dp(gap) * (line.size - 1)) / 2 else 0; for (v in line) { v.layout(x, y, x + v.measuredWidth, y + v.measuredHeight); x += v.measuredWidth + dp(gap) }; y += line.maxOf { it.measuredHeight } + dp(gap) } }
 }
 
 fun bytes(b: Long) = when { b < 1000 -> "$b B"; b < 1_000_000 -> "${b / 1000} KB"; b < 1_000_000_000 -> if (b < 10_000_000) "%.1f MB".format(b / 1e6) else "${b / 1_000_000} MB"; else -> "%.1f GB".format(b / 1e9) }

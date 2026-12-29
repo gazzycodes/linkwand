@@ -4,7 +4,6 @@ import android.os.Build
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
-import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.uruj.sidekick.app.Brand
@@ -18,7 +17,7 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
     private val parts: List<Pair<String, List<Tip>>> = listOf(
         "Start" to listOf(
             Tip("qr-code", "Pair with your PC", "Both have to be on the same Wi-Fi. You do this once.", "Scan a code" to { it.open(PairPage(it)) }, listOf("Open Sidekick on the PC. Its first page shows a code.", "Here, tap Scan the code and point the camera at it.", "Say yes on the PC.")),
-            Tip("house", "The first page", "Four big buttons open the trackpad, the remote, Point to grab and your PC's files. Below them are the clipboard's two switches, Send files and Copy to PC, and at the end what moved lately."),
+            Tip("house", "The first page", "Four big buttons open the trackpad, the remote, Point to grab and your PC's files. Below them are the webcam, the clipboard's two switches, Send files, Send a folder and Copy to PC, and at the end what moved lately. When a permission is still missing, a card near the top says so."),
             Tip("monitor", "More than one PC or phone", "Pair each of them the same way. In Settings, Pair another PC; on the PC, Settings, Show code.", settings())),
         "Permissions" to listOf(
             Tip("shield-check", "You decide what the PC sees", "Photos, files, notifications, camera and running in the background are asked one at a time after pairing. You can say no to each, and everything else keeps working. Settings shows what is on and what is off, with a button beside it.", settings("See what is on")),
@@ -33,6 +32,8 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
             Tip("lock", "Passwords", "What a password manager marks as private is never sent by itself.")),
         "Files" to listOf(
             Tip("send", "Send something to the PC", "Tap Share in any app and choose Sidekick, or Send files on the first page. Links open on the PC, everything else lands in its Downloads, in the folder From phone, unless another folder was chosen in the PC's Settings."),
+            Tip("folder-up", "Send a whole folder", "Tap Send a folder on the first page and pick one. Everything in it arrives in the same order, folders inside folders and empty ones too. Android asks you to allow that folder first, and it keeps a few of its own closed, like the whole of Downloads. In PC files, plus does the same into the folder you're in. If something can't be read, both devices say its name."),
+            Tip("send", "Drag things onto Sidekick", "With two apps side by side, or on a tablet, hold a photo, a file or marked words in the other app and drag them onto Sidekick. Files go to the PC, into the folder that is open in PC files if there is one. Words are ready to paste there."),
             Tip("folder", "Look around your PC", "Open PC files, tap a folder, tap files to choose them, then Get. All takes the whole folder's files, and the cross none. You can search, and add, rename or bin things if the PC allows it.", page("Open PC files") { BrowsePage(it) }),
             Tip("images", "Photos on the PC", "On the PC, Browse phone shows this phone's photos by album, only videos or screenshots if you like, in the order you choose, and it goes straight to a month. New photos show up there by themselves."),
             Tip("download", "Where things land here", "Photos and videos go to your gallery, in an album called Sidekick. Everything else goes to Download, Sidekick. That works without any choice. A transfer that is cut off goes on by itself when the two meet again. What failed or was stopped has Try again.", page("Open transfers") { MovesPage(it) }),
@@ -41,7 +42,7 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
             Tip("touchpad", "Trackpad", "Slide to move, tap to click. Two fingers scroll, or tap for a right click. Pinch to zoom. Tap, then slide right away, to drag. Three fingers: up for all windows, down for the desktop, sideways to switch apps.", page("Open the trackpad") { ControlPage(it, "pad") }),
             Tip("keyboard", "Typing on the PC", "Tap Type, and this phone's keyboard opens. What you type appears on the PC, in any language."),
             Tip("tv", "Lean back", "Hold the round pad and turn the phone: the pointer follows your hand. Let go and it stays. Tap to click, tap twice to open. To drag, hold Click and turn the phone, or tap the round pad and then hold it. It lights up while something is held, and letting go drops it. Media, volume, lock and sleep are there too.", page("Open the remote") { ControlPage(it, "remote") }),
-            Tip("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap the pencil beside them to add your own keys or texts."),
+            Tip("sliders-horizontal", "Your own buttons", "The buttons under the trackpad change with the app in front on the PC. Tap More to see all of them, and Change these buttons there to pick, sort or add your own keys and texts. The first ones in the list are the ones always in view."),
             Tip("compass", "It follows your hand", "Lay the phone down for the trackpad, pick it up for the remote, raise it to the monitor for the camera. It never switches while you're touching or typing, and it says so when it does: one tap brings you back and turns Auto off. The Auto button does the same, and every mode has its own button."),
             Tip("sliders-horizontal", "Make it feel right", "Tap Tune on the trackpad, the remote or while you aim. Pick Usual, Exact, Quick or Calm, or move the sliders, and try it on the pad above while you do. Reset takes you back.", page("Tune the trackpad") { ControlPage(it, "pad", true) }), Tip("move", "Gestures", "Tap to click and each gesture can be switched off in Settings.", settings())),
         "Grab" to listOf(
@@ -49,7 +50,7 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
             Tip("crosshair", "It holds on by itself", "The light jumps onto the link, file or window nearest to your aim and stays there while your hand shakes. A light tick says that something new is held, a clear one that it is held firmly. Then tap Grab. Aim somewhere else and it lets go. It finds links in browsers and in other apps that share them, and files in File Explorer and on the desktop. Everywhere else it holds the window, for its words or its picture.", page("Try it") { ControlPage(it, "aim") }),
             Tip("zoom-in", "Things close together", "Where links or files are packed, Zoom in shows up by itself. You get that part of the screen large, and tap the right one. You can also tap straight on the camera's picture: when your finger covers several things, that place comes closer. Back returns to the camera. While the webcam is on you always get the PC's picture, so your call goes on."),
             Tip("sliders-horizontal", "A stronger pull, or none", "Tap Tune while you aim. Magnetic pull says how far away the light takes hold, all the way down is off. Calm a shaky hand takes out trembling. The ticks follow Feel the taps in Settings.", page("Tune it") { ControlPage(it, "aim", true) }),
-            Tip("link", "Links in a page", "Aim at a link and it lights up on the card, with the others close by and the whole page one tap away. Open it here or copy it. Nothing opens by itself.", page("Try it") { ControlPage(it, "aim") }),
+            Tip("link", "Links in a page", "Aim at a link and it lights up on the card, with the others close by and the whole page one tap away. On the picture of a video or a product you get the same link as on its title. Open it here or copy it. Nothing opens by itself.", page("Try it") { ControlPage(it, "aim") }),
             Tip("file-text", "The words of a window", "Tap Text on the card. You get what is selected on the PC, or else the words in that window, also from pictures and videos. Copy all of it or hold a word for a part. What is in password fields never comes over, and an app that keeps its window private stays private."),
             Tip("folder", "In File Explorer", "Aim at a file to get that file, or select several first and aim at the window to get them all. On an empty spot you're offered the whole folder. It's always the tab you see."),
             Tip("arrow-up", "Throw something back", "Swipe the card at the bottom up, and the photo or file on it lands on the PC: in the folder you aim at, or in the usual one."),
@@ -87,11 +88,14 @@ class GuidePage(a: MainActivity, private val first: String = "") : Page(a) {
     }
 
     private val heads = HashMap<String, View>(); private val list = col(a) { setPadding(dp(16), dp(2), dp(16), dp(28)) }; private val scroll = ScrollView(a).apply { isVerticalScrollBarEnabled = false; clipToPadding = false; addView(list) }
+    private val tabs = Strip(a, "guide"); private var mark = -1
+    /** The chapter on the screen is the one that's lit. */
+    private fun light() { val y = scroll.scrollY + a.dp(40); val end = scroll.getChildAt(0).height - scroll.height; val k = if (end > 0 && scroll.scrollY >= end - 2) parts.size - 1 else parts.indices.lastOrNull { (heads[parts[it].first]?.top ?: 0) <= y } ?: 0; if (k == mark) return; mark = k; tabs.buttons.forEachIndexed { i, v -> val b = v as Btn; val on = i == k; b.background = a.touch(if (on) look.a else look.high, a.dp(14).toFloat(), if (on) 0 else look.line); b.text.setTextColor(if (on) look.on else look.text); b.isSelected = on }; tabs.reveal(tabs.buttons[k]) }
     override val view: View = col(a) {
         addView(top("Guide"), lp(MATCH_PARENT))
-        addView(HorizontalScrollView(a).apply { isHorizontalScrollBarEnabled = false; addView(row(a) { setPadding(a.dp(16), a.dp(2), a.dp(8), a.dp(8)); parts.forEach { (n, _) -> addView(Btn(a, n, tall = 44) { jump(n, true) }, lp(WRAP_CONTENT, r = a.dp(8))) } }) }, lp(MATCH_PARENT))
+        parts.forEach { (n, _) -> tabs.add(Btn(a, n) { jump(n, true) }) }; addView(tabs, lp(MATCH_PARENT, l = a.dp(16), t = a.dp(2), r = a.dp(16), b = a.dp(8)))
         parts.forEach { (n, tips) -> val h = a.section(n); heads[n] = h; list.addView(h, lp(MATCH_PARENT)); tips.forEach { list.addView(card(it), lp(MATCH_PARENT, b = a.dp(10))) } }
-        addView(scroll, lp(MATCH_PARENT, 0, 1f))
+        addView(scroll, lp(MATCH_PARENT, 0, 1f)); scroll.setOnScrollChangeListener { _, _, _, _, _ -> light() }; scroll.addOnLayoutChangeListener { _, _, _, _, _, _, _, _, _ -> light() }
     }
     override fun show() { if (first.isNotEmpty()) view.post { jump(first, false) } }
     private fun jump(n: String, move: Boolean) { val y = heads[n]?.top ?: return; if (move && Fx.level != "off") scroll.smoothScrollTo(0, y) else scroll.scrollTo(0, y) }

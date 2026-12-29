@@ -161,7 +161,7 @@ function drawGroup() {
 function syncCam() {
   const s = Cam.state, live = !!s.live;
   $('#screen').classList.toggle('live', live && s.flows);
-  $('#who').innerHTML = `<i></i>${live ? s.flows ? `Live from ${esc(s.live)}` : s.resting ? 'Ready, nobody is looking' : 'Waiting for the picture' : s.watching.length ? 'Your camera is off' : 'Preview without a camera'}`;
+  $('#who').innerHTML = `<i></i><span>${live ? s.flows ? `Live from ${esc(s.live)}` : s.resting ? 'Ready, nobody is looking' : 'Waiting for the picture' : s.watching.length ? 'Your camera is off' : 'Preview without a camera'}</span>`;
   $('#camview').style.visibility = s.problem ? 'hidden' : '';
   $('#scenehint').textContent = sceneHint(s);
   const other = otherLens(s), b = $('#otherlens');

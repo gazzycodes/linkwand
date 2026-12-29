@@ -4,6 +4,7 @@
 pub const WINDOW_MAY: &str =
     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; connect-src 'self'; frame-src 'none'";
 
+pub mod card;
 pub mod cam;
 pub mod config;
 pub mod desk;

@@ -5,6 +5,7 @@ import android.view.MotionEvent
 import android.view.View
 import com.uruj.sidekick.ui.*
 import com.uruj.sidekick.link.obj
+import java.io.File
 import org.json.JSONArray
 import org.json.JSONObject
 import org.junit.*
@@ -56,6 +57,31 @@ class ScreensTest {
         said { ev(orb, 0); slide(orb); ev(orb, 1) }.let { Rig.yes("sliding moves", it == "move", it) }; said { ev(orb, 0); Rig.idle(60); ev(orb, 1); Rig.idle(100); ev(orb, 0); slide(orb); ev(orb, 1) }.let { Rig.yes("tap, then slide, drags", it == "down move up", it) }; said { ev(click, 0); slide(click); ev(click, 1) }.let { Rig.yes("sliding from Click drags too", it == "down move up", it) }; said { repeat(2) { ev(orb, 0); Rig.idle(70); ev(orb, 1); Rig.idle(90) } }.let { Rig.yes("two taps", it == "down up down up", it) }
     }
     /** What the page says when Windows shields a program, what was refused, and how it all goes away again. */
+    /** A folder window of Android's, played by a folder on this computer. */
+    class Disk : android.content.ContentProvider() {
+        companion object { lateinit var root: File; const val WHO = "com.android.externalstorage.documents"; fun tree(n: String): android.net.Uri = android.provider.DocumentsContract.buildTreeDocumentUri(WHO, "primary:$n") }
+        private fun at(u: android.net.Uri) = File(root, android.provider.DocumentsContract.getDocumentId(u).substringAfter(':'))
+        override fun onCreate() = true; override fun getType(u: android.net.Uri): String? = null; override fun insert(u: android.net.Uri, v: android.content.ContentValues?): android.net.Uri? = null; override fun delete(u: android.net.Uri, s: String?, a: Array<out String>?) = 0; override fun update(u: android.net.Uri, v: android.content.ContentValues?, s: String?, a: Array<out String>?) = 0
+        override fun openFile(u: android.net.Uri, m: String): android.os.ParcelFileDescriptor = android.os.ParcelFileDescriptor.open(at(u), android.os.ParcelFileDescriptor.MODE_READ_ONLY)
+        override fun query(u: android.net.Uri, p: Array<out String>?, s: String?, a: Array<out String>?, o: String?): android.database.Cursor { val f = at(u); val l = if (u.path!!.endsWith("/children")) f.listFiles()!!.toList() else listOf(f); val c = android.database.MatrixCursor(p ?: arrayOf("_display_name", "_size"))
+            for (x in l) c.addRow(c.columnNames.map { k -> when (k) { "document_id" -> "primary:" + x.relativeTo(root).path; "_display_name" -> x.name; "mime_type" -> if (x.isDirectory) "vnd.android.document/directory" else "application/octet-stream"; "_size" -> x.length(); "last_modified" -> x.lastModified(); "flags" -> 8; else -> null } }); return c }
+    }
+    /** Whole folders from the phone, and things dragged onto Sidekick from another app. */
+    @Test fun givingFolders() {
+        val a = Rig.open(); Rig.pair(); val s = Rig.s; Disk.root = kotlin.io.path.createTempDirectory().toFile(); org.robolectric.Robolectric.buildContentProvider(Disk::class.java).create(Disk.WHO); val box = File(Disk.root, "Trips/Summer"); File(box, "day 1/none").mkdirs(); val names = listOf("LICENSE", "naïve 日本 🙂.txt", "a & b (1).tar.gz"); for (n in names) File(box, "day 1/$n").writeText(n); File(box, "empty").mkdirs(); File(box, "pic.jpg").writeText("p")
+        fun got(m: com.uruj.sidekick.link.Move?): File { Rig.yes("it's on its way", m != null); Rig.yes("and there", Rig.until(20000) { m!!.state == "done" }, m!!.err); return File(Rig.state().getJSONArray("moves").getJSONObject(0).getJSONArray("got").getString(0)) }
+        var m: com.uruj.sidekick.link.Move? = null; s.sendFolder(Disk.tree("Trips/Summer")) { m = it }; Rig.until { m != null }; var f = got(m); while (f.name != "Summer") f = f.parentFile!!; val all = f.walkTopDown().filter { it != f }.map { it.relativeTo(f).path }.toSortedSet()
+        Rig.yes("the whole folder, as it was", all == box.walkTopDown().filter { it != box }.map { it.relativeTo(box).path }.toSortedSet(), all); Rig.yes("nothing stayed behind", m!!.p.note.isEmpty(), m!!.p.note)
+        // From another app, side by side with this one.
+        fun drag(what: Int, d: android.content.ClipData?): Boolean { val o = android.view.DragEvent::class.java.declaredMethods.filter { it.name == "obtain" && it.parameterCount > 3 }.maxByOrNull { it.parameterCount }!!.apply { isAccessible = true }; var ints = 0
+            val e = o.invoke(null, *o.parameterTypes.map { t -> when (t) { Int::class.java -> if (ints++ == 0) what else 0; Float::class.java -> 100f; Boolean::class.java -> false; android.content.ClipDescription::class.java -> d?.description; android.content.ClipData::class.java -> if (what == android.view.DragEvent.ACTION_DROP) d else null; else -> null } }.toTypedArray()) as android.view.DragEvent
+            return a.window.decorView.dispatchDragEvent(e).also { Rig.idle(250) } }
+        fun over() = Rig.all(a.window.decorView).firstOrNull { it is Drop.Over }?.contentDescription?.toString()
+        val file = android.content.ClipData("photo", arrayOf("image/jpeg"), android.content.ClipData.Item(android.provider.DocumentsContract.buildDocumentUri(Disk.WHO, "primary:Trips/Summer/pic.jpg")))
+        Rig.yes("something comes: taken", drag(android.view.DragEvent.ACTION_DRAG_STARTED, file)); Rig.yes("and said where it goes", over() == "Drop to send to ${s.link.now!!.name}", over()); drag(android.view.DragEvent.ACTION_DRAG_ENTERED, file); shot(a, "80-drop"); val n = s.link.moves.size; drag(android.view.DragEvent.ACTION_DROP, file); Rig.yes("the page is free again", over() == null); Rig.yes("one more on its way", Rig.until { s.link.moves.size > n }); Rig.yes("a dropped photo arrives", got(s.link.moves.first()).readText() == "p")
+        val b = BrowsePage(a); a.open(b); Rig.until { Rig.all(b.view).any { (it as? android.widget.TextView)?.text == "Desktop" } }; Rig.all(b.view).first { it is com.uruj.sidekick.ui.Line && it.name.text == "Desktop" }.performClick(); Rig.yes("a folder of the PC's is open", Rig.until { b.open != null }); drag(android.view.DragEvent.ACTION_DRAG_STARTED, file); Rig.yes("then it goes right in there", over()?.startsWith("Drop to send into Desktop on") == true, over()); shot(a, "81-drop-into"); drag(android.view.DragEvent.ACTION_DROP, file); Rig.until { s.link.moves.size > n + 1 }; Rig.yes("and lies in it", got(s.link.moves.first()).parentFile!!.name == "Desktop"); a.back()
+        val t = android.content.ClipData.newPlainText("", "words from elsewhere"); drag(android.view.DragEvent.ACTION_DRAG_STARTED, t); Rig.yes("words: said as such", over()?.startsWith("Drop to copy") == true, over()); Rig.log(true); drag(android.view.DragEvent.ACTION_DROP, t); Rig.yes("they are on the PC's clipboard", Rig.until { "words from elsewhere" in Rig.log().toString() }); drag(android.view.DragEvent.ACTION_DRAG_STARTED, file); drag(android.view.DragEvent.ACTION_DRAG_ENDED, null); Rig.yes("let go elsewhere: gone", over() == null)
+    }
     @Test fun shielded() {
         val a = Rig.open(); Rig.pair(); val s = Rig.s; fun front(over: String, above: Boolean, n: Int, app: String = "Task Manager") { Rig.fake("front", "app" to obj("app" to app, "exe" to "x.exe", "title" to "", "above" to above, "over" to over, "refused" to n)); Rig.yes("the phone heard", Rig.until { s.front?.optString("over") == over && s.front?.optInt("refused") == n && s.front?.optString("app") == app }); Rig.idle(200) }
         for (m in listOf("pad", "remote", "aim")) { val c = ControlPage(a, m); a.open(c); front("", false, 3, "Editor"); fun has(t: String) = Rig.all(c.view).any { (it as? android.widget.TextView)?.text?.contains(t) == true && it.isShown }

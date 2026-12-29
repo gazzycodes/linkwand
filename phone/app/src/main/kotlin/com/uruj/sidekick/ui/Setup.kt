@@ -23,7 +23,7 @@ fun MainActivity.standing(n: Need): String = when (s.allow.state(n)) {
 fun MainActivity.standings(list: List<Need>, then: () -> Unit) = group(*list.map { n ->
     val st = s.allow.state(n); val on = st == Is.ON
     Line(this, n.icon, if (n == Need.BRAND) "Extra step for this phone" else n.title, standing(n), if (on) look.a else if (look.light) 0xFF8F5A00.toInt() else Look.WARN,
-        if (on) IconView(this, "check", 20f, if (look.light) 0xFF0A7A4B.toInt() else Look.OK) else Btn(this, when { n == Need.BRAND -> "Show"; st == Is.SOME -> "Change"; else -> "Allow" }) { allow(n, then) }).apply { tag = "need:${n.key}"; more.maxLines = 3; name.maxLines = 2 }
+        if (on) IconView(this, "check", 20f, if (look.light) 0xFF0A7A4B.toInt() else Look.OK) else Btn(this, when { n == Need.BRAND -> "Show"; st == Is.SOME -> "Change"; else -> "Allow" }) { allow(n, then) }).apply { tag = "need:${n.key}" }
 }.toTypedArray())
 
 /**

@@ -12,7 +12,7 @@ use tray_icon::{menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuI
 use wry::{DragDropEvent, WebContext, WebView, WebViewBuilder};
 
 #[derive(Debug)]
-enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, String), Send(Vec<PathBuf>), Drag(bool), #[cfg(feature = "lab")] Menu }
+enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, String), Send(Vec<PathBuf>), Drag(Value), #[cfg(feature = "lab")] Menu }
 
 const PIPE: &str = r"\\.\pipe\sidekick-";
 fn pipe() -> String { let d = setup::data(); let h = sidekick_core::id::sha256(d.to_string_lossy().to_lowercase().as_bytes()); format!("{PIPE}{}", h[..8].iter().map(|b| format!("{b:02x}")).collect::<String>()) }
@@ -100,10 +100,10 @@ fn run(args: &[String]) -> Result<()> {
                 #[cfg(feature = "lab")] Ask::Menu => if let Some(t) = &tray { t.show_menu() },
                 Ask::Quit => { win = None; tray = None; win::aim::quit(); *flow = ControlFlow::Exit }
                 Ask::Js(js) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&js); },
-                Ask::Drag(on) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&format!("window.__ev&&__ev({{\"t\":\"drag\",\"on\":{on}}})")); },
+                Ask::Drag(d) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&format!("window.__ev&&__ev({d})")); },
                 Ask::Tray => { let s = eng.state(); let on = s["phones"].as_array().into_iter().flatten().find(|p| p["on"] == true).and_then(|p| p["name"].as_str()).map(String::from); let paused = s["paused"] == true; hold.set_checked(paused); let c = &s["settings"]; let (o, i) = (c["clip_out"] == true, c["clip_in"] == true); out.set_checked(o); inn.set_checked(i);
                     let way = match (o, i) { (true, true) => "", (true, false) => ". Clipboard: only to the phone", (false, true) => ". Clipboard: only from the phone", _ => ". Clipboard: off" }; let f = if paused { "pause" } else if on.is_some() { "on" } else { "off" }; if let Some(t) = &tray { if f != face { let _ = t.set_icon(Some(picture(f))); face = f } let _ = t.set_tooltip(Some(match (&on, paused) { (_, true) => "Sidekick: phone is paused".to_string(), (Some(n), _) => format!("Sidekick: {} is connected{way}", n.chars().take(40).collect::<String>()), _ => "Sidekick: no phone here".into() })); } }
-                Ask::Send(p) => { if let Err(e) = { let _g = rt.enter(); eng.send_files(p, None) } { toast(&eng, "Nothing was sent", &format!("{e:#}"), None) } else if win.is_none() { toast(&eng, "On its way to your phone", "", None) } }
+                Ask::Send(p) => { if let Err(e) = { let _g = rt.enter(); eng.send_files(p, None, None) } { toast(&eng, "Nothing was sent", &format!("{e:#}"), None) } else if win.is_none() { toast(&eng, "On its way to your phone", "", None) } }
                 Ask::Tell(k, w) => { let seen = win.as_ref().is_some_and(|(w, _)| w.is_focused()); match k.as_str() {
                     "asking" => { let _ = px.send_event(Ask::Show("home")); }
                     // Said even with the window open: the person has to know where to look.
@@ -113,6 +113,7 @@ fn run(args: &[String]) -> Result<()> {
                     _ => {} } }
                 Ask::Ui(s) => { let v: Value = serde_json::from_str(&s).unwrap_or(Value::Null); let id = v["id"].as_u64().unwrap_or(0); let m = v["m"].clone(); let (e, p, d) = (eng.clone(), px.clone(), desk.clone()); let back = move |r: Result<Value>| { let _ = p.send_event(Ask::Js(match r { Ok(v) => format!("__re({id},true,{v})"), Err(e) => format!("__re({id},false,{})", json!(format!("{e:#}"))) })); };
                     match m["do"].as_str().unwrap_or("") { "app:pick" => { std::thread::spawn(move || back(Ok(json!(pick(false))))); } "app:folder" => { std::thread::spawn(move || back(Ok(json!(pick(true).first())))); }
+                        "app:carry" => { let own = win.as_ref().map_or(0, |(w, _)| w.hwnd() as isize); win::carry::start(m["title"].as_str().unwrap_or("").chars().take(120).collect(), own, move |r| { use win::carry::End; back(Ok(match r { End::Into(d) => json!({"dir": d}), End::Nowhere => json!({"nowhere": true}), End::Back => json!({}) })) }); }
                         _ => { rt.spawn(async move { let r = e.ui(m.clone()).await; if m["do"] == "set" { let s = e.settings(); *d.glow.lock().unwrap() = s.glow; if m["key"] == "start" && setup::is_installed_copy() { let _ = setup::autostart(s.start); } } back(r) }); } } }
             },
             _ => {}
@@ -126,13 +127,17 @@ fn open(target: &EventLoopWindowTarget<Ask>, win: &mut Option<(Window, WebView)>
     let ico = image::load_from_memory(include_bytes!("../art/icon-256.png"))?.to_rgba8(); let (a, b) = ico.dimensions();
     let w = WindowBuilder::new().with_title("Sidekick").with_inner_size(LogicalSize::new(1060.0, 740.0)).with_min_inner_size(LogicalSize::new(460.0, 420.0)).with_theme(Some(Theme::Dark)).with_visible(false).with_window_icon(Icon::from_rgba(ico.into_raw(), a, b).ok()).build(target)?;
     if let Some(m) = w.current_monitor() { let (s, o) = (m.size(), w.outer_size()); let fit = PhysicalSize::new(o.width.min(s.width * 94 / 100), o.height.min(s.height * 88 / 100)); if fit != o { w.set_inner_size(fit) } w.set_outer_position(PhysicalPosition::new(m.position().x + (s.width.saturating_sub(fit.width) / 2) as i32, m.position().y + (s.height.saturating_sub(fit.height) / 3) as i32)); }
-    let (p, q) = (px.clone(), px.clone());
+    let (p, q) = (px.clone(), px.clone()); let last = std::cell::Cell::new((0, 0, Instant::now()));
     let v = WebViewBuilder::new_with_web_context(ctx).with_background_color((7, 10, 19, 255)).with_devtools(cfg!(feature = "lab")).with_hotkeys_zoom(true)
         .with_custom_protocol("app".into(), |_, r| { let (b, k, c) = match page(r.uri().path()) { Some((b, k)) => (b, k, 200), None => (b"no".to_vec(), "text/plain", 404) }; wry::http::Response::builder().status(c).header("Content-Type", k).header("Cache-Control", "no-store").header("Content-Security-Policy", sidekick_core::WINDOW_MAY).body(b.into()).unwrap() })
         // The page is the app's own and nothing else can ever load in its place.
         .with_navigation_handler(|u| u.starts_with("app://") || u.starts_with("http://app.") || u.starts_with("https://app.")).with_new_window_req_handler(|_, _| wry::NewWindowResponse::Deny)
         .with_ipc_handler(move |r| { let _ = p.send_event(Ask::Ui(r.body().clone())); })
-        .with_drag_drop_handler(move |e| { match e { DragDropEvent::Enter { .. } => { let _ = q.send_event(Ask::Drag(true)); } DragDropEvent::Leave => { let _ = q.send_event(Ask::Drag(false)); } DragDropEvent::Drop { paths, .. } => { let _ = q.send_event(Ask::Drag(false)); let _ = q.send_event(Ask::Send(paths)); } _ => {} } true })
+        .with_drag_drop_handler(move |e| { // The page knows which folder of the phone is open, so it decides where things go.
+            let say = |v: Value| { let _ = q.send_event(Ask::Drag(v)); }; match e {
+                DragDropEvent::Enter { position: (x, y), paths } => { last.set((x, y, Instant::now())); say(json!({"t": "drag", "on": true, "x": x, "y": y, "n": paths.len()})) } DragDropEvent::Leave => say(json!({"t": "drag", "on": false})),
+                DragDropEvent::Over { position: (x, y) } => { let (a, b, t) = last.get(); if (x - a).abs() + (y - b).abs() > 4 && t.elapsed() > Duration::from_millis(30) { last.set((x, y, Instant::now())); say(json!({"t": "drag", "on": true, "x": x, "y": y})) } }
+                DragDropEvent::Drop { paths, position: (x, y) } => say(json!({"t": "dropped", "paths": paths, "x": x, "y": y})), _ => {} } true })
         .with_url("app://sidekick/").build(&w)?;
     w.set_visible(true); w.set_focus(); let _ = w.hwnd(); *win = Some((w, v)); Ok(())
 }
@@ -169,6 +174,7 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "monitors" => json!(win::shot::monitors().iter().map(|m| json!([m.x, m.y, m.w, m.h])).collect::<Vec<_>>()), "windows" => win::shot::list(),
         "place" => { unsafe { let _ = SetCursorPos(v["x"].as_i64().unwrap_or(0) as i32, v["y"].as_i64().unwrap_or(0) as i32); } Value::Null }
         "show" => { let _ = p.send_event(Ask::Show("")); Value::Null } "js" => { let _ = p.send_event(Ask::Js(v["js"].as_str().unwrap_or("").into())); Value::Null } "quit" => { let _ = p.send_event(Ask::Quit); Value::Null }
+        "carry" => json!(win::carry::says()), "carry_sample" => { win::carry::sample(std::path::Path::new(v["to"].as_str().unwrap_or("."))); Value::Null }
         "menu" => { let _ = p.send_event(Ask::Menu); Value::Null }
         // Straight to Windows, without the app's own care, to see what Windows itself lets through: moves, buttons, the wheel and keys, or placing the pointer.
         "raw" => { use sidekick_core::input::Input; let n = |i: usize| v["is"][i].as_i64().unwrap_or(0); let l = [match v["is"][0].as_str().unwrap_or("") { "move" => Input::Move(n(1) as i16 * 8, n(2) as i16 * 8), "button" => Input::Button(n(1) as u8, n(2) == 1), "wheel" => Input::Wheel(n(1) as i16, 0), "key" => Input::Key(n(1) as u16, n(2) == 1), _ => return Value::Null }]; if v["care"] == true { win::guard::send(&l) } else { win::keys::send(&l) } Value::Null }
