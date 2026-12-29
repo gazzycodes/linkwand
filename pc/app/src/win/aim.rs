@@ -257,7 +257,11 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Opti
     let same = |q: &[i32; 4]| [pic.left, pic.top, pic.right, pic.bottom].iter().zip(q).all(|(a, b)| (a - b).abs() <= 3); let rect = |q: &[i32; 4]| RECT { left: q[0], top: q[1], right: q[2], bottom: q[3] };
     // The same place and the same picture there: then it is the same thing. After scrolling another picture can lie in the very same place.
     let print = card::print(&px, r - l, p, &blind);
-    if let Some(o) = &*LAST.lock().unwrap() { if o.h == h.0 as isize && same(&o.pic) && o.at.elapsed() < Duration::from_millis(if o.own.len() == 1 { 6000 } else { 1800 }) && card::alike(&o.print, &print) { return Some((pic, o.own.iter().map(|(u, n, b)| (u.clone(), n.clone(), rect(b))).collect())) } } if kept { return None }
+    let mut spare = None; if let Some(o) = &*LAST.lock().unwrap() { if o.h == h.0 as isize && same(&o.pic) && card::alike(&o.print, &print) {
+        let own = Some((pic, o.own.iter().map(|(u, n, b)| (u.clone(), n.clone(), rect(b))).collect())); if o.at.elapsed() < Duration::from_millis(if o.own.len() == 1 { 6000 } else { 1800 }) { return own }
+        // A browser that is busy for a moment says nothing. That is no reason to let go of what is still there.
+        if o.own.len() == 1 && o.at.elapsed() < Duration::from_secs(25) { spare = own }
+    } } if kept { return None }
     let u = |v: f64| (v * k) as i32; let (cx, cy) = ((pic.left + pic.right) / 2, (pic.top + pic.bottom) / 2); let mut all: Vec<Found> = vec![]; let here = |x: i32, y: i32| unsafe { GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) } == h;
     fn add(all: &mut Vec<Found>, f: Found) { if !all.iter().any(|o| o.0 == f.0 && o.2 == f.2) { all.push(f) } }
     let chrome = chromy(h, x, y);
@@ -286,7 +290,7 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Opti
         if b.left <= pic.left + 3 && b.top <= pic.top + 3 && b.right >= pic.right - 3 && b.bottom >= pic.bottom - 3 && size(&b) > size(&pic) * 5 / 4 { return (size(&b) < size(&pic) * 6).then_some(b) } e = walk.GetParentElement(&e).ok()? } None })() };
     let put = |b: &RECT| card::Rect { l: b.left - l, t: b.top - t, r: b.right - l, b: b.bottom - t }; all.retain(|f| f.1.chars().any(char::is_alphanumeric)); let boxes: Vec<card::Rect> = all.iter().map(|f| put(&f.2)).collect();
     let own = card::owner(p, &boxes, &look, frame.as_ref().map(put), k);
-    let mut v: Vec<Found> = vec![]; for i in own { if !v.iter().any(|o| o.0 == all[i].0) { v.push(all[i].clone()) } } if v.is_empty() { return None }
+    let mut v: Vec<Found> = vec![]; for i in own { if !v.iter().any(|o| o.0 == all[i].0) { v.push(all[i].clone()) } } if v.is_empty() { return spare }
     *LAST.lock().unwrap() = Some(Kept { h: h.0 as isize, pic: [pic.left, pic.top, pic.right, pic.bottom], print, own: v.iter().map(|(u, n, b)| (u.clone(), n.clone(), [b.left, b.top, b.right, b.bottom])).collect(), at: std::time::Instant::now() }); Some((pic, v))
 }
 fn both(a: &RECT, b: &RECT) -> RECT { RECT { left: a.left.min(b.left), top: a.top.min(b.top), right: a.right.max(b.right), bottom: a.bottom.max(b.bottom) } }
