@@ -33,7 +33,7 @@ pub struct Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, webcam: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "aurora".into(), motion: "full".into(), seen_guide: false, view: serde_json::Value::Null }
+        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, webcam: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "moss".into(), motion: "full".into(), seen_guide: false, view: serde_json::Value::Null }
     }
 }
 

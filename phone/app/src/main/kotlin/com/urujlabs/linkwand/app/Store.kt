@@ -43,7 +43,7 @@ class Store(c: Context) {
         val DEFAULTS: Map<String, Any> = mapOf(
             "stay" to true, "boot" to true, "clip.open" to true, "clip.pics" to true,
             "auto" to true, "auto.aim" to true, "tap" to true, "natural" to true, "three" to true, "pinch" to true, "haptic" to true, "awake" to true, "speed" to 1f, "tilt" to 1f, "scroll" to 1f, "boost" to 1f, "steady" to 0f, "tap.ms" to 220f, "still" to com.urujlabs.linkwand.core.Tilt.STILL, "calm" to 0f, "aim.pull" to com.urujlabs.linkwand.core.Knob.PULL.usual, "aim.calm" to com.urujlabs.linkwand.core.Knob.SHAKE.usual,
-            "theme" to "aurora", "fx" to "full", "photos.here" to true, "bridge" to true, "seen" to false, "cam.ask" to true, "cam.calm" to true)
+            "theme" to "moss", "fx" to "full", "photos.here" to true, "bridge" to true, "seen" to false, "cam.ask" to true, "cam.calm" to true)
     }
 }
 

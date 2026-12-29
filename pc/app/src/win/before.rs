@@ -83,7 +83,11 @@ pub fn adopt() -> Result<()> {
     let ran = quit(&from);
     let moved = (|| {
         // Unreadable or without keys: nothing any phone would know, so this one starts afresh and leaves that alone.
-        let Some(v) = read(&from.join("sidekick.json")).filter(|v| cert(v).is_some()) else { return Ok(()) };
+        let Some(mut v) = read(&from.join("sidekick.json")).filter(|v| cert(v).is_some()) else { return Ok(()) };
+        // A new LinkWand starts green, Sidekick was blue. Whoever comes from there keeps what they see, picked or not.
+        if (v["settings"].is_object() || v["settings"].is_null()) && v["settings"]["theme"].as_str().is_none_or(str::is_empty) {
+            v["settings"]["theme"] = "aurora".into();
+        }
         std::fs::create_dir_all(&to)?;
         if from.join("studio").is_dir() {
             let half = to.join("studio.half");
@@ -93,7 +97,11 @@ pub fn adopt() -> Result<()> {
             std::fs::rename(&half, to.join("studio"))?;
         }
         let new = to.join("linkwand.json.new");
-        std::fs::copy(from.join("sidekick.json"), &new)?;
+        {
+            let mut f = std::fs::File::create(&new)?;
+            std::io::Write::write_all(&mut f, &serde_json::to_vec_pretty(&v)?)?;
+            f.sync_all()?;
+        }
         if read(&new) != Some(v) {
             bail!("the copy isn't the same")
         }

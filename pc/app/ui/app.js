@@ -306,7 +306,7 @@ async function files() {
 }
 
 // ---- settings ----
-const THEMES = [['aurora', 'Aurora', '#35e0ff,#9a6bff', '#070a13'], ['ember', 'Ember', '#ffb057,#ff4f7b', '#120a0a'], ['moss', 'Moss', '#7dffb0,#2fb7c9', '#070d0a'], ['ink', 'Ink', '#fff,#8d8d96', '#000'], ['paper', 'Paper', '#0a63e0,#7a3ff2', '#f3f5fa']];
+const THEMES = [['moss', 'Moss', '#7dffb0,#2fb7c9', '#070d0a'], ['aurora', 'Aurora', '#35e0ff,#9a6bff', '#070a13'], ['ember', 'Ember', '#ffb057,#ff4f7b', '#120a0a'], ['ink', 'Ink', '#fff,#8d8d96', '#000'], ['paper', 'Paper', '#0a63e0,#7a3ff2', '#f3f5fa']];
 /** A folder in Settings: where it is, another one, and the way back. */
 function spot(k, n, to) { const own = S.settings[k], gone = own && own !== to; return `<div class="set wrap"><div class="t">${n}<small class="path">${esc(to)}</small>${gone ? `<small class="warn">${esc(own)} isn't there right now</small>` : own ? '' : `<small>${k === 'photos' && S.settings.inbox ? 'With the other files' : 'The usual folder'}</small>`}</div><div class="row">${own ? `<button class="b" data-usual="${k}">Use the usual</button>` : ''}<button class="b" data-where="${k}">${I('folder')}Change</button></div></div>`; }
 function settings(m) {

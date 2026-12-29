@@ -106,7 +106,7 @@ class ScreensTest {
     @Test fun grabbing() {
         val a = Rig.open(); Rig.pair()
         val aim = ControlPage(a, "pad"); a.open(aim); tap(a, "Grab"); Rig.idle(); tap(a, "Picture"); Rig.idle(); Thread.sleep(900); shot(a, "26-picture"); val v = Rig.all(aim.view).first { it is AimView }; val at = MotionEvent.obtain(0, 0, 0, v.width * .2f, v.height * .44f, 0); v.dispatchTouchEvent(at); v.dispatchTouchEvent(MotionEvent.obtain(0, 60, 1, at.x, at.y, 0)); Rig.idle(); Thread.sleep(900); shot(a, "27-grabbed"); Rig.yes("the file under the finger", Rig.all(a.window.decorView).any { (it as? android.widget.TextView)?.text?.contains("Report.pdf") == true }); a.back()
-        live(a, "aurora")
+        live(a, "moss")
     }
     /** The card at the bottom follows the finger up over the picture, whole, and flies off when let go. */
     @Test fun throwing() {
@@ -172,14 +172,14 @@ class ScreensTest {
         a.open(SettingsPage(a)); shot(a, "71-settings-brand"); a.back(); a.open(GuidePage(a, "Connected")); Rig.idle(300); shot(a, "72-guide-brand"); org.robolectric.shadows.ShadowBuild.reset()
     }
     /** The setup, Settings and the guide where room is short, and in daylight colors. */
-    private fun again(n: String, theme: String = "aurora") { val a = Rig.open(); Rig.s.store.set("theme", theme); a.repaint(); Rig.pair(); a.back(); org.robolectric.shadows.ShadowBuild.setBrand("Redmi"); for (k in listOf(com.urujlabs.linkwand.app.Need.BACK, com.urujlabs.linkwand.app.Need.BRAND, com.urujlabs.linkwand.app.Need.PHOTOS)) { a.open(SetupPage(a, k)); shot(a, "$n-setup-${k.name.lowercase()}"); a.back() }; a.open(SettingsPage(a)); shot(a, "$n-settings"); a.back(); a.open(GuidePage(a)); shot(a, "$n-guide"); a.back(); org.robolectric.shadows.ShadowBuild.reset() }
+    private fun again(n: String, theme: String = "moss") { val a = Rig.open(); Rig.s.store.set("theme", theme); a.repaint(); Rig.pair(); a.back(); org.robolectric.shadows.ShadowBuild.setBrand("Redmi"); for (k in listOf(com.urujlabs.linkwand.app.Need.BACK, com.urujlabs.linkwand.app.Need.BRAND, com.urujlabs.linkwand.app.Need.PHOTOS)) { a.open(SetupPage(a, k)); shot(a, "$n-setup-${k.name.lowercase()}"); a.back() }; a.open(SettingsPage(a)); shot(a, "$n-settings"); a.back(); a.open(GuidePage(a)); shot(a, "$n-guide"); a.back(); org.robolectric.shadows.ShadowBuild.reset() }
     /** Tuning: the pad stays beside the sliders, and every change counts at once. */
     private fun tuned(n: String) { org.robolectric.Shadows.shadowOf(Rig.app.getSystemService(android.hardware.SensorManager::class.java)).addSensor(org.robolectric.shadows.ShadowSensor.newInstance(android.hardware.Sensor.TYPE_GYROSCOPE)); val a = Rig.open(); Rig.pair(); a.back(); for (m in listOf("pad", "remote")) { val c = ControlPage(a, m); a.open(c); tap(a, "Tune"); Rig.idle(200); shot(a, "$n-$m"); tap(a, "Quick"); Rig.idle(60); shot(a, "$n-$m-quick"); Rig.yes("$n $m: a name sets it", Rig.s.store.num(if (m == "pad") "speed" else "tilt") > 1.3f); tap(a, "Reset"); Rig.yes("$n $m: reset", Rig.s.store.num("speed") == 1f && Rig.s.store.num("tilt") == 1f); tap(a, "Done"); Rig.idle(100); Rig.yes("$n $m: the usual page is back", Rig.all(c.view).any { it is android.widget.TextView && it.isShown && it.text.toString().startsWith("Click") }); a.back() } }
     @Test fun tuning() = tuned("90"); @Test @Config(qualifiers = "w360dp-h640dp-320dpi", fontScale = 1.3f) fun smallTuning() = tuned("91-small"); @Test @Config(qualifiers = "w873dp-h393dp-land-440dpi") fun sideTuning() = tuned("92-side")
     @Test @Config(qualifiers = "w360dp-h640dp-320dpi", fontScale = 1.3f) fun smallSetup() = again("80-small")
     @Test @Config(qualifiers = "w873dp-h393dp-land-440dpi") fun sideSetup() = again("81-side")
-    @Test fun daySetup() { again("82-day", "paper"); Rig.s.store.set("theme", "aurora") }
-    @Test fun looks() { for (t in listOf("ember", "moss", "ink", "paper")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "aurora") }
+    @Test fun daySetup() { again("82-day", "paper"); Rig.s.store.set("theme", "moss") }
+    @Test fun looks() { for (t in listOf("ember", "aurora", "ink", "paper")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "moss") }
 
     // ---- the webcam ----
 

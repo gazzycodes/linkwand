@@ -10,7 +10,7 @@ function Wait($what, $s = 25) { for ($i = 0; $i -lt $s * 4; $i++) { if (& $what)
 curl.exe -sfL -o "$t\Sidekick.exe" $env:LAST_SIDEKICK; Say ((Get-Item "$t\Sidekick.exe" -ErrorAction SilentlyContinue).VersionInfo.ProductName -eq 'Sidekick') 'the old one is there' (Get-Item "$t\Sidekick.exe").VersionInfo.ProductVersion
 # Keys only this Windows user can open, a phone, and choices of their own.
 $env:LINKWAND_DATA = "$t\seed"; $p = Start-Process out/lab.exe '--portable','--lab','47188' -PassThru; Start-Sleep 5; Stop-Process -Id $p.Id -Force; $env:LINKWAND_DATA = $null
-$j = Get-Content "$t\seed\linkwand.json" -Raw | ConvertFrom-Json; $j.phones = @(@{ id = 'ab' * 32; name = 'My phone'; model = 'Test'; find = [Convert]::ToBase64String([byte[]](1..32)).Replace('+','-').Replace('/','_').TrimEnd('='); last = $null; since = 1 }); $j.settings.theme = 'moss'; $j.settings.start = $true
+$j = Get-Content "$t\seed\linkwand.json" -Raw | ConvertFrom-Json; $j.phones = @(@{ id = 'ab' * 32; name = 'My phone'; model = 'Test'; find = [Convert]::ToBase64String([byte[]](1..32)).Replace('+','-').Replace('/','_').TrimEnd('='); last = $null; since = 1 }); $j.settings.theme = 'aurora'; $j.settings.start = $true
 New-Item -ItemType Directory -Force "$old\studio\pictures" | Out-Null; [IO.File]::WriteAllText("$old\sidekick.json", ($j | ConvertTo-Json -Depth 9)); 'mine' | Set-Content "$old\studio\pictures\mine.txt"
 Start-Process "$t\Sidekick.exe"; Say (Wait { (Named Sidekick).Count -eq 1 -and (Named Sidekick)[0].Path -eq $oldexe -and (Get-ItemProperty $run).Sidekick }) 'it runs, and starts with Windows'; Start-Sleep 4
 $had = Get-Content "$old\sidekick.json" -Raw | ConvertFrom-Json; Say ($had.cert -eq $j.cert -and $had.phones.Count -eq 1) 'it knows its phone'
@@ -23,7 +23,7 @@ Stop-Process -Name LinkWand -Force -ErrorAction SilentlyContinue; Start-Sleep 1;
 # Now for real.
 Start-Process "$t\LinkWand.exe"
 Say (Wait { (Named LinkWand).Count -eq 1 -and (Named LinkWand)[0].Path -eq $newexe -and (Test-Path "$new\linkwand.json") }) 'LinkWand runs'
-$k = Get-Content "$new\linkwand.json" -Raw | ConvertFrom-Json; Say ($k.cert -eq $j.cert -and $k.key -eq $j.key) 'with the same keys, so no phone has to be paired again'; Say ($k.phones.Count -eq 1 -and $k.phones[0].name -eq 'My phone' -and $k.settings.theme -eq 'moss') 'the phone and the look came along'; Say (Test-Path "$new\studio\pictures\mine.txt") "and the webcam's own pictures"
+$k = Get-Content "$new\linkwand.json" -Raw | ConvertFrom-Json; Say ($k.cert -eq $j.cert -and $k.key -eq $j.key) 'with the same keys, so no phone has to be paired again'; Say ($k.phones.Count -eq 1 -and $k.phones[0].name -eq 'My phone' -and $k.settings.theme -eq 'aurora') 'the phone came along, and the look it showed, though a new one starts green'; Say (Test-Path "$new\studio\pictures\mine.txt") "and the webcam's own pictures"
 Say (Wait { !(Named Sidekick) -and !(Test-Path $oldexe) -and !(Test-Path $old) }) 'then the old one is gone' ((Get-ChildItem -Recurse $old -ErrorAction SilentlyContinue).FullName -join ', ')
 Say (!(Get-ItemProperty $run).Sidekick -and (Get-ItemProperty $run).LinkWand -like '*--quiet') 'only LinkWand starts with Windows'
 Say (!(Test-Path "$menu\Start Menu\Programs\Sidekick.lnk") -and !(Test-Path "$menu\SendTo\My phone (Sidekick).lnk") -and !(Test-Path 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\Sidekick')) 'no trace in the menus or the list of programs'
