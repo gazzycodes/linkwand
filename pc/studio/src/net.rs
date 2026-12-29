@@ -1,5 +1,5 @@
-//! Runs the small network that finds people. It knows only the ten kinds of steps this network is made of, so it needs
-//! no library, and it takes a few milliseconds on one processor core. `models/pack.py` makes the files it reads.
+//! Runs the small networks that find people and faces. It knows only the kinds of steps they are made of, so it needs
+//! no library, and each takes a few milliseconds on one processor core. `models/pack.py` makes the files it reads.
 use anyhow::{bail, ensure, Context, Result};
 
 /// Numbers in rows, columns and channels, channels next to each other.
@@ -29,6 +29,10 @@ enum Kind {
     Mul,
     Mean,
     Grow { corners: bool, half: bool },
+    /// More channels, and the new ones are empty.
+    Deepen,
+    /// Half of both sides, keeping the largest of every four.
+    Largest,
 }
 
 struct Step {
@@ -124,7 +128,12 @@ impl Net {
             work(step, a, self.shapes[step.a], &self.values[step.b], self.shapes[step.b], &mut out);
             self.values[step.out] = out;
         }
-        &self.values[self.steps.last().map_or(0, |s| s.out)]
+        self.answer(0)
+    }
+
+    /// What the last steps found: 0 is the very last one, 1 the one before.
+    pub fn answer(&self, from_the_end: usize) -> &[f32] {
+        &self.values[self.steps.iter().rev().nth(from_the_end).map_or(0, |s| s.out)]
     }
 }
 
@@ -163,6 +172,12 @@ fn read_step(kind: usize, from: Shape, file: &mut Bytes) -> Result<(Kind, Shape)
             let bias = file.weights(outs)?;
             (Kind::UpConv { weights, bias }, Shape { height: from.height * 2, width: from.width * 2, depth: outs })
         }
+        11 => {
+            let depth = file.number()?;
+            ensure!(depth >= from.depth, "the network file is damaged");
+            (Kind::Deepen, Shape { depth, ..from })
+        }
+        12 => (Kind::Largest, Shape { height: from.height / 2, width: from.width / 2, depth: from.depth }),
         k => bail!("unknown step {k}"),
     })
 }
@@ -216,6 +231,27 @@ fn compute<const F: bool>(step: &Step, a: &[f32], from: Shape, b: &[f32], second
             out.iter_mut().for_each(|v| *v /= count)
         }
         Kind::Grow { corners, half } => grow(a, from, out, to, *corners, *half),
+        Kind::Deepen => {
+            for (o, v) in out.chunks_exact_mut(to.depth).zip(a.chunks_exact(from.depth)) {
+                o[..from.depth].copy_from_slice(v);
+                o[from.depth..].fill(0.0)
+            }
+        }
+        Kind::Largest => largest(a, from, out, to),
+    }
+}
+
+#[inline(always)]
+fn largest(a: &[f32], from: Shape, out: &mut [f32], to: Shape) {
+    for (i, pixel) in out.chunks_exact_mut(to.depth).enumerate() {
+        let (x, y) = (i % to.width * 2, i / to.width * 2);
+        let corner = |dx: usize, dy: usize| &a[((y + dy) * from.width + x + dx) * from.depth..][..from.depth];
+        pixel.copy_from_slice(corner(0, 0));
+        for other in [corner(1, 0), corner(0, 1), corner(1, 1)] {
+            for (o, v) in pixel.iter_mut().zip(other) {
+                *o = o.max(*v)
+            }
+        }
     }
 }
 
@@ -269,15 +305,13 @@ fn conv<const F: bool>(
                 if row < 0 || row >= from.height as isize {
                     continue;
                 }
-                for kx in 0..kernel.1 {
-                    let column = (x * stride + kx) as isize - left;
-                    if column < 0 || column >= from.width as isize {
-                        continue;
-                    }
-                    let input = &a[(row as usize * from.width + column as usize) * from.depth..][..from.depth];
-                    let place = (ky * kernel.1 + kx) * from.depth * to.depth;
-                    add_weighted::<F>(pixel, input, &weights[place..][..from.depth * to.depth]);
-                }
+                // Neighbours in a row lie next to each other, and so do their weights: they count as one long input.
+                let first = (x * stride) as isize - left;
+                let (start, end) = ((-first).max(0), (from.width as isize - first).min(kernel.1 as isize));
+                let many = (end - start).max(0) as usize * from.depth;
+                let input = &a[(row as usize * from.width + (first + start) as usize) * from.depth..][..many];
+                let place = (ky * kernel.1 + start as usize) * from.depth * to.depth;
+                add_weighted::<F>(pixel, input, &weights[place..][..many * to.depth]);
             }
         }
     }
@@ -300,6 +334,27 @@ fn add_weighted<const F: bool>(pixel: &mut [f32], input: &[f32], weights: &[f32]
     }
     for (v, row) in fours.remainder().iter().zip(rows.remainder().chunks_exact(depth)) {
         for (p, w) in pixel.iter_mut().zip(row) {
+            *p = mul_add::<F>(*v, *w, *p)
+        }
+    }
+}
+
+/// Adds neighbour after neighbour, each times its own weights, three neighbours at a time.
+#[inline(always)]
+fn add_each<const F: bool>(pixel: &mut [f32], input: &[f32], weights: &[f32]) {
+    let depth = pixel.len();
+    let mut threes = input.chunks_exact(depth * 3);
+    let mut theirs = weights.chunks_exact(depth * 3);
+    for (three, weights) in (&mut threes).zip(&mut theirs) {
+        let ((v0, rest), (w0, others)) = (three.split_at(depth), weights.split_at(depth));
+        let ((v1, v2), (w1, w2)) = (rest.split_at(depth), others.split_at(depth));
+        for (i, p) in pixel.iter_mut().enumerate() {
+            let sum = mul_add::<F>(v1[i], w1[i], mul_add::<F>(v0[i], w0[i], *p));
+            *p = mul_add::<F>(v2[i], w2[i], sum)
+        }
+    }
+    for (one, weights) in threes.remainder().chunks_exact(depth).zip(theirs.remainder().chunks_exact(depth)) {
+        for ((p, v), w) in pixel.iter_mut().zip(one).zip(weights) {
             *p = mul_add::<F>(*v, *w, *p)
         }
     }
@@ -328,17 +383,11 @@ fn depthwise<const F: bool>(
                 if row < 0 || row >= from.height as isize {
                     continue;
                 }
-                for kx in 0..kernel.1 {
-                    let column = (x * stride + kx) as isize - left;
-                    if column < 0 || column >= from.width as isize {
-                        continue;
-                    }
-                    let input = &a[(row as usize * from.width + column as usize) * depth..][..depth];
-                    let w = &weights[(ky * kernel.1 + kx) * depth..][..depth];
-                    for ((p, v), w) in pixel.iter_mut().zip(input).zip(w) {
-                        *p = mul_add::<F>(*v, *w, *p)
-                    }
-                }
+                let first = (x * stride) as isize - left;
+                let (start, end) = ((-first).max(0), (from.width as isize - first).min(kernel.1 as isize));
+                let many = (end - start).max(0) as usize * depth;
+                let input = &a[(row as usize * from.width + (first + start) as usize) * depth..][..many];
+                add_each::<F>(pixel, input, &weights[(ky * kernel.1 + start as usize) * depth..][..many]);
             }
         }
     }

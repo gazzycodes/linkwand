@@ -14,6 +14,60 @@ pub struct Figure {
 
 type Colour = [f32; 3];
 
+/// Where the drawn person is, and what makes them harder to find.
+#[derive(Clone, Copy, Debug)]
+pub struct Stance {
+    /// The middle of the head, from 0 to 1 in the picture.
+    pub x: f32,
+    pub y: f32,
+    /// The height of the head, as a part of the picture's height.
+    pub size: f32,
+    pub tall_hair: bool,
+    /// A high chair stands behind them.
+    pub chair: bool,
+    /// Late in the evening, with a blue lamp.
+    pub dim: bool,
+    /// Another number is another moment, with other grain.
+    pub moment: u32,
+    pub nobody: bool,
+}
+
+impl Default for Stance {
+    fn default() -> Stance {
+        Stance { x: 0.5, y: 0.36, size: 0.36, tall_hair: false, chair: false, dim: false, moment: 0, nobody: false }
+    }
+}
+
+impl Stance {
+    /// From a place in the picture to the place in the drawing of the person.
+    fn own(&self, x: f32, y: f32, shape: f32) -> (f32, f32) {
+        let k = 0.36 / self.size;
+        (0.89 + (x - self.x) * shape * k, 0.36 + (y - self.y) * k)
+    }
+
+    fn person(&self, x: f32, y: f32) -> (Colour, f32) {
+        let (c, all) = person(x, y);
+        if !self.tall_hair {
+            return (c, all);
+        }
+        let hair = cover(ellipse(x, y, 0.89, 0.16, 0.12, 0.13)) * (1.0 - all);
+        (mix(c, [0.16, 0.1, 0.1], hair), all.max(hair))
+    }
+
+    /// The light of the evening, with the grain that a camera has then.
+    fn lit(&self, c: Colour, x: f32, y: f32) -> Colour {
+        if !self.dim {
+            return c;
+        }
+        // Coarse, because the phone's own smoothing and the compression leave blotches rather than dots.
+        let (gx, gy) = ((x * 260.0) as u32, (y * 260.0) as u32);
+        let mut n = gx.wrapping_mul(374_761_393) ^ gy.wrapping_mul(668_265_263) ^ self.moment.wrapping_mul(2_246_822_519);
+        n = (n ^ n >> 13).wrapping_mul(1_274_126_177);
+        let grain = ((n ^ n >> 16) & 1023) as f32 / 1023.0 * 0.07;
+        [c[0] * 0.16 + grain, c[1] * 0.21 + grain, c[2] * 0.42 + grain]
+    }
+}
+
 fn mix(a: Colour, b: Colour, k: f32) -> Colour {
     let k = k.clamp(0.0, 1.0);
     std::array::from_fn(|i| a[i] + (b[i] - a[i]) * k)
@@ -108,39 +162,67 @@ fn person(x: f32, y: f32) -> (Colour, f32) {
     (c, all)
 }
 
-impl Figure {
-    pub fn new(width: usize, height: usize) -> Figure {
-        let (mut light, mut tint) = (vec![0; width * height], vec![0; width * height / 2]);
-        let place = |x: usize, y: usize, w: usize, h: usize| {
-            ((x as f32 + 0.5) / w as f32 * 16.0 / 9.0, (y as f32 + 0.5) / h as f32)
-        };
-        let seen = |x: f32, y: f32| {
-            let (c, k) = person(x, y);
-            mix(room(x, y), c, k)
-        };
-        for y in 0..height {
-            for x in 0..width {
-                let (px, py) = place(x, y, width, height);
-                let c = seen(px, py);
-                let bright = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-                light[y * width + x] = (bright.clamp(0.0, 1.0) * 255.0) as u8;
-                if x % 2 == 0 && y % 2 == 0 {
-                    let at = y / 2 * width + x;
-                    tint[at] = (128.0 + 255.0 * (c[2] - bright) / 1.8556).clamp(0.0, 255.0) as u8;
-                    tint[at + 1] = (128.0 + 255.0 * (c[0] - bright) / 1.5748).clamp(0.0, 255.0) as u8;
-                }
+/// The picture as a camera program wants it: brightness, then the two colour differences side by side at half the size.
+fn planes(width: usize, height: usize, seen: impl Fn(f32, f32) -> Colour) -> (Vec<u8>, Vec<u8>) {
+    let (mut light, mut tint) = (vec![0; width * height], vec![0; width * height / 2]);
+    for y in 0..height {
+        for x in 0..width {
+            let c = seen((x as f32 + 0.5) / width as f32, (y as f32 + 0.5) / height as f32);
+            let bright = 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
+            light[y * width + x] = (bright.clamp(0.0, 1.0) * 255.0) as u8;
+            if x % 2 == 0 && y % 2 == 0 {
+                let at = y / 2 * width + x;
+                tint[at] = (128.0 + 255.0 * (c[2] - bright) / 1.8556).clamp(0.0, 255.0) as u8;
+                tint[at + 1] = (128.0 + 255.0 * (c[0] - bright) / 1.5748).clamp(0.0, 255.0) as u8;
             }
         }
-        let (mw, mh) = (256, 144);
+    }
+    (light, tint)
+}
+
+impl Figure {
+    pub fn new(width: usize, height: usize) -> Figure {
+        Figure::posed(width, height, Stance::default())
+    }
+
+    pub fn posed(width: usize, height: usize, stance: Stance) -> Figure {
+        let shape = width as f32 / height as f32;
+        let person = |x: f32, y: f32| match stance.nobody {
+            true => ([0.0; 3], 0.0),
+            false => {
+                let (x, y) = stance.own(x, y, shape);
+                stance.person(x, y)
+            }
+        };
+        let seen = |x: f32, y: f32| {
+            let mut c = room(0.89 + (x - 0.5) * shape, y);
+            if stance.chair {
+                let (px, py) = stance.own(x, y, shape);
+                c = mix(c, [0.1, 0.1, 0.12], cover(block(px, py, 0.67, 0.2, 1.11, 1.4, 0.08)))
+            }
+            let (p, k) = person(x, y);
+            stance.lit(mix(c, p, k), x, y)
+        };
+        let (light, tint) = planes(width, height, seen);
+        let (mw, mh) = if width > height { (256, 144) } else { (144, 256) };
         let (mut bytes, mut small) = (vec![], vec![]);
         for i in 0..mw * mh {
-            let (px, py) = place(i % mw, i / mw, mw, mh);
-            bytes.push((person(px, py).1 * 255.0) as u8);
-            small.extend(seen(px, py).map(|v| (v.clamp(0.0, 1.0) * 255.0) as u8));
+            let (x, y) = ((i % mw) as f32 + 0.5, (i / mw) as f32 + 0.5);
+            let (x, y) = (x / mw as f32, y / mh as f32);
+            bytes.push((person(x, y).1 * 255.0) as u8);
+            small.extend(seen(x, y).map(|v| (v.clamp(0.0, 1.0) * 255.0) as u8));
             small.push(255);
         }
-        let mask = Mask { width: mw, height: mh, bytes, small, inside: [0, 0, mw, mh] };
-        Figure { width, height, light, tint, mask, face: Face { x: 0.5, y: 0.36, size: 0.36, sure: 1.0 } }
+        let mask = Mask { width: mw, height: mh, bytes, small, inside: [0, 0, mw, mh], part: [0.0, 0.0, 1.0, 1.0] };
+        let sure = if stance.nobody { 0.0 } else { 1.0 };
+        let face = Face { x: stance.x, y: stance.y, size: stance.size, sure };
+        Figure { width, height, light, tint, mask, face }
+    }
+
+    /// How much of this place in the picture the person covers.
+    pub fn covers(stance: &Stance, x: f32, y: f32, shape: f32) -> f32 {
+        let (x, y) = stance.own(x, y, shape);
+        stance.person(x, y).1
     }
 
     pub fn frame(&self) -> Frame<'_> {

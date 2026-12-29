@@ -1,4 +1,5 @@
 //! Puts it all together: a picture from the phone goes in, the finished one comes out.
+use crate::aim::{Aim, Wish};
 use crate::figure::Figure;
 use crate::flight::Flight;
 use crate::frame::{Colours, Frame, Smaller};
@@ -10,6 +11,9 @@ use crate::person::{Face, Finder};
 use anyhow::Result;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
+
+/// The whole picture.
+const ALL: [f32; 4] = [0.5; 4];
 
 /// How long one scene takes to sweep over the other.
 const SWEEP: Duration = Duration::from_millis(620);
@@ -24,13 +28,22 @@ pub struct Studio {
     changed: Option<Instant>,
     flight: Flight,
     face: Face,
-    /// The part of the picture that is shown, moving towards where it should be: middle x and y, half the height.
-    view: Option<[f32; 3]>,
+    aim: Aim,
+    /// The part of the upright picture that is shown: middle x and y, half the width and the height.
+    view: [f32; 4],
     last: Option<Instant>,
+    /// How long each picture lasts, for tests that don't wait.
+    pace: Option<f32>,
     latest: Option<Kind>,
+    /// How dark the room is, 0 to 1. It changes slowly, so nothing flickers when somebody opens a door.
+    dark: f32,
+    /// How the latest picture lay in the phone, and its size once upright.
+    lying: Option<(u8, (usize, usize))>,
     /// Counts pictures, because on slow PCs the person is looked for only every other time.
     count: u64,
     every: u64,
+    /// How often in a row no face was found.
+    missed: u32,
     /// Somebody is choosing a look, so the person is needed even when the current look leaves the room alone.
     pub choosing: bool,
     pub took: Took,
@@ -98,12 +111,13 @@ impl Studio {
     /// `folder` holds own pictures and the drawn words.
     pub fn new(folder: &Path, settings: Settings, pretend: bool) -> Result<Studio> {
         let gpu = Gpu::new(pretend)?;
+        let slow = gpu.pretend && slow();
         let mut studio = Studio {
-            slow: gpu.pretend && slow(),
+            slow,
             smaller: Smaller::default(),
             pose: None,
             gpu,
-            finder: Finder::new()?,
+            finder: Finder::new(slow)?,
             folder: folder.into(),
             settings: Settings::default(),
             scene: Scene::Away,
@@ -111,11 +125,16 @@ impl Studio {
             changed: None,
             flight: Flight::default(),
             face: Face::default(),
-            view: None,
+            aim: Aim::default(),
+            view: ALL,
             last: None,
+            pace: None,
             latest: None,
+            dark: 0.0,
+            lying: None,
             count: 0,
             every: 1,
+            missed: 0,
             choosing: false,
             took: Took::default(),
         };
@@ -126,6 +145,11 @@ impl Studio {
     /// Waits until each look is complete before drawing it, for pictures that are kept.
     pub fn patient(&mut self) {
         self.gpu.patient(true)
+    }
+
+    /// Every picture counts as this many seconds, however long it takes.
+    pub fn paced(&mut self, seconds: f32) {
+        self.pace = Some(seconds)
     }
 
     pub fn card(&self) -> &str {
@@ -208,30 +232,41 @@ impl Studio {
         let frame = frame.map(|f| if self.slow { smaller.of(&f) } else { f });
         let frame = frame.as_ref();
         let live = frame.filter(|_| self.scene != Scene::Away);
-        let cut = self.scene == Scene::Face && look.cuts();
-        let mut mask = None;
+        let mut cut = self.scene == Scene::Face && look.cuts();
         // Looks can be chosen during a break, too, and only the window sees them.
-        if let Some(f) = live.or(frame.filter(|_| self.choosing)) {
-            let wanted = cut || self.choosing || self.settings.framing.follow && self.scene == Scene::Face;
-            if let Some(d) = drawn {
-                self.face = d.face;
-                mask = Some(&d.mask)
-            } else if wanted && self.count % self.every == 0 {
-                let (m, face) = self.finder.find(f);
-                self.face = face;
-                mask = Some(m)
+        let seen = live.or(frame.filter(|_| self.choosing));
+        match (seen, drawn) {
+            (Some(_), Some(d)) => self.face = d.face,
+            (Some(f), None) => {
+                self.turned(f);
+                self.feel_dark(f);
+                self.look_for_face(f, &look)
             }
+            _ => {}
+        }
+        let view = self.view(live, size);
+        cut |= self.scene == Scene::Face && beyond(view);
+        // When only the sides are to be filled, the person hardly matters: once in a while is enough.
+        let sides = cut && !look.cuts() && !self.choosing;
+        let every = if !sides { self.every } else if self.slow { 4 } else { 2 };
+        let fresh = drawn.is_some() || self.count % every == 0 || !self.gpu.has_mask();
+        if let Some(f) = seen {
+            let shown = self.shown();
+            let mask = match drawn {
+                Some(d) => Some(&d.mask),
+                None if (cut || self.choosing) && fresh => Some(self.finder.find(f, shown)),
+                None => None,
+            };
             self.gpu.take(f, mask);
             // The drawn person isn't worth choosing looks by a second time: `pose` brings its own.
             self.latest = drawn.is_none().then(|| Kind::of(f))
         }
         self.took.find = began.elapsed().as_secs_f32() * 1000.0;
-        let view = self.view(live, size);
         let mut told = self.told(live, &look, size, cut, view);
         if let Some(d) = drawn {
             told.mask = place(&d.mask)
         }
-        let plan = plan(&told, &look);
+        let plan = Plan { fresh: fresh || !sides, ..plan(&told, &look) };
         let flying = self.flight.now(size.0 as f32 / size.1 as f32);
         self.gpu.draw(For::Out, &told, &plan, &flying);
         self.gpu.fetch(For::Out, &mut out.bytes)?;
@@ -267,11 +302,9 @@ impl Studio {
             self.face = p.face
         }
         let frame = self.pose.map(|p| p.kind).or(self.latest).map(|k| k.frame());
-        let shown = view.filter(|_| self.pose.is_none()).unwrap_or([0.5, 0.5, 0.5]);
-        let shape = frame.map_or(16.0 / 9.0, |f| f.upright().0 as f32 / f.upright().1 as f32);
-        let across = 16.0 / 9.0 / shape;
-        let view_now = [shown[0], shown[1], shown[2] * across, shown[2]];
-        let mut told = self.told(frame.as_ref(), look, SMALL, look.cuts(), view_now);
+        let view_now = if self.pose.is_some() { ALL } else { view };
+        let cut = look.cuts() || beyond(view_now);
+        let mut told = self.told(frame.as_ref(), look, SMALL, cut, view_now);
         // It is drawn from a picture of half the size.
         told.source = [told.source[0] / 2.0, told.source[1] / 2.0, told.source[2] * 2.0, told.source[3] * 2.0];
         if let Some(p) = &self.pose {
@@ -323,6 +356,7 @@ impl Studio {
         let made = if look.backdrop == Backdrop::Picture { 8.0 } else { number(&MADE, &look.made) };
         // The away card needs something behind the words that isn't plain green.
         let made = if away && (made == 7.0 || look.backdrop != Backdrop::Made) { 0.0 } else { made };
+        let sides = !away && beyond(view);
         let front = if look.air_front { 1.0 } else { 0.0 };
         let face = if cut { self.face } else { Face::default() };
         Told {
@@ -333,11 +367,11 @@ impl Studio {
             mask: self.finder.mask().map_or([1.0, 1.0, 0.0, 0.0], place),
             head: [face.x, face.y, face.size, face.sure],
             clock: [self.started.elapsed().as_secs_f32() % 3600.0, fade, flag(cut), flag(away)],
-            back: [kind, look.blur, made, self.gpu.own_shape()],
+            back: [kind, if sides && kind == 0.0 { 0.75 } else { look.blur }, made, self.gpu.own_shape()],
             tone: [l.exposure, l.contrast, l.colour, l.warmth],
             light: [l.lamp, l.side, l.skin, l.sharp],
             style: [number(&STYLES, &l.style), l.strength, l.corners, l.grain],
-            edge: [number(&EDGES, &l.edge), l.edge_size, 0.0, 0.0],
+            edge: [number(&EDGES, &l.edge), l.edge_size, flag(sides), if away { 0.0 } else { self.dark }],
             air: [number(&AIR, &l.air), l.air_size, if l.air == "none" { 0.0 } else { front }, 0.0],
             frame: [number(&FRAMES, &l.frame), 0.0, 0.0, 0.0],
             first: colour(&look.first),
@@ -345,56 +379,97 @@ impl Studio {
         }
     }
 
-    /// The part of the upright picture that is shown. It glides, so following somebody doesn't make others seasick.
+    /// The part of the upright picture that is shown.
     fn view(&mut self, live: Option<&Frame>, size: (u32, u32)) -> [f32; 4] {
-        let (w, h) = live.map_or((16, 9), |f| f.upright());
-        let (shape, desk) = (w as f32 / h as f32, self.scene == Scene::Desk);
-        let canvas = size.0 as f32 / size.1 as f32;
-        let framing = &self.settings.framing;
-        let most = if shape > canvas { 0.5 } else { 0.5 * shape / canvas };
-        let across = canvas / shape;
-        let known = self.face.sure > 0.3 && !desk;
-        let close = if desk { self.settings.desk.close } else { framing.close };
-        let mut half = most / (1.0 + close * 2.0);
-        let mut middle = if desk { [0.5, 0.5] } else { [0.5 + framing.x * 0.5, 0.5 + framing.y * 0.5] };
-        if framing.follow && known {
-            half = (self.face.size * (2.7 - 1.5 * close)).clamp(most * 0.36, most);
-            middle = [self.face.x, self.face.y + half * 0.24];
-        } else if shape < canvas && framing.y == 0.0 && !desk {
-            // Of an upright picture only a slice fits. The face is rarely in the middle of it.
-            middle[1] = if known { self.face.y + half * 0.2 } else { 0.42 };
-        }
         let now = Instant::now();
         let passed = self.last.replace(now).map_or(1.0, |t| (now - t).as_secs_f32());
-        let inside = |v: f32, half: f32| v.clamp(half.min(0.5), 1.0 - half.min(0.5));
-        let goal = [inside(middle[0], half * across), inside(middle[1], half), half];
-        let old = match self.view {
-            Some(v) if fresh(self.changed) || passed > 0.5 => return self.jump(goal, across, v),
-            Some(v) => v,
-            None => return self.jump(goal, across, goal),
+        let passed = self.pace.unwrap_or(passed);
+        let Some(frame) = live else { return self.view };
+        let (w, h) = frame.upright();
+        let desk = self.scene == Scene::Desk;
+        let framing = &self.settings.framing;
+        let wish = Wish {
+            shape: w as f32 / h as f32,
+            canvas: size.0 as f32 / size.1 as f32,
+            follow: framing.follow && !desk,
+            close: if desk { self.settings.desk.close } else { framing.close },
+            shift: if desk { [0.0; 2] } else { [framing.x, framing.y] },
+            desk,
         };
-        // Small movements of the head leave the picture where it is.
-        let far = ((goal[0] - old[0]) / across).abs().max((goal[1] - old[1]).abs()) / half;
-        let zoomed = (goal[2] - old[2]).abs() / half;
-        let calm = framing.follow && far < 0.05 && zoomed < 0.06;
-        let step = if calm { 0.0 } else { 1.0 - (-passed * 3.2).exp() };
-        let glide = |i: usize| old[i] + (goal[i] - old[i]) * step;
-        let half = glide(2);
-        let view = [inside(glide(0), half * across), inside(glide(1), half), half];
-        self.view = Some(view);
-        [view[0], view[1], half * across, half]
+        self.view = self.aim.step(&wish, self.face, passed, fresh(self.changed));
+        self.view
     }
 
-    fn jump(&mut self, goal: [f32; 3], across: f32, _: [f32; 3]) -> [f32; 4] {
-        self.view = Some(goal);
-        [goal[0], goal[1], goal[2] * across, goal[2]]
+    fn feel_dark(&mut self, frame: &Frame) {
+        let now = if self.settings.evening { frame.darkness() } else { 0.0 };
+        let step = if self.latest.is_none() { 1.0 } else { 0.05 };
+        self.dark += (now - self.dark) * step;
+        if self.dark < 0.02 {
+            self.dark = 0.0
+        }
+    }
+
+    /// Only as often as it matters: a place that is set up once is looked after now and then.
+    fn look_for_face(&mut self, frame: &Frame, look: &Look) {
+        let (w, h) = frame.upright();
+        let framing = &self.settings.framing;
+        let face = self.scene == Scene::Face;
+        let often = face && (framing.follow || look.lamp > 0.01) || self.choosing;
+        // Where the whole picture fits exactly, there is nothing to place.
+        let some = face && (framing.close > 0.0 || w * 9 != h * 16);
+        let every = match (often, some) {
+            // Nobody is there, or it's hard to tell. After a while it only looks up now and then.
+            _ if self.face.sure < 0.6 && (often || some) => {
+                if self.missed > 45 {
+                    6
+                } else {
+                    1
+                }
+            }
+            // Without a graphics card there is no time to spare, and the glide hides that it's seen a little later.
+            (true, _) if self.slow => 4,
+            (true, _) if self.aim.is_moving() => 1,
+            (true, _) => 2,
+            (_, true) => 8,
+            _ => return,
+        };
+        if self.count % every == 0 {
+            self.face = self.finder.face(frame);
+            self.missed = if self.face.sure < 0.6 { self.missed + 1 } else { 0 }
+        }
+    }
+
+    /// The middle of what is shown, and half its width and height. It may reach beyond the picture.
+    pub fn aims(&self) -> [f32; 4] {
+        self.view
+    }
+
+    /// What of the upright picture can be seen, from 0 to 1: left, top, width, height.
+    pub fn shown(&self) -> [f32; 4] {
+        let [x, y, across, half] = self.view;
+        let (left, top) = ((x - across).max(0.0), (y - half).max(0.0));
+        [left, top, (x + across).min(1.0) - left, (y + half).min(1.0) - top]
+    }
+
+    /// The phone was turned: the new picture sweeps over the old one, and everything is looked for anew.
+    fn turned(&mut self, frame: &Frame) {
+        let now = (frame.turn, frame.upright());
+        if self.lying.replace(now).is_some_and(|old| old != now) {
+            self.gpu.remember();
+            self.changed = Some(Instant::now());
+            self.finder.forget();
+            self.face = Face::default();
+            self.aim.forget()
+        }
     }
 
     /// The phone went away, or another lens took over.
     pub fn forget(&mut self) {
         self.finder.forget();
         self.face = Face::default();
-        self.view = None;
+        self.aim.forget();
+        self.view = ALL;
+        self.lying = None;
         self.latest = None
     }
 }
@@ -416,12 +491,20 @@ fn plan(told: &Told, look: &Look) -> Plan {
         away,
         cut,
         behind,
+        sides: told.edge[2] > 0.5,
+        fresh: true,
+        calm: told.edge[3] > 0.0,
         scene: scene.then(|| MADE[told.back[2] as usize].into()),
         edge: EDGES[edge].into(),
         style: if look.strength > 0.0 { STYLES[kind].into() } else { "none".into() },
         air: told.air[0] as usize,
         front: told.air[2] > 0.5,
     }
+}
+
+/// Whether the picture is too narrow for what is shown, so that something has to stand in at its sides.
+fn beyond(view: [f32; 4]) -> bool {
+    view[2] > 0.501
 }
 
 fn flag(on: bool) -> f32 {
@@ -436,7 +519,9 @@ fn flag(on: bool) -> f32 {
 fn place(mask: &Mask) -> [f32; 4] {
     let size = [mask.width as f32, mask.height as f32];
     let inside = mask.inside.map(|v| v as f32);
-    [inside[2] / size[0], inside[3] / size[1], inside[0] / size[0], inside[1] / size[1]]
+    let part = mask.part;
+    let scale = [inside[2] / size[0] / part[2], inside[3] / size[1] / part[3]];
+    [scale[0], scale[1], inside[0] / size[0] - part[0] * scale[0], inside[1] / size[1] - part[1] * scale[1]]
 }
 
 /// Right after a change of scene everything may jump, because the sweep hides it.

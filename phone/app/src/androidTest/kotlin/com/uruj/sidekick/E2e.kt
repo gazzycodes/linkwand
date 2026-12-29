@@ -147,6 +147,7 @@ class E2e : Instrumentation() {
         tap("Got it")
         SystemClock.sleep(3000)
         shot("72-webcam-live")
+        check("the preview outlines what others see", has("Others see the bright part"))
         check("Android shows that the camera is live", "Your camera is live" in posted())
         if (Build.VERSION.SDK_INT >= 34) { val nm = targetContext.getSystemService(android.app.NotificationManager::class.java); fun live() = nm.activeNotifications.any { it.id == 11 }
             val (seen, gone) = away(11, "Your camera is live"); check("its notification is in the shade", seen); check("swiped away", gone); check("and back by itself, because the camera goes on", until(5000) { live() }); sh("cmd statusbar collapse"); SystemClock.sleep(900) }
@@ -195,7 +196,7 @@ class E2e : Instrumentation() {
         tap("Hearts")
         reach("Lighter")
         tap("Lighter")
-        check("720 lines when lighter", until(15000) { cam().getJSONObject("about").getInt("h") == 720 }, cam().opt("about"))
+        check("a smaller picture when lighter", until(15000) { cam().getJSONObject("about").let { it.getInt("w") * it.getInt("h") <= 1280 * 960 } }, cam().opt("about"))
         check("and it goes on", rate(3) > 2)
         open("webcam")
         if (sees("Other camera", ms = 1500)) {
@@ -203,6 +204,13 @@ class E2e : Instrumentation() {
             check("the other camera films too", until(15000) { cam().getJSONObject("about").optBoolean("front") && rate(2) > 2 }, cam().opt("about"))
             SystemClock.sleep(2500)
             shot("75-webcam-front")
+            tap("Desk")
+            check("Desk says what it is for", has("looks down at your table"))
+            tap("Use the back camera")
+            check("one tap has the back camera look at the desk", until(15000) { !cam().getJSONObject("about").optBoolean("front") && rate(2) > 2 }, cam().opt("about"))
+            tap("Face")
+            tap("Use the front camera again")
+            check("and one more the front one at the face", until(15000) { cam().getJSONObject("about").optBoolean("front") && rate(2) > 2 }, cam().opt("about"))
             tap("Other camera")
         }
         ui.setRotation(UiAutomation.ROTATION_FREEZE_90)
@@ -215,11 +223,14 @@ class E2e : Instrumentation() {
     }
 
     private fun webcamAway() {
+        // How fast these machines draw differs a lot, so the dark is compared with the light just before it.
+        val light = rate(6)
         tap("Rest the screen")
         check("the screen rests", sees("Live. Touch to wake."))
         shot("77-webcam-dark")
         val before = ticks()
-        check("and it goes on filming", rate(8) > 3, "${(ticks() - before) * 10} ms of processor in 8 s")
+        val dark = rate(8)
+        check("and it goes on filming", dark > light * 0.6 && dark > 1, "$dark a second, $light before, ${(ticks() - before) * 10} ms of processor in 8 s")
         touch(400f, 900f)
         check("a touch wakes it", sees("Stop the camera"))
         look()

@@ -3,11 +3,15 @@ package com.uruj.sidekick.ui
 import android.Manifest
 import android.annotation.SuppressLint
 import android.graphics.BitmapFactory
+import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Matrix
+import android.graphics.Paint
+import android.graphics.RectF
 import android.graphics.SurfaceTexture
 import android.os.Build
 import android.os.PowerManager
+import android.util.Size
 import android.view.Gravity
 import android.view.MotionEvent
 import android.view.Surface
@@ -24,25 +28,41 @@ import android.widget.LinearLayout
 import android.widget.ScrollView
 import com.uruj.sidekick.app.Is
 import com.uruj.sidekick.app.Need
+import com.uruj.sidekick.core.Box
+import com.uruj.sidekick.core.Outline
 import com.uruj.sidekick.webcam.Webcam
-import kotlin.math.max
 
-/** What the camera sees, without stretching, whichever way the screen is turned. */
+/** All that the camera sees, without stretching, whichever way the screen is turned. What others see of it is outlined. */
 @SuppressLint("ViewConstructor")
-class CamView(private val a: MainActivity, private val w: Webcam) : TextureView(a), TextureView.SurfaceTextureListener {
+class CamView(private val a: MainActivity, private val w: Webcam) : FrameLayout(a), TextureView.SurfaceTextureListener {
+    private val picture = TextureView(a)
+    private val lines = OutlineView(a)
     private var surface: Surface? = null
+    private var size = Size(0, 0)
     private var on = false
-    init { surfaceTextureListener = this }
+
+    /** Where the outline is going, and where it is on its way there. */
+    private var goal: Box? = null
+    private var now: Box? = null
+
+    init {
+        picture.surfaceTextureListener = this
+        addView(picture, LayoutParams(MATCH_PARENT, MATCH_PARENT))
+        addView(lines, LayoutParams(MATCH_PARENT, MATCH_PARENT))
+    }
+
+    /** Whether the line around what others see can be seen. */
+    val outlined get() = goal != null
 
     fun show(yes: Boolean) { on = yes; give() }
 
     private fun give() {
-        val t = surfaceTexture
+        val t = picture.surfaceTexture
         if (on && t != null) {
-            val s = w.shape()
-            t.setDefaultBufferSize(s.width, s.height)
+            size = w.shape()
+            t.setDefaultBufferSize(size.width, size.height)
             if (surface == null) surface = Surface(t)
-            w.show(surface)
+            w.show(surface, size)
             fit()
         } else {
             w.show(null)
@@ -55,21 +75,87 @@ class CamView(private val a: MainActivity, private val w: Webcam) : TextureView(
     override fun onSurfaceTextureDestroyed(t: SurfaceTexture): Boolean { w.show(null); surface = null; return true }
 
     @Suppress("DEPRECATION")
+    private fun turns() = a.windowManager.defaultDisplay.rotation
+
+    /** News: the phone was turned, films in another size, or others see another part. */
+    fun fresh() {
+        if (on && size != w.shape()) give()
+        val g = w.glass ?: return
+        size = w.shape()
+        goal = w.outline?.let { Outline.onScreen(it, g.front, -(w.stand.turned + turns())) }
+        if (now == null || goal == null) now = goal
+        move()
+    }
+
+    /** Glides to where it should be, and draws nothing while it's there. */
+    private fun move() {
+        removeCallbacks(step)
+        val to = goal
+        val from = now
+        if (to != null && from != null && !from.near(to)) {
+            now = from.toward(to, 0.34f)
+            postOnAnimation(step)
+        } else {
+            now = to
+        }
+        fit()
+    }
+    private val step = Runnable { move() }
+
     fun fit() {
         val g = w.glass ?: return
-        if (width == 0 || height == 0) return
-        val s = w.shape()
+        if (width == 0 || height == 0 || size.width == 0) return
         val side = g.sensor % 180 != 0
-        val cw = (if (side) s.height else s.width).toFloat()
-        val ch = (if (side) s.width else s.height).toFloat()
-        val turned = a.windowManager.defaultDisplay.rotation
-        val (rw, rh) = if (turned % 2 == 1) ch to cw else cw to ch
-        val k = max(width / rw, height / rh)
-        setTransform(Matrix().apply {
+        val cw = (if (side) size.height else size.width).toFloat()
+        val ch = (if (side) size.width else size.height).toFloat()
+        val (rw, rh) = if (turns() % 2 == 1) ch to cw else cw to ch
+        val (k, left, top) = Outline.fit(rw, rh, now ?: Box.ALL, width.toFloat(), height.toFloat())
+        picture.setTransform(Matrix().apply {
             postScale(cw / width, ch / height, width / 2f, height / 2f)
-            postRotate(-90f * turned, width / 2f, height / 2f)
+            postRotate(-90f * turns(), width / 2f, height / 2f)
             postScale(k, k, width / 2f, height / 2f)
+            postTranslate(left + rw * k / 2 - width / 2f, top + rh * k / 2 - height / 2f)
         })
+        val whole = RectF(left, top, left + rw * k, top + rh * k)
+        lines.show(whole, now?.let { RectF(left + it.left * rw * k, top + it.top * rh * k, left + it.right * rw * k, top + it.bottom * rh * k) })
+        at.set(whole)
+    }
+
+    private val at = RectF()
+
+    /** Where in the camera's picture a touched place is, from 0 to 1, or null beside it. */
+    fun place(x: Float, y: Float): Pair<Float, Float>? = if (at.isEmpty || !at.contains(x, y)) null else (x - at.left) / at.width() to (y - at.top) / at.height()
+}
+
+/** Darkens what others don't see of the camera's picture, and draws a line around what they do. */
+private class OutlineView(a: MainActivity) : View(a) {
+    private var whole = RectF()
+    private var part: RectF? = null
+    private val dark = Paint().apply { color = 0x99000000.toInt() }
+    private val beside = Paint().apply { color = 0x26FFFFFF }
+    private val line = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.STROKE; strokeWidth = a.dp * 2f; color = 0xF2FFFFFF.toInt() }
+    private val round = a.dp * 8f
+    private val inset = a.dp * 1f
+
+    fun show(whole: RectF, part: RectF?) {
+        if (whole == this.whole && part == this.part) return
+        this.whole = whole
+        this.part = part
+        invalidate()
+    }
+
+    override fun onDraw(c: Canvas) {
+        val p = part ?: return
+        c.save()
+        c.clipOutRect(p)
+        c.drawRect(whole, dark)
+        c.restore()
+        // Beside a narrow picture others see more of the room, or the chosen background.
+        c.save()
+        c.clipOutRect(whole)
+        c.drawRect(p, beside)
+        c.restore()
+        c.drawRoundRect(p.left + inset, p.top + inset, p.right - inset, p.bottom - inset, round, round, line)
     }
 }
 
@@ -81,6 +167,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val badge = a.label("", 13f, Color.WHITE, true, 1).apply { background = shape(0xAA000000.toInt(), a.dp(20).toFloat()); pad(12, 6) }
     private val veil = a.label("", 15f, Color.WHITE).apply { gravity = Gravity.CENTER; setBackgroundColor(0xFF070A13.toInt()); pad(28, 20) }
     private val flip = a.square("switch-camera", "Other camera") { other() }
+    private val caption = a.label("Others see the bright part", 13f, Color.WHITE, false, 1).apply { background = shape(0xAA000000.toInt(), a.dp(20).toFloat()); pad(12, 6); visibility = View.GONE }
     private val frame = FrameLayout(a).apply {
         background = shape(look.low, a.dp(22).toFloat(), look.line, a.dp(1))
         clipToOutline = true
@@ -88,6 +175,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         addView(result, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         addView(veil, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         addView(badge, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.TOP or Gravity.START).apply { setMargins(a.dp(12), a.dp(12), a.dp(12), 0) })
+        addView(caption, FrameLayout.LayoutParams(WRAP_CONTENT, WRAP_CONTENT, Gravity.BOTTOM or Gravity.START).apply { setMargins(a.dp(12), 0, a.dp(66), a.dp(14)) })
         addView(flip, FrameLayout.LayoutParams(a.dp(48), a.dp(48), Gravity.BOTTOM or Gravity.END).apply { setMargins(0, 0, a.dp(10), a.dp(10)) })
     }
     init { veil.setOnClickListener { if (over) again() else live() } }
@@ -95,12 +183,17 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val stop = Btn(a, "Stop the camera", "circle-stop", Kind.BAD, 58) { w.stop() }
     private val status = a.label("", 14f, look.dim).apply { gravity = Gravity.CENTER; accessibilityLiveRegion = View.ACCESSIBILITY_LIVE_REGION_POLITE }
     private val scenes = Pick(a, listOf(Triple("face", "user", "Face"), Triple("desk", "square", "Desk"), Triple("away", "coffee", "Away")), "face") { w.scene(it) }
-    private val meaning = a.label("", 14f, look.dim).apply { minLines = 2 }
+    private val meaning = a.label("", 14f, look.dim).apply { minLines = 3 }
     private val torch = Mini(a, "Light", "flashlight") { w.torch(!w.torch) }
     private val lock = Mini(a, "Lock", "lock", "Lock focus and light") { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
     private val mine = Mini(a, "Result", "monitor", "Show what others see") { peek(!peeking) }
     private val rest = Mini(a, "Dark", "moon", "Rest the screen") { sleep(true) }
     private val tools = Grid(a, 66, 4)
+
+    /** The camera on the other side, offered when the desk comes on and again when it ends. */
+    private val lens = Btn(a, "Use the back camera", "switch-camera", Kind.PLAIN, 48) { wanted?.let { front = if (w.glass?.front == true) w.glass?.id else null; w.use(it); again() } }
+    private var wanted: String? = null
+    private var front: String? = null
     private val zoom = col(a)
     private val looks = Strip(a, "looks")
     private val lookBox = col(a)
@@ -135,7 +228,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         val key = "$wide ${c.screenWidthDp}"
         if (key == built) return
         built = key
-        for (v in listOf(frame, go, stop, status, scenes, meaning, tools, zoom, lookBox, reactions, first, more)) (v.parent as? ViewGroup)?.removeView(v)
+        for (v in listOf(frame, go, stop, status, scenes, meaning, lens, tools, zoom, lookBox, reactions, first, more)) (v.parent as? ViewGroup)?.removeView(v)
         body.removeAllViews()
         body.orientation = if (wide) LinearLayout.HORIZONTAL else LinearLayout.VERTICAL
         val side = col(a) {
@@ -146,6 +239,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             addView(first, lp(MATCH_PARENT))
             addView(scenes, lp(MATCH_PARENT))
             addView(meaning, lp(MATCH_PARENT, l = a.dp(4), t = a.dp(6), r = a.dp(4)))
+            addView(lens, lp(MATCH_PARENT, t = a.dp(8)))
             addView(tools, lp(MATCH_PARENT, t = a.dp(12)))
             addView(zoom, lp(MATCH_PARENT))
             addView(lookBox, lp(MATCH_PARENT))
@@ -185,7 +279,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         first.removeAllViews()
         if (s.store.on("cam.seen")) return
         first.addView(a.group(
-            Line(a, "smartphone", "Stand the phone up", "Sideways gives the best picture. Lean it on something, or use a small stand."),
+            Line(a, "smartphone", "Stand the phone up", "Upright or sideways, both work. Lean it on something, or use a small stand."),
             Line(a, "video", "Tap Go live", "Nothing on the PC can switch this camera on. Only you can."),
             Line(a, "monitor", "Pick Sidekick Webcam", "In Zoom, Meet, Teams or any other call on the PC.")), lp(MATCH_PARENT))
         first.addView(Btn(a, "Got it", "check") { s.store.set("cam.seen", true); buildFirst() }, lp(MATCH_PARENT, t = a.dp(10), b = a.dp(14)))
@@ -221,6 +315,10 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         val scene = w.pc.optString("scene", "face")
         if (live && scenes.now != scene) scenes.choose(scene)
         meaning.text = meaning(scene)
+        offer(scene, live)
+        w.outline(shown && live && black == null && !peeking)
+        cam.fresh()
+        caption.visibility = if (cam.outlined && !peeking && veil.visibility == View.GONE) View.VISIBLE else View.GONE
         for (v in listOf(scenes, meaning, reactions, lookBox)) v.visibility = if (live) View.VISIBLE else View.GONE
         torch.isEnabled = w.glass?.torch == true && on
         lock.isEnabled = on
@@ -243,10 +341,24 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
 
     /** What the three buttons do, and once one of them hides the face, the way back. */
     private fun meaning(scene: String) = when {
-        scene == "desk" -> "Others see your table. Tap Face to show yourself again."
+        scene == "desk" -> "For a phone that looks down at your table. Others see it plain and whole, without your look. Tap Face to show yourself again."
         scene == "away" && w.pc.optBoolean("covered") -> "You're hidden. Take your hand off the lens to come back."
-        scene == "away" -> "You're hidden behind your away card. Tap Face to come back."
+        scene == "away" -> "You're hidden behind your away card. Tap Face to come back. If its words look backwards in your call, only you see them that way."
         else -> "Face shows you, Desk shows your table, Away hides you behind a card."
+    }
+
+    /** The front camera can't look at a table while you look at the phone, so the back one is one tap away. */
+    private fun offer(scene: String, live: Boolean) {
+        val now = w.glass
+        wanted = when {
+            !live -> null
+            scene == "desk" && now?.front == true -> w.glasses.firstOrNull { !it.front }?.id
+            scene == "face" && now?.front == false -> front
+            else -> null
+        }
+        if (!live || now?.front == true && scene == "face") front = null
+        lens.visibility = if (wanted != null) View.VISIBLE else View.GONE
+        lens.label(if (scene == "desk") "Use the back camera" else "Use the front camera again")
     }
 
     private fun mark(b: Mini, on: Boolean) { b.pic?.color = if (on) look.a else look.text; b.isSelected = on }
@@ -400,6 +512,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         touched = now()
         build()
         w.hear(ear)
+        w.outlined = { if (shown) cam.fresh() }
         if (a.has(Manifest.permission.CAMERA)) cam.show(true)
         goOn()
         if (goLive) { goLive = false; if (!w.on) live() }
@@ -411,10 +524,12 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     override fun hide() {
         sleep(false)
         shown = false
+        w.outline(false)
         peek(false)
         // Android can be slow to say that the screen went off, and nobody is at the phone from then on.
         if (!a.getSystemService(PowerManager::class.java).isInteractive) w.darkened()
         w.deaf(ear)
+        w.outlined = null
         view.removeCallbacks(idle)
         cam.show(false)
         a.window.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
@@ -428,9 +543,8 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         if (e.action != MotionEvent.ACTION_UP || !w.on || w.glass == null || e.eventTime - e.downTime > 250) return
         val at = IntArray(2)
         cam.getLocationInWindow(at)
-        val x = (e.x - at[0]) / cam.width
-        val y = (e.y - at[1]) / cam.height
-        if (x in 0f..1f && y in 0f..1f && black == null && result.visibility != View.VISIBLE) focus(x, y)
+        val (x, y) = cam.place(e.x - at[0], e.y - at[1]) ?: return
+        if (black == null && result.visibility != View.VISIBLE) focus(x, y)
     }
 
     /** Focuses on a touched place. The sensor lies turned in the phone, so the place is turned with it. */
@@ -450,8 +564,12 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         val HELP = listOf(
             "Go live" to "Only a tap on this phone turns the camera on. While it's live, a notification says so, and one tap there stops it.",
             "In your call" to "Choose Sidekick Webcam as the camera in Zoom, Meet, Teams, OBS or a browser.",
+            "Upright or sideways" to "Both work, and you can turn the phone while you're live. Upright, you stay as large as sideways, and your background or a soft blur fills the sides. The bright part of the preview is what others see.",
+            "Follow and Closer" to "On the PC's Webcam page, under Framing. Follow me keeps your head in the picture while you move. Without it the picture stands still.",
+            "Backwards words" to "Meet, Zoom and Teams flip your own view like a mirror, so words look backwards to you there. Others read them properly.",
+            "Dark room" to "Light on your face helps more than any setting: a lamp or a window in front of you, not behind. In the dark every camera gets grainy, and the edge around you gets rougher.",
             "Face to desk" to "Tip the phone until the camera looks down: others see your desk. Tip it back: your face. The buttons do the same.",
-            "Face, Desk and Away" to "What others see: you, your table, or a card that hides you. After Away, tap Face to come back.",
+            "Face, Desk and Away" to "What others see: you, your table, or a card that hides you. Desk shows the table plain and whole, so looks and Follow are off there, and the back camera is the better one for it. After Away, tap Face to come back.",
             "A short break" to "Put a hand over the lens, or tap Away. Others see your away card.",
             "Battery" to "The heavy work happens on the PC. After a minute the screen here goes nearly black, and while no program looks, the camera sends nothing. For long calls, plug the phone in.",
             "Steadiest picture" to "Stay near the router, or connect a USB cable and switch on USB tethering.",

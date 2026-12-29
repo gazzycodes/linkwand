@@ -82,7 +82,7 @@ const PARTS = {
       (l.backdrop === 'picture' ? part('', `<div class="shots"><button class="shot add" id="addpic">${I('plus')}Add a picture</button>${pictures}</div>`) : '') +
       part('Edge around you', chips('studio.look.edge', EDGES), l.edge !== 'none' ? slider('studio.look.edge_size', 'Size') : '');
   },
-  light: () => part('Lamp', slider('studio.look.lamp', 'Brightness'), slider('studio.look.side', 'Left or right', -1, 1)) +
+  light: () => part('', toggle('studio.evening', 'Help in a dark room', 'Takes out grain and lifts the picture a little. By day it does nothing. A lamp in front of you does far more.')) + part('Lamp', slider('studio.look.lamp', 'Brightness'), slider('studio.look.side', 'Left or right', -1, 1)) +
     part('Picture', slider('studio.look.exposure', 'Exposure', -1, 1), slider('studio.look.contrast', 'Contrast', -1, 1), slider('studio.look.colour', 'Colour', -1, 1), slider('studio.look.warmth', 'Warmth', -1, 1)) +
     part('Detail', slider('studio.look.skin', 'Soft skin'), slider('studio.look.sharp', 'Sharpness')),
   style() {
@@ -93,7 +93,7 @@ const PARTS = {
       part('Old film', slider('studio.look.corners', 'Dark corners'), slider('studio.look.grain', 'Grain')) +
       part('Colours of glow, scenes and frames', `<div class="two"><label><input type="color" data-c="studio.look.first" aria-label="First colour">First</label><label><input type="color" data-c="studio.look.second" aria-label="Second colour">Second</label></div>`);
   },
-  frame: () => part('You', toggle('studio.framing.follow', 'Follow me', 'Keeps your face in place while you move'), slider('studio.framing.close', 'Closer'), slider('studio.framing.x', 'Left or right', -1, 1), slider('studio.framing.y', 'Up or down', -1, 1), toggle('studio.framing.mirror', 'Mirror', 'Text you hold up reads the wrong way for others')) +
+  frame: () => part('You', toggle('studio.framing.follow', 'Follow me', 'Keeps your whole head in the picture while you move. Off, the picture stands still.'), slider('studio.framing.close', 'Closer'), slider('studio.framing.x', 'Left or right', -1, 1), slider('studio.framing.y', 'Up or down', -1, 1), toggle('studio.framing.mirror', 'Mirror for others', 'Best left off. Meet, Zoom and Teams already flip your own view, and only yours: others see you the right way round.')) +
     part('Desk', toggle('tilt', 'Cut to the desk by tilting', 'Tip the phone so its camera looks down, and back again'), slider('studio.desk.close', 'Closer'), `<div class="tog"><div class="t">Turn the desk picture</div><button class="b" id="deskturn">${I('rotate-cw')}Turn</button></div>`) +
     part('Break', toggle('cover', 'Cover the lens for a break', 'A hand over the camera shows the away card')),
   words() {
@@ -124,7 +124,7 @@ function camPage(m) {
 function paintCam(m) {
   const shell = `<div class="cam"><div class="stage"><div class="screen" id="screen"><canvas id="camview" width="960" height="540" role="img" aria-label="What others see"></canvas><div class="pill l" id="who"></div><div class="pill r" id="eyes" hidden></div></div>
     <div class="scenes" role="group" aria-label="What others see">${SCENES.map(([k, i, n, what]) => `<button data-scene="${k}">${I(i)}<span><b>${n}</b><small>${what}</small></span></button>`).join('')}</div>
-    <p class="dim small" id="scenehint" role="status"></p>
+    <div class="row wrap" id="scenerow"><p class="dim small sp" id="scenehint" role="status"></p><button class="b" id="otherlens" hidden></button></div>
     <div class="bar2"><span class="dim small sp">Reactions</span>${REACTIONS.map(([k, i, n]) => `<button class="b sq" data-react="${k}" title="${n}" aria-label="${n}">${I(i)}</button>`).join('')}</div>
     <div id="notes" class="col" style="gap:12px"></div></div>
     <div><div id="firstcam"></div><div class="kinds" role="group" aria-label="What to change">${TOOLS.map(([k, i, n]) => `<button data-kind="${k}">${I(i)}${n}</button>`).join('')}</div><div id="group"></div></div></div>`;
@@ -152,6 +152,9 @@ function syncCam() {
   $('#who').innerHTML = `<i></i>${live ? s.flows ? `Live from ${esc(s.live)}` : s.resting ? 'Ready, nobody is looking' : 'Waiting for the picture' : s.watching.length ? 'Your camera is off' : 'Preview without a camera'}`;
   $('#camview').style.visibility = s.problem ? 'hidden' : '';
   $('#scenehint').textContent = sceneHint(s);
+  const other = otherLens(s), b = $('#otherlens');
+  b.hidden = !other;
+  if (other) { b.dataset.lens = other.id; b.textContent = other.offer; }
   $('#eyes').hidden = !s.watching.length;
   $('#eyes').textContent = s.watching.map((w) => w.name).join(', ');
   document.querySelectorAll('.cam [data-kind]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.kind === Cam.kind));
@@ -171,11 +174,20 @@ function syncCam() {
 /** What the scene of the moment means, and the way back from it. */
 function sceneHint(s) {
   const { tilt, cover } = s.book;
-  if (s.scene === 'desk') return `Others see your table, without effects. ${tilt ? 'Tip the phone back up, or press Face,' : 'Press Face'} to show yourself again.`;
+  if (s.scene === 'desk') return `Desk is for a phone that looks down at your table. Others see it plain and whole, so your look and Follow me are off. ${tilt ? 'Tip the phone back up, or press Face,' : 'Press Face'} to show yourself again.`;
   if (s.scene === 'face') return tilt && cover ? 'Tip the phone down for your desk, or put a hand over its lens for a break.' : tilt ? 'Tip the phone down for your desk.' : cover ? 'Put a hand over the phone\'s lens for a break.' : 'Others see you, with your look.';
-  if (s.chosen) return 'You\'re hidden. Others see your away card until you press Face or Desk.';
+  if (s.chosen) return 'You\'re hidden behind your away card until you press Face or Desk. If its words look backwards in your call, that is only your own view there. Others read them properly.';
   if (s.covered) return 'You\'re hidden while the lens is covered. Take your hand away to come back.';
   return s.live ? 'Others see your away card until the phone\'s picture arrives.' : 'Your camera is off, so others see your away card.';
+}
+
+/** The back camera is the sharper one for a table, and after the table comes the camera from before. */
+function otherLens(s) {
+  const all = s.about?.lenses || [], back = all.find((l) => l.name === 'Back');
+  if (!s.live) Cam.face = '';
+  if (s.scene === 'desk' && s.about?.front && back) return { ...back, offer: 'Use the back camera' };
+  const before = s.scene === 'face' && Cam.face && s.about?.lens !== Cam.face && all.find((l) => l.id === Cam.face);
+  return before && { ...before, offer: 'Use the front camera again' };
 }
 
 /** What still has to be done, and how the camera reaches other programs. */
@@ -219,7 +231,7 @@ function camClick(e) {
   if (d.made) { tweak('studio.look.made', d.made); syncCam(); }
   if (d.own) { tweak('studio.look.picture', d.own); syncCam(); }
   if (d.rmown) run(call('cam:drop_picture', { name: d.rmown }));
-  if (d.lens) run(call('cam:phone', { v: { lens: d.lens } }));
+  if (d.lens) { Cam.face = on('otherlens') && Cam.state.about.front ? Cam.state.about.lens : ''; run(call('cam:phone', { v: { lens: d.lens } })); }
   if (d.way) { b.disabled = true; run(call('cam:show', { v: { way: d.way, on: !!d.on } }).then(() => toast(d.on ? 'Done. Pick Sidekick Webcam in your call.' : 'Undone')).finally(() => call('cam:state').then(camNews))); }
   if (on('stopcam')) run(call('cam:stop'));
   if (on('askphone')) run(call('cam:want').then(() => toast('Your phone is asking you now')));

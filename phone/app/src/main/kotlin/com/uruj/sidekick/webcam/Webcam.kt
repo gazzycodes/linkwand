@@ -51,6 +51,12 @@ class Webcam(private val s: Sidekick) : CamEars {
     val glasses: List<Glass> by lazy { Glass.all(s.c) }
     val stand = Stand()
 
+    /** Which part of the upright picture others see: its middle, half its width and height. Null while they see none. */
+    @Volatile var outline: FloatArray? = null; private set
+
+    /** Hears each new outline. They come often while somebody moves, too often for the whole page to look again. */
+    @Volatile var outlined: (() -> Unit)? = null
+
     private val thread = HandlerThread("webcam").apply { start() }
     private val h = Handler(thread.looper)
     private val main = Handler(Looper.getMainLooper())
@@ -60,7 +66,9 @@ class Webcam(private val s: Sidekick) : CamEars {
     @Volatile private var line: CamLine? = null
     private var screen: Surface? = null
     private var showing = false
+    private var shown = Size(0, 0)
     private var peeking = false
+    private var outlining = false
     private var resting = false
     private var began = 0L
     private var run = 0
@@ -145,6 +153,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         encoder = null
         resting = false
         result = null
+        outline = null
         feel(false)
         warm(false)
         s.quickWifi(false)
@@ -236,6 +245,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         heard(first)
         l.say("tilt", "to" to stand.sight.word)
         if (peeking) l.say("peek", "on" to true)
+        if (outlining) l.say("outline", "on" to true)
         lens.film(true)
         fresh = now()
         again = false
@@ -276,6 +286,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         when (m.t) {
             "now" -> { heard(m.json); news() }
             "peek" -> { result = m.blob; news() }
+            "outline" -> { outline = m.json.optJSONArray("at")?.let { at -> FloatArray(4) { at.optDouble(it).toFloat() } }; main.post { outlined?.invoke() } }
             "rest" -> h.post { rest(m.json.optBoolean("on")) }
             "do" -> h.post { wish(m.json) }
         }
@@ -325,7 +336,7 @@ class Webcam(private val s: Sidekick) : CamEars {
     /** Sets camera and encoder up for how things are now. */
     private fun film() {
         val g = glass ?: return
-        val want = g.size(if (hot) 720 else pc.optInt("lines", 1080))
+        val want = shape()
         if (on && phase != Phase.PAUSED) {
             if (encoder == null || want != size) {
                 encoder?.close()
@@ -353,13 +364,23 @@ class Webcam(private val s: Sidekick) : CamEars {
     }
 
     /** The size of what the camera draws, for whoever shows it. */
-    fun shape(): Size = glass?.size(if (hot) 720 else pc.optInt("lines", 1080)) ?: size
+    fun shape(): Size {
+        val g = glass ?: return size
+        val key = Triple(g.id, if (hot) 720 else pc.optInt("lines", 1080), stand.upright(g.sensor, g.front) % 2 == 1)
+        val known = best
+        if (known != null && known.first == key) return known.second
+        return g.size(key.second, key.third).also { best = key to it }
+    }
+
+    /** Asking the video chips takes a while, so the answer is kept until something changes. */
+    @Volatile private var best: Pair<Any, Size>? = null
 
     /** The page shows the camera here, or no longer. */
-    fun show(on: Surface?) {
+    fun show(on: Surface?, size: Size = Size(0, 0)) {
         h.post {
-            if (screen === on && showing == (on != null)) return@post
+            if (screen === on && showing == (on != null) && size == shown) return@post
             screen = on
+            shown = size
             showing = on != null
             if (this.on && phase != Phase.PAUSED || showing && lit) film() else lens.close()
         }
@@ -386,6 +407,14 @@ class Webcam(private val s: Sidekick) : CamEars {
     /** Has the PC send its finished picture back, small. */
     fun peek(on: Boolean) { peeking = on; if (!on) result = null; line?.say("peek", "on" to on) }
 
+    /** Has the PC say which part of the picture others see. Only while the page is there to draw it. */
+    fun outline(on: Boolean) {
+        if (outlining == on) return
+        outlining = on
+        if (!on) outline = null
+        line?.say("outline", "on" to on)
+    }
+
     // ---- how it stands, and how warm it gets ----
 
     private val sensors = s.c.getSystemService(SensorManager::class.java)
@@ -410,8 +439,13 @@ class Webcam(private val s: Sidekick) : CamEars {
 
     internal fun felt(x: Float, y: Float, z: Float) {
         val before = stand.sight
+        val turned = stand.turned
         if (!stand.feel(x, y, z, glass?.front == true, SystemClock.elapsedRealtime())) return
         if (stand.sight != before) line?.say("tilt", "to" to stand.sight.word)
+        if (stand.turned != turned) {
+            outline = null
+            if (shape() != size) film()
+        }
         news()
     }
 

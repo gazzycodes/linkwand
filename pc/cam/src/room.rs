@@ -66,6 +66,9 @@ struct Live {
     last_picture: Option<Instant>,
     /// The phone shows the finished picture too.
     peeks: bool,
+    /// The phone draws a line around what others see of its picture, and what it heard of that last.
+    outlines: bool,
+    outline: Option<(Instant, Option<[f32; 4]>)>,
 }
 
 struct Coded {
@@ -407,6 +410,8 @@ impl Cam for Room {
                 resting: false,
                 last_picture: None,
                 peeks: false,
+                outlines: false,
+                outline: None,
             };
             i.live = Some(live);
             i.director = Director::default();
@@ -442,6 +447,7 @@ impl Cam for Room {
                     }
                 }
                 "peek" => live.peeks = v["on"] == true,
+                "outline" => (live.outlines, live.outline) = (v["on"] == true, None),
                 "tilt" => {
                     if let Some(s) = scene() {
                         i.director.moved(s);
@@ -756,12 +762,34 @@ impl Drawing {
             if watched {
                 self.room.parts.show.show(&self.out)
             }
+            self.outline(scene);
             self.preview(page, peeks)?;
             self.idle = Some(Instant::now());
             self.room.lock().problem = None
         }
         self.last_drawn = Some(Instant::now());
         Ok(())
+    }
+
+    /// Tells the phone which part of its picture others see, as the middle and half the width and height. While it
+    /// moves that is ten times a second at most, and nothing at all while it stands still.
+    fn outline(&self, scene: Scene) {
+        let aims = self.studio.as_ref().map(|s| s.aims()).filter(|_| scene != Scene::Away);
+        let mut i = self.room.lock();
+        let flows = i.flows();
+        let Some(l) = i.live.as_mut().filter(|l| l.outlines && flows) else { return };
+        let news = match l.outline {
+            None => true,
+            Some((t, _)) if t.elapsed() < Duration::from_millis(95) => false,
+            Some((_, old)) => match (old, aims) {
+                (Some(a), Some(b)) => (0..4).any(|i| (a[i] - b[i]).abs() > 0.002),
+                (a, b) => a != b,
+            },
+        };
+        if news {
+            l.outline = Some((Instant::now(), aims));
+            (l.back)(json!({"t": "outline", "at": aims}), vec![])
+        }
     }
 
     /// The window sees every picture. The phone gets fewer and smaller ones, because they go over the Wi-Fi.

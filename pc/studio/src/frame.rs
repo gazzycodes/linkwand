@@ -47,10 +47,25 @@ impl Frame<'_> {
         }
     }
 
-    /// Draws the upright picture small into the given part of a red, green, blue and unused image.
+    /// How dark it is, from 0 by day to 1 where a camera sees little but grain. A look at some of the pixels is enough.
+    pub fn darkness(&self) -> f32 {
+        let rows = (0..self.height).step_by(self.height.div_ceil(40));
+        let some = rows.flat_map(|y| self.light[y * self.stride..][..self.width].iter().step_by(self.width.div_ceil(60)));
+        let (sum, count) = some.fold((0usize, 0usize), |(sum, count), v| (sum + *v as usize, count + 1));
+        let mean = sum as f32 / count.max(1) as f32 / 255.0;
+        ((0.36 - mean) / 0.16).clamp(0.0, 1.0)
+    }
+
+    /// Draws the upright picture small into the given place of a red, green, blue and unused image.
     pub fn shrink(&self, out: &mut [u8], out_width: usize, inside: [usize; 4]) {
-        let [left, top, width, height] = inside;
         let (w, h) = self.upright();
+        self.shrink_part([0, 0, w, h], out, out_width, inside)
+    }
+
+    /// The same with only a part of the upright picture: left, top, width and height in pixels.
+    pub fn shrink_part(&self, part: [usize; 4], out: &mut [u8], out_width: usize, inside: [usize; 4]) {
+        let [left, top, width, height] = inside;
+        let [from_left, from_top, w, h] = part;
         // A few samples spread over the area of each new pixel are enough here.
         const SPREAD: usize = 4;
         for y in 0..height {
@@ -59,7 +74,8 @@ impl Frame<'_> {
                 for i in 0..SPREAD * SPREAD {
                     let fx = (x * SPREAD + i % SPREAD) * 2 + 1;
                     let fy = (y * SPREAD + i / SPREAD) * 2 + 1;
-                    let (ux, uy) = (fx * w / (width * SPREAD * 2), fy * h / (height * SPREAD * 2));
+                    let ux = from_left + fx * w / (width * SPREAD * 2);
+                    let uy = from_top + fy * h / (height * SPREAD * 2);
                     let (sx, sy) = match self.turn % 4 {
                         1 => (uy, self.height - 1 - ux),
                         2 => (self.width - 1 - ux, self.height - 1 - uy),

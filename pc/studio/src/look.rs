@@ -207,6 +207,8 @@ pub struct Settings {
     pub desk: Desk,
     pub tag: Tag,
     pub away: String,
+    /// In a dark room: takes out grain and lifts the picture a little.
+    pub evening: bool,
     /// The height of the picture other programs get: 720 or 1080.
     pub lines: u32,
     /// Pictures a second: 30 or 60.
@@ -223,6 +225,7 @@ impl Default for Settings {
             desk: Desk::default(),
             tag: Tag::default(),
             away: "Back in a moment".into(),
+            evening: true,
             lines: 1080,
             rate: 30,
         }

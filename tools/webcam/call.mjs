@@ -1,13 +1,28 @@
 // A video call in a real browser: it opens Sidekick Webcam, reads the number that every picture of the film carries,
 // and works out how long each took from the phone to here.
-// usage: node call.mjs <name> <program> <file with "number time" lines from the phone> [--shown]
+// usage: node call.mjs <name> <program> <file with "number time" lines from the phone> [--shown | --words <picture>]
+// With --words it reads the away card instead: are the words of that picture there, and which way round?
 import { readFileSync, writeFileSync } from 'node:fs';
 import { open, SAY } from './open.mjs';
 
-const [name, program, times, how] = process.argv.slice(2);
+const [name, program, times, how, words] = process.argv.slice(2);
 const shown = how === '--shown';
+const card = how === '--words' ? `data:image/png;base64,${readFileSync(words).toString('base64')}` : '';
 const page = `<!doctype html><title>Video call</title><style>body{margin:0;background:#111;height:100vh;display:grid;place-items:center}video{width:100vw;height:100vh;object-fit:contain}canvas{display:none}</style>
 <video id=v autoplay muted playsinline></video><canvas id=c></canvas><script>${SAY}
+/** How well the words fit what the camera gave, as they are and turned around, from -1 to 1. Nothing here flips a picture. */
+async function readWords(x, card) {
+  const w = 480, h = 270, small = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true });
+  const read = (picture, of) => { small.clearRect(0, 0, w, h); small.drawImage(picture, 0, 0, w, h); const d = small.getImageData(0, 0, w, h).data; return Array.from({ length: w * h }, (_, i) => of(d, i * 4)); };
+  const words = new Image(); words.src = card; await words.decode();
+  const wanted = read(words, (d, i) => d[i + 3] * d[i] / 255);
+  x.drawImage(v, 0, 0);
+  // Only the letters are white. The bright sky behind them would count for either way round.
+  const got = read(v, (d, i) => Math.min(d[i], d[i + 1], d[i + 2]) > 190 ? 255 : 0);
+  const fit = (a, b) => { const mean = (l) => l.reduce((s, n) => s + n, 0) / l.length, ma = mean(a), mb = mean(b); let ab = 0, aa = 0, bb = 0; a.forEach((n, i) => { ab += (n - ma) * (b[i] - mb); aa += (n - ma) ** 2; bb += (b[i] - mb) ** 2; }); return ab / Math.sqrt(aa * bb); };
+  const turned = wanted.map((_, i) => wanted[Math.floor(i / w) * w + w - 1 - i % w]);
+  return { right: fit(got, wanted), backwards: fit(got, turned), picture: c.toDataURL('image/jpeg', .8) };
+}
 (async () => {
   await navigator.mediaDevices.getUserMedia({ video: true }).then((s) => s.getTracks().forEach((t) => t.stop())).catch(() => {});
   const ours = (await navigator.mediaDevices.enumerateDevices()).find((d) => d.kind === 'videoinput' && d.label.includes('Sidekick'));
@@ -15,6 +30,7 @@ const page = `<!doctype html><title>Video call</title><style>body{margin:0;backg
   const stream = await navigator.mediaDevices.getUserMedia({ video: { deviceId: { exact: ours.deviceId }, width: 1920, height: 1080, frameRate: 30 } });
   v.srcObject = stream; await v.play(); await wait(3000);
   const x = c.getContext('2d', { willReadFrequently: true }); c.width = v.videoWidth; c.height = v.videoHeight;
+  if ('${card}') return say(await readWords(x, '${card}'));
   const seen = []; let last = -1; const began = performance.now();
   while (performance.now() - began < 8000) {
     await new Promise((r) => v.requestVideoFrameCallback ? v.requestVideoFrameCallback(r) : setTimeout(r, 10));
@@ -33,6 +49,12 @@ const result = await open(program, page, { shown, hold: shown ? 6 : 0, more: sho
 if (result.error) {
   console.log(`  FAIL  ${name}: ${result.error}`);
   process.exit(1);
+}
+if (card) {
+  writeFileSync(`shots/${name}.jpg`, Buffer.from(result.picture.split(',')[1], 'base64'));
+  const good = result.right > 0.6 && result.right > result.backwards + 0.2;
+  console.log(`  ${good ? 'ok  ' : 'FAIL'}  ${name}: the words on the away card reach the call the right way round (fit ${result.right.toFixed(2)}, backwards ${result.backwards.toFixed(2)})`);
+  process.exit(good ? 0 : 1);
 }
 const sent = readFileSync(times, 'utf8').trim().split('\n').map((l) => l.split(' ').map(Number));
 const ages = [];

@@ -94,8 +94,13 @@ struct Source {
 /// The phone's picture upright, a sharp edge around the person, and the room blurred.
 struct Upright {
     picture: Picture,
+    /// The same without the grain of a dark room, this time and the time before, and which of the two is the newer.
+    calm: Option<[Picture; 2]>,
+    newer: Cell<usize>,
     matte: Picture,
     half: [Picture; 2],
+    /// The room in nothing but large patches of colour, for places where the person hid it.
+    wash: [Picture; 2],
     soft: Picture,
 }
 
@@ -107,8 +112,11 @@ impl Upright {
         let (sw, sh) = if pretend { (w.div_ceil(2), h.div_ceil(2)) } else { (w, h) };
         Upright {
             picture: make(width, height, COLOUR),
+            calm: None,
+            newer: Cell::new(0),
             matte: make(w, h, ONE),
             half: [make(sw, sh, DEEP), make(sw, sh, DEEP)],
+            wash: [make(48, 48, DEEP), make(48, 48, DEEP)],
             soft: make(sw, sh, COLOUR),
         }
     }
@@ -169,6 +177,12 @@ pub struct Plan {
     pub away: bool,
     pub cut: bool,
     pub behind: Behind,
+    /// The picture is too narrow, and a blurred room goes on beside it.
+    pub sides: bool,
+    /// The person was looked for in this very picture, so what depends on them is drawn anew.
+    pub fresh: bool,
+    /// It's dark, so the grain is worth taking out.
+    pub calm: bool,
     /// Drawn behind the person, around a frame, or under the words of the away card.
     pub scene: Option<String>,
     pub edge: String,
@@ -291,6 +305,11 @@ impl Gpu {
         })
     }
 
+    /// Whether it is known where the person is in a picture of this size.
+    pub fn has_mask(&self) -> bool {
+        self.source.as_ref().is_some_and(|s| s.mask.is_some())
+    }
+
     /// Takes over the next picture from the phone.
     pub fn take(&mut self, frame: &Frame, mask: Option<&Mask>) {
         let (w, h) = (frame.width as u32, frame.height as u32);
@@ -319,6 +338,22 @@ impl Gpu {
             let (one, small) = self.source.as_ref().unwrap().mask.as_ref().unwrap();
             self.fill(one, &m.bytes, mw);
             self.fill(small, &m.small, mw * 4);
+        }
+    }
+
+    /// Makes room for the picture without grain, only once it is needed.
+    fn prepare_calm(&mut self, plan: &Plan) {
+        let Some(s) = &mut self.source else { return };
+        if !plan.calm {
+            s.full.calm = None
+        } else if s.full.calm.is_none() {
+            let (w, h) = (s.full.picture.width, s.full.picture.height);
+            s.full.calm = Some([picture(&self.device, w, h, COLOUR), picture(&self.device, w, h, COLOUR)]);
+            let mut work = self.device.create_command_encoder(&Default::default());
+            for one in s.full.calm.as_ref().unwrap() {
+                begin(&mut work, one, wgpu::LoadOp::Clear(wgpu::Color::TRANSPARENT));
+            }
+            self.queue.submit([work.finish()]);
         }
     }
 
@@ -390,6 +425,9 @@ impl Gpu {
         }
         let (width, height) = (told.canvas[0] as u32, told.canvas[1] as u32);
         self.prepare_canvas(to, width, height);
+        if to == For::Out && !plan.away {
+            self.prepare_calm(plan)
+        }
         self.queue.write_buffer(&self.told, 0, bytemuck::bytes_of(told));
         let canvas = self.canvases[to as usize].as_ref().unwrap();
         let mut work = self.device.create_command_encoder(&Default::default());
@@ -409,8 +447,7 @@ impl Gpu {
         } else {
             let (upright, matte, soft) = self.prepare(&mut work, plan, to);
             let behind = match plan.behind {
-                Behind::Room => empty,
-                Behind::Blur => soft,
+                Behind::Room | Behind::Blur => soft,
                 Behind::Own => self.own.as_ref().map_or(made, |o| &o.0),
                 Behind::Scene => made,
             };
@@ -439,21 +476,35 @@ impl Gpu {
         if anew {
             self.pass(work, "upright", &[&s.light, &s.tint], &u.picture)
         }
+        let seen = match &u.calm {
+            Some(two) if plan.calm => {
+                let next = 1 - u.newer.get();
+                self.pass(work, "calm", &[&u.picture, &two[1 - next]], &two[next]);
+                u.newer.set(next);
+                &two[next]
+            }
+            _ => &u.picture,
+        };
         // The next small picture may need the edge even when this one doesn't.
         let mask = s.mask.as_ref().filter(|_| plan.cut || small);
-        if let (Some((mask, tiny)), true) = (mask, anew) {
-            self.pass(work, "matte", &[&u.picture, mask, tiny], &u.matte)
+        let fresh = plan.fresh || small;
+        if let (Some((mask, tiny)), true) = (mask, anew && fresh) {
+            self.pass(work, "matte", &[seen, mask, tiny], &u.matte)
         }
-        if mask.is_none() || !plan.cut {
-            return (&u.picture, empty, empty);
+        let matte = if mask.is_some() && plan.cut { &u.matte } else { empty };
+        let blurred = plan.behind == Behind::Blur && mask.is_some() && plan.cut || plan.behind == Behind::Room && plan.sides;
+        if !blurred {
+            return (seen, matte, empty);
         }
-        if plan.behind != Behind::Blur {
-            return (&u.picture, &u.matte, empty);
+        if !fresh {
+            return (seen, matte, &u.soft);
         }
-        self.pass(work, "lift", &[&u.picture, &u.matte], &u.half[0]);
+        self.pass(work, "lift", &[seen, matte], &u.half[0]);
         self.pass(work, "soften", &[&u.half[0]], &u.half[1]);
-        self.pass(work, "settle", &[&u.half[1]], &u.soft);
-        (&u.picture, &u.matte, &u.soft)
+        self.pass(work, "wash", &[&u.half[0]], &u.wash[0]);
+        self.pass(work, "wash", &[&u.wash[0]], &u.wash[1]);
+        self.pass(work, "settle", &[&u.half[1], &u.wash[1]], &u.soft);
+        (seen, matte, &u.soft)
     }
 
     fn fly(&self, work: &mut wgpu::CommandEncoder, flying: &[Flying], onto: &Picture) {

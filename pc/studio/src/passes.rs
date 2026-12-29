@@ -16,7 +16,7 @@ pub fn format(name: &str) -> wgpu::TextureFormat {
     match name {
         "matte" | "plane_light" => ONE,
         "plane_tint" => TWO,
-        "lift" | "soften" | "away" => DEEP,
+        "lift" | "soften" | "wash" | "away" => DEEP,
         n if ["compose", "scene_", "style_"].iter().any(|k| n.starts_with(k)) => DEEP,
         _ => COLOUR,
     }
@@ -118,8 +118,8 @@ fn make(device: &wgpu::Device, layouts: &Layouts, name: &str) -> wgpu::RenderPip
 }
 
 /// Every picture needs these, or hiding the room does. Nothing is drawn before they are there.
-const FIRST: [&str; 13] = [
-    "upright", "matte", "lift", "soften", "settle", "scene_colours", "compose", "away", "finish", "fly", "plane_light",
+const FIRST: [&str; 15] = [
+    "upright", "calm", "matte", "lift", "soften", "wash", "settle", "scene_colours", "compose", "away", "finish", "fly", "plane_light",
     "plane_tint", "plain",
 ];
 
