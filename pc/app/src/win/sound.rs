@@ -113,7 +113,7 @@ fn run(id: &str, stream: &Mutex<Stream>, going: &AtomicBool, began: Instant, tel
         };
         // Windows changes it into whatever the output wants.
         let ways = AUDCLNT_STREAMFLAGS_EVENTCALLBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
-        client.Initialize(AUDCLNT_SHAREMODE_SHARED, ways, 400_000, 0, &format, None).context("This output can't be used right now")?;
+        client.Initialize(AUDCLNT_SHAREMODE_SHARED, ways, 300_000, 0, &format, None).context("This output can't be used right now")?;
         let bell = Bell(CreateEventW(None, false, false, None)?);
         client.SetEventHandle(bell.0)?;
         let room: IAudioRenderClient = client.GetService()?;
@@ -133,10 +133,10 @@ fn run(id: &str, stream: &Mutex<Stream>, going: &AtomicBool, began: Instant, tel
             }
             one.resize(free as usize, 0.0f32);
             // What is written now is heard after what waits.
-            let heard = began.elapsed().as_secs_f64() * 1000.0 + waiting as f64 * 1000.0 / RATE as f64;
+            let (now, ahead) = (began.elapsed().as_secs_f64() * 1000.0, waiting as f64 * 1000.0 / RATE as f64);
             let mut sound = stream.lock().unwrap_or_else(|broken| broken.into_inner());
             sound.busy += (filled && waiting == 0) as u32;
-            sound.pull(&mut one, heard);
+            sound.pull(&mut one, now, ahead);
             drop(sound);
             filled = true;
             let into = std::slice::from_raw_parts_mut(room.GetBuffer(free)? as *mut f32, free as usize * CHANNELS as usize);

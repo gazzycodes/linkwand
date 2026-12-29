@@ -8,7 +8,7 @@ use std::collections::VecDeque;
 /// Samples a second, one channel.
 pub const RATE: usize = 48_000;
 const PER_MS: f64 = RATE as f64 / 1000.0;
-/// So much sound waits at least, for the pieces that come late.
+/// So much sound waits at least: a piece from the phone is 20 ms, an output takes 10 ms at once, and a little more.
 const SPARE: f64 = 35.0;
 /// Further off than this it jumps. Below, it plays a little faster or slower, and nobody hears that.
 const JUMP: f64 = 140.0;
@@ -32,6 +32,8 @@ pub struct Stream {
     first: f64,
     /// How much later the pieces arrive than they were taken: the usual, and the worst of late.
     arrives: Option<(f64, f64)>,
+    /// An output takes sound this much before it's heard. So long before it has to be here.
+    ahead: f64,
     /// How much later a picture is shown than it was taken.
     shown: Option<f64>,
     /// The same for each of the last pictures. One that took long to draw is no reason to hold back the sound.
@@ -97,12 +99,14 @@ impl Stream {
     /// How much later than it was taken the sound is to be heard.
     fn late(&self) -> Option<f64> {
         let (usual, worst) = self.arrives?;
-        let least = worst.max(usual) + SPARE;
+        let least = worst.max(usual) + self.ahead + SPARE;
         Some(self.shown.map_or(least, |s| s.clamp(least, least + MOST)))
     }
 
-    /// Fills the next piece that is heard at `now`.
-    pub fn pull(&mut self, out: &mut [f32], now: f64) {
+    /// Fills the next piece, which is heard so many milliseconds after `now`.
+    pub fn pull(&mut self, out: &mut [f32], now: f64, ahead: f64) {
+        self.ahead = ahead.max(self.ahead * 0.999);
+        let now = now + ahead;
         let Some(late) = self.late() else { return out.fill(0.0) };
         // Where the sound should be, and how far it is from there.
         let mut behind = now - late - self.first;
@@ -122,11 +126,9 @@ impl Stream {
         }
         let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0 || self.comes_closer && behind < 0.0 && self.is_quiet_for(out.len());
         let pace = 1.0 + (behind / 1000.0 * 0.4).clamp(-0.008, 0.008);
-        if self.waiting.len() < 2 && self.loud == 1.0 {
-            self.dry += 1
-        }
         for v in out {
             let there = !early && self.waiting.len() > 1;
+            self.dry += (!early && !there && self.loud == 1.0) as u32;
             self.loud = (self.loud + if there { 1.0 } else { -1.0 } / FADE as f32).clamp(0.0, 1.0);
             if there {
                 let part = self.part as f32;
@@ -319,7 +321,7 @@ mod tests {
                 s.picture(5_000_000.0 + now / drift - late, now)
             }
             let mut out = [0.0; 480];
-            s.pull(&mut out, now);
+            s.pull(&mut out, now, 0.0);
             heard.extend(out)
         }
         (s, heard)
@@ -394,11 +396,32 @@ mod tests {
                 next += 1
             }
             let mut out = [0.0; 480];
-            s.pull(&mut out, now + (tick % 3) as f64 * 4.0);
+            s.pull(&mut out, now, (tick % 3) as f64 * 4.0);
             heard.extend(out)
         }
         let Likeness { least, pieces, .. } = alike(&heard[RATE * 2..], &recording);
         assert!(pieces > 50 && least > 0.9, "{least} of {pieces}")
+    }
+
+    /// Windows takes sound a while before it's heard, and a quick PC shows its pictures soon.
+    #[test]
+    fn an_output_that_takes_it_early_never_runs_dry() {
+        let (mut s, mut next, mut heard) = (Stream::default(), 0, vec![]);
+        for tick in 0..1000 {
+            let now = tick as f64 * 10.0;
+            while (next + 1) as f64 * 20.0 + (next * 7 % 5) as f64 * 4.0 <= now {
+                let (bytes, taken) = piece(next);
+                s.push(&bytes, taken, now);
+                s.picture(taken, now + 15.0);
+                next += 1
+            }
+            let mut out = [0.0; 480];
+            s.pull(&mut out, now, 30.0);
+            heard.extend(out)
+        }
+        let told = measure(&heard[RATE * 3..]);
+        assert_eq!(s.dry, 0);
+        assert!((told["waves"].as_f64().unwrap() - 500.0).abs() < 5.0, "{told}")
     }
 
     #[test]
@@ -414,7 +437,7 @@ mod tests {
             // The pictures are slow for a while, and then quick again.
             s.picture(5_000_000.0 + now - if tick < 300 { 330.0 } else { 40.0 }, now);
             let mut out = [0.0; 480];
-            s.pull(&mut out, now);
+            s.pull(&mut out, now, 0.0);
             heard.extend(out)
         }
         assert!(roughest(&heard) < 0.05, "{}", roughest(&heard));
@@ -434,7 +457,7 @@ mod tests {
                 s.push(&bytes, 5_000.0 + next as f64 * 20.0, now);
                 next += 1
             }
-            s.pull(&mut [0.0; 480], now)
+            s.pull(&mut [0.0; 480], now, 0.0)
         }
         assert_eq!(s.jumps, 0, "it only leaves out silence");
         assert!(s.dry <= 8, "{} times without sound in 8 stumbles", s.dry)

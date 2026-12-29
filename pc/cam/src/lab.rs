@@ -215,13 +215,15 @@ impl Speakers for Cable {
             let mut played = 0;
             let start = Instant::now();
             while going.load(Relaxed) {
-                let due = (start.elapsed().as_secs_f64() * RATE as f64) as usize;
-                let mut piece = vec![0.0; due - played];
+                // Like a real output it is always filled up to 30 ms.
+                let heard_so_far = (start.elapsed().as_secs_f64() * RATE as f64) as usize;
+                let mut piece = vec![0.0; (heard_so_far + RATE * 30 / 1000).saturating_sub(played)];
+                let ahead = played.saturating_sub(heard_so_far) as f64 * 1000.0 / RATE as f64;
                 let now = began.elapsed().as_secs_f64() * 1000.0;
-                stream.lock().unwrap().pull(&mut piece, now);
-                played = due;
+                stream.lock().unwrap().pull(&mut piece, now, ahead);
+                played += piece.len();
                 let mut all = heard.lock().unwrap();
-                *end.lock().unwrap() = now + piece.len() as f64 * 1000.0 / RATE as f64;
+                *end.lock().unwrap() = now + ahead + piece.len() as f64 * 1000.0 / RATE as f64;
                 all.extend(piece);
                 let extra = all.len().saturating_sub(RATE * 30);
                 all.drain(..extra);
