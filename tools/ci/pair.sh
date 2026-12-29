@@ -9,7 +9,7 @@ shot() { sleep 1; adb exec-out screencap -p > $out/shots-pair-$1.png; }
 page() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml; }
 has() { for i in $(seq ${2:-12}); do page | grep -qF "$1" && return 0; sleep 1; done; return 1; }
 tapon() { local b; for i in $(seq 8); do b=$(page | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); [ -n "$b" ] && set -- $b && adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)) && return 0; sleep 1; done; return 1; }
-copy() { adb shell "CLASSPATH=/data/local/tmp/c.jar app_process / Copy $1" 2>&1 | tr -d '\r' | tail -1; }
+copy() { adb shell "CLASSPATH=/data/local/tmp/c.jar app_process / Copy ${1:-}" 2>&1 | tr -d '\r' | tail -1; }
 comes() { for i in $(seq 24); do [ "$(times "$1")" -gt 0 ] && return 0; sleep .5; done; return 1; }
 # The phones the PC knows, and those of them that are connected.
 known() { pc '{"do":"state"}' do | jq -c '[.phones[].id]'; }; came() { pc '{"do":"state"}' do | jq -r --argjson b "$1" '[.phones[] | select(.on) | .id] - $b | length'; }
@@ -40,5 +40,8 @@ pc '{"t":"text","text":"from-the-pc"}' fake >/dev/null; for i in $(seq 20); do c
 echo "- Sidekick goes"; adb shell am start -n $L/.ui.MainActivity >/dev/null; sleep 2; tapon "Remove it"; sleep 3; shot 5-remove; tapon Uninstall; sleep 2; tapon OK; for i in $(seq 15); do adb shell pm path $S | grep -q package || break; sleep 1; done; adb shell pm path $S | grep -q package; say $([ $? != 0 ]; echo $?) "it's gone, by the button in LinkWand"
 adb shell am start -n $L/.ui.MainActivity >/dev/null; sleep 3; page | grep -qF "Sidekick"; say $([ $? != 0 ]; echo $?) "and nothing speaks of it any more"; shot 6-gone
 typing; copy words-four >/dev/null; comes words-four; say $? "copies go on reaching the PC"
-pc '{"do":"set","key":"clip_in","value":false}' do >/dev/null; sleep 2; copy words-five >/dev/null; sleep 6; say $([ "$(times words-five)" = 0 ]; echo $?) "with copies to the PC switched off they don't" "$(times words-five) times"; pc '{"do":"set","key":"clip_in","value":true}' do >/dev/null; sleep 3; copy words-six >/dev/null; comes words-six; say $? "switched on again, they do"; say $([ "$(times words-five)" = 0 ]; echo $?) "and the one in between isn't sent later"
+pc '{"do":"set","key":"clip_in","value":false}' do >/dev/null; sleep 2; copy words-five >/dev/null; sleep 6; say $([ "$(times words-five)" = 0 ]; echo $?) "with copies to the PC switched off they don't" "$(times words-five) times"; pc '{"do":"set","key":"clip_in","value":true}' do >/dev/null; sleep 3; copy words-six >/dev/null; comes words-six; r=$?; say $r "switched on again, they do"
+# When not: is it only late, only the first one, or does it stay that way?
+[ $r = 0 ] || { echo "        the PC says $(pc '{"do":"state"}' do | jq -c '[.settings.clip_in, .settings.clip_out, (.phones[] | [.name, .on])]')"; for w in seven eight; do copy words-$w >/dev/null; sleep 12; echo "        words-six $(times words-six) times, words-$w $(times words-$w) times"; done; adb shell am start -n $L/.ui.MainActivity >/dev/null; shot 7-again; typing; copy words-nine >/dev/null; sleep 6; echo "        after the app was opened: words-nine $(times words-nine) times"; }
+say $([ "$(times words-five)" = 0 ]; echo $?) "and the one in between isn't sent later"
 adb logcat -d -b crash | grep -E "uruj" ; say $([ $? != 0 ]; echo $?) "nothing crashed"; [ $bad = 0 ]
