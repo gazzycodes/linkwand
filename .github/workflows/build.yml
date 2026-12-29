@@ -25,7 +25,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           ./tools/webcam/lenses.ps1
           if ($LASTEXITCODE) { exit 1 }
-          if ($env:GITHUB_REF_NAME -like 'try-windows-links*') { cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/linkwand.exe out/lab.exe; exit 0 }
+          if ($env:GITHUB_REF_NAME -like 'try-windows-links*' -and (git log -1 --format=%B) -notcontains 'only: before') { cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/linkwand.exe out/lab.exe; exit 0 }
           cargo build --release --manifest-path pc/Cargo.toml -p linkwand
           if ($LASTEXITCODE) { exit 1 }
           copy pc/target/release/linkwand.exe out/LinkWand.exe

@@ -19,14 +19,14 @@ const val HOME_URL = "https://github.com/gazzycodes/linkwand"
 
 /** Four big things, two quick ones, and what happened lately. Settings and the guide are always at the top. */
 class HomePage(a: MainActivity) : Page(a) {
-    private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 4); private val name = a.label("", 20f, look.text, true, 1).foreign(); private val dot = View(a); private val lately = col(a); private val offer = col(a); private val todo = col(a); private var shape0 = ""
+    private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 4); private val name = a.label("", 20f, look.text, true, 1).foreign(); private val dot = View(a); private val mark = android.widget.ImageView(a).apply { setImageResource(if (look.light) com.urujlabs.linkwand.R.drawable.ic_linkwand_mark_on_light else com.urujlabs.linkwand.R.drawable.ic_linkwand_mark_on_dark); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; private val lately = col(a); private val offer = col(a); private val todo = col(a); private var shape0 = ""
     private val send = Btn(a, "Send files", "send") { a.pick { u -> s.send(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
     private val ways = Ways(a) { out, on -> if (out) s.turn(toPc = on) else s.turn(toPhone = on); if (on && s.link.now != null) pic.burst(out, 9) }
     private val webcam = a.group(Line(a, "video", "Webcam", "This phone as your PC's camera", tail = IconView(a, "chevron-right", 18f, look.dim)) { a.open(WebcamPage(a)) })
     private val whole = Btn(a, "Send a folder", "folder-up") { a.folder { u -> s.sendFolder(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
     private val copy = Btn(a, "Copy to PC", "clipboard-copy") { val r = s.sendClip(true); if (r == LinkWand.Copied.SENT || r == LinkWand.Copied.ONCE) pic.burst(true); ClipActivity.say(a, r) }
     override val view: View = col(a) {
-        addView(row(a) { setPadding(a.dp(18), a.dp(10), a.dp(12), a.dp(6)); addView(col(a) { addView(row(a) { addView(dot, lp(a.dp(10), a.dp(10), r = a.dp(9))); addView(name, lp(0, WRAP_CONTENT, 1f)) }); addView(status, lp(MATCH_PARENT, t = a.dp(4))) }, lp(0, WRAP_CONTENT, 1f)); addView(a.square("circle-help", "Guide") { a.open(GuidePage(a)) }); addView(a.square("settings", "Settings") { a.open(SettingsPage(a)) }, lp(WRAP_CONTENT, l = a.dp(8))) })
+        addView(row(a) { setPadding(a.dp(18), a.dp(10), a.dp(12), a.dp(6)); addView(col(a) { addView(row(a) { addView(mark, lp(a.dp(28), a.dp(28), r = a.dp(10))); addView(dot, lp(a.dp(10), a.dp(10), r = a.dp(9))); addView(name, lp(0, WRAP_CONTENT, 1f)) }); addView(status, lp(MATCH_PARENT, t = a.dp(4))) }, lp(0, WRAP_CONTENT, 1f)); addView(a.square("circle-help", "Guide") { a.open(GuidePage(a)) }); addView(a.square("settings", "Settings") { a.open(SettingsPage(a)) }, lp(WRAP_CONTENT, l = a.dp(8))) })
         addView(ScrollView(a).apply { isVerticalScrollBarEnabled = false; isFillViewport = true; body.setPadding(a.dp(16), 0, a.dp(16), a.dp(24)); addView(body, FrameLayout.LayoutParams(MATCH_PARENT, WRAP_CONTENT)) }, lp(MATCH_PARENT, 0, 1f))
     }
 
@@ -62,7 +62,7 @@ class HomePage(a: MainActivity) : Page(a) {
     private fun fill() {
         build(); missing(); val l = s.link.now; val pcs = s.pcs(); pic.on = l != null; pic.pcName = l?.name ?: pcs.firstOrNull()?.name ?: ""
         s.share().let { ways.show(it.toPc, it.toPhone) }
-        name.text = l?.name ?: pcs.firstOrNull()?.name ?: "LinkWand"; dot.visibility = if (pcs.isEmpty()) View.GONE else View.VISIBLE; dot.background = shape(if (l == null) look.dim else if (l.paused) Look.WARN else Look.OK, 99f)
+        name.text = l?.name ?: pcs.firstOrNull()?.name ?: "LinkWand"; dot.visibility = if (pcs.isEmpty()) View.GONE else View.VISIBLE; mark.visibility = if (pcs.isEmpty()) View.VISIBLE else View.GONE; dot.background = shape(if (l == null) look.dim else if (l.paused) Look.WARN else Look.OK, 99f)
         status.text = when { pcs.isEmpty() -> "Not paired yet"; l == null -> "Looking for it on your Wi-Fi"; l.paused -> "Paused on the PC"; else -> "Connected" }
         val o = s.offer; val k = o?.optString("offer") ?: ""; if (offer.tag != k) { offer.tag = k; offer.removeAllViews(); if (o != null) { val n = o.optInt("count"); val f = o.optJSONArray("files")?.optJSONObject(0)?.optString("n") ?: "Files"; offer.addView(a.group(Line(a, "copy", if (n > 1) "$f and ${n - 1} more" else f, "Copied on your PC", tail = Btn(a, "Get", "download", Kind.MAIN) { a.takeOffer(); fill() }).outside()), lp(MATCH_PARENT, t = a.dp(12))) } }
         (webcam.getChildAt(0) as? Line)?.sub(if (s.webcam.on) "The camera is on. Tap to see it." else "This phone as your PC's camera")
