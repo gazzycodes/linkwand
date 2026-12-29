@@ -108,10 +108,12 @@ impl Engine {
         let s = UdpSocket::bind("0.0.0.0:0").await.ok()?; let _ = s.set_broadcast(true);
         let (nonce, p) = find::probe(key);
         if let Some(ip) = last.and_then(|l| l.parse::<std::net::IpAddr>().ok()) { let _ = s.send_to(&p, (ip, self.find_port)).await; }
-        for (i, mut t) in find::targets(sweep).into_iter().enumerate() { t.set_port(self.find_port); let _ = s.send_to(&p, t).await; if i % 32 == 31 { sleep(Duration::from_millis(4)).await } }
-        let end = tokio::time::Instant::now() + wait; let mut b = [0u8; 128];
+        // Asking a whole network can take seconds when nobody lives at most of its addresses, so answers are heard while the questions still go out.
+        let ask = async { for (i, mut t) in find::targets(sweep).into_iter().enumerate() { t.set_port(self.find_port); let _ = s.send_to(&p, t).await; if i % 32 == 31 { sleep(Duration::from_millis(4)).await } } };
+        tokio::pin!(ask); let mut asked = false; let mut end = tokio::time::Instant::now() + Duration::from_secs(20); let mut b = [0u8; 128];
         loop {
-            match tokio::time::timeout_at(end, s.recv_from(&mut b)).await {
+            let heard = tokio::select! { _ = &mut ask, if !asked => { asked = true; end = tokio::time::Instant::now() + wait; continue } r = tokio::time::timeout_at(end, s.recv_from(&mut b)) => r };
+            match heard {
                 Ok(Ok((n, from))) => if let Some(port) = find::check_reply(key, &nonce, &b[..n]) { return Some(SocketAddr::new(from.ip(), port)) },
                 // Windows reports "nobody there" for one address as an error on the socket. The others may still answer.
                 Ok(Err(_)) => sleep(Duration::from_millis(2)).await,
@@ -138,7 +140,9 @@ impl Engine {
             let mut to: Vec<SocketAddr> = vec![];
             if round % 2 == 0 { to.extend(self.cfg.lock().unwrap().addrs.iter().filter_map(|a| a.parse::<SocketAddr>().ok())) }
             let key = unb64(&p.find).unwrap_or_default();
-            if let Some(a) = self.reach(&key, p.last.as_deref(), round % 6 == 2, Duration::from_millis(900)).await { to.insert(0, a) }
+            // Paired anew, awake again or on another network: then this search is the wrong one, and the next starts at once.
+            let found = tokio::select! { a = self.reach(&key, p.last.as_deref(), round % 6 == 2, Duration::from_millis(900)) => a, _ = self.woke.notified() => { round = 0; continue } };
+            if let Some(a) = found { to.insert(0, a) }
             for a in to {
                 match self.call(a, json!({"kind": "main", "os": std::env::consts::OS, "settings": self.told()})).await {
                     Ok((t, who)) if who == id => { let began = Instant::now(); if let Err(e) = self.clone().stay(&p, a, t).await { self.tell(json!({"t": "log", "text": format!("{}: {e:#}", p.name)})) } round = if began.elapsed() > Duration::from_secs(5) { 0 } else { round }; break }
@@ -543,7 +547,7 @@ impl Engine {
         self.edit(|c| { c.phones.retain(|x| x.id != p.id); c.phones.push(p) })?;
         frame::write(&mut t, &Frame::msg(json!({"t": "pair", "ok": true, "name": self.desk.name()}))).await?;
         let _ = timeout(Duration::from_secs(3), files::message(&mut t)).await;
-        if !known { self.rt.spawn(self.clone().tend(who)); }
+        if known { self.woke.notify_waiters() } else { self.rt.spawn(self.clone().tend(who)); }
         Ok(true)
     }
 

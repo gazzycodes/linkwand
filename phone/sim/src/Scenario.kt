@@ -31,6 +31,16 @@ fun scenario(dir: File, real: Boolean) {
     }
     val s = { link.now!! }; val pc = phone.pcs().first()
 
+    // The phone was cleared or lost its PC while the two were apart, and is paired once more. The PC is searching for it with the old key at that moment.
+    step("Pairing the same phone again") {
+        val took = (0..6).map { k ->
+            link.stop(); phone.save(emptyList()); Thread.sleep(600L + 650 * k); link.start()
+            ui("pair", "on" to true); link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!)
+            if (!until(20000) { !state().getJSONObject("pairing").isNull("asking") }) return@map -1L
+            val t = System.nanoTime(); ui("answer", "yes" to true); if (until(20000) { link.now != null }) (System.nanoTime() - t) / 1_000_000 else -2L
+        }
+        phone.events.clear(); check("it's connected soon after the yes, every time", took.all { it in 0..2500 }, "$took ms")
+    }
     step("What the PC shows about the phone") {
         fun ph() = state().getJSONArray("phones").getJSONObject(0)
         fun soon(what: String, f: () -> Boolean) { val t = System.nanoTime(); val ok = until(3000, f); check(what, ok, "${(System.nanoTime() - t) / 1_000_000} ms with asking") }
