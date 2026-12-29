@@ -10,10 +10,10 @@ import { join } from 'node:path';
 const [program, address, folder, only = ''] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const child = spawn(program, ['--headless=new', '--no-sandbox', '--no-first-run', '--hide-scrollbars=false', '--remote-debugging-port=9334', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'f-'))}`, 'about:blank'], { stdio: 'ignore' });
+const child = spawn(program, ['--headless=new', '--no-sandbox', '--no-first-run', '--hide-scrollbars=false', `--remote-debugging-port=${process.env.PORT || 9334}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'f-'))}`, 'about:blank'], { stdio: 'ignore' });
 let bad = 0, seen = 0;
 async function tab() {
-  for (let i = 0; i < 300; i++) { try { return (await (await fetch('http://127.0.0.1:9334/json')).json()).find((t) => t.type === 'page').webSocketDebuggerUrl; } catch { await wait(150); } }
+  for (let i = 0; i < 300; i++) { try { return (await (await fetch(`http://127.0.0.1:${process.env.PORT || 9334}/json`)).json()).find((t) => t.type === 'page').webSocketDebuggerUrl; } catch { await wait(150); } }
   throw new Error('the browser did not start');
 }
 const line = new WebSocket(await tab());
@@ -65,6 +65,7 @@ const FAULTS = `(() => {
   for (const e of scope.querySelectorAll('*')) { if (!vis(e) || e.closest('svg') || ![...e.childNodes].some((x) => x.nodeType === 3 && x.textContent.trim())) continue; n++; const c = css(e), nm = name(e); const own = !e.closest('[data-name],.it .t > div,#moves small,.al,.path,.who b,option,.ph,#who span,#eyes');
     if (e.scrollWidth > e.clientWidth + 1 && c.overflowX !== 'visible' && own && e.clientWidth) out.push((c.textOverflow === 'ellipsis' ? 'ends in dots: ' : 'words are cut: ') + nm);
     { const r = e.getBoundingClientRect(), words = e.textContent.trim(); if (own && words.length > 24 && r.width < 100 && r.height > 5 * parseFloat(c.fontSize) * 1.2) out.push('squeezed, ' + Math.round(r.width) + ' wide: ' + nm); }
+    if (c.webkitLineClamp !== 'none' && e.scrollHeight > e.clientHeight + 2 && own) out.push('lines are cut: ' + nm);
     if (c.overflowX === 'visible') { const r = e.getBoundingClientRect(); const g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(); if (t.right > r.right + 2 && c.display !== 'inline' && own) out.push('words stick out: ' + nm); if (t.right > W + 1) out.push('words leave the window: ' + nm); } }
   for (let i = 0; i < tap.length; i++) for (let k = i + 1; k < tap.length; k++) { const a = tap[i], b = tap[k]; if (a.contains(b) || b.contains(a) || !!a.closest('#dock,#toasts') !== !!b.closest('#dock,#toasts') || !!a.closest('.head') !== !!b.closest('.head')) continue; const r = part(a), q = part(b); if (Math.min(r.right, q.right) - Math.max(r.left, q.left) > 2 && Math.min(r.bottom, q.bottom) - Math.max(r.top, q.top) > 2) out.push('on top of each other: ' + name(a) + ' and ' + name(b)); }
   const l = document.querySelector('#who'), e = document.querySelector('#eyes'); if (l && e && vis(l) && vis(e) && l.getBoundingClientRect().right > e.getBoundingClientRect().left - 4) out.push('the labels on the preview run into each other');
@@ -73,7 +74,9 @@ const FAULTS = `(() => {
 const SIZES = [['usual', 1060, 740, 1], ['small', 460, 420, 1], ['narrow', 460, 900, 1], ['half', 640, 700, 1], ['between', 780, 620, 1], ['tablet', 930, 700, 1.25], ['wide', 1920, 1000, 1], ['large letters', 530, 370, 2], ['scaled', 853, 480, 2.25]];
 try {
   await send('Runtime.enable'); await send('Page.enable'); await send('Page.addScriptToEvaluateOnNewDocument', { source: STANDIN });
-  for (const [size, width, height, scale] of SIZES) { if (only && !size.includes(only)) continue;
+  // WIDE=.055 makes every letter take a little more room, as other PCs' fonts do.
+  if (process.env.WIDE) await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{letter-spacing:${+process.env.WIDE}em!important}'; document.head.append(s); })` });
+  for (const [size, width, height, scale] of SIZES) { if (only && !only.split(',').includes(size)) continue;
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false }); await send('Page.navigate', { url: address }); await wait(300); await until(`typeof go === 'function' && !!S && S.phones.length === 1`);
     const look = async (what, ready) => { await wait(260); if (ready) await until(ready); /* what still moves isn't where it belongs yet */ await until(`!document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)`, 3000); const f = await js(FAULTS); seen += f?.n ?? 0; await shot(`${size.replace(' ', '-')}-${what}`); for (const x of f?.out ?? ['nothing to look at']) { bad++; console.log(`  FAIL  ${size}, ${what}: ${x}`); } };
     await look('home'); for (const p of ['cam', 'phone', 'moves', 'copies', 'settings', 'guide']) { await js(`go('${p}')`); await look(p); const more = await js(`(() => { const p = document.querySelector('#page'); if (p.scrollHeight < p.clientHeight + 40) return false; p.scrollTop = p.scrollHeight; return true; })()`); if (more) await look(p + '-end'); }

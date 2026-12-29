@@ -40,7 +40,7 @@ jobs:
         with: { name: windows, path: out/Sidekick.exe, retention-days: 7 }
       - name: Use it
         timeout-minutes: 30
-        env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes' || '' }}" }
+        env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes|Thumbnails' || '' }}" }
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Use the webcam
         if: ${{ always() && !startsWith(github.ref_name, 'try-windows-links') }}
@@ -81,7 +81,7 @@ jobs:
         with: { node-version: 22 }
       - run: cargo build --manifest-path pc/Cargo.toml -p sidekick-core --features lab --example fake_pc && cargo build --manifest-path pc/Cargo.toml -p sidekick-cam --features lab --example fake_studio && (phone/tools/local/warm.sh | tail -1)
       - name: The PC app's window
-        run: d=$(mktemp -d); SIDEKICK_SLOW=1 SIDEKICK_UI=$PWD/pc/app/ui pc/target/debug/examples/fake_studio $d 47191 & sleep 1; WEBCAM=1 node tools/window-fit.mjs "$(which google-chrome)" http://127.0.0.1:47191 looks/pc; r=$?; kill %1; exit $r
+        run: r=0; for w in "" .055; do WIDE=$w tools/window-fit.sh "$(which google-chrome)" pc/target/debug/examples/fake_studio looks/pc$w || r=1; done; exit $r
       - name: The phone's screens
         if: always()
         run: SECONDS_MAX=1500 phone/tools/local/screens.sh
@@ -114,7 +114,7 @@ jobs:
   phone:
     needs: app
     runs-on: ubuntu-latest
-    timeout-minutes: 55
+    timeout-minutes: 65
     strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[29,31,34,35]') }}", part: "${{ fromJSON(inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"allow\"]' || '[\"use\",\"allow\"]') }}" } }
     steps:
       - uses: actions/checkout@v4

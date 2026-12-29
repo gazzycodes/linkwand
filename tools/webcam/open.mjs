@@ -1,9 +1,9 @@
 // Opens a page in a real browser and waits for what the page has to say.
 import { createServer } from 'node:http';
-import { spawn } from 'node:child_process';
+import { spawn, spawnSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { basename, join } from 'node:path';
 
 const FOR_TESTS = [
   'user_pref("media.navigator.permission.disabled", true);',
@@ -35,6 +35,8 @@ export async function open(program, page, { seconds = 70, more = [], shown = fal
   const said = await answer;
   if (hold) await new Promise((r) => setTimeout(r, hold * 1000));
   child.kill();
+  // On Windows that may end only the browser's starter, and the browser behind it would go on looking at the camera. Everything with this test's own profile goes.
+  if (process.platform === 'win32') spawnSync('powershell', ['-NoProfile', '-Command', `Get-CimInstance Win32_Process | Where-Object { $_.Name -match 'firefox|msedge|chrome' -and $_.CommandLine -like '*${basename(profile)}*' } | ForEach-Object { taskkill /T /F /PID $_.ProcessId }`], { stdio: 'ignore' });
   server.close();
   return said;
 }
