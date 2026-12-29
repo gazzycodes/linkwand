@@ -65,7 +65,7 @@ class E2e : Instrumentation() {
     /** Scrolls down until something is on the screen. */
     private fun reach(t: String) { val d = targetContext.resources.displayMetrics; repeat(6) { if (find(t) != null) return; slide(1, d.widthPixels * .5f, d.heightPixels * .75f, 0f, -d.heightPixels * .3f, hold = 0); SystemClock.sleep(700) } }
     private fun back() { sh("input keyevent 4"); SystemClock.sleep(500) }
-    private fun shade() { sh("cmd statusbar collapse"); SystemClock.sleep(700); sh("cmd statusbar expand-notifications"); until(5000) { find("Manage", "Clear all", "No notifications", "History") != null }; SystemClock.sleep(1200) }
+    private fun shade() { sh("cmd statusbar collapse"); SystemClock.sleep(700); for (k in 0..2) { sh("cmd statusbar expand-notifications"); if (until(5000) { find("Manage", "Clear all", "No notifications", "History") != null }) break /* A slow machine now and then drops the first one. */ }; SystemClock.sleep(1200) }
     /** A notification with these words, brought into view in the open shade. */
     private fun inShade(words: String): Rect? { for (k in 0..4) { nodes().firstOrNull { it.isVisibleToUser && it.text?.toString()?.startsWith(words) == true }?.let { return box(it) }; slide(1, 500f, targetContext.resources.displayMetrics.heightPixels * .75f, 0f, -500f); SystemClock.sleep(700) }; return null }
     /** Takes a notification away as people do: a drag right across, one to the left, a flick, and then the way a screen reader does it. True once it is gone. [seen] says whether it was there at all. */
