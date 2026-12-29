@@ -40,7 +40,7 @@ jobs:
         with: { name: windows, path: out/Sidekick.exe, retention-days: 7 }
       - name: Use it
         timeout-minutes: 30
-        env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes' || '' }}" }
+        env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes|Thumbnails' || '' }}" }
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Use the webcam
         if: ${{ always() && !startsWith(github.ref_name, 'try-windows-links') }}
