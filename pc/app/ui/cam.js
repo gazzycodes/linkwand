@@ -105,7 +105,7 @@ const PARTS = {
   sound() {
     const m = Cam.state.mic, chosen = m.outlets.find((o) => o.id === m.to);
     const own = '<p class="dim">Your call can simply use this PC\'s own microphone. For that there is nothing to do here.</p>';
-    const none = part('The phone as microphone', own, '<p class="dim">To use the phone\'s microphone instead, Windows needs a virtual audio cable. That is a driver, so Sidekick never installs one by itself. If you want it, install one yourself, for example VB-CABLE by VB-Audio. It then shows up here.</p>');
+    const none = part('The phone as microphone', own, '<p class="dim">To use the phone\'s microphone instead, Windows needs a virtual audio cable. That is a driver, so Sidekick never installs one by itself. If you want it, install one yourself, for example VB-CABLE by VB-Audio. Its maker asks for a donation at home, and for a licence at work. It then shows up here.</p>');
     const how = m.on ? '' : `<ol><li>Go live on the phone.</li><li>There, tap <b>Use this phone's microphone</b>.</li><li>In your call, choose <b>${esc(m.microphone)}</b> as the microphone.</li></ol>`;
     const list = [...(chosen ? [] : ['<option value="">Choose one</option>']), ...m.outlets.map((o) => `<option value="${esc(o.id)}"${o.id === m.to ? ' selected' : ''}>${esc(o.name)}</option>`)].join('');
     const into = part('Where the sound goes', `<select class="field" id="micto" aria-label="Where the sound goes">${list}</select>`,

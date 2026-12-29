@@ -628,7 +628,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
         val CABLE = listOf(
             "The simple way is to use your PC's own microphone in the call. It works as it is.",
             "Windows lets an app be a camera, but not a microphone. That takes a driver, and Sidekick never installs one behind your back.",
-            "If you want this phone's microphone, install a virtual audio cable on the PC yourself, for example VB-CABLE by VB-Audio. Then try again here, and choose CABLE Output as the microphone in your call.")
+            "If you want this phone's microphone, install a virtual audio cable on the PC yourself, for example VB-CABLE by VB-Audio. Its maker asks for a donation at home, and for a licence at work. Then try again here, and choose CABLE Output as the microphone in your call.")
         val REACTIONS = listOf(Triple("hearts", "heart", "Hearts"), Triple("confetti", "party-popper", "Confetti"), Triple("stars", "star", "Stars"), Triple("fireworks", "rocket", "Fireworks"))
         val HELP = listOf(
             "Go live" to "Only a tap on this phone turns the camera on. While it's live, a notification says so, and one tap there stops it.",
