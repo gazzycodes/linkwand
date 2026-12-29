@@ -23,6 +23,12 @@ for (const style of styles) for (const [name, own] of files) {
   const text = read(style).replace(/\{[^}]*\}/g, '{}');
   for (const [, id] of text.matchAll(/#([a-zA-Z][\w-]*)/g)) if (own.has(id)) faults.push(`${style} has a rule for #${id} of ${name}`);
 }
+// The same rule written twice: the later one silently wins, which is how an old icon's size once shrank the new logo.
+for (const style of styles) { const open = [], seen = new Set(); let text = '';
+  for (const c of read(style).replace(/\/\*[^]*?\*\//g, '')) {
+    if (c === '{') { open.push(text.trim()); text = ''; } else if (c === '}') { const who = open.pop(), where = open.join(' ');
+      if (!who.startsWith('@') && !where.includes('@keyframes')) for (const one of who.split(',')) for (const line of text.split(';')) { const what = line.split(':')[0].trim(); if (!what) continue; const key = [where, one.trim(), what].join('|'); if (seen.has(key)) faults.push(`${style} says ${what} twice for ${one.trim()}`); seen.add(key); }
+      text = ''; } else text += c; } }
 if (!scripts.length || !styles.length) faults.push('found no scripts or no styles');
 console.log(faults.join('\n') || `ok, ${scripts.length} scripts and ${styles.length} styles fit together`);
 process.exit(faults.length ? 1 : 0);
