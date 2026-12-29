@@ -23,6 +23,7 @@ object Logic {
         }
         fun play2(ms: Long, tap: Long): String { val l = ArrayList<String>(); val g = Fingers(object : Fingers.Out { override fun move(dx: Float, dy: Float, ms: Float) {}; override fun button(b: Int, down: Boolean) { l.add(if (down) "down" else "up") }; override fun scroll(dx: Float, dy: Float) {}; override fun fling(vx: Float, vy: Float) {}; override fun zoom(steps: Int) {}; override fun swipe(dir: Char) {}; override fun feel() {} }); g.tap = tap; g.down(0, 50f, 50f, 0); g.up(0, ms); g.tick(ms + 300); return l.joinToString(" ") }
         step("Clicking and dragging while the phone itself points") { Hands.run() }
+        step("The Pad: setting off from where the pointer is") { Setoff.run() }
         step("Pointer") {
             val p = Pointer(); var x = 0; repeat(100) { x += p.move(0.1f, 0f, 8f).first }; check("slow and exact", abs(x / 8.0 - 10 * Pointer.gain(0.0125f)) < 0.2, "10 dp make ${x / 8} px"); var f = 0; repeat(12) { f += p.move(20f, 0f, 8f).first }; check("a fast swipe crosses the screen", f / 8 in 1000..2200, "240 dp make ${f / 8} px")
             val g = Glide(); g.start(1.5f); var t = 0; var sum = 0; while (g.moving && t < 10000) { sum += g.step(16f); t += 16 }; check("scrolling glides and stops", t in 600..2500 && sum in 200..900, "$sum in $t ms")
@@ -56,6 +57,10 @@ object Logic {
             flips(38.0) { go(38.0, 38.0, 300_000, 1.5, 14.0) }.let { check("five minutes on the sofa, 60 times: it never switches", it == 0, it) }; flips(20.0) { go(20.0, 20.0, 300_000, 1.5, 9.0) }.let { check("holding it nearly flat in the hand", it == 0, it) }; flips(45.0) { go(45.0, 45.0, 120_000, 4.0, 13.0, 1.9) }.let { check("walking about", it == 0, it) }
             flips(50.0) { go(50.0, 88.0, 12_000, 1.0) + go(88.0, 88.0, 120_000, 1.0, 5.0) }.let { check("ending up upright in bed isn't pointing at the monitor", it == 0, it) }; flips(40.0) { go(40.0, 85.0, 400, 1.0) + go(85.0, 40.0, 400, 1.0) + go(40.0, 40.0, 5000, 1.0) }.let { check("a short wave changes nothing", it == 0, it) }
             flips(40.0) { go(40.0, 5.0, 600, .5, touch = 200) + go(5.0, 5.0, 8000, .0, touch = 400) }.let { check("nothing switches under a finger", it == 0, it) }; run { val q = Posture(); q.go(40.0, 40.0, 1500, .8); q.touched(clock); val none = q.go(5.0, 5.0, 2400).isEmpty(); check("nor for a while after it, and then it does", none && q.go(5.0, 5.0, 1500) == listOf(Hold.FLAT)) }
+            // Laid down on a phone whose gravity creeps up to the truth: how long until the Pad is there, from the moment it lies.
+            fun creep(late: Double): Long { val q = Posture(); q.go(39.0, 39.0, 2000, .5); val t0 = clock; var g = 39.0; for (k in 1..200) { clock += 66; g += (3.0 - g) * (1 - exp(-66 / late)); val a = g * PI / 180; if (q.feel(0f, (9.8 * sin(a)).toFloat(), (9.8 * cos(a)).toFloat(), clock) == Hold.FLAT) return clock - t0 }; return -1 }
+            listOf(1.0, 150.0, 300.0, 600.0).associateWith { creep(it) }.let { m -> check("laid down, the Pad comes soon, also where gravity creeps", m[1.0]!! in 1..1000 && m[150.0]!! in 1..1300 && m[300.0]!! in 1..1700 && m[600.0]!! in 1..2600, m.entries.joinToString { "${it.key.toInt()} ms late: ${it.value} ms" }) }
+            flips(12.0) { go(12.0, 12.0, 300_000, 1.5, 5.0) }.let { check("five minutes nearly level in the hand, 60 times: it stays", it == 0, it) }
             for ((n, f) in listOf<Pair<String, Posture.() -> List<Hold>>>("put down" to { go(38.0, 3.0, 800, 1.0) + go(3.0, 3.0, 2500) }, "raised" to { go(38.0, 90.0, 900, 1.0) + go(90.0, 90.0, 2500, 1.5) })) flips(38.0, f).let { check("a real change still counts, $n 60 times", it == 60, it) }
         }
         step("The clipboard's switches") {

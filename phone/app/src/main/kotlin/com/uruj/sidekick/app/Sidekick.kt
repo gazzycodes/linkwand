@@ -232,7 +232,8 @@ object Notes {
 
     fun steady(s: Sidekick): Notification {
         val c = s.c; channel(c, "link", "Connection", NotificationManager.IMPORTANCE_MIN); val on = s.link.now
-        return Notification.Builder(c, "link").setSmallIcon(R.drawable.ic_note).setContentTitle(if (on != null) "Connected to ${on.name}" else "Looking for ${s.pcs().firstOrNull()?.name ?: "your PC"}").setContentIntent(home(c)).setOngoing(true).setOnlyAlertOnce(true).setDeleteIntent(Swept.intent(c, "link")).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET)
+        // A group of its own: otherwise Android folds it in with the files that came, and its buttons are out of sight.
+        return Notification.Builder(c, "link").setGroup("link").setSmallIcon(R.drawable.ic_note).setContentTitle(if (on != null) "Connected to ${on.name}" else "Looking for ${s.pcs().firstOrNull()?.name ?: "your PC"}").setContentIntent(home(c)).setOngoing(true).setOnlyAlertOnce(true).setDeleteIntent(Swept.intent(c, "link")).setShowWhen(false).setVisibility(Notification.VISIBILITY_SECRET)
             .apply { if (on != null) { addAction(Notification.Action.Builder(null, "Send copy", go(c, Intent(c, ClipActivity::class.java), 2)).build()) }
                 if (s.mine != null) { val h = s.share(); setContentText("Clipboard: ${words(h)}"); for ((k, t, v) in listOf(Triple("toPc", "To PC", h.toPc), Triple("toPhone", "From PC", h.toPhone))) addAction(Notification.Action.Builder(null, "$t: ${if (v) "on" else "off"}", PendingIntent.getService(c, k.hashCode(), Intent(c, LinkService::class.java).setAction(k), PendingIntent.FLAG_IMMUTABLE)).build()) } }.build()
     }
