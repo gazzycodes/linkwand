@@ -38,8 +38,8 @@ class E2e : Instrumentation() {
 
     // ---- the PC side ----
     private fun post(path: String, vararg kv: Pair<String, Any?>): Any? { val b = JSONObject(mapOf(*kv)).toString().toByteArray(); return Socket("10.0.2.2", 47180).use { s -> s.soTimeout = 20000; s.getOutputStream().apply { write("POST $path HTTP/1.1\r\nHost: x\r\nContent-Length: ${b.size}\r\n\r\n".toByteArray()); write(b); flush() }; val r = s.getInputStream().readBytes().decodeToString(); val t = r.substringAfter("\r\n\r\n"); check(r.startsWith("HTTP/1.1 200")) { t }; JSONTokener(t).nextValue() } }
-    /** Until the light has asked what is there now, and has its answer. On a slow machine the camera takes its time to come back, so a fixed wait can be too short. */
-    private fun looked() { log(true); SystemClock.sleep(1500); val end = SystemClock.uptimeMillis() + 20000; while (SystemClock.uptimeMillis() < end && Regex("\"near\":").findAll(log()).count() < 2) SystemClock.sleep(300); SystemClock.sleep(1200); say("        the light asked " + Regex("\"near\":").findAll(log()).count() + " times since") }
+    /** Until the page before is forgotten, which takes the app 5.4 seconds, and the light has asked what is there now and has its answer. On a slow machine the camera takes its time to come back, so a fixed wait can be too short. */
+    private fun looked() { SystemClock.sleep(5800); log(true); SystemClock.sleep(1500); val end = SystemClock.uptimeMillis() + 20000; while (SystemClock.uptimeMillis() < end && Regex("\"near\":").findAll(log()).count() < 2) SystemClock.sleep(300); SystemClock.sleep(1200); say("        the light asked " + Regex("\"near\":").findAll(log()).count() + " times since") }
     private fun pc(w: String, vararg kv: Pair<String, Any?>) = post("/do", "do" to w, *kv)
     private fun fake(t: String, vararg kv: Pair<String, Any?>) = post("/fake", "t" to t, *kv)
     private fun log(clear: Boolean = false) = (fake("log", "clear" to clear) as JSONArray).toString()
