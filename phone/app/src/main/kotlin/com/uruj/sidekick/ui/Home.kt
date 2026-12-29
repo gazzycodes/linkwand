@@ -39,13 +39,14 @@ class HomePage(a: MainActivity) : Page(a) {
             body.addView(a.section("First time?")); body.addView(a.group(Line(a, "monitor", "Get Sidekick for Windows", "Open it on the PC and it shows the code", tail = Btn(a, "Share link", "") { a.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, HOME_URL), null)) }), Line(a, "wifi", "Same Wi-Fi", "Phone and PC have to be on the same network"), Line(a, "shield-check", "Private", "Encrypted, no account, nothing leaves your network"))); return
         }
         body.addView(pic, lp(MATCH_PARENT, a.dp(128)))
+        // High up, so nobody has to scroll to find out what is still off.
+        body.addView(todo, lp(MATCH_PARENT, b = a.dp(6)))
         val big = listOf(Tile(a, "touchpad", "Trackpad", "Mouse and keys") { a.open(ControlPage(a, "pad")) }, Tile(a, "tv", "Lean back", "Tilt, media, volume") { a.open(ControlPage(a, "remote")) }, Tile(a, "scan-line", "Point to grab", "Take what you see") { a.open(ControlPage(a, "aim")) }, Tile(a, "folder", "PC files", "Browse and search") { a.open(BrowsePage(a)) })
         val per = if (a.resources.configuration.let { it.screenWidthDp / it.fontScale.coerceAtLeast(1f) } >= 640) 4 else 2
         big.chunked(per).forEachIndexed { i, r -> body.addView(row(a) { r.forEachIndexed { j, t -> addView(t, lp(0, MATCH_PARENT, 1f, l = if (j > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = if (i > 0) a.dp(10) else a.dp(4))) }
         body.addView(webcam, lp(MATCH_PARENT, t = a.dp(10)))
-        (ways.parent as? LinearLayout)?.removeView(ways); body.addView(ways, lp(MATCH_PARENT, t = a.dp(10)))
+        (ways.parent as? LinearLayout)?.removeView(ways); body.addView(ways, lp(MATCH_PARENT, t = a.dp(10))); body.addView(offer, lp(MATCH_PARENT)) // what was copied belongs to the clipboard above it
         listOf(send, whole, copy).onEach { (it.parent as? LinearLayout)?.removeView(it); it.minimumHeight = a.dp(52) }.chunked(if (per == 4) 3 else 2).forEach { r -> body.addView(row(a) { r.forEachIndexed { i, b -> addView(b, lp(0, MATCH_PARENT, 1f, l = if (i > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = a.dp(10))) }
-        body.addView(offer, lp(MATCH_PARENT)); body.addView(todo, lp(MATCH_PARENT))
         // The first time, three things worth trying. One tap and they are gone for good; the guide keeps them.
         if (!s.store.on("seen")) { val box = col(a); box.addView(row(a) { addView(a.section("Try these first"), lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Got it", tall = 40) { s.store.set("seen", true); body.removeView(box) }, lp(WRAP_CONTENT, t = a.dp(12), b = a.dp(6))) })
             box.addView(a.group(Line(a, "clipboard-copy", "Copy something on the PC", "Then paste it here. It's already on this phone."), Line(a, "send", "Share a photo to Sidekick", "From your gallery. It lands on the PC, in Downloads."), Line(a, "scan-line", "Point at a window", "Open Point to grab, aim at the monitor, tap."))); body.addView(box, lp(MATCH_PARENT)) }

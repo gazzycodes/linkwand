@@ -35,7 +35,7 @@
   display: flex;
   align-items: center;
   gap: 8px;
-  max-width: 62%;
+  max-width: calc(62% - 18px);
   padding: 5px 12px;
   border-radius: 999px;
   background: #000a;
@@ -48,7 +48,9 @@
 }
 .cam [hidden] { display: none; }
 .cam .pill.l { left: 12px; }
-.cam .pill.r { right: 12px; max-width: 34%; }
+.cam .pill.l span { overflow: hidden; text-overflow: ellipsis; }
+.cam .pill.r { right: 12px; display: block; max-width: calc(38% - 18px); }
+.cam .pill.r[hidden] { display: none; }
 .cam .pill i { width: 9px; height: 9px; border-radius: 50%; background: #9aa; flex: none; }
 .cam .live .pill.l i { background: #ff4a5e; box-shadow: 0 0 10px #ff4a5e; }
 .cam .bar2 { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
@@ -169,6 +171,7 @@
   .cam .screen > canvas { object-fit: contain; }
 }
 @media (max-width: 560px) {
+  .cam .pill.l { max-width: calc(100% - 24px); }
   .cam .pill.r { display: none; }
   .cam .line { grid-template-columns: 80px 1fr 40px; }
 }
