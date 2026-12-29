@@ -52,9 +52,9 @@ impl Look {
         Some(r)
     }
     /// The place of a picture nobody can see the edges of, from two or more of the same size that stand in one line with it at even distances.
-    fn gap_between(&self, x: i32, y: i32, k: f64) -> Option<Rect> {
+    fn gap_between(&self, x: i32, y: i32, k: f64, real: &dyn Fn(&Rect) -> bool) -> Option<Rect> {
         let mut all: Vec<Rect> = vec![]; let step = (32.0 * k) as i32; let near = |a: i32, b: i32| (a - b).abs() <= 3; let has = |all: &[Rect], x: i32, y: i32| all.iter().any(|r| r.has(x, y));
-        for up in [true, false] { let mut found: Vec<Rect> = vec![]; for n in 1..=14 { for sign in [-1, 1] { let (px, py) = if up { (x, y + n * sign * step) } else { (x + n * sign * step, y) }; if px < 0 || py < 0 || px >= self.w || py >= self.h || has(&found, px, py) { continue } if let Some(r) = self.around(px, py, k) { found.push(r) } } }
+        for up in [true, false] { let mut found: Vec<Rect> = vec![]; for n in 1..=14 { for sign in [-1, 1] { let (px, py) = if up { (x, y + n * sign * step) } else { (x + n * sign * step, y) }; if px < 0 || py < 0 || px >= self.w || py >= self.h || has(&found, px, py) { continue } if let Some(r) = self.around(px, py, k).filter(|r| real(r)) { found.push(r) } } }
             for a in &found { let same: Vec<&Rect> = found.iter().filter(|b| near(a.w(), b.w()) && near(a.h(), b.h()) && if up { near(a.l, b.l) } else { near(a.t, b.t) }).collect(); if same.len() < 2 { continue }
                 let mut at: Vec<i32> = same.iter().map(|r| if up { r.t } else { r.l }).collect(); at.sort(); at.dedup(); let long = if up { a.h() } else { a.w() }; let Some(pitch) = (1..=4).find_map(|n| at.windows(2).map(|p| p[1] - p[0]).min().map(|d| d / n).filter(|d| *d >= long + 3 && *d <= long * 2 + (90.0 * k) as i32 && at.windows(2).all(|p| { let q = (p[1] - p[0]) as f64 / *d as f64; (q - q.round()).abs() * *d as f64 <= 4.0 }))) else { continue };
                 let p = if up { y } else { x }; let first = at.iter().min_by_key(|t| (p - *t - long / 2).abs())?; let n = ((p - first) as f64 / pitch as f64).floor() as i32; if n.abs() > 2 { continue } let t = first + n * pitch; if p < t || p >= t + long { continue }
@@ -79,10 +79,18 @@ pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64, blind: &[Rect]
     let mut top: Vec<_> = many.into_iter().filter(|(_, n)| *n * 20 > all).collect(); top.sort_by_key(|(c, n)| (std::cmp::Reverse(*n), *c)); top.truncate(3);
     let mut first = None; for (bg, _) in &top { let l = Look::new(px, w, h, *bg, blind); if let Some(r) = l.around(x, y, k).filter(|r| sharp(px, w, h, r, k, blind)) { return Some((r, l)) } first.get_or_insert(l); }
     // A film that is playing can throw its colours softly over the page around it. Then what lies behind everything has no single colour, but it still changes only bit by bit.
-    let soft = Look::soft(px, w, h, blind); if let Some(l) = &soft { if let Some(r) = l.around(x, y, k) { return Some((r, soft?)) } }
+    // There every box with a line around it stands out as well. Only one with a picture in it counts, and nothing has to be looked for on an empty page.
+    let real = |r: &Rect| drawn(px, w, h, r); if first.as_ref().is_some_and(|l| { let s = (40.0 * k) as i32; l.full(Rect { l: x - s, t: y - s, r: x + s, b: y + s }) < 0.01 }) { return None }
+    let soft = Look::soft(px, w, h, blind); if let Some(l) = &soft { if let Some(r) = l.around(x, y, k).filter(real) { return Some((r, soft?)) } }
     // A picture as dark as the page has no edge anybody could see. Its neighbours in the same row or column say where it lies.
-    for l in [first, soft].into_iter().flatten() { if let Some(r) = l.gap_between(x, y, k) { return Some((r, l)) } }
+    for l in [first, soft].into_iter().flatten() { if let Some(r) = l.gap_between(x, y, k, &real) { return Some((r, l)) } }
     None
+}
+
+/// Whether a box holds a picture, not just words on a plain ground: a good part of it has other colours than the one it has most of.
+fn drawn(px: &[u8], w: i32, h: i32, r: &Rect) -> bool {
+    let mut many = std::collections::HashMap::<[u8; 3], i32>::new(); let mut all = 0; let (sx, sy) = ((r.w() / 60).max(1), (r.h() / 40).max(1)); let mut y = r.t.max(0) + 2; while y < r.b.min(h) - 2 { let mut x = r.l.max(0) + 2; while x < r.r.min(w) - 2 { let p = &px[((y * w + x) * 4) as usize..]; *many.entry([p[0] / 12, p[1] / 12, p[2] / 12]).or_default() += 1; all += 1; x += sx } y += sy }
+    many.values().max().is_some_and(|n| (all - n) * 4 > all)
 }
 
 /// A picture ends from one pixel to the next. A soft light on the page doesn't, however large the part is that it lights up.
@@ -171,6 +179,9 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
     #[test] fn pictures_as_dark_as_the_page() { let mut p = Page::new(1000, 640, DARK); for i in 0..6 { let t = 40 + i * 104; if i == 3 { p.words(340, t + 38, 90, 20) } else { p.photo(300, t, 168, 94) } p.link(476, t, 220, 40, &format!("video {i}")) } for i in 0..6 { for (x, y) in [(384, 87), (310, 80), (455, 40)] { let v = p.at(x, 40 + i * 104 + y.min(70)); assert_eq!(v, [format!("video {i}")], "{i} at {x},{y}") } }
         // An empty place in such a list stays empty.
         let mut p = Page::new(1000, 640, DARK); for i in 0..5 { let t = 40 + i * 104; if i != 3 { p.photo(300, t, 168, 94) } p.link(476, t, 220, 40, &format!("video {i}")) } assert_eq!(p.at(384, 399), ["no picture"]); }
+    /// Boxes with a line around them and words in them, side by side and below each other, are no pictures.
+    #[test] fn boxes_with_words() { let mut p = Page::new(1000, 700, WHITE); for i in 0..3 { for c in 0..3 { let (l, t) = (30 + c * 312, 30 + i * 182); for x in 0..300 { for y in 0..170 { if x == 0 || y == 0 || x == 299 || y == 169 { p.dot(l + x, t + y, [204, 204, 204]) } } } p.link(l + 8, t + 8, 120, 18, "a title"); p.words(l + 8, t + 40, 260, 18); p.words(l + 8, t + 62, 200, 18) } }
+        for (x, y) in [(492, 297), (400, 330), (500, 262), (620, 370), (200, 300)] { assert_eq!(p.at(x, y), ["no picture"], "at {x},{y}") } }
     #[test] fn close_to_an_edge() { let mut p = Page::new(1000, 700, DARK); for i in 0..6 { let t = 40 + i * 102; p.photo(300, t, 168, 94); p.link(476, t, 220, 40, &format!("video {i}")) } for i in 0..5 { let t = 40 + i * 102; for y in [t + 2, t + 5, t + 88, t + 92] { assert_eq!(p.at(410, y), [format!("video {i}")], "picture {i} at {y}") } } }
     #[test] fn nothing_is_guessed() {
         // A title above and one below, equally near: both.
