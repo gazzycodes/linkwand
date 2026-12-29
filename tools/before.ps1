@@ -30,3 +30,8 @@ Say (!(Test-Path "$menu\Start Menu\Programs\Sidekick.lnk") -and !(Test-Path "$me
 $cams = @(Get-ChildItem 'HKCU:\Software\Classes\CLSID\{860BB310-5D01-11D0-BD3B-00A0C911CE86}\Instance' -ErrorAction SilentlyContinue | ForEach-Object { $_.GetValue('FriendlyName') }); Say ($cams -contains 'LinkWand Webcam' -and $cams -notcontains 'Sidekick Webcam') 'the webcam has its new name and is there once' ($cams -join ', ')
 $id = (Named LinkWand)[0].Id; Start-Process $newexe; Start-Sleep 3; Say ((Named LinkWand).Count -eq 1 -and (Named LinkWand)[0].Id -eq $id) 'opening it again shows the same one'
 Start-Process $newexe '--uninstall','--quiet'; Say (Wait { !(Named LinkWand) -and !(Test-Path $newexe) }) 'and it can be removed'
+# Settings that can't be read: nothing of them can come along, so nothing of the old one may be thrown away either.
+New-Item -ItemType Directory -Force "$old\studio\pictures", (Split-Path $oldexe) | Out-Null; 'not settings' | Set-Content "$old\sidekick.json"; 'mine' | Set-Content "$old\studio\pictures\mine.txt"; Copy-Item "$t\Sidekick.exe" $oldexe
+Start-Process "$t\LinkWand.exe"; Say (Wait { (Named LinkWand).Count -eq 1 -and (Named LinkWand)[0].Path -eq $newexe -and (Test-Path "$new\linkwand.json") }) 'with a damaged old one LinkWand starts afresh'; Start-Sleep 12
+Say ((Test-Path "$old\studio\pictures\mine.txt") -and (Get-Content "$old\sidekick.json") -eq 'not settings' -and (Test-Path $oldexe)) 'and leaves everything of the old one where it is' ((Get-ChildItem -Recurse $old -ErrorAction SilentlyContinue).Name -join ', ')
+Start-Process $newexe '--uninstall','--quiet'; $null = Wait { !(Named LinkWand) -and !(Test-Path $newexe) }; Remove-Item -Recurse -Force $old, (Split-Path $oldexe) -ErrorAction SilentlyContinue

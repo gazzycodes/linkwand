@@ -119,15 +119,11 @@ pub fn adopt() -> Result<()> {
 /// Takes the old one off this PC. Called once this one runs, and only acts when both have the same keys.
 pub fn clear() {
     let (Some(from), Some(exe)) = (data(), program()) else { return };
-    let old = read(&from.join("sidekick.json"));
-    if !exe.exists() && old.is_none() {
-        return;
-    }
-    let mine = read(&setup::data().join("linkwand.json"));
-    if let Some(o) = old.as_ref().and_then(cert) {
-        if mine.as_ref().and_then(cert) != Some(o) {
-            return;
-        }
+    // No settings there, or ones that can't be read: then nothing of it came along, so nothing of it is touched either.
+    let (old, mine) = (read(&from.join("sidekick.json")), read(&setup::data().join("linkwand.json")));
+    match (old.as_ref().and_then(cert), mine.as_ref().and_then(cert)) {
+        (Some(o), Some(m)) if o == m => {}
+        _ => return,
     }
     quit(&from);
     unsafe {
