@@ -162,6 +162,16 @@ fun scenario(dir: File, real: Boolean) {
         val many = (1..40).map { Socket().apply { connect(InetSocketAddress("127.0.0.1", link.at)) } }; Thread.sleep(300); check("40 idle callers don't break the link", link.ask(s(), "places").json.has("places")); many.forEach { it.close() }
     }
 
+    // An address typed in by hand is tried for every phone the PC knows. The one that lives there must not be taken for another that's gone, such as an app of an earlier name on the same phone.
+    step("Another phone at the same address") {
+        val other = Folder(File(dir, "c"), "Gone soon"); val second = Link(other, 47121); second.start(); ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}", "127.0.0.1:47121")))
+        ui("pair", "on" to true); second.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); until(20000) { !state().getJSONObject("pairing").isNull("asking") }; ui("answer", "yes" to true); check("a second phone is there too", until(20000) { second.now != null && phoneOn() == 2 })
+        second.stop(); until { phoneOn() == 1 }; ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}"))); until { link.now != null }; val line = s(); val on = line.since; var gone = 0; val end = System.currentTimeMillis() + 12000
+        while (System.currentTimeMillis() < end) { if (link.now !== line || !line.alive || phoneOn() != 1) gone++; Thread.sleep(50) }
+        check("while the PC looks for that one, the first phone's line holds", gone == 0, "$gone of 240 looks found it broken or replaced, up since $on"); check("and it still answers", link.ask(s(), "places").json.has("places"))
+        ui("unpair", "id" to state().getJSONArray("phones").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.first { !it.getBoolean("on") }.getString("id")); ui("addrs", "list" to JSONArray()); check("the one that's gone can be removed", state().getJSONArray("phones").length() == 1)
+    }
+
     step("Unpairing") {
         ui("unpair", "id" to state().getJSONArray("phones").getJSONObject(0).getString("id")); check("the phone forgets too", phone.next<Event.Unpaired>() != null && phone.pcs().isEmpty()); check("the PC has no phones", state().getJSONArray("phones").length() == 0)
         phone.save(listOf(pc)); Thread.sleep(3000); check("an unpaired phone can't come back", link.now == null)

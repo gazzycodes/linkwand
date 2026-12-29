@@ -122,12 +122,14 @@ impl Engine {
         }
     }
 
-    async fn call(&self, to: SocketAddr, hello: Value) -> Result<(Tls, String)> {
+    /// Calls a phone. When it isn't `want`, it hears nothing: a phone that is greeted by its PC takes that for a new line and drops the one it has.
+    async fn call(&self, to: SocketAddr, want: Option<&str>, hello: Value) -> Result<(Tls, String)> {
         let c = timeout(Duration::from_secs(3), TcpStream::connect(to)).await.context("no answer")??;
         c.set_nodelay(true)?;
         let _ = socket2::SockRef::from(&c).set_tcp_keepalive(&socket2::TcpKeepalive::new().with_time(Duration::from_secs(60)).with_interval(Duration::from_secs(10)));
         let mut t = timeout(Duration::from_secs(10), TlsAcceptor::from(self.tls.clone()).accept(c)).await.context("no answer")??;
         let print = t.get_ref().1.peer_certificates().and_then(|c| c.first()).map(|c| hex(&sha256(c))).context("no certificate")?;
+        if want.is_some_and(|w| w != print) { bail!(OTHER) }
         let mut h = hello; h["v"] = json!(1); h["name"] = json!(self.desk.name());
         frame::write(&mut t, &Frame::msg(h)).await?;
         Ok((t, print))
@@ -144,9 +146,9 @@ impl Engine {
             let found = tokio::select! { a = self.reach(&key, p.last.as_deref(), round % 6 == 2, Duration::from_millis(900)) => a, _ = self.woke.notified() => { round = 0; continue } };
             if let Some(a) = found { to.insert(0, a) }
             for a in to {
-                match self.call(a, json!({"kind": "main", "os": std::env::consts::OS, "settings": self.told()})).await {
-                    Ok((t, who)) if who == id => { let began = Instant::now(); if let Err(e) = self.clone().stay(&p, a, t).await { self.tell(json!({"t": "log", "text": format!("{}: {e:#}", p.name)})) } round = if began.elapsed() > Duration::from_secs(5) { 0 } else { round }; break }
-                    Ok(_) => {}
+                match self.call(a, Some(&id), json!({"kind": "main", "os": std::env::consts::OS, "settings": self.told()})).await {
+                    Ok((t, _)) => { let began = Instant::now(); if let Err(e) = self.clone().stay(&p, a, t).await { self.tell(json!({"t": "log", "text": format!("{}: {e:#}", p.name)})) } round = if began.elapsed() > Duration::from_secs(5) { 0 } else { round }; break }
+                    Err(e) if e.to_string() == OTHER => {}
                     Err(e) => self.tell(json!({"t": "log", "text": format!("{a}: {e:#}")})),
                 }
             }
@@ -368,7 +370,7 @@ impl Engine {
 
     /// The phone wants another line: for questions, or to move files.
     async fn answer(self: Arc<Self>, id: &str, to: SocketAddr, n: Value) -> Result<()> {
-        let (mut t, who) = self.call(to, json!({"kind": "open", "id": n})).await?; if who != id { bail!("another phone answered") }
+        let (mut t, _) = self.call(to, Some(id), json!({"kind": "open", "id": n})).await?;
         let op = timeout(Duration::from_secs(15), files::message(&mut t)).await.context("nothing asked")??;
         match op["op"].as_str().unwrap_or("") {
             "side" => {
@@ -440,7 +442,7 @@ impl Engine {
     async fn side(self: &Arc<Self>, id: &str) -> Result<Arc<Side>> {
         let mut m = self.sides.lock().await; if let Some(s) = m.get(id) { if !s.tx.is_closed() { return Ok(s.clone()) } }
         let to = self.live.lock().unwrap().get(id).map(|l| l.addr).context("The phone isn't connected")?;
-        let (t, who) = self.call(to, json!({"kind": "side"})).await?; if who != id { bail!("another phone answered") }
+        let (t, _) = self.call(to, Some(id), json!({"kind": "side"})).await?;
         let (mut r, mut w) = tokio::io::split(t); let (tx, mut rx) = mpsc::unbounded_channel::<Frame>();
         let s = Arc::new(Side { tx, wait: Default::default() }); m.insert(id.into(), s.clone());
         let weak = Arc::downgrade(&s);
@@ -478,7 +480,7 @@ impl Engine {
                 let to = e.live.lock().unwrap().get(&id).map(|l| l.addr);
                 if let Some(to) = to {
                     *m.state.lock().unwrap() = "go";
-                    let r = async { let (mut t, who) = e.call(to, { let mut o = json!({"kind": "put", "batch": m.id, "title": *m.title.lock().unwrap()}); if let Some(d) = &*m.into.lock().unwrap() { o["to"] = json!(d) } o }).await?; if who != id { bail!("another phone answered") } files::send(&mut t, &items, &m.p).await }.await;
+                    let r = async { let (mut t, _) = e.call(to, Some(&id), { let mut o = json!({"kind": "put", "batch": m.id, "title": *m.title.lock().unwrap()}); if let Some(d) = &*m.into.lock().unwrap() { o["to"] = json!(d) } o }).await?; files::send(&mut t, &items, &m.p).await }.await;
                     let _ = e.finish(&m, r.map(|_| vec![]), &Value::Null);
                 }
                 if *m.state.lock().unwrap() != "wait" && to.is_some() { return }
@@ -498,7 +500,7 @@ impl Engine {
             let to = self.live.lock().unwrap().get(&id).map(|l| l.addr);
             if let Some(to) = to {
                 *m.state.lock().unwrap() = "go"; let into = { let (e, d) = (self.clone(), dir.clone()); tokio::task::spawn_blocking(move || e.route(d)).await? }; let mut memo = m.memo.lock().await;
-                let r = async { let (mut t, _) = self.call(to, json!({"kind": "get", "items": what, "batch": m.id})).await?; files::receive(&mut t, &into, &m.p, &mut memo).await }.await;
+                let r = async { let (mut t, _) = self.call(to, Some(&id), json!({"kind": "get", "items": what, "batch": m.id})).await?; files::receive(&mut t, &into, &m.p, &mut memo).await }.await;
                 self.finish(&m, r, &Value::Null).ok();
                 if *m.state.lock().unwrap() == "done" { return Ok(m.got.lock().unwrap().clone()) }
                 if *m.state.lock().unwrap() != "wait" { bail!("{}", m.err.lock().unwrap()) }
@@ -528,7 +530,7 @@ impl Engine {
     pub fn pair_answer(&self, yes: bool) { if let Some(a) = self.pairing.lock().unwrap().as_mut().and_then(|p| p.answer.take()) { let _ = a.send(yes); } }
 
     async fn meet(self: Arc<Self>, o: &Offer, a: SocketAddr) -> Result<bool> {
-        let (mut t, who) = self.call(a, json!({"kind": "pair"})).await?;
+        let (mut t, who) = self.call(a, None, json!({"kind": "pair"})).await?;
         let v = timeout(Duration::from_secs(10), files::message(&mut t)).await.context("the phone said nothing")??;
         let print: Vec<u8> = (0..32).map(|i| u8::from_str_radix(&who[i * 2..i * 2 + 2], 16).unwrap()).collect();
         if v["t"] != "pair" || !o.check(&print, &unb64(v["proof"].as_str().unwrap_or(""))?) { let _ = frame::write(&mut t, &Frame::msg(json!({"t": "pair", "ok": false, "err": "That code is no longer good. Scan the new one."}))).await; bail!("wrong code") }
@@ -619,6 +621,7 @@ fn short(p: &Path) -> String { let n = |p: &Path| p.file_name().map(|n| n.to_str
 /// What was picked, as people see it: a whole folder counts as one thing and goes by its own name.
 fn title(l: &files::Load) -> String { let mut all = std::collections::HashSet::new(); let mut first = ""; for n in l.items.iter().map(|i| i.name.as_str()).chain(l.empty.iter().map(|e| e.as_str())) { let n = n.trim_start_matches('/').split('/').next().unwrap_or(n); if all.is_empty() { first = n } all.insert(n); } if all.len() < 2 { first.into() } else { format!("{first} and {} more", all.len() - 1) } }
 /// Where the phone's side of this app is.
+const OTHER: &str = "another phone answered";
 const APP: &str = "https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.apk";
 /// Only web pages may be opened by the other side, never programs or files.
 pub fn web(u: &str) -> bool { let l = u.trim().to_lowercase(); (l.starts_with("https://") || l.starts_with("http://")) && u.len() < 8000 && !u.chars().any(|c| c.is_control() || c == '"') }
