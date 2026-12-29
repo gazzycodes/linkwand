@@ -81,7 +81,9 @@ pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64, blind: &[Rect]
     // A film that is playing can throw its colours softly over the page around it. Then what lies behind everything has no single colour, but it still changes only bit by bit.
     // There every box with a line around it stands out as well. Only one with a picture in it counts, and nothing has to be looked for on an empty page.
     let real = |r: &Rect| drawn(px, w, h, r); if first.as_ref().is_some_and(|l| { let s = (40.0 * k) as i32; l.full(Rect { l: x - s, t: y - s, r: x + s, b: y + s }) < 0.01 }) { return None }
-    let soft = Look::soft(px, w, h, blind); if let Some(l) = &soft { if let Some(r) = l.around(x, y, k).filter(real) { return Some((r, soft?)) } }
+    // Where one colour lies behind nearly everything (nine tenths), there is no such light, and a plain page stays quick.
+    let one = top.first().is_some_and(|(_, n)| *n as i64 * 100 > all as i64 * 90);
+    let soft = if one { None } else { Look::soft(px, w, h, blind) }; if let Some(l) = &soft { if let Some(r) = l.around(x, y, k).filter(real) { return Some((r, soft?)) } }
     // A picture as dark as the page has no edge anybody could see. Its neighbours in the same row or column say where it lies.
     for l in [first, soft].into_iter().flatten() { if let Some(r) = l.gap_between(x, y, k, &real) { return Some((r, l)) } }
     None
