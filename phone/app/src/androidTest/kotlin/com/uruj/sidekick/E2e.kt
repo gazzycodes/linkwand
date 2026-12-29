@@ -109,6 +109,18 @@ class E2e : Instrumentation() {
     private fun flows(ms: Long = 15000) = until(ms) { cam().let { !it.isNull("live") && it.optBoolean("flows") } }
     private fun scene(name: String) = until { cam().getString("scene") == name }
 
+    /** Stop in the notification. The camera, the PC and the notification each have to agree. */
+    private fun stopFromShade(which: String) {
+        val notes = targetContext.getSystemService(android.app.NotificationManager::class.java)
+        var stop: android.app.Notification.Action? = null
+        until { stop = notes.activeNotifications.firstNotNullOfOrNull { n -> n.notification.actions?.firstOrNull { it.title == "Stop the camera" } }; stop != null }
+        stop?.actionIntent?.send()
+        val off = cameraOff()
+        val gone = until { cam().isNull("live") }
+        check("Stop in the notification ends it$which", stop != null && off && gone, "button ${stop != null}, camera off $off, PC knows $gone")
+        check("and the notification goes$which", until { "Your camera is" !in posted() })
+    }
+
     /** Who looks at the camera on the PC, and what has been shown there so far. */
     private fun look(vararg who: String) = pc("cam:show", "v" to JSONObject(mapOf("watch" to JSONArray(who.toList())))) as JSONObject
     private fun cameraOff(ms: Long = 9000) = until(ms) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }
@@ -163,6 +175,7 @@ class E2e : Instrumentation() {
         say("        the phone says: ${cam().opt("about")}")
 
         webcamButtons()
+        microphone()
         webcamAway()
         webcamEnds()
     }
@@ -180,8 +193,10 @@ class E2e : Instrumentation() {
     }
 
     private fun webcamButtons() {
-        // A minute has gone by without a touch, so the screen may be resting. Then the first touch only wakes it.
-        if (sees("Live. Touch to wake.", ms = 1000)) touch(400f, 900f)
+        // A minute has gone by without a touch, so the screen rests about now, and then the first touch only wakes it.
+        // A touch on the preview is always safe, and gives another minute.
+        touch(400f, 900f)
+        SystemClock.sleep(800)
         tap("Desk")
         check("Desk cuts to the desk", scene("desk"))
         tap("Away")
@@ -190,6 +205,7 @@ class E2e : Instrumentation() {
         check("Face is back", scene("face"))
         val looks = cam().getJSONArray("looks")
         val second = looks.getJSONObject(1)
+        reach(second.getString("name"))
         tap(second.getString("name"))
         check("a look picked here is on the PC", until { cam().getJSONObject("book").getJSONObject("studio").getString("from") == second.getString("id") })
         SystemClock.sleep(2500)
@@ -225,6 +241,53 @@ class E2e : Instrumentation() {
         ui.setRotation(UiAutomation.ROTATION_FREEZE_0)
         SystemClock.sleep(1500)
         ui.setRotation(UiAutomation.ROTATION_UNFREEZE)
+    }
+
+    /** How many microphones are open on this phone, whoever opened them. */
+    private fun listening() = targetContext.getSystemService(android.media.AudioManager::class.java).activeRecordingConfigurations.size
+    private fun mic() = cam().getJSONObject("mic")
+    private fun played() = (pc("cam:show", "v" to JSONObject(mapOf("watch" to JSONArray(listOf("Meetings")), "heard" to true))) as JSONObject).getDouble("seconds")
+
+    private fun microphone() {
+        open("webcam")
+        check("the microphone is off by itself", listening() == 0 && !mic().getBoolean("on") && has("Your call uses the PC's own microphone"))
+        tap("Use this phone's microphone")
+        if (sees("While using the app", "Allow only while using the app", "Allow", ms = 6000)) {
+            shot("80-webcam-mic-ask")
+            tap("While using the app", "Allow only while using the app", "Allow")
+        }
+        check("a tap here switches it on", until(8000) { listening() == 1 && mic().getBoolean("on") }, mic())
+        check("the page can't be missed", sees("Live, microphone on") && has("choose CABLE Output"))
+        SystemClock.sleep(3000)
+        shot("81-webcam-mic")
+        check("Android says so too", "Your camera and microphone are live" in posted())
+        val before = played()
+        SystemClock.sleep(4000)
+        val more = played() - before
+        check("the PC plays it", more in 3.5..5.0, "$more s in 4 s")
+        sh("input keyevent 3")
+        SystemClock.sleep(3000)
+        check("it goes on under other apps", listening() == 1 && mic().getBoolean("on"))
+        open("webcam")
+        tap("Mute the microphone")
+        check("Mute closes it, not only the sound", until { listening() == 0 && !mic().getBoolean("on") })
+        tap("Use this phone's microphone")
+        check("on again without a question", until(8000) { listening() == 1 && mic().getBoolean("on") })
+        pc("cam:mute")
+        check("the PC can mute it", until { listening() == 0 } && has("Use this phone's microphone"))
+        SystemClock.sleep(2500)
+        check("and it stays off", listening() == 0 && flows())
+        tap("Use this phone's microphone")
+        until(8000) { listening() == 1 }
+        sh("input keyevent 223")
+        check("with the screen off nothing listens", until(9000) { listening() == 0 })
+        sh("input keyevent 224")
+        sh("wm dismiss-keyguard")
+        check("back at the phone both go on, and it says so", flows(20000) && until(8000) { listening() == 1 } && has("microphone on"))
+        tap("Stop camera and microphone")
+        check("one tap stops both", cameraOff() && until { listening() == 0 })
+        tap("Go live")
+        check("the next time it starts without the microphone", flows(20000) && listening() == 0 && !mic().getBoolean("on"))
     }
 
     private fun webcamAway() {
@@ -282,11 +345,15 @@ class E2e : Instrumentation() {
         tap("Go live")
         check("a tap here does", flows(20000))
         sh("input keyevent 3")
-        val notes = targetContext.getSystemService(android.app.NotificationManager::class.java)
-        val stop = notes.activeNotifications.firstNotNullOfOrNull { n -> n.notification.actions?.firstOrNull { it.title == "Stop the camera" } }
-        stop?.actionIntent?.send()
-        check("Stop in the notification ends it", stop != null && cameraOff() && until { cam().isNull("live") })
-        check("and the notification goes", until { "Your camera is" !in posted() })
+        stopFromShade("")
+        // Just after going live and on the way out is the worst moment for it, so once more, quicker.
+        for (round in 1..3) {
+            open("webcam")
+            tap("Go live")
+            until(20000) { !cam().isNull("live") }
+            sh("input keyevent 3")
+            stopFromShade(", round $round")
+        }
         look()
     }
 

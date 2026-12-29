@@ -20,7 +20,7 @@ class WebcamService : Service() {
     override fun onStartCommand(i: Intent?, f: Int, n: Int): Int {
         val s = Sidekick.of(this)
         try {
-            startForeground(LIVE, live(s), ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA)
+            startForeground(LIVE, live(s), kinds(s))
         } catch (e: Exception) {
             android.util.Log.w("sidekick", "no camera from the background: $e")
             s.webcam.stop("Open Sidekick and start the camera there")
@@ -28,18 +28,28 @@ class WebcamService : Service() {
             return START_NOT_STICKY
         }
         if (i?.action == "stop") s.webcam.stop()
+        if (i?.action == "mute") s.webcam.listen(false)
+        if (i?.action == "mic") s.webcam.hearNow()
         if (!s.webcam.on) { stopForeground(STOP_FOREGROUND_REMOVE); stopSelf() }
         // If Android ends the app, the camera stays off until someone starts it again.
         return START_NOT_STICKY
     }
+
+    /** Android wants to know what is in use. The microphone only counts while it's on. */
+    private fun kinds(s: Sidekick) =
+        ServiceInfo.FOREGROUND_SERVICE_TYPE_CAMERA or if (s.webcam.listens) ServiceInfo.FOREGROUND_SERVICE_TYPE_MICROPHONE else 0
 
     override fun onTaskRemoved(i: Intent?) { Sidekick.of(this).webcam.stop() }
 
     companion object {
         private const val LIVE = 11
         private const val WANTED = 12
+        private const val MUTE = 13
 
         fun start(c: Context) { try { c.startForegroundService(Intent(c, WebcamService::class.java)) } catch (_: Exception) { } }
+
+        /** The microphone comes on or goes off, and Android has to know before it does. */
+        fun listens(c: Context) { try { c.startForegroundService(Intent(c, WebcamService::class.java).setAction("mic")) } catch (_: Exception) { } }
         fun stop(c: Context) { c.stopService(Intent(c, WebcamService::class.java)) }
 
         private fun man(c: Context) = c.getSystemService(NotificationManager::class.java)
@@ -51,8 +61,8 @@ class WebcamService : Service() {
             val w = s.webcam
             channel(c, "webcam", "Webcam is live", NotificationManager.IMPORTANCE_LOW)
             val title = when (w.phase) {
-                Webcam.Phase.LIVE -> "Your camera is live"
-                Webcam.Phase.RESTING -> "Your camera is ready"
+                Webcam.Phase.LIVE -> if (w.heard) "Your camera and microphone are live" else "Your camera is live"
+                Webcam.Phase.RESTING -> if (w.heard) "Your microphone is live" else "Your camera is ready"
                 Webcam.Phase.PAUSED -> "Your camera is paused"
                 else -> "Your camera is starting"
             }
@@ -63,14 +73,16 @@ class WebcamService : Service() {
                 else -> w.trouble
             }
             val stop = PendingIntent.getService(c, LIVE, Intent(c, WebcamService::class.java).setAction("stop"), PendingIntent.FLAG_IMMUTABLE)
+            val mute = PendingIntent.getService(c, MUTE, Intent(c, WebcamService::class.java).setAction("mute"), PendingIntent.FLAG_IMMUTABLE)
             return Notification.Builder(c, "webcam").setGroup("webcam").setSmallIcon(R.drawable.ic_note).setContentTitle(title).setContentText(text)
                 .setContentIntent(page(c, "webcam")).setOngoing(true).setOnlyAlertOnce(true).setDeleteIntent(com.uruj.sidekick.app.Swept.intent(c, "webcam")).setShowWhen(false).setVisibility(Notification.VISIBILITY_PUBLIC)
-                .addAction(Notification.Action.Builder(null, "Stop the camera", stop).build()).build()
+                .addAction(Notification.Action.Builder(null, "Stop the camera", stop).build())
+                .apply { if (w.listens) addAction(Notification.Action.Builder(null, "Mute", mute).build()) }.build()
         }
 
         private var last = ""
         fun refresh(s: Sidekick) {
-            val now = "${s.webcam.phase} ${s.webcam.trouble}"
+            val now = "${s.webcam.phase} ${s.webcam.trouble} ${s.webcam.listens} ${s.webcam.heard}"
             if (now == last) return
             last = now
             if (s.webcam.on) try { man(s.c).notify(LIVE, live(s)) } catch (_: Exception) { }

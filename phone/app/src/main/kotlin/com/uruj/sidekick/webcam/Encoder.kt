@@ -7,13 +7,14 @@ import android.media.MediaFormat
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
+import android.os.SystemClock
 import android.util.Log
 import android.util.Size
 import android.view.Surface
 import com.uruj.sidekick.link.CamLine
 
-/** Compresses what the camera draws on [surface], on the phone's own video chip. */
-class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, private val picture: (ByteArray, Boolean) -> Unit, private val broke: () -> Unit) {
+/** Compresses what the camera draws on [surface], on the phone's own video chip. [picture] hears when each was taken, too. */
+class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, private val picture: (ByteArray, Boolean, Long) -> Unit, private val broke: () -> Unit) {
     val surface: Surface
     private val codec: MediaCodec
     private var words = ByteArray(0)
@@ -96,12 +97,19 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
                 val all = ByteArray(CamLine.HEAD + front.size + info.size)
                 front.copyInto(all, CamLine.HEAD)
                 b.get(all, CamLine.HEAD + front.size, info.size)
-                picture(all, key)
+                picture(all, key, taken(info.presentationTimeUs / 1000))
             }
         } catch (_: IllegalStateException) {
         } finally {
             try { codec.releaseOutputBuffer(i, false) } catch (_: IllegalStateException) { }
         }
+    }
+
+    /** When the camera took it. Some cameras count from another beginning, and then now has to do. */
+    private fun taken(said: Long): Long {
+        val now = SystemClock.elapsedRealtime()
+        val other = now - System.nanoTime() / 1_000_000
+        return listOf(said, said + other).firstOrNull { now - it in 0..1500 } ?: now
     }
 
     /** Whether the piece begins with the description of the stream. */

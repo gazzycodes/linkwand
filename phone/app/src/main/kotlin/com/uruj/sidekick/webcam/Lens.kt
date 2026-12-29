@@ -233,7 +233,11 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         turn++
         opening = false
         try { session?.close() } catch (_: Exception) { }
-        try { device?.close() } catch (_: Exception) { }
+        device?.let { d ->
+            val began = android.os.SystemClock.elapsedRealtime()
+            try { d.close() } catch (_: Exception) { }
+            Log.i("sidekick", "camera ${d.id} closed in ${android.os.SystemClock.elapsedRealtime() - began} ms")
+        }
         session = null
         device = null
     }

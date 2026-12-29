@@ -18,6 +18,7 @@ enum class Need(val key: String, val icon: String, val title: String, val why: S
     FILES("files", "folder", "All files", "So the PC can open the folders on this phone, like Downloads and Documents. Android asks for this on a page of its own.", "The PC can't open your folders"),
     NOTES("notes", "bell-ring", "Notifications", "So you hear when a file arrives, and see from the shade that Sidekick is connected. Nothing else, and no ads.", "You aren't told when files arrive"),
     CAMERA("camera", "camera", "Camera", "So this phone can read the pairing code and, with Point to grab, see which window you aim at, and be your webcam when you go live. Pictures are looked at on the phone and never stored.", "No webcam, and Point to grab works with a picture only"),
+    MIC("microphone", "mic", "Microphone", "Only for using this phone as your PC's microphone. It stays off until you switch it on while the webcam is live, and it's never recorded.", "This phone can't be the PC's microphone"),
     BACK("background", "battery-charging", "Stay awake for your PC", "So copies and files still arrive while the app is closed. Android calls it unrestricted battery use. Sidekick sleeps until something happens, so it takes very little.", "Android may cut the link while the app is closed"),
     BRAND("brand", "shield-check", "One more step on this phone", "", "This phone may close Sidekick");
     companion object { fun of(k: String) = entries.firstOrNull { it.key == k } }
@@ -35,6 +36,7 @@ class Allow(private val c: Context, private val things: Things, private val stor
             // Up to Android 10 photos and files are one question.
             Need.FILES -> Build.VERSION.SDK_INT >= 30
             Need.CAMERA -> c.packageManager.hasSystemFeature(PackageManager.FEATURE_CAMERA_ANY)
+            Need.MIC -> c.packageManager.hasSystemFeature(PackageManager.FEATURE_MICROPHONE)
             Need.BRAND -> brand != null
             else -> true
         }
@@ -45,13 +47,15 @@ class Allow(private val c: Context, private val things: Things, private val stor
         Need.FILES -> yes(things.allFiles)
         Need.NOTES -> yes(c.getSystemService(NotificationManager::class.java).areNotificationsEnabled())
         Need.CAMERA -> yes(c.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
+        Need.MIC -> yes(c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
         Need.BACK -> yes(c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName))
         // Android has no way to read a maker's own switch, so this is what the user said.
         Need.BRAND -> yes(store.on("brand.done"))
     }
     private fun yes(b: Boolean) = if (b) Is.ON else Is.OFF
 
-    fun off() = all.filter { state(it) == Is.OFF }
+    /** What is missing. The microphone doesn't count: nothing needs it until someone wants to use it. */
+    fun off() = all.filter { it != Need.MIC && state(it) == Is.OFF }
     private fun skipped() = store.word("skipped").split(',').toSet()
     /** Off, and the user hasn't said "not now" to it yet. */
     fun open() = skipped().let { s -> off().filter { it.key !in s } }
@@ -62,12 +66,13 @@ class Allow(private val c: Context, private val things: Things, private val stor
     fun permissions(n: Need): Array<String> = when {
         n == Need.PHOTOS -> things.photoPermissions()
         n == Need.CAMERA -> arrayOf(Manifest.permission.CAMERA)
+        n == Need.MIC -> arrayOf(Manifest.permission.RECORD_AUDIO)
         n == Need.NOTES && Build.VERSION.SDK_INT >= 33 -> arrayOf(Manifest.permission.POST_NOTIFICATIONS)
         else -> emptyArray()
     }
 
     /** Told to the PC, so its pages say the right thing. */
-    fun told() = JSONObject().apply { for (n in all) if (n != Need.BRAND) put(n.key, when (state(n)) { Is.ON -> "yes"; Is.SOME -> "some"; Is.OFF -> "no" }) }
+    fun told() = JSONObject().apply { for (n in all) if (n != Need.BRAND && n != Need.MIC) put(n.key, when (state(n)) { Is.ON -> "yes"; Is.SOME -> "some"; Is.OFF -> "no" }) }
 
     /** Android's own pages, the best one first. Not every phone has every page. */
     fun pages(n: Need): List<Intent> {

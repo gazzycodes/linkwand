@@ -21,11 +21,13 @@ pub struct Book {
     pub invite: bool,
     /// The first steps in the window have been read.
     pub met: bool,
+    /// Where the phone's sound is played. Empty for the first virtual cable there is.
+    pub mic: String,
 }
 
 impl Default for Book {
     fn default() -> Book {
-        Book { studio: Settings::default(), tilt: true, cover: true, invite: true, met: false }
+        Book { studio: Settings::default(), tilt: true, cover: true, invite: true, met: false, mic: String::new() }
     }
 }
 

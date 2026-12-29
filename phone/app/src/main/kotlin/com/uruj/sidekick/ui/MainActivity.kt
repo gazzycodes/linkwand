@@ -98,7 +98,7 @@ class MainActivity : Activity() {
     fun allow(n: Need, then: () -> Unit) {
         val p = s.allow.permissions(n); val seen = s.allow.state(n)
         if (p.isEmpty()) { if (n == Need.BRAND) byHand(n, s.allow.brand!!.steps, then) else if (!visit(s.allow.pages(n), then)) { toast("This phone has no page for that"); then() }; return }
-        val t = android.os.SystemClock.elapsedRealtime(); after = { if (s.allow.state(n) != Is.ON && s.allow.state(n) == seen && android.os.SystemClock.elapsedRealtime() - t < 700) byHand(n, if (n == Need.NOTES) listOf("Switch notifications on for Sidekick.") else listOf("Open Permissions.", "Tap ${if (n == Need.CAMERA) "Camera" else if (Build.VERSION.SDK_INT >= 33) "Photos and videos" else "Files and media or Storage"} and choose Allow."), then) else then() }
+        val t = android.os.SystemClock.elapsedRealtime(); after = { if (s.allow.state(n) != Is.ON && s.allow.state(n) == seen && android.os.SystemClock.elapsedRealtime() - t < 700) byHand(n, if (n == Need.NOTES) listOf("Switch notifications on for Sidekick.") else listOf("Open Permissions.", "Tap ${if (n == Need.CAMERA) "Camera" else if (n == Need.MIC) "Microphone" else if (Build.VERSION.SDK_INT >= 33) "Photos and videos" else "Files and media or Storage"} and choose Allow."), then) else then() }
         requestPermissions(p, 1)
     }
     /** For what only the phone's own settings can switch: first the steps in words, then the page. */

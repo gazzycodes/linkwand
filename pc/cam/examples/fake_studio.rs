@@ -40,9 +40,11 @@ async fn main() -> anyhow::Result<()> {
     let folder = Path::new(&args[1]);
     let cam = |tx: tokio::sync::mpsc::UnboundedSender<Event>| {
         let other = tx.clone();
+        let show = Arc::new(Memory::default());
         let parts = Parts {
             folder: folder.join("studio"),
-            show: Arc::new(Memory::default()),
+            speakers: show.cable.clone(),
+            show,
             eyes: Box::new(eyes),
             window: Box::new(move |v| drop(tx.send(Event::CamWindow(v)))),
             phones: Box::new(move |v| drop(other.send(Event::CamPhones(v)))),

@@ -318,6 +318,7 @@ pub fn open(tx: UnboundedSender<Event>) -> Option<Arc<Room>> {
     Some(Room::open(Parts {
         folder: setup::data().join("studio"),
         show,
+        speakers: Arc::new(super::sound::Windows::default()),
         eyes: Box::new(|| Ok(Box::new(WindowsEyes::new()?))),
         window: Box::new(move |v| drop(tx.send(Event::CamWindow(v)))),
         phones: Box::new(move |v| drop(other.send(Event::CamPhones(v)))),

@@ -57,6 +57,24 @@ class Webcam(private val s: Sidekick) : CamEars {
     /** Hears each new outline. They come often while somebody moves, too often for the whole page to look again. */
     @Volatile var outlined: (() -> Unit)? = null
 
+    /** Someone here wants the microphone on. It is really on once [heard] says so. */
+    @Volatile var listens = false; private set
+
+    /** What the microphone lacks, in words for its owner. */
+    @Volatile var micTrouble = ""; private set
+    @Volatile private var mic: Mic? = null
+
+    /** Android knows that the microphone is wanted, so it may be opened. */
+    private var cleared = false
+    @Volatile var heard = false; private set
+    val level get() = mic?.level ?: 0f
+
+    /** What the call has to choose on the PC. Null when the PC has nothing that could pass the sound on. */
+    val micName: String? get() = pc.optJSONObject("mic")?.optString("to")?.takeIf { it.isNotEmpty() && it != "null" }
+
+    /** An older Sidekick on the PC knows nothing of sound. */
+    val micKnown get() = pc.has("mic")
+
     private val thread = HandlerThread("webcam").apply { start() }
     private val h = Handler(thread.looper)
     private val main = Handler(Looper.getMainLooper())
@@ -116,6 +134,8 @@ class Webcam(private val s: Sidekick) : CamEars {
 
     fun stop(why: String = "") {
         trouble = why
+        listens = false
+        micTrouble = ""
         synchronized(this) { turn(Phase.OFF, why) }
         h.post { end() }
         news()
@@ -151,6 +171,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         line = null
         encoder?.close()
         encoder = null
+        hush()
         resting = false
         result = null
         outline = null
@@ -163,10 +184,17 @@ class Webcam(private val s: Sidekick) : CamEars {
         if (showing && lit) film() else lens.close()
     }
 
+    /**
+     * Someone ended it, so the page here gets no picture either until it asks again. Waiting for the page to say so
+     * would leave the camera on when it's just on its way out.
+     */
     private fun end() {
+        screen = null
+        shown = Size(0, 0)
+        showing = false
         halt()
         watch(false)
-        main.post { WebcamService.stop(s.c) }
+        main.post { if (!on) WebcamService.stop(s.c) }
     }
 
     private fun broke(why: String) { if (on) stop(why) else { trouble = why; news() } }
@@ -246,6 +274,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         l.say("tilt", "to" to stand.sight.word)
         if (peeking) l.say("peek", "on" to true)
         if (outlining) l.say("outline", "on" to true)
+        if (listens) l.say("mic", "on" to true)
         lens.film(true)
         fresh = now()
         again = false
@@ -296,6 +325,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         val before = pc.optInt("lines", 1080)
         pc = j
         if (j.optInt("lines", 1080) != before) h.post { film() }
+        j.optJSONObject("mic")?.let { m -> h.post { agree(m) } }
     }
 
     private fun rest(on: Boolean) {
@@ -310,6 +340,8 @@ class Webcam(private val s: Sidekick) : CamEars {
     private fun wish(j: JSONObject) {
         if (j.has("zoom")) lens.zoom(j.optDouble("zoom", 1.0).toFloat())
         if (j.has("torch")) lens.torch(j.optBoolean("torch"))
+        // Nobody on the PC can switch it on, only off.
+        if (j.has("mic") && !j.optBoolean("mic")) listen(false)
         if (j.has("lock")) lens.lock(j.optBoolean("lock"))
         j.optString("lens").let { id -> if (glasses.any { it.id == id }) use(id) }
         line?.say("about", *about())
@@ -324,6 +356,7 @@ class Webcam(private val s: Sidekick) : CamEars {
         h.post {
             if (mine != run || !on) return@post
             line = null
+            hush()
             if (final) return@post stop(why)
             wait("Waiting for your PC", mine)
         }
@@ -353,14 +386,14 @@ class Webcam(private val s: Sidekick) : CamEars {
         lens.open(g, screen, encoder?.surface)
     }
 
-    private fun picture(bytes: ByteArray, key: Boolean) {
+    private fun picture(bytes: ByteArray, key: Boolean, taken: Long) {
         val g = lens.glass ?: return
         fresh = now()
         if (again) {
             again = false
             if (trouble.isNotEmpty()) { trouble = ""; news() }
         }
-        if (!resting) line?.picture(bytes, key, g.front, stand.upright(g.sensor, g.front))
+        if (!resting) line?.picture(bytes, key, g.front, stand.upright(g.sensor, g.front), taken)
     }
 
     /** The size of what the camera draws, for whoever shows it. */
@@ -396,6 +429,78 @@ class Webcam(private val s: Sidekick) : CamEars {
     fun torch(on: Boolean) { h.post { lens.torch(on); news() } }
     fun lock(on: Boolean) { h.post { lens.lock(on); news() } }
     fun look(x: Float, y: Float) { h.post { lens.look(x, y); news() } }
+
+    // ---- the microphone ----
+
+    /** On, only by a tap here, or off. The PC first says whether it can pass the sound on, and only then it is opened. */
+    fun listen(on: Boolean) {
+        if (listens == on) return
+        listens = on && this.on
+        micTrouble = ""
+        line?.say("mic", "on" to listens)
+        h.post {
+            hush()
+            cleared = false
+            if (listens) h.postDelayed(late, 4000)
+        }
+        if (this.on) WebcamService.listens(s.c)
+        news()
+    }
+
+    /** The PC never answered. */
+    private val late = Runnable { if (listens && mic == null && line != null) deny("The PC didn't answer. Try once more.") }
+
+    private fun agree(m: JSONObject) {
+        val why = m.optString("why").takeIf { it.isNotEmpty() && it != "null" }
+        when {
+            !listens -> {}
+            m.optBoolean("on") -> open()
+            mic != null || why != null -> deny(why ?: "The PC muted it")
+        }
+    }
+
+    private fun deny(why: String) {
+        listen(false)
+        micTrouble = why
+        news()
+    }
+
+    /** The service has told Android. */
+    internal fun hearNow() { h.post { cleared = true; open() } }
+
+    private fun open() {
+        if (!listens || !cleared || mic != null || pc.optJSONObject("mic")?.optBoolean("on") != true) return
+        h.removeCallbacks(late)
+        try {
+            mic = Mic(s.store.on("cam.calm"), h, { bytes, taken -> line?.sound(bytes, taken) }) { t -> micNews(t) }
+        } catch (e: Exception) {
+            Log.w("sidekick", "no microphone: $e")
+            return deny("Another app may be using the microphone. Close it and try again.")
+        }
+        heard = true
+        news()
+    }
+
+    private fun micNews(t: Mic.Trouble) {
+        if (mic == null) return
+        if (t == Mic.Trouble.BROKEN) return deny("The microphone stopped. Switch it on again.")
+        micTrouble = if (t == Mic.Trouble.TAKEN) "Another app uses the microphone right now, so others hear nothing" else ""
+        news()
+    }
+
+    /** Closed, not only quiet. */
+    private fun hush() {
+        h.removeCallbacks(late)
+        mic?.close()
+        mic = null
+        heard = false
+    }
+
+    /** The other way to listen, from now on. */
+    fun calm(on: Boolean) {
+        s.store.set("cam.calm", on)
+        h.post { if (mic != null) { hush(); open() } }
+    }
 
     // ---- wishes for the PC ----
 

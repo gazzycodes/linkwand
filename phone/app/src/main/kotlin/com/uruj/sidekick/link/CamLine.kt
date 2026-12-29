@@ -86,8 +86,8 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
         Thread({ read() }, "webcam in").apply { isDaemon = true; start() }
     }
 
-    /** Sends one compressed picture. [bytes] has room for the head in front. */
-    fun picture(bytes: ByteArray, key: Boolean, front: Boolean, turn: Int) {
+    /** Sends one compressed picture. [bytes] has room for the head in front. [taken] is when, in milliseconds. */
+    fun picture(bytes: ByteArray, key: Boolean, front: Boolean, turn: Int, taken: Long = 0) {
         if (!open || left) return
         if (dropping && !(key && pace.clear)) {
             // Once the jam is gone it goes on with a picture that needs none of those left out.
@@ -97,13 +97,20 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
         dropping = false
         asked = false
         val n = ++number
-        head(bytes, n, key, front, turn)
+        ByteBuffer.wrap(bytes).put(marks(key, front, false)).put((turn and 3).toByte()).putShort(taken.toShort()).putInt(n)
         out.offer(Frame.Chunk(bytes))
         when (pace.sent(n, now())) {
             Pace.Turn.STAY -> {}
             Pace.Turn.DROP -> { dropping = true; ears.bits(pace.bits) }
             else -> ears.bits(pace.bits)
         }
+    }
+
+    /** Sends a piece of sound, [taken] by the same clock as the pictures. When the network is stuck, old sound is no use. */
+    fun sound(bytes: ByteArray, taken: Long) {
+        if (!open || left || out.size > 25) return
+        ByteBuffer.wrap(bytes).put(marks(false, false, true)).put(0).putShort(0).putInt(taken.toInt())
+        out.offer(Frame.Chunk(bytes))
     }
 
     fun say(t: String, vararg kv: Pair<String, Any?>) { if (open) out.offer(Frame.msg(t, *kv)) }
@@ -149,10 +156,8 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
         const val HEAD = 8
         private fun now() = System.nanoTime() / 1_000_000
 
-        private fun head(into: ByteArray, number: Int, key: Boolean, front: Boolean, turn: Int) {
-            val marks = (if (key) 1 else 0) or (if (front) 2 else 0)
-            ByteBuffer.wrap(into).put(marks.toByte()).put((turn and 3).toByte()).putShort(0).putInt(number)
-        }
+        private fun marks(key: Boolean, front: Boolean, sound: Boolean) =
+            ((if (key) 1 else 0) or (if (front) 2 else 0) or (if (sound) 4 else 0)).toByte()
 
         /** Asks for the line and waits for the PC's first answer. */
         internal fun open(pipe: Pipe, socket: Socket, about: JSONObject, bits: Int, ears: CamEars): Pair<CamLine, JSONObject> {

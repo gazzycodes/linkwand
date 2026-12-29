@@ -1,7 +1,9 @@
 //! What the room needs from the computer it runs on.
+use crate::mic::{Outlet, Stream};
 use anyhow::Result;
 use sidekick_studio::frame::{Colours, Frame};
 use sidekick_studio::out::Out;
+use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 /// Reads the phone's compressed pictures.
@@ -47,6 +49,36 @@ impl Picture {
             }
         }
         count > 0 && sum / count < 14 && most < 48
+    }
+}
+
+/// Where the phone's sound can be played on this computer.
+pub trait Speakers: Send + Sync + 'static {
+    fn list(&self) -> Vec<Outlet>;
+    /// Plays the stream there until what comes back is dropped.
+    fn play(&self, id: &str, stream: Arc<Mutex<Stream>>) -> Result<Box<dyn Player>>;
+    /// The clock that `Stream` goes by, in milliseconds.
+    fn now(&self) -> f64;
+}
+
+/// Dropping it stops the sound.
+pub trait Player: Send {
+    /// False once the outlet is gone, like a headset that was pulled out.
+    fn is_alive(&self) -> bool;
+}
+
+/// A computer that plays nothing.
+pub struct Mute;
+
+impl Speakers for Mute {
+    fn list(&self) -> Vec<Outlet> {
+        vec![]
+    }
+    fn play(&self, _: &str, _: Arc<Mutex<Stream>>) -> Result<Box<dyn Player>> {
+        anyhow::bail!("This PC can't play sound")
+    }
+    fn now(&self) -> f64 {
+        0.0
     }
 }
 
