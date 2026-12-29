@@ -54,7 +54,9 @@ impl Look {
     /// The place of a picture nobody can see the edges of, from two or more of the same size that stand in one line with it at even distances.
     fn gap_between(&self, x: i32, y: i32, k: f64, real: &dyn Fn(&Rect) -> bool) -> Option<Rect> {
         let mut all: Vec<Rect> = vec![]; let step = (32.0 * k) as i32; let near = |a: i32, b: i32| (a - b).abs() <= 3; let has = |all: &[Rect], x: i32, y: i32| all.iter().any(|r| r.has(x, y));
-        for up in [true, false] { let mut found: Vec<Rect> = vec![]; for n in 1..=14 { for sign in [-1, 1] { let (px, py) = if up { (x, y + n * sign * step) } else { (x + n * sign * step, y) }; if px < 0 || py < 0 || px >= self.w || py >= self.h || has(&found, px, py) { continue } if let Some(r) = self.around(px, py, k).filter(|r| real(r)) { found.push(r) } } }
+        for up in [true, false] { let mut found: Vec<Rect> = vec![]; for n in 1..=14 { for sign in [-1, 1] { let (px, py) = if up { (x, y + n * sign * step) } else { (x + n * sign * step, y) }; if px < 0 || py < 0 || px >= self.w || py >= self.h || has(&found, px, py) { continue }
+            // Even from its corner a picture fills a part of this. Lines of words don't, and are left out here because they take long to follow.
+            let (hw, hh) = ((28.0 * k) as i32, (20.0 * k) as i32); if self.full(Rect { l: px - hw, t: py - hh, r: px + hw, b: py + hh }) < 0.13 { continue } if let Some(r) = self.around(px, py, k).filter(|r| real(r)) { found.push(r) } } }
             for a in &found { let same: Vec<&Rect> = found.iter().filter(|b| near(a.w(), b.w()) && near(a.h(), b.h()) && if up { near(a.l, b.l) } else { near(a.t, b.t) }).collect(); if same.len() < 2 { continue }
                 let mut at: Vec<i32> = same.iter().map(|r| if up { r.t } else { r.l }).collect(); at.sort(); at.dedup(); let long = if up { a.h() } else { a.w() }; let Some(pitch) = (1..=4).find_map(|n| at.windows(2).map(|p| p[1] - p[0]).min().map(|d| d / n).filter(|d| *d >= long + 3 && *d <= long * 2 + (90.0 * k) as i32 && at.windows(2).all(|p| { let q = (p[1] - p[0]) as f64 / *d as f64; (q - q.round()).abs() * *d as f64 <= 4.0 }))) else { continue };
                 let p = if up { y } else { x }; let first = at.iter().min_by_key(|t| (p - *t - long / 2).abs())?; let n = ((p - first) as f64 / pitch as f64).floor() as i32; if n.abs() > 2 { continue } let t = first + n * pitch; if p < t || p >= t + long { continue }
@@ -70,6 +72,8 @@ impl Look {
     fn ink(&self, r: Rect) -> f64 { let r = Rect { l: r.l.clamp(0, self.w), t: r.t.clamp(0, self.h), r: r.r.clamp(0, self.w), b: r.b.clamp(0, self.h) }; if r.w() <= 0 || r.h() <= 0 { return 0.0 } let n = (self.w + 1) as usize; let at = |x: i32, y: i32| self.sum[y as usize * n + x as usize] as f64; (at(r.r, r.b) - at(r.l, r.b) - at(r.r, r.t) + at(r.l, r.t)) / (r.w() as f64 * r.h() as f64) }
 }
 
+/// From which share of one colour around a place on (in percent) nothing soft is looked for there.
+const LOCAL: i32 = 72;
 /// The picture at a place, with clear space on all four sides, or nothing. `k` is how many pixels a unit of the page takes.
 pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64, blind: &[Rect]) -> Option<(Rect, Look)> {
     if w < 8 || h < 8 || px.len() < (w * h * 4) as usize { return None }
@@ -81,8 +85,8 @@ pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64, blind: &[Rect]
     // A film that is playing can throw its colours softly over the page around it. Then what lies behind everything has no single colour, but it still changes only bit by bit.
     // There every box with a line around it stands out as well. Only one with a picture in it counts, and nothing has to be looked for on an empty page.
     let real = |r: &Rect| drawn(px, w, h, r); if first.as_ref().is_some_and(|l| { let s = (40.0 * k) as i32; l.full(Rect { l: x - s, t: y - s, r: x + s, b: y + s }) < 0.01 }) { return None }
-    // Where one colour lies behind nearly everything (nine tenths), there is no such light, and a plain page stays quick.
-    let one = top.first().is_some_and(|(_, n)| *n as i64 * 100 > all as i64 * 90);
+    // Where one colour lies behind nearly everything around, there is no such light, and a plain page stays quick.
+    let one = top.first().is_some_and(|(bg, n)| *n as i64 * 100 > all as i64 * 90 || { let (sx, sy) = ((200.0 * k) as i32, (150.0 * k) as i32); let (mut a, mut b) = (0, 0); for j in ((y - sy).max(0)..(y + sy).min(h)).step_by(7) { for i in ((x - sx).max(0)..(x + sx).min(w)).step_by(5) { if blind.iter().any(|b| b.has(i, j)) { continue } a += 1; if px[((j * w + i) * 4) as usize..][..3] == *bg { b += 1 } } } b * 100 > a * LOCAL });
     let soft = if one { None } else { Look::soft(px, w, h, blind) }; if let Some(l) = &soft { if let Some(r) = l.around(x, y, k).filter(real) { return Some((r, soft?)) } }
     // A picture as dark as the page has no edge anybody could see. Its neighbours in the same row or column say where it lies.
     for l in [first, soft].into_iter().flatten() { if let Some(r) = l.gap_between(x, y, k, &real) { return Some((r, l)) } }
