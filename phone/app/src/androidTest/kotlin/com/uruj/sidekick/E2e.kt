@@ -109,6 +109,18 @@ class E2e : Instrumentation() {
     private fun flows(ms: Long = 15000) = until(ms) { cam().let { !it.isNull("live") && it.optBoolean("flows") } }
     private fun scene(name: String) = until { cam().getString("scene") == name }
 
+    /** Stop in the notification. The camera, the PC and the notification each have to agree. */
+    private fun stopFromShade(which: String) {
+        val notes = targetContext.getSystemService(android.app.NotificationManager::class.java)
+        var stop: android.app.Notification.Action? = null
+        until { stop = notes.activeNotifications.firstNotNullOfOrNull { n -> n.notification.actions?.firstOrNull { it.title == "Stop the camera" } }; stop != null }
+        stop?.actionIntent?.send()
+        val off = cameraOff()
+        val gone = until { cam().isNull("live") }
+        check("Stop in the notification ends it$which", stop != null && off && gone, "button ${stop != null}, camera off $off, PC knows $gone")
+        check("and the notification goes$which", until { "Your camera is" !in posted() })
+    }
+
     /** Who looks at the camera on the PC, and what has been shown there so far. */
     private fun look(vararg who: String) = pc("cam:show", "v" to JSONObject(mapOf("watch" to JSONArray(who.toList())))) as JSONObject
     private fun cameraOff(ms: Long = 9000) = until(ms) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }
@@ -333,11 +345,15 @@ class E2e : Instrumentation() {
         tap("Go live")
         check("a tap here does", flows(20000))
         sh("input keyevent 3")
-        val notes = targetContext.getSystemService(android.app.NotificationManager::class.java)
-        val stop = notes.activeNotifications.firstNotNullOfOrNull { n -> n.notification.actions?.firstOrNull { it.title == "Stop the camera" } }
-        stop?.actionIntent?.send()
-        check("Stop in the notification ends it", stop != null && cameraOff() && until { cam().isNull("live") })
-        check("and the notification goes", until { "Your camera is" !in posted() })
+        stopFromShade("")
+        // Just after going live and on the way out is the worst moment for it, so once more, quicker.
+        for (round in 1..3) {
+            open("webcam")
+            tap("Go live")
+            until(20000) { !cam().isNull("live") }
+            sh("input keyevent 3")
+            stopFromShade(", round $round")
+        }
         look()
     }
 

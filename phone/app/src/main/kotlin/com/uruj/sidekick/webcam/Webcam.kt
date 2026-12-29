@@ -184,10 +184,17 @@ class Webcam(private val s: Sidekick) : CamEars {
         if (showing && lit) film() else lens.close()
     }
 
+    /**
+     * Someone ended it, so the page here gets no picture either until it asks again. Waiting for the page to say so
+     * would leave the camera on when it's just on its way out.
+     */
     private fun end() {
+        screen = null
+        shown = Size(0, 0)
+        showing = false
         halt()
         watch(false)
-        main.post { WebcamService.stop(s.c) }
+        main.post { if (!on) WebcamService.stop(s.c) }
     }
 
     private fun broke(why: String) { if (on) stop(why) else { trouble = why; news() } }
