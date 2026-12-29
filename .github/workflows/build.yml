@@ -81,7 +81,7 @@ jobs:
         with: { node-version: 22 }
       - run: cargo build --manifest-path pc/Cargo.toml -p sidekick-core --features lab --example fake_pc && cargo build --manifest-path pc/Cargo.toml -p sidekick-cam --features lab --example fake_studio && (phone/tools/local/warm.sh | tail -1)
       - name: The PC app's window
-        run: r=0; for w in "" 1; do WIDE=$w tools/window-fit.sh "$(which google-chrome)" pc/target/debug/examples/fake_studio looks/pc$w || r=1; done; exit $r
+        run: r=0; for w in "" .055; do WIDE=$w tools/window-fit.sh "$(which google-chrome)" pc/target/debug/examples/fake_studio looks/pc$w || r=1; done; exit $r
       - name: The phone's screens
         if: always()
         run: SECONDS_MAX=1500 phone/tools/local/screens.sh

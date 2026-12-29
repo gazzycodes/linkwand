@@ -74,8 +74,8 @@ const FAULTS = `(() => {
 const SIZES = [['usual', 1060, 740, 1], ['small', 460, 420, 1], ['narrow', 460, 900, 1], ['half', 640, 700, 1], ['between', 780, 620, 1], ['tablet', 930, 700, 1.25], ['wide', 1920, 1000, 1], ['large letters', 530, 370, 2], ['scaled', 853, 480, 2.25]];
 try {
   await send('Runtime.enable'); await send('Page.enable'); await send('Page.addScriptToEvaluateOnNewDocument', { source: STANDIN });
-  // WIDE=1 draws every letter a little wider, as other PCs' fonts do.
-  if (process.env.WIDE) await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{letter-spacing:.055em!important}'; document.head.append(s); })` });
+  // WIDE=.055 makes every letter take a little more room, as other PCs' fonts do.
+  if (process.env.WIDE) await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{letter-spacing:${+process.env.WIDE}em!important}'; document.head.append(s); })` });
   for (const [size, width, height, scale] of SIZES) { if (only && !only.split(',').includes(size)) continue;
     await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false }); await send('Page.navigate', { url: address }); await wait(300); await until(`typeof go === 'function' && !!S && S.phones.length === 1`);
     const look = async (what, ready) => { await wait(260); if (ready) await until(ready); /* what still moves isn't where it belongs yet */ await until(`!document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)`, 3000); const f = await js(FAULTS); seen += f?.n ?? 0; await shot(`${size.replace(' ', '-')}-${what}`); for (const x of f?.out ?? ['nothing to look at']) { bad++; console.log(`  FAIL  ${size}, ${what}: ${x}`); } };
