@@ -9,7 +9,7 @@ jobs:
   windows:
     if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') }}
     runs-on: ${{ inputs.win || 'windows-latest' }}
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
