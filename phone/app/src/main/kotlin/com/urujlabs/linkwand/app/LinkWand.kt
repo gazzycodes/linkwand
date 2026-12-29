@@ -195,7 +195,7 @@ class LinkWand private constructor(val c: Context) : Host {
     companion object {
         const val MARK = "LinkWand"
         /** What the app was called before. Both can be on one phone for a while, and what came from the PC through that one doesn't go back either. */
-        const val BEFORE = "Sidekick"
+        const val BEFORE = "Sidekick"; const val BEFORE_ID = "com.uruj.sidekick"
         @Volatile private var it: LinkWand? = null
         fun of(c: Context): LinkWand = it ?: synchronized(this) { it ?: LinkWand(c.applicationContext).also { s -> it = s } }
     }

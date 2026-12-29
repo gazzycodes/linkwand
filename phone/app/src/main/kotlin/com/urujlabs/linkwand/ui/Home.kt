@@ -19,7 +19,7 @@ const val HOME_URL = "https://github.com/gazzycodes/linkwand"
 
 /** Four big things, two quick ones, and what happened lately. Settings and the guide are always at the top. */
 class HomePage(a: MainActivity) : Page(a) {
-    private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 4); private val name = a.label("", 20f, look.text, true, 1).foreign(); private val dot = View(a); private val mark = android.widget.ImageView(a).apply { setImageResource(if (look.light) com.urujlabs.linkwand.R.drawable.ic_linkwand_mark_on_light else com.urujlabs.linkwand.R.drawable.ic_linkwand_mark_on_dark); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; private val lately = col(a); private val offer = col(a); private val todo = col(a); private var shape0 = ""
+    private val pic = LinkView(a); private val body = col(a); private val status = a.label("", 14f, look.dim, false, 4); private val name = a.label("", 20f, look.text, true, 1).foreign(); private val dot = View(a); private val mark = android.widget.ImageView(a).apply { setImageResource(if (look.light) com.urujlabs.linkwand.R.drawable.ic_linkwand_mark_on_light else com.urujlabs.linkwand.R.drawable.ic_linkwand_mark_on_dark); importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO }; private val lately = col(a); private val offer = col(a); private val todo = col(a); private val old = col(a); private var shape0 = ""
     private val send = Btn(a, "Send files", "send") { a.pick { u -> s.send(u) { m -> if (m == null) a.toast("That couldn't be read") else pic.burst(true) } } }
     private val ways = Ways(a) { out, on -> if (out) s.turn(toPc = on) else s.turn(toPhone = on); if (on && s.link.now != null) pic.burst(out, 9) }
     private val webcam = a.group(Line(a, "video", "Webcam", "This phone as your PC's camera", tail = IconView(a, "chevron-right", 18f, look.dim)) { a.open(WebcamPage(a)) })
@@ -35,12 +35,12 @@ class HomePage(a: MainActivity) : Page(a) {
         if (s.pcs().isEmpty()) {
             body.addView(pic, lp(MATCH_PARENT, a.dp(150)))
             body.addView(a.label("Your phone and your PC, working as one", 25f, look.text, true).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(6))); body.addView(a.label("A shared clipboard, files both ways, and your phone as mouse, keyboard and remote.", 16f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
-            body.addView(Btn(a, "Scan the code on your PC", "scan-line", Kind.MAIN, 58) { a.open(PairPage(a)) }, lp(MATCH_PARENT, t = a.dp(24)))
+            body.addView(Btn(a, "Scan the code on your PC", "scan-line", Kind.MAIN, 58) { a.open(PairPage(a)) }, lp(MATCH_PARENT, t = a.dp(24))); body.addView(old, lp(MATCH_PARENT))
             body.addView(a.section("First time?")); body.addView(a.group(Line(a, "monitor", "Get LinkWand for Windows", "Open it on the PC and it shows the code", tail = Btn(a, "Share link", "") { a.startActivity(Intent.createChooser(Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, HOME_URL), null)) }), Line(a, "wifi", "Same Wi-Fi", "Phone and PC have to be on the same network"), Line(a, "shield-check", "Private", "Encrypted, no account, nothing leaves your network"))); return
         }
         body.addView(pic, lp(MATCH_PARENT, a.dp(128)))
         // High up, so nobody has to scroll to find out what is still off.
-        body.addView(todo, lp(MATCH_PARENT, b = a.dp(6)))
+        body.addView(todo, lp(MATCH_PARENT, b = a.dp(6))); body.addView(old, lp(MATCH_PARENT, b = a.dp(6)))
         val big = listOf(Tile(a, "touchpad", "Trackpad", "Mouse and keys") { a.open(ControlPage(a, "pad")) }, Tile(a, "tv", "Lean back", "Tilt, media, volume") { a.open(ControlPage(a, "remote")) }, Tile(a, "scan-line", "Point to grab", "Take what you see") { a.open(ControlPage(a, "aim")) }, Tile(a, "folder", "PC files", "Browse and search") { a.open(BrowsePage(a)) })
         val per = if (a.resources.configuration.let { it.screenWidthDp / it.fontScale.coerceAtLeast(1f) } >= 640) 4 else 2
         big.chunked(per).forEachIndexed { i, r -> body.addView(row(a) { r.forEachIndexed { j, t -> addView(t, lp(0, MATCH_PARENT, 1f, l = if (j > 0) a.dp(10) else 0)) } }, lp(MATCH_PARENT, t = if (i > 0) a.dp(10) else a.dp(4))) }
@@ -59,8 +59,16 @@ class HomePage(a: MainActivity) : Page(a) {
             addView(a.label(if (l.size == 1) "One thing is still off" else "${l.size} things are still off", 16f, look.text, true)); addView(a.label(l.joinToString(", ") { if (it == Need.BRAND) "an extra step for this phone" else it.title.replaceFirstChar { c -> c.lowercase() } }.replaceFirstChar { it.uppercase() } + ".", 14f, look.dim), lp(MATCH_PARENT, t = a.dp(4)))
             addView(row(a) { addView(Btn(a, "Not now", tall = 46) { l.forEach { s.allow.skip(it) }; missing() }, lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Set up", "", Kind.MAIN, 46) { a.open(SetupPage(a)) }, lp(0, WRAP_CONTENT, 1f, l = a.dp(8))) }, lp(MATCH_PARENT, t = a.dp(12))) }, lp(MATCH_PARENT, t = a.dp(12))) }
 
+    /** This app's old self may still be on the phone. First it has to be clear that this one needs pairing, and then that the other one can go. */
+    private fun before() { fun here(p: String) = try { a.packageManager.getPackageInfo(p, 0); true } catch (_: Exception) { false }
+        val paired = s.pcs().isNotEmpty(); val k = if (!here(LinkWand.BEFORE_ID) || paired && s.store.on("old.kept")) "" else "$paired ${Bridge.KEYBOARDS.keys.any(::here)}"; if (old.tag == k) return; old.tag = k; old.removeAllViews(); if (k.isEmpty()) return
+        old.addView(col(a) { background = shape(look.card, a.dp(18).toFloat(), Look.mix(look.line, look.a, .5f), a.dp(1)); pad(14, 13)
+            addView(a.label(if (paired) "Sidekick can go now" else "Pair LinkWand before you remove Sidekick", 16f, look.text, true))
+            addView(a.label(if (paired) "LinkWand does all of it. Two of them on one phone only get in each other's way. On the next page, tap Uninstall." else if (k.endsWith("true")) "LinkWand is its new name and needs the code once. Until then, copies from your keyboard don't reach the PC." else "LinkWand is its new name and needs the code once.", 14f, look.dim), lp(MATCH_PARENT, t = a.dp(4)))
+            if (paired) addView(row(a) { addView(Btn(a, "Keep it", tall = 46) { s.store.set("old.kept", true); before() }, lp(0, WRAP_CONTENT, 1f)); addView(Btn(a, "Remove it", "", Kind.MAIN, 46) { a.startActivity(Intent(android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${LinkWand.BEFORE_ID}"))) }, lp(0, WRAP_CONTENT, 1f, l = a.dp(8))) }, lp(MATCH_PARENT, t = a.dp(12))) }, lp(MATCH_PARENT, t = a.dp(12))) }
+
     private fun fill() {
-        build(); missing(); val l = s.link.now; val pcs = s.pcs(); pic.on = l != null; pic.pcName = l?.name ?: pcs.firstOrNull()?.name ?: ""
+        build(); missing(); before(); val l = s.link.now; val pcs = s.pcs(); pic.on = l != null; pic.pcName = l?.name ?: pcs.firstOrNull()?.name ?: ""
         s.share().let { ways.show(it.toPc, it.toPhone) }
         name.text = l?.name ?: pcs.firstOrNull()?.name ?: "LinkWand"; dot.visibility = if (pcs.isEmpty()) View.GONE else View.VISIBLE; mark.visibility = if (pcs.isEmpty()) View.VISIBLE else View.GONE; dot.background = shape(if (l == null) look.dim else if (l.paused) Look.WARN else Look.OK, 99f)
         status.text = when { pcs.isEmpty() -> "Not paired yet"; l == null -> "Looking for it on your Wi-Fi"; l.paused -> "Paused on the PC"; else -> "Connected" }

@@ -1,0 +1,42 @@
+#!/usr/bin/env bash
+# One evening of somebody who moves from Sidekick to LinkWand and uses our keyboard: all three as people download them, with their real
+# signatures, because the keyboard and the app each check the other's. The PC side is the pretend one.
+set -u
+out=$1; L=com.urujlabs.linkwand; S=com.uruj.sidekick; K=com.uruj.keyboard; bad=0
+say() { if [ "$1" = 0 ]; then echo "  ok    $2  (${3:-})"; else bad=$((bad + 1)); echo "  FAIL  $2  (${3:-})"; fi; }
+pc() { curl -s -m 10 -d "$1" http://127.0.0.1:47180/$2; }; log() { pc '{"t":"log"}' fake; }; times() { log | jq --arg w "$1" '[.[] | tostring | select(contains($w))] | length'; }
+shot() { sleep 1; adb exec-out screencap -p > $out/shots-pair-$1.png; }
+page() { adb shell uiautomator dump /sdcard/u.xml >/dev/null 2>&1; adb shell cat /sdcard/u.xml; }
+has() { for i in $(seq ${2:-12}); do page | grep -qF "$1" && return 0; sleep 1; done; return 1; }
+tapon() { local b; for i in $(seq 8); do b=$(page | grep -oE "(text|content-desc)=\"$1\"[^>]*bounds=\"[^\"]*\"" | head -1 | grep -o '\[[0-9,]*\]\[[0-9,]*\]' | tr '[],' '   '); [ -n "$b" ] && set -- $b && adb shell input tap $((($1 + $3) / 2)) $((($2 + $4) / 2)) && return 0; sleep 1; done; return 1; }
+copy() { adb shell "CLASSPATH=/data/local/tmp/c.jar app_process / Copy $1" 2>&1 | tr -d '\r' | tail -1; }
+comes() { for i in $(seq 24); do [ "$(times "$1")" -gt 0 ] && return 0; sleep .5; done; return 1; }
+on() { pc '{"do":"state"}' do | jq -r "[.phones[] | select(.on)] | length"; }
+# The PC calls one place; here it's led to the port that this app listens on. With two of them on a phone the second takes another one.
+lead() { local u p; u=$(adb shell dumpsys package $1 | grep -oE "(userId|appId)=[0-9]+" | head -1 | cut -d= -f2); for i in $(seq 20); do p=$(adb shell cat /proc/net/tcp /proc/net/tcp6 | tr -d '\r' | awk -v u=$u '$4 == "0A" && $8 == u { split($2, a, ":"); print a[2] }' | head -1); [ -n "$p" ] && break; sleep 1; done; adb forward --remove-all; adb forward tcp:47111 tcp:$((16#$p)); echo "        $1 listens on $((16#$p))"; }
+pair() { pc '{"do":"pair","on":true}' do >/dev/null; link=$(pc '{"do":"state"}' do | jq -r .pairing.link); [ $1 = $S ] && link=${link/linkwand:/sidekick:}; pc "$(jq -nc --arg c "$link" '{t:"x",poster:"/tmp/pc/code.png",code:$c}')" fake >/dev/null; adb emu virtualscene-image wall /tmp/pc/code.png >/dev/null
+  tapon "Scan the code on your PC"; for i in $(seq 40); do [ -n "$(pc '{"do":"state"}' do | jq -r '.pairing.asking.name // empty')" ] && break; sleep 1; done; pc '{"do":"answer","yes":true}' do >/dev/null; for i in $(seq 30); do [ "$(on)" = 1 ] && return 0; sleep 1; done; return 1; }
+give() { for p in CAMERA POST_NOTIFICATIONS; do adb shell pm grant $1 android.permission.$p 2>/dev/null; done; }
+# A field to type in, so the keyboard is up and running as it is for people.
+typing() { adb shell am start -a android.settings.APP_SEARCH_SETTINGS >/dev/null 2>&1; sleep 3; tapon "Search settings" >/dev/null; sleep 2; }
+
+echo "- Sidekick, the keyboard and the PC"; adb root >/dev/null 2>&1; sleep 3; adb wait-for-device; adb push out/copy.dex /data/local/tmp/c.jar >/dev/null; adb logcat -c
+for f in Sidekick keyboard LinkWand; do [ -s out/pair/$f.apk ] || { say 1 "the real $f is here"; exit 1; }; done
+adb install -r out/pair/Sidekick.apk >/dev/null; adb install -r out/pair/keyboard.apk >/dev/null; for p in $S $K; do say $(adb shell pm path $p | grep -q package; echo $?) "$p is on the phone" "$(adb shell dumpsys package $p | grep -oE 'versionName=[^ ]*' | head -1)"; done
+adb shell ime enable $K/.ime.KeyboardService >/dev/null; adb shell ime set $K/.ime.KeyboardService >/dev/null; say $([ "$(adb shell settings get secure default_input_method | tr -d '\r')" = $K/.ime.KeyboardService ]; echo $?) "it is the phone's keyboard"
+give $S; adb shell am start -n $S/.ui.MainActivity >/dev/null; sleep 4; lead $S; pair $S; say $? "Sidekick is paired"; shot 1-sidekick
+typing; shot 2-typing; say $(adb shell dumpsys input_method | grep -q "mBound.*=true\|mInputShown=true\|mHaveConnection=true"; echo $?) "the keyboard is running"
+copy words-one >/dev/null; comes words-one; say $? "a copy reaches the PC by itself, through Sidekick"
+
+echo "- LinkWand is installed, not paired yet"; adb install -r out/pair/LinkWand.apk >/dev/null; give $L; adb shell am start -n $L/.ui.MainActivity >/dev/null; has "Pair LinkWand before you remove Sidekick"; say $? "it says that pairing comes first"; has "copies from your keyboard" 3; say $? "and that the keyboard's copies wait for it"; shot 3-not-paired
+typing; copy words-two >/dev/null; sleep 8; say $([ "$(times words-two)" = 0 ]; echo $?) "until then a copy stays on the phone, as it says" "$(times words-two) times"
+
+echo "- Paired"; adb shell am start -n $L/.ui.MainActivity >/dev/null; sleep 2; lead $L; pair $L; say $? "LinkWand is paired"; adb shell am start -n $L/.ui.MainActivity >/dev/null; sleep 2; for i in 1 2 3 4 5 6 7 8; do page | grep -qF "Not now" && ! page | grep -qF "Sidekick can go now" && tapon "Not now" || break; sleep 1; done; tapon Done; has "Sidekick can go now"; say $? "it says that Sidekick can go now"; shot 4-paired
+typing; copy words-three >/dev/null; comes words-three; say $? "a copy reaches the PC through LinkWand"; sleep 4; say $([ "$(times words-three)" = 1 ]; echo $?) "once" "$(times words-three) times"; say $([ "$(times words-two)" = 0 ]; echo $?) "and the one from before stays where it was"
+pc '{"t":"text","text":"from-the-pc"}' fake >/dev/null; for i in $(seq 20); do c=$(copy); [[ $c == has=from-the-pc* ]] && break; sleep .5; done; say $([[ $c == "has=from-the-pc from=LinkWand" ]]; echo $?) "a copy on the PC is on the phone, with LinkWand's label" "$c"; sleep 5; say $([ "$(times from-the-pc)" -le 1 ]; echo $?) "and the keyboard doesn't send it back" "$(log | grep -oE '.{60}from-the-pc.{10}' | head -3 | tr '\n' ' ')"
+
+echo "- Sidekick goes"; adb shell am start -n $L/.ui.MainActivity >/dev/null; sleep 2; tapon "Remove it"; sleep 3; shot 5-remove; tapon Uninstall; sleep 2; tapon OK; for i in $(seq 15); do adb shell pm path $S | grep -q package || break; sleep 1; done; adb shell pm path $S | grep -q package; say $([ $? != 0 ]; echo $?) "it's gone, by the button in LinkWand"
+adb shell am start -n $L/.ui.MainActivity >/dev/null; sleep 3; page | grep -qF "Sidekick"; say $([ $? != 0 ]; echo $?) "and nothing speaks of it any more"; shot 6-gone
+typing; copy words-four >/dev/null; comes words-four; say $? "copies go on reaching the PC"
+pc '{"do":"set","key":"clip_in","value":false}' do >/dev/null; sleep 2; copy words-five >/dev/null; sleep 6; say $([ "$(times words-five)" = 0 ]; echo $?) "with copies to the PC switched off they don't" "$(times words-five) times"; pc '{"do":"set","key":"clip_in","value":true}' do >/dev/null; sleep 3; copy words-six >/dev/null; comes words-six; say $? "switched on again, they do"; say $([ "$(times words-five)" = 0 ]; echo $?) "and the one in between isn't sent later"
+adb logcat -d -b crash | grep -E "uruj" ; say $([ $? != 0 ]; echo $?) "nothing crashed"; [ $bad = 0 ]

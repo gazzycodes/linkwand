@@ -5,6 +5,7 @@ api=$1; out=ci-out; mkdir -p $out
 adb wait-for-device; adb shell svc power stayon true; adb shell input keyevent 82
 # A slow machine makes the phone's own apps time out while it starts; their boxes would cover the test.
 adb shell settings put global hide_error_dialogs 1; adb shell settings put secure anr_show_background 0; sleep 20; adb shell am broadcast -a android.intent.action.CLOSE_SYSTEM_DIALOGS >/dev/null 2>&1; adb shell input keyevent 3; sleep 3
+if [ "${PART:-use}" = pair ]; then set -o pipefail; timeout 1500 tools/ci/pair.sh $out | tee $out/run.txt; r=$?; adb logcat -d | grep -E "AndroidRuntime|uruj|linkwand|InputMethod" | tail -600 > $out/log.txt || true; cp /tmp/pc/log.txt $out/pc.txt || true; exit $r; fi
 if [ "${PART:-use}" = allow ]; then
   # Two versions can only follow each other when both carry the same signature, so both get a throwaway one here.
   b=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); curl -sfL -o /tmp/old.apk https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.apk; cp out/app.apk /tmp/new.apk

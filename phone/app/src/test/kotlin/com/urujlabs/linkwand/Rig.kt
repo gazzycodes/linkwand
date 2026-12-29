@@ -36,6 +36,8 @@ object Rig {
     fun fresh() { (LinkWand::class.java.declaredFields + LinkWand.Companion::class.java.declaredFields).first { it.type == LinkWand::class.java }.let { it.isAccessible = true; (it.get(null) as? LinkWand)?.let { s -> s.save(emptyList()); s.link.stop() }; it.set(null, null) } }
     fun pair() { ui("pair", "on" to true); val o = Offer.parse(state().getJSONObject("pairing").getString("link"))!!; s.link.start(); s.link.pair(o); yes("the PC asks", until { state().optJSONObject("pairing")?.isNull("asking") == false }); ui("answer", "yes" to true); yes("connected", until { s.link.now != null }) }
 
+    /** Whether another app is on this phone. */
+    fun app(id: String, on: Boolean) { val m = org.robolectric.Shadows.shadowOf(app.packageManager); if (on) m.installPackage(android.content.pm.PackageInfo().apply { packageName = id; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = id } }) else m.removePackage(id) }
     fun all(v: View): List<View> = listOf(v) + ((v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).flatMap { all(g.getChildAt(it)) } } ?: emptyList())
     fun find(v: View, t: String) = all(v).firstOrNull { it.isClickable && (it.contentDescription?.toString() == t || all(it).any { x -> (x as? android.widget.TextView)?.text?.toString() == t }) } ?: throw AssertionError("no \"$t\" here")
 }

@@ -40,7 +40,7 @@ class FitTest {
     @Test @Config(qualifiers = "w1280dp-h800dp-land-320dpi") fun tabletSide() = walk("c3")
 
     private fun walk(n: String) {
-        val a = Rig.open(); val s = Rig.s; look(a, n, "first"); a.open(PairPage(a)); look(a, n, "pair"); a.back(); Rig.pair(); a.back()
+        val a = Rig.open(); val s = Rig.s; look(a, n, "first"); val old = listOf(com.urujlabs.linkwand.app.LinkWand.BEFORE_ID, "com.uruj.keyboard"); old.forEach { Rig.app(it, true) }; a.open(HomePage(a)); look(a, n, "first-old"); a.back(); a.open(PairPage(a)); look(a, n, "pair"); a.back(); Rig.pair(); a.back(); a.open(HomePage(a)); look(a, n, "home-old"); a.back(); old.forEach { Rig.app(it, false) }
         Rig.fake("front", "app" to obj("app" to "Browser", "exe" to "chrome.exe", "title" to "Example")); Rig.fake("media", "media" to obj("title" to "A rather long name of a song that goes on and on", "artist" to "Some band", "playing" to true, "vol" to 40, "mute" to false)); Rig.until { s.front != null && s.media != null }
         a.open(HomePage(a)); look(a, n, "home"); s.store.set("seen", true); a.back()
         a.open(SetupPage(a)); look(a, n, "setup"); a.back(); for (k in Need.entries) { a.open(SetupPage(a, k)); look(a, n, "setup-${k.name.lowercase()}"); a.back() }

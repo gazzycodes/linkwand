@@ -152,6 +152,14 @@ class ScreensTest {
     /** A small phone with large letters, and one on its side. */
     @Test @Config(qualifiers = "w360dp-h640dp-320dpi", fontScale = 1.3f) fun small() { val a = Rig.open(); Rig.pair(); Rig.fake("media", "media" to obj("title" to "A rather long name of a song that goes on", "artist" to "Some band", "playing" to true, "vol" to 40)); a.back(); shot(a, "50-small-home"); for (m in listOf("pad", "remote")) { val c = ControlPage(a, m); a.open(c); shot(a, "51-small-$m"); a.back() } }
     @Test @Config(qualifiers = "w873dp-h393dp-land-440dpi") fun side() { val a = Rig.open(); Rig.pair(); shot(a, "55-side-home"); for (m in listOf("pad", "remote", "aim")) { val c = ControlPage(a, m); a.open(c); Thread.sleep(400); shot(a, "56-side-$m"); a.back() } }
+    /** The app's old self is still on the phone: pairing comes first, then the old one can go. */
+    @Test fun changingOver() {
+        fun has(a: com.urujlabs.linkwand.ui.MainActivity, t: String) = Rig.all(a.window.decorView).any { (it as? android.widget.TextView)?.let { v -> v.isShown && v.text.contains(t) } == true }
+        val old = com.urujlabs.linkwand.app.LinkWand.BEFORE_ID; val a = Rig.open(); Rig.yes("without the old one nothing is said of it", !has(a, "Sidekick"))
+        Rig.app(old, true); a.open(HomePage(a)); Rig.yes("with it, pairing comes first", has(a, "Pair LinkWand before you remove Sidekick") && !has(a, "keyboard don't")); a.back(); Rig.app("com.uruj.keyboard", true); a.open(HomePage(a)); Rig.yes("and that the keyboard's copies wait for it", has(a, "copies from your keyboard don't reach the PC")); shot(a, "15-old-first")
+        a.back(); Rig.pair(); a.open(HomePage(a)); Rig.yes("once paired, the old one can go", has(a, "Sidekick can go now") && !has(a, "Pair LinkWand")); shot(a, "15-old-home"); tap(a, "Remove it"); val i = org.robolectric.Shadows.shadowOf(a).nextStartedActivity; Rig.yes("its page opens, where Android removes it", i?.action == android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS && i.data.toString() == "package:$old", i)
+        tap(a, "Keep it"); Rig.yes("whoever keeps it isn't told again", !has(a, "Sidekick")); Rig.s.store.set("old.kept", false); a.open(HomePage(a)); Rig.app(old, false); a.back(); a.open(HomePage(a)); Rig.yes("and once it's gone, nothing is said", !has(a, "Sidekick")); Rig.app("com.uruj.keyboard", false)
+    }
     /** The setup after pairing: one question at a time, each can be skipped, and what is on never shows up. */
     @Test fun setup() {
         // This stand-in for Android allows some things from the start.

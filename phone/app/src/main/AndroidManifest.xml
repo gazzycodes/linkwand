@@ -78,6 +78,7 @@
         <provider android:name=".app.Bridge" android:authorities="${applicationId}.bridge" android:exported="true" tools:ignore="ExportedContentProvider" />
     </application>
     <queries>
+        <package android:name="com.uruj.sidekick" />
         <package android:name="com.uruj.keyboard" />
         <package android:name="com.urujlabs.thumbolt" />
         <!-- Makers' own pages for apps that start by themselves. Only looked up, and opened when the user asks. -->

@@ -2,12 +2,12 @@ name: build
 on:
   push: { branches: [main, "try-*"] }
   workflow_dispatch:
-    inputs: { only: { description: "Android only, and only the steps with these words in their name", default: "" }, apis: { description: "Android versions, as a list", default: "[29,31,34,35]" }, win: { description: "Which Windows", default: "windows-latest" } }
+    inputs: { pair: { description: "The commit that holds the signed app, for the test beside the real keyboard and the real Sidekick", default: "" }, only: { description: "Android only, and only the steps with these words in their name", default: "" }, apis: { description: "Android versions, as a list", default: "[29,31,34,35]" }, win: { description: "Which Windows", default: "windows-latest" } }
 permissions: { contents: write }
 concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
 jobs:
   windows:
-    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') }}
+    if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') }}
     runs-on: ${{ inputs.win || 'windows-latest' }}
     timeout-minutes: 60
     steps:
@@ -53,7 +53,7 @@ jobs:
           rm -rf shots/sent.txt; cp out/LinkWand.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
           git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ github.ref_name == 'try-windows-links' && 'links' || startsWith(github.ref_name, 'try-windows-links') && 'links-2' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   link:
-    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
+    if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -68,7 +68,7 @@ jobs:
       - run: phone/sim/build/install/sim/bin/sim lens 40
   # Every screen of both apps in many sizes and letter sizes: nothing cut off, nothing out of reach, nothing too small to tap.
   looks:
-    if: ${{ !inputs.only && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
+    if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -104,7 +104,7 @@ jobs:
       - run: cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc & cd phone && ./gradlew --no-daemon :app:assembleRelease :app:assembleReleaseAndroidTest -PbuildNumber=${{ github.run_number }} && wait && mkdir ../out && cp app/build/outputs/apk/release/app-release.apk ../out/app.apk && cp app/build/outputs/apk/androidTest/release/app-release-androidTest.apk ../out/test.apk && cp ../pc/target/debug/examples/fake_pc ../out/ && cp -r ../pc/app/ui ../out/ui && ls -l ../out
       - name: The published keyboard, and a hand to knock with in its name
         run: |
-          curl -sfL -o out/keyboard.apk https://github.com/gazzycodes/keyboard/raw/apk/My-Keyboard.apk; b=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); j=$(ls -d $ANDROID_HOME/platforms/android-3[5-9]/android.jar | head -1); mkdir k && javac -d k -cp $j tools/ci/Keyboard.java && $b/d8 --min-api 31 --output out/keyboard.dex.jar k/*.class && mv out/keyboard.dex.jar out/keyboard.dex; ls -l out
+          curl -sfL -o out/keyboard.apk https://github.com/gazzycodes/keyboard/raw/apk/My-Keyboard.apk; b=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); j=$(ls -d $ANDROID_HOME/platforms/android-3[5-9]/android.jar | head -1); mkdir k && javac -d k -cp $j tools/ci/Keyboard.java && $b/d8 --min-api 31 --output out/keyboard.dex.jar k/*.class && mv out/keyboard.dex.jar out/keyboard.dex; mkdir c && javac -d c -cp $j tools/ci/Copy.java && $b/d8 --min-api 29 --output out/copy.dex.jar c/*.class && mv out/copy.dex.jar out/copy.dex; ls -l out; [ -s out/keyboard.apk ]
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out, retention-days: 7 }
       - name: Put the app on its own branch
@@ -115,13 +115,15 @@ jobs:
     needs: app
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[29,31,34,35]') }}", part: "${{ fromJSON(inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"allow\"]' || '[\"use\",\"allow\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[29,31,34,35]') }}", part: "${{ fromJSON(inputs.pair && '[\"pair\"]' || inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"allow\"]' || '[\"use\",\"allow\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: android, path: out }
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: tools/ci/pc.sh
+      - if: inputs.pair
+        run: mkdir -p out/pair && cp out/keyboard.apk out/pair/ && git fetch -q --depth 1 origin ${{ inputs.pair }} 1aa26e7266927cf57597939717ba198811d69e4d && git show ${{ inputs.pair }}:LinkWand.apk > out/pair/LinkWand.apk && git show 1aa26e7266927cf57597939717ba198811d69e4d:Sidekick.apk > out/pair/Sidekick.apk; ls -l out/pair
       - uses: reactivecircus/android-emulator-runner@v2
         env: { ONLY: "${{ inputs.only }}", PART: "${{ matrix.part }}" }
         with:
