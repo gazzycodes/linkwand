@@ -19,6 +19,50 @@ impl Look {
         for y in 0..h as usize { let mut row = 0; for x in 0..w as usize { let p = &px[(y * w as usize + x) * 4..]; if !blind.iter().any(|b| b.has(x as i32, y as i32)) && (0..3).any(|c| p[c].abs_diff(bg[c]) > 4) { row += 1 } sum[(y + 1) * n + x + 1] = sum[y * n + x + 1] + row } }
         Look { w, h, sum, blind: blind.to_vec() }
     }
+    /// The same for a page that has no single colour behind everything: what hangs together there and changes only bit by bit from one pixel to the next.
+    fn soft(px: &[u8], w: i32, h: i32, blind: &[Rect]) -> Option<Look> {
+        let (w, h) = (w as usize, h as usize); let mut up: Vec<u32> = (0..(w * h) as u32).collect();
+        fn root(up: &mut [u32], mut i: u32) -> u32 { while up[i as usize] != i { let n = up[up[i as usize] as usize]; up[i as usize] = n; i = n } i }
+        let near = |a: usize, b: usize| (0..3).all(|c| px[a * 4 + c].abs_diff(px[b * 4 + c]) <= 2);
+        for y in 0..h { for x in 0..w { let i = y * w + x; if x > 0 && near(i, i - 1) { let (a, b) = (root(&mut up, i as u32), root(&mut up, i as u32 - 1)); if a != b { up[a.max(b) as usize] = a.min(b) } } if y > 0 && near(i, i - w) { let (a, b) = (root(&mut up, i as u32), root(&mut up, (i - w) as u32)); if a != b { up[a.max(b) as usize] = a.min(b) } } } }
+        let mut size = std::collections::HashMap::<u32, u32>::new(); for y in (0..h).step_by(3) { for x in (0..w).step_by(3) { let r = root(&mut up, (y * w + x) as u32); *size.entry(r).or_default() += 1 } }
+        let (page, n) = size.into_iter().max_by_key(|(r, n)| (*n, std::cmp::Reverse(*r)))?; if (n as usize) * 9 * 10 < w * h { return None }
+        let blind: Vec<Rect> = blind.to_vec(); let n = w + 1; let mut sum = vec![0u32; n * (h + 1)];
+        for y in 0..h { let mut row = 0; for x in 0..w { if root(&mut up, (y * w + x) as u32) != page && !blind.iter().any(|b| b.has(x as i32, y as i32)) { row += 1 } sum[(y + 1) * n + x + 1] = sum[y * n + x + 1] + row } }
+        Some(Look { w: w as i32, h: h as i32, sum, blind })
+    }
+    /// Outwards from a place on each side until there are a few empty lines in a row.
+    fn around(&self, x: i32, y: i32, k: f64) -> Option<Rect> {
+        let u = |v: f64| (v * k).round() as i32; let (w, h) = (self.w, self.h); let s = u(8.0); let mut r = Rect { l: (x - s).max(0), t: (y - s).max(0), r: (x + s).min(w), b: (y + s).min(h) }; if self.full(r) < 0.15 { return None }
+        let gap = u(4.0).max(3); let (most_w, most_h) = (u(640.0), u(500.0)); let line = |r: Rect| self.full(r) * (r.w().max(r.h()) as f64) > (r.w().max(r.h()) as f64 * 0.03).max(1.5);
+        loop {
+            let old = r;
+            for o in 1..=gap { if r.l >= o && line(Rect { l: r.l - o, r: r.l - o + 1, ..r }) { r.l -= o; break } } for o in 1..=gap { if r.r + o <= w && line(Rect { l: r.r + o - 1, r: r.r + o, ..r }) { r.r += o; break } }
+            for o in 1..=gap { if r.t >= o && line(Rect { t: r.t - o, b: r.t - o + 1, ..r }) { r.t -= o; break } } for o in 1..=gap { if r.b + o <= h && line(Rect { t: r.b + o - 1, b: r.b + o, ..r }) { r.b += o; break } }
+            if r == old || r.w() > most_w || r.h() > most_h { break }
+        }
+        // What the first small square held beyond the edge doesn't belong to it.
+        while r.t < r.b && !line(Rect { b: r.t + 1, ..r }) { r.t += 1 } while r.b > r.t && !line(Rect { t: r.b - 1, ..r }) { r.b -= 1 } while r.l < r.r && !line(Rect { r: r.l + 1, ..r }) { r.l += 1 } while r.r > r.l && !line(Rect { l: r.r - 1, ..r }) { r.r -= 1 }
+        // From a place close to its edge two pictures of the same size are taken for one. Then the empty strip between them says which is meant.
+        for up in [true, false] { let (a, b, at) = if up { (r.t, r.b, y) } else { (r.l, r.r, x) }; let part = |i: i32| if up { Rect { t: i, b: i + 1, ..r } } else { Rect { l: i, r: i + 1, ..r } }; let mid = (a + b) / 2; if b - a < u(90.0) || self.full(part(mid)) > 0.02 { continue }
+            let (mut i, mut j) = (mid, mid); while i > a && self.full(part(i - 1)) <= 0.02 { i -= 1 } while j < b && self.full(part(j)) <= 0.02 { j += 1 } if j - i < 3 || j - i > u(40.0) || ((i - a) - (b - j)).abs() > 4 { continue }
+            let (n, m) = if at < mid { (a, i) } else { (j, b) }; if up { r.t = n; r.b = m } else { r.l = n; r.r = m } }
+        if r.l <= gap || r.t <= gap || r.r >= w - gap || r.b >= h - gap { return None } // it goes on where nobody looked
+        let a = r.w() as f64 / r.h().max(1) as f64; if r.w() < u(56.0) || r.h() < u(40.0) || r.w() > most_w || r.h() > most_h || !(0.35..=3.4).contains(&a) || self.full(r) < 0.55 { return None }
+        Some(r)
+    }
+    /// The place of a picture nobody can see the edges of, from two or more of the same size that stand in one line with it at even distances.
+    fn gap_between(&self, x: i32, y: i32, k: f64) -> Option<Rect> {
+        let mut all: Vec<Rect> = vec![]; let step = (32.0 * k) as i32; let near = |a: i32, b: i32| (a - b).abs() <= 3; let has = |all: &[Rect], x: i32, y: i32| all.iter().any(|r| r.has(x, y));
+        for up in [true, false] { let mut found: Vec<Rect> = vec![]; for n in 1..=14 { for sign in [-1, 1] { let (px, py) = if up { (x, y + n * sign * step) } else { (x + n * sign * step, y) }; if px < 0 || py < 0 || px >= self.w || py >= self.h || has(&found, px, py) { continue } if let Some(r) = self.around(px, py, k) { found.push(r) } } }
+            for a in &found { let same: Vec<&Rect> = found.iter().filter(|b| near(a.w(), b.w()) && near(a.h(), b.h()) && if up { near(a.l, b.l) } else { near(a.t, b.t) }).collect(); if same.len() < 2 { continue }
+                let mut at: Vec<i32> = same.iter().map(|r| if up { r.t } else { r.l }).collect(); at.sort(); at.dedup(); let long = if up { a.h() } else { a.w() }; let Some(pitch) = (1..=4).find_map(|n| at.windows(2).map(|p| p[1] - p[0]).min().map(|d| d / n).filter(|d| *d >= long + 3 && *d <= long * 2 + (90.0 * k) as i32 && at.windows(2).all(|p| { let q = (p[1] - p[0]) as f64 / *d as f64; (q - q.round()).abs() * *d as f64 <= 4.0 }))) else { continue };
+                let p = if up { y } else { x }; let first = at.iter().min_by_key(|t| (p - *t - long / 2).abs())?; let n = ((p - first) as f64 / pitch as f64).floor() as i32; if n.abs() > 2 { continue } let t = first + n * pitch; if p < t || p >= t + long { continue }
+                let r = if up { Rect { l: a.l, r: a.r, t, b: t + long } } else { Rect { t: a.t, b: a.b, l: t, r: t + long } }; if found.iter().any(|f| Rect::over(f.l, f.r, r.l, r.r) > 3 && Rect::over(f.t, f.b, r.t, r.b) > 3) { continue }
+                // Something is drawn there, and nothing runs across its edges.
+                if self.full(r) < 0.004 { continue } let edge = |e: Rect| self.full(e) < 0.03; if [Rect { t: r.t - 3, b: r.t - 1, ..r }, Rect { t: r.b + 1, b: r.b + 3, ..r }].into_iter().all(|e| e.t < 0 || e.b > self.h || edge(e)) && !all.iter().any(|o| near(o.l, r.l) && near(o.t, r.t) && near(o.r, r.r) && near(o.b, r.b)) { all.push(r) } } }
+        if all.len() == 1 { all.pop() } else { None }
+    }
     /// How much of this place can be seen, from 0 to 1.
     pub fn seen(&self, r: Rect) -> f64 { let all = r.w() as f64 * r.h() as f64; if all <= 0.0 { return 0.0 } 1.0 - self.blind.iter().map(|b| Rect::over(b.l, b.r, r.l, r.r).max(0) as f64 * Rect::over(b.t, b.b, r.t, r.b).max(0) as f64).sum::<f64>() / all }
     /// How much of what can be seen of this place isn't background, from 0 to 1.
@@ -28,27 +72,24 @@ impl Look {
 
 /// The picture at a place, with clear space on all four sides, or nothing. `k` is how many pixels a unit of the page takes.
 pub fn picture(px: &[u8], w: i32, h: i32, x: i32, y: i32, k: f64, blind: &[Rect]) -> Option<(Rect, Look)> {
-    let u = |v: f64| (v * k).round() as i32; if w < 8 || h < 8 || px.len() < (w * h * 4) as usize { return None }
+    if w < 8 || h < 8 || px.len() < (w * h * 4) as usize { return None }
     // Right below a marker it could be either of two pictures.
     if blind.iter().any(|b| b.has(x, y)) { return None }
     let mut many = std::collections::HashMap::<[u8; 3], u32>::new(); let mut all = 0; for j in (0..h).step_by(3) { for i in (0..w).step_by(3) { if blind.iter().any(|b| b.has(i, j)) { continue } let p = &px[((j * w + i) * 4) as usize..]; *many.entry([p[0], p[1], p[2]]).or_default() += 1; all += 1 } }
-    let mut top: Vec<_> = many.into_iter().filter(|(_, n)| *n * 20 > all).collect(); top.sort_by_key(|(c, n)| (std::cmp::Reverse(*n), *c));
-    for (bg, _) in top.into_iter().take(3) {
-        let k = Look::new(px, w, h, bg, blind); let s = u(8.0); let mut r = Rect { l: (x - s).max(0), t: (y - s).max(0), r: (x + s).min(w), b: (y + s).min(h) }; if k.full(r) < 0.15 { continue }
-        let gap = u(4.0).max(3); let (most_w, most_h) = (u(640.0), u(500.0));
-        // Outwards on each side until there are a few empty lines in a row.
-        let line = |r: Rect| k.full(r) * (r.w().max(r.h()) as f64) > (r.w().max(r.h()) as f64 * 0.03).max(1.5);
-        loop {
-            let old = r;
-            for o in 1..=gap { if r.l >= o && line(Rect { l: r.l - o, r: r.l - o + 1, ..r }) { r.l -= o; break } } for o in 1..=gap { if r.r + o <= w && line(Rect { l: r.r + o - 1, r: r.r + o, ..r }) { r.r += o; break } }
-            for o in 1..=gap { if r.t >= o && line(Rect { t: r.t - o, b: r.t - o + 1, ..r }) { r.t -= o; break } } for o in 1..=gap { if r.b + o <= h && line(Rect { t: r.b + o - 1, b: r.b + o, ..r }) { r.b += o; break } }
-            if r == old || r.w() > most_w || r.h() > most_h { break }
-        }
-        if r.l <= gap || r.t <= gap || r.r >= w - gap || r.b >= h - gap { continue } // it goes on where nobody looked
-        let a = r.w() as f64 / r.h().max(1) as f64; if r.w() < u(56.0) || r.h() < u(40.0) || r.w() > most_w || r.h() > most_h || !(0.35..=3.4).contains(&a) || k.full(r) < 0.55 { continue }
-        return Some((r, k))
-    }
+    let mut top: Vec<_> = many.into_iter().filter(|(_, n)| *n * 20 > all).collect(); top.sort_by_key(|(c, n)| (std::cmp::Reverse(*n), *c)); top.truncate(3);
+    let mut first = None; for (bg, _) in &top { let l = Look::new(px, w, h, *bg, blind); if let Some(r) = l.around(x, y, k).filter(|r| sharp(px, w, h, r, k, blind)) { return Some((r, l)) } first.get_or_insert(l); }
+    // A film that is playing can throw its colours softly over the page around it. Then what lies behind everything has no single colour, but it still changes only bit by bit.
+    let soft = Look::soft(px, w, h, blind); if let Some(l) = &soft { if let Some(r) = l.around(x, y, k) { return Some((r, soft?)) } }
+    // A picture as dark as the page has no edge anybody could see. Its neighbours in the same row or column say where it lies.
+    for l in [first, soft].into_iter().flatten() { if let Some(r) = l.gap_between(x, y, k) { return Some((r, l)) } }
     None
+}
+
+/// A picture ends from one pixel to the next. A soft light on the page doesn't, however large the part is that it lights up.
+fn sharp(px: &[u8], w: i32, h: i32, r: &Rect, k: f64, blind: &[Rect]) -> bool {
+    let at = |x: i32, y: i32| (x >= 0 && y >= 0 && x < w && y < h && !blind.iter().any(|b| b.has(x, y))).then(|| { let i = ((y * w + x) * 4) as usize; [px[i], px[i + 1], px[i + 2]] }); let d = (3.0 * k).round() as i32; let (mut all, mut hard) = (0, 0);
+    for i in 1..40 { let (x, y) = (r.l + r.w() * i / 40, r.t + r.h() * i / 40); for (o, n) in [((r.l - d, y), (r.l + d, y)), ((r.r - 1 + d, y), (r.r - 1 - d, y)), ((x, r.t - d), (x, r.t + d)), ((x, r.b - 1 + d), (x, r.b - 1 - d))] { if let (Some(a), Some(b)) = (at(o.0, o.1), at(n.0, n.1)) { all += 1; if (0..3).any(|c| a[c].abs_diff(b[c]) > 10) { hard += 1 } } } }
+    all < 20 || hard * 4 >= all
 }
 
 /// A few points of the picture, to know it again a moment later. Those below a marker say nothing.
@@ -116,6 +157,14 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
             for i in 0..5 { for (fx, fy) in [(0.5, 0.5), (0.1, 0.12), (0.9, 0.12), (0.1, 0.88), (0.9, 0.88)] { let (x, y) = (300 + (168.0 * fx) as i32, 40 + i * 104 + (94.0 * fy) as i32); let v = p.at(x, y); /* Right below the marker nothing can be known, but a neighbour's is wrong even there. */ assert!(v == [format!("video {i}")] || p.over[0].has(x, y) && v.first().is_none_or(|f| f == "no picture"), "marker {dx},{dy}: at {x},{y} of picture {i}: {v:?}") } }
         }
     }
+    /// The colours of a film that is playing, thrown softly over the page around it: every place has another colour behind it.
+    #[test] fn a_page_that_glows() { for top in [0, 300] { let mut p = Page::new(1000, 900, DARK); for y in 0..900 { for x in 0..1000 { let d = (((x - 100) as f64 / 420.0).powi(2) + ((y - top) as f64 / 500.0).powi(2)).sqrt(); let g = (1.0 - d / 1.6).max(0.0); let g = g * g * (3.0 - 2.0 * g); p.dot(x, y, [15 + (90.0 * g) as u8, 15 + (150.0 * g) as u8, 15 + (60.0 * g) as u8]) } }
+        for i in 0..7 { let t = 40 + i * 104; p.photo(300, t, 168, 94); p.link(476, t, 220, 40, &format!("video {i}")); p.words(476, t + 44, 90, 16) } for i in 0..7 { p.all(300, 40 + i * 104, 168, 94, &format!("video {i}")) } } }
+    /// Pictures of a night, as dark as the page: only a few words in them can be seen, and at the lower end the window cuts one off.
+    #[test] fn pictures_as_dark_as_the_page() { let mut p = Page::new(1000, 640, DARK); for i in 0..6 { let t = 40 + i * 104; if i == 3 { p.words(340, t + 38, 90, 20) } else { p.photo(300, t, 168, 94) } p.link(476, t, 220, 40, &format!("video {i}")) } for i in 0..6 { for (x, y) in [(384, 87), (310, 80), (455, 40)] { let v = p.at(x, 40 + i * 104 + y.min(70)); assert_eq!(v, [format!("video {i}")], "{i} at {x},{y}") } }
+        // An empty place in such a list stays empty.
+        let mut p = Page::new(1000, 640, DARK); for i in 0..5 { let t = 40 + i * 104; if i != 3 { p.photo(300, t, 168, 94) } p.link(476, t, 220, 40, &format!("video {i}")) } assert_eq!(p.at(384, 399), ["no picture"]); }
+    #[test] fn close_to_an_edge() { let mut p = Page::new(1000, 700, DARK); for i in 0..6 { let t = 40 + i * 102; p.photo(300, t, 168, 94); p.link(476, t, 220, 40, &format!("video {i}")) } for i in 0..5 { let t = 40 + i * 102; for y in [t + 2, t + 5, t + 88, t + 92] { assert_eq!(p.at(410, y), [format!("video {i}")], "picture {i} at {y}") } } }
     #[test] fn nothing_is_guessed() {
         // A title above and one below, equally near: both.
         let mut p = Page::new(900, 700, WHITE); p.link(200, 170, 200, 20, "above"); p.photo(200, 202, 200, 120); p.link(200, 336, 200, 20, "below"); let mut v = p.at(300, 260); v.sort(); assert_eq!(v, ["above", "below"]);
