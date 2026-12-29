@@ -89,13 +89,14 @@ $null = Pc @{ do = 'cam:scene'; to = 'away' }; $words = (Get-ChildItem -Recurse 
 Say ([bool]$words) 'the away card has its words' $words
 foreach ($b in 'Edge', 'Firefox') { if (Test-Path $browsers[$b]) { node tools/webcam/call.mjs "away-$b" $browsers[$b] shots/sent.txt --words $words | Out-Host; if ($LASTEXITCODE) { $script:bad++ } } }
 $null = Pc @{ do = 'cam:scene'; to = 'face' }
-Say (Until 15 { (Pc @{ do = 'cam:state' }).resting }) 'nobody looks any more, so the phone may rest'
+$rests = Until 15 { (Pc @{ do = 'cam:state' }).resting }
+Say $rests 'nobody looks any more, so the phone may rest' $(if (!$rests) { "still looking: $((Pc @{ do = 'cam:state' }).watching.name -join ', '); open: $((Get-Process msedge, chrome, firefox -ErrorAction SilentlyContinue | Group-Object Name | ForEach-Object { "$($_.Count) $($_.Name)" }) -join ', ')" })
 $sim.WaitForExit(120000) | Out-Null; Get-Content shots/phone.txt | Select-String 'ok|FAIL|after|passed'; if (!(Select-String -Quiet ' 0 failed' shots/phone.txt)) { $script:bad++ }
 Say (Until 10 { !(Pc @{ do = 'cam:state' }).live }) 'the phone has left'
 
 "- Waiting costs nothing"
 $app.Refresh(); $c0 = $app.TotalProcessorTime.TotalMilliseconds; Start-Sleep 15; $app.Refresh(); $c = ($app.TotalProcessorTime.TotalMilliseconds - $c0) / 150
-Say ($c -lt 2) 'with nobody looking' ("{0:n2}% of one processor, {1:n0} MB" -f $c, ($app.WorkingSet64 / 1MB))
+Say ($c -lt 2) 'with nobody looking' ("{0:n2}% of one processor, {1:n0} MB, looking: {2}" -f $c, ($app.WorkingSet64 / 1MB), ((Pc @{ do = 'cam:state' }).watching.name -join ', '))
 $null = Pc @{ do = 'cam:show'; v = @{ way = 'older'; on = $false } }
 Say (!(Pc @{ do = 'cam:state' }).show.older) 'and it can be taken off the lists again'
 Say (!$app.HasExited) 'still running after all that'

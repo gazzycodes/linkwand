@@ -40,7 +40,10 @@ fun real(dir: File) {
     }
     step("Remote: double click and drag with an unsteady hand") { SwingUtilities.invokeAndWait { f.isVisible = false }; Hands.windows(dir, shots, { input(*it) }, mw to mh); SwingUtilities.invokeAndWait { f.isVisible = true }; Thread.sleep(500) }
     step("Keyboard") {
-        place(field); input(2, 0, 1); input(2, 0, 0); until { field.isFocusOwner }; text("Héllo, wörld 你好 🌊 \"q\""); check("types any letters", until(5000) { field.text == "Héllo, wörld 你好 🌊 \"q\"" }, field.text)
+        place(field); input(2, 0, 1); input(2, 0, 0); until { field.isFocusOwner }
+        // This window draws the letters once before, since Java looks for the fonts of such signs for seconds the first time.
+        val signs = System.nanoTime(); SwingUtilities.invokeAndWait { field.text = "你好 🌊"; field.paintImmediately(0, 0, field.width, field.height) }; SwingUtilities.invokeAndWait { field.text = "" }; val drawn = (System.nanoTime() - signs) / 1_000_000
+        text("Héllo, wörld 你好 🌊 \"q\""); check("types any letters", until(5000) { field.text == "Héllo, wörld 你好 🌊 \"q\"" }, "${field.text}, drawing them took this window $drawn ms, and it answers in ${run { val b = System.nanoTime(); SwingUtilities.invokeAndWait { }; (System.nanoTime() - b) / 1_000_000 }} ms")
         for (k in listOf(17, 65)) input(4, 0, k, 1); for (k in listOf(65, 17)) input(4, 0, k, 0); text("abc"); check("Ctrl A, then typing over it", until(3000) { field.text == "abc" }, field.text)
         for (k in listOf(0x25, 0x25)) { input(4, 0, k, 1); input(4, 0, k, 0) }; text("-"); check("arrows", until(3000) { field.text == "a-bc" }, field.text); input(4, 0, 16, 1); input(4, 0, 0x24, 1); input(4, 0, 0x24, 0); input(4, 0, 16, 0); input(4, 0, 0x2E, 1); input(4, 0, 0x2E, 0); check("Shift Home, Delete", until(3000) { field.text == "bc" }, field.text)
         val t = System.nanoTime(); SwingUtilities.invokeAndWait { field.text = "" }; val long = "the quick brown fox ".repeat(20).trim(); text(long); check("400 letters at once", until(6000) { field.text == long }, "${(System.nanoTime() - t) / 1_000_000} ms")
