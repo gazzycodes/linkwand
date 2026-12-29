@@ -39,7 +39,7 @@ jobs:
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: out/LinkWand.exe, retention-days: 7 }
       - name: Use it
-        timeout-minutes: 30
+        timeout-minutes: 40
         env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes|Thumbnails' || '' }}" }
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Use the webcam
