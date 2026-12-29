@@ -165,7 +165,7 @@ impl Cable {
     /// The test phone claps each time its film begins. How much later than the picture is that heard, in milliseconds?
     fn claps(&self, seen: &VecDeque<(u32, f64)>) -> Value {
         let (all, end) = (self.heard.lock().unwrap(), *self.end.lock().unwrap());
-        let (mut later, mut quiet) = (vec![], 0);
+        let (mut later, mut tones, mut quiet) = (vec![], vec![], 0);
         for (i, v) in all.iter().enumerate() {
             if v.abs() > 0.05 && quiet > RATE / 5 {
                 let clap = end - (all.len() - i) as f64 * 1000.0 / RATE as f64;
@@ -173,18 +173,17 @@ impl Cable {
                 let began = seen.iter().filter(|s| s.0 < 30).map(|s| s.1 - s.0 as f64 * 1000.0 / 30.0);
                 let near: Vec<f64> = began.filter(|b| (clap - b).abs() < 800.0).collect();
                 if near.len() > 2 {
-                    later.push(clap - near.iter().sum::<f64>() / near.len() as f64)
+                    let after = clap - near.iter().sum::<f64>() / near.len() as f64;
+                    // A clap is over at once. What goes on is the tone from before, and that begins whenever it likes.
+                    let goes_on = all[i..].iter().skip(RATE / 20).take(RATE / 20).any(|v| v.abs() > 0.05);
+                    if goes_on { &mut tones } else { &mut later }.push(after)
                 }
             }
             quiet = if v.abs() > 0.05 { 0 } else { quiet + 1 }
         }
-        // The first one follows a long tone without a pause, and only in a pause can the sound come to its place unheard.
-        if later.len() > 1 {
-            later.remove(0);
-        }
         let mean = later.iter().sum::<f64>() / later.len().max(1) as f64;
         let most = later.iter().fold(0.0f64, |m, v| m.max((v - mean).abs()));
-        json!({"claps": later.len(), "later": mean, "apart": most, "each": later})
+        json!({"claps": later.len(), "later": mean, "apart": most, "each": later, "tones": tones})
     }
 }
 
