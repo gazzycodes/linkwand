@@ -46,6 +46,10 @@ pub struct Stream {
     /// How often it had to leave out sound that could be heard, and how often there was none left to play.
     pub jumps: u32,
     pub dry: u32,
+    /// How often it used a quiet moment to come closer.
+    pub moments: u32,
+    /// How often the output ran out, because this computer was too busy to fill it in time.
+    pub busy: u32,
 }
 
 impl Stream {
@@ -101,6 +105,7 @@ impl Stream {
         let mut behind = now - late - self.first;
         while behind > NEAR && self.is_quiet_for(MOMENT) {
             self.waiting.drain(..MOMENT);
+            self.moments += 1;
             self.first += MOMENT as f64 / PER_MS;
             behind -= MOMENT as f64 / PER_MS
         }
@@ -151,7 +156,7 @@ impl Stream {
 
     /// The microphone is off. The next sound starts anew.
     pub fn stop(&mut self) {
-        *self = Stream { shown: self.shown, pictures: std::mem::take(&mut self.pictures), jumps: self.jumps, dry: self.dry, ..Stream::default() }
+        *self = Stream { shown: self.shown, pictures: std::mem::take(&mut self.pictures), jumps: self.jumps, dry: self.dry, moments: self.moments, busy: self.busy, ..Stream::default() }
     }
 }
 
@@ -178,6 +183,8 @@ pub struct Likeness {
 
 /// Compares what was heard with a recording that went round and round, in pieces of 62.5 ms. Silent ones don't count.
 /// To stay in step with the picture the sound may play a little faster or slower, so each piece is tried that way too.
+/// It may also leave out or add some silence. So where a piece is quiet, what comes before and after may lie up to
+/// 60 ms closer together or further apart than in the recording. Audible sound left out still counts as different.
 pub fn alike(heard: &[f32], recording: &[f32]) -> Likeness {
     // Every sixth sample is enough to go through, once everything above some 900 Hz is gone. Higher sounds would seem
     // different when they come only a tenth of a millisecond later.
@@ -193,10 +200,32 @@ pub fn alike(heard: &[f32], recording: &[f32]) -> Likeness {
     };
     let sources = [at_pace(0.994), at_pace(1.0), at_pace(1.006)];
     let energy = |all: &[f32]| all.iter().map(|v| v * v).sum::<f32>();
+    let like = |a: &[f32], b: &[f32]| a.iter().zip(b).map(|(a, b)| a * b).sum::<f32>() / (energy(a) * energy(b)).sqrt().max(1e-6);
+    let straight = |p: &[f32]| sources.iter().flat_map(|s| s.windows(p.len())).map(|s| like(p, s)).fold(0.0, f32::max);
+    // Cut at `at`: the best of all places where the first part fits well, with the second one near to where it belongs.
+    let apart = 60 * RATE / 6 / 1000;
+    let in_two = |p: &[f32], at: usize| {
+        let (a, b) = p.split_at(at);
+        let (of_a, of_b) = (energy(a), energy(b));
+        let fits = source.windows(at).enumerate().map(|(i, s)| (i, like(a, s))).filter(|f| f.1 > 0.9);
+        let both = |(i, first): (usize, f32)| {
+            let near = &source[(i + at).saturating_sub(apart).min(source.len())..(i + at + apart + b.len()).min(source.len())];
+            let second = near.windows(b.len()).map(|s| like(b, s)).fold(0.0, f32::max);
+            (first * of_a + second * of_b) / (of_a + of_b)
+        };
+        fits.map(both).fold(0.0, f32::max)
+    };
+    // The middle of each quiet moment of 3 ms, away from the ends.
+    let moments = |p: &[f32]| {
+        let quiet = |i: &usize| p[i - 12..i + 12].iter().all(|v| v.abs() < QUIET);
+        (piece / 5..piece * 4 / 5).step_by(12).filter(quiet).collect::<Vec<_>>()
+    };
     let best = |p: &[f32]| {
-        let own = energy(p);
-        let match_at = |s: &[f32]| p.iter().zip(s).map(|(a, b)| a * b).sum::<f32>() / (own * energy(s)).sqrt().max(1e-6);
-        sources.iter().flat_map(|s| s.windows(piece)).map(match_at).fold(0.0, f32::max)
+        let whole = straight(p);
+        if whole > 0.95 {
+            return whole;
+        }
+        moments(p).into_iter().map(|at| in_two(p, at)).fold(whole, f32::max)
     };
     let loud_enough = |p: &(usize, &[f32])| energy(p.1) > piece as f32 * 1e-4;
     let told = |(n, p): (usize, &[f32])| (best(p), (energy(p) / piece as f32).sqrt(), n as f32 * 0.0625);
@@ -298,6 +327,25 @@ mod tests {
         assert!(alike(&heard, &recording).least > 0.98);
         let other: Vec<f32> = heard.iter().rev().copied().collect();
         assert!(alike(&other, &recording).least < 0.5)
+    }
+
+    #[test]
+    fn only_silence_may_be_left_out() {
+        let mut dice = 1u32;
+        let mut wave = 0.0;
+        let recording: Vec<f32> = (0..RATE * 3)
+            .map(|i| {
+                dice = dice.wrapping_mul(1664525).wrapping_add(1013904223);
+                wave += ((dice >> 16) as f32 / 65536.0 - 0.5 - wave) * 0.05;
+                if i % 4800 < 3600 { wave } else { 0.0 }
+            })
+            .collect();
+        let without = |from: usize| {
+            let words = recording.chunks(4800).flat_map(move |w| w[..from].iter().chain(&w[from + 700..]).copied());
+            alike(&words.collect::<Vec<f32>>(), &recording).least
+        };
+        assert!(without(3800) > 0.95, "{}", without(3800));
+        assert!(without(1500) < 0.9, "{}", without(1500))
     }
 
     #[test]

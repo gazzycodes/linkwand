@@ -7,12 +7,12 @@ use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::mpsc::{channel, Sender};
 use std::sync::{Arc, Mutex};
 use std::time::{Duration, Instant};
-use windows::core::HSTRING;
+use windows::core::{w, HSTRING};
 use windows::Win32::Devices::FunctionDiscovery::PKEY_Device_FriendlyName;
 use windows::Win32::Foundation::{CloseHandle, HANDLE};
 use windows::Win32::Media::Audio::*;
 use windows::Win32::System::Com::*;
-use windows::Win32::System::Threading::{CreateEventW, WaitForSingleObject};
+use windows::Win32::System::Threading::{AvSetMmThreadCharacteristicsW, CreateEventW, WaitForSingleObject};
 
 pub struct Windows(Instant);
 
@@ -118,9 +118,12 @@ fn run(id: &str, stream: &Mutex<Stream>, going: &AtomicBool, began: Instant, tel
         client.SetEventHandle(bell.0)?;
         let room: IAudioRenderClient = client.GetService()?;
         let size = client.GetBufferSize()?;
+        // Windows lets this thread go first, so that drawing the picture doesn't hold up the sound. It ends with the thread.
+        let _ = AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut 0);
         client.Start()?;
         let _ = tell.send(Ok(()));
         let mut one = vec![];
+        let mut filled = false;
         while going.load(Relaxed) {
             WaitForSingleObject(bell.0, 200);
             let waiting = client.GetCurrentPadding()?;
@@ -131,7 +134,11 @@ fn run(id: &str, stream: &Mutex<Stream>, going: &AtomicBool, began: Instant, tel
             one.resize(free as usize, 0.0f32);
             // What is written now is heard after what waits.
             let heard = began.elapsed().as_secs_f64() * 1000.0 + waiting as f64 * 1000.0 / RATE as f64;
-            stream.lock().unwrap_or_else(|broken| broken.into_inner()).pull(&mut one, heard);
+            let mut sound = stream.lock().unwrap_or_else(|broken| broken.into_inner());
+            sound.busy += (filled && waiting == 0) as u32;
+            sound.pull(&mut one, heard);
+            drop(sound);
+            filled = true;
             let into = std::slice::from_raw_parts_mut(room.GetBuffer(free)? as *mut f32, free as usize * CHANNELS as usize);
             for (pair, v) in into.chunks_exact_mut(CHANNELS as usize).zip(&one) {
                 pair.fill(*v)

@@ -98,6 +98,8 @@ impl Sound {
             "problem": self.problem,
             "jumps": stream.jumps,
             "dry": stream.dry,
+            "moments": stream.moments,
+            "busy": stream.busy,
         })
     }
 }
