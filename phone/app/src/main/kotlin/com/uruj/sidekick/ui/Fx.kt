@@ -72,7 +72,8 @@ class PadView(c: Context, val fingers: Fingers) : Alive(c) {
         if (e.actionMasked == 0) { ox = e.rawX - e.x; oy = e.rawY - e.y }
         val i = e.actionIndex; when (e.actionMasked) {
             0, 5 -> { parent.requestDisallowInterceptTouchEvent(true); used = true; if (e.actionMasked == 0) begin(); fingers.down(e.getPointerId(i), (e.getRawX(i) - ox) / d, (e.getRawY(i) - oy) / d, e.eventTime); if (e.actionMasked == 0 && Build.VERSION.SDK_INT >= 30) requestUnbufferedDispatch(e) }
-            2 -> fingers.move(IntArray(e.pointerCount) { e.getPointerId(it) }, FloatArray(e.pointerCount) { (e.getRawX(it) - ox) / d }, FloatArray(e.pointerCount) { (e.getRawY(it) - oy) / d }, e.eventTime)
+            2 -> { val ids = IntArray(e.pointerCount) { e.getPointerId(it) }; fingers.missed(ids, e.historySize, { i, h -> (e.getHistoricalX(i, h) + e.getRawX(i) - e.getX(i) - ox) / d }, { i, h -> (e.getHistoricalY(i, h) + e.getRawY(i) - e.getY(i) - oy) / d }) { h -> e.getHistoricalEventTime(h) }
+                fingers.move(ids, FloatArray(e.pointerCount) { (e.getRawX(it) - ox) / d }, FloatArray(e.pointerCount) { (e.getRawY(it) - oy) / d }, e.eventTime) }
             1, 6 -> fingers.up(e.getPointerId(i), e.eventTime); 3 -> fingers.cancel()
         }
         val gone = if (e.actionMasked == 6 || e.actionMasked == 1 || e.actionMasked == 3) i else -1

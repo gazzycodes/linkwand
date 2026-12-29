@@ -57,6 +57,9 @@ class Fingers(private val out: Out) {
         for (k in f) { k.lx = k.x; k.ly = k.y }; last = t
     }
 
+    /** What came in one piece with the touch that follows, because the phone was busy for a moment: [n] earlier ones. They count until the pointer sets off, so that it sets off from the right spot and a small nudge loses nothing. */
+    fun missed(ids: IntArray, n: Int, x: (Int, Int) -> Float, y: (Int, Int) -> Float, t: (Int) -> Long) { var h = 0; while (h < n && !moved) { val k = h++; tick(t(k)); move(ids, FloatArray(ids.size) { x(it, k) }, FloatArray(ids.size) { y(it, k) }, t(k)) } }
+
     /** Too long for a tap already: then the pointer may set off after very little, so that a pixel or two can be reached. Where something is held or about to be dragged, it takes the whole way as ever. */
     private fun soft(t: Long): Boolean { if (f.size != 1 || most != 1 || rail || again || held || t - start < SETTLED) return false; val a = f[0]
         if (ax.isNaN()) { ax = a.x; ay = a.y }; return t - start >= tap && (hypot(a.x - ax, a.y - ay) > SOFT || hypot(a.x - a.x0, a.y - a.y0) > SLOP / 2) }
