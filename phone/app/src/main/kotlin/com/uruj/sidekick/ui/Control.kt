@@ -349,7 +349,7 @@ class AimBody(p: ControlPage) : ControlPage.Body(p) {
     private fun tapped(m: Int, x: Double, y: Double, unit: Double) { val l = s.link.now; if (l == null || unknown || busy || picture && clicking) { if (!busy) grab(m, x, y); return }; p.feel(); busy = true; say("Looking there")
         s.link.later { val (v, b) = try { ask(l, m, x, y, unit * 16) } catch (e: Exception) { if (e.message?.contains("know") == true) unknown = true; view.post { busy = false; if (alive) grab(m, x, y) }; return@later }
             view.post { busy = false; if (!alive) return@post; over.around(m, v, b); val c = v.filter { it.far(x, y) <= unit * 14 }.sortedBy { it.far(x, y) }
-                if ((c.size > 1 && c[1].far(x, y) - c[0].far(x, y) < unit * 3.5 || !picture && c.isEmpty() && unclear != null) && !over.close && l.allows("shots")) { if (picture) { say("Tap the one you want"); over.closeTo(x, y); view.post(rest) } else pause(m, x, y) } else grab(m, x, y, c.firstOrNull()) } } }
+                if ((c.size > 1 && c[1].far(x, y) - c[0].far(x, y) < unit * 3.5 || !picture && c.isEmpty() && unclear != null) && !over.close && l.allows("shots")) { if (picture) { say("Tap the one you want"); over.closeTo(x, y); view.post(rest) } else pause(m, x, y) } else if (picture && c.isEmpty() && unclear != null) say("No link can be read there. Tap its title instead") else grab(m, x, y, c.firstOrNull()) } } }
 
     /** Whether something else could have been meant as well: neighbours hardly further from the aim, or a picture on a page whose link nobody could tell. */
     private fun doubt(h: Triple<Int, Spot?, Pair<Double, Double>>): Boolean { val l = s.link.now; if (l == null || unknown || over.magnet.pull <= 0 || !l.allows("shots")) return false; val (x, y) = h.third
