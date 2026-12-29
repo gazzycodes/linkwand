@@ -60,6 +60,7 @@ fun main(a: Array<String>) {
     if (a[0] == "hold") { val l = readln().split(";").mapNotNull { q -> q.trim().split(Regex("\\s+")).mapNotNull { it.toDoubleOrNull() }.takeIf { it.size == 4 } }.sortedBy { it[0] }; val p = com.uruj.sidekick.core.Posture(); val t0 = (l[0][0] * 1000).toLong(); fun go(v: List<Double>, t: Long) = p.feel(v[1].toFloat(), v[2].toFloat(), v[3].toFloat(), t)
         for (k in 60 downTo 1) go(l[0], 100_000 - k * 66L); println("at first: ${p.now}"); var flat = -1L; for (v in l) { val t = 100_000 + (v[0] * 1000).toLong() - t0; val tip = Math.toDegrees(kotlin.math.acos((v[3] / kotlin.math.sqrt(v[1] * v[1] + v[2] * v[2] + v[3] * v[3])).coerceIn(-1.0, 1.0))); if (tip < 10 && flat < 0) { flat = t; println("the values say flat after ${t - 100_000} ms") }; go(v, t)?.let { println("$it after ${t - 100_000} ms" + (if (flat >= 0) ", ${t - flat} ms after that" else "")) } }; println("values: ${l.size}, over ${((l.last()[0] - l[0][0]) * 1000).toLong()} ms, the last one ${l.last().drop(1)}"); exitProcess(0) }
     if (a[0] == "brief") { for (c in a.drop(1)) Shake.brief(c.substringBefore(",").toFloat(), c.substringAfter(",").toFloat()); exitProcess(0) }
+    if (a[0] == "count") { Shake.count(); exitProcess(0) }
     if (a[0] == "menus") { Shake.menus(); exitProcess(0) }
     if (a[0] == "learn") { Curve.learn(); exitProcess(0) }
     if (a[0] == "close") { Curve.close(a.getOrNull(1)?.toDouble() ?: .2); exitProcess(0) }
