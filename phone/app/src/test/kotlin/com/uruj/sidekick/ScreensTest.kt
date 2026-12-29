@@ -128,6 +128,7 @@ class ScreensTest {
         // The whole monitor is as wide as the phone, so a finger covers three links at once.
         fun spotOf(n: Int): Pair<Float, Float> { val k = minOf(v.width / 1920.0, v.height * .72 / 1080); return ((v.width - 1920 * k) / 2 + 1300 * k).toFloat() / v.width to ((v.height * .86 - 1080 * k) / 2 + (206 + 36 * n) * k).toFloat() / v.height }
         Rig.log(true); spotOf(3).let { (x, y) -> at(x, y + 7 * den / 2.75f / v.height * 1.3f) }; Rig.yes("between two links nothing is taken blindly: that place comes closer", av.close && has("Tap the one you want") && Rig.log().none { it.has("grab") }, texts()); shot(a, "28-closer")
+        Rig.idle(400); Rig.yes("then everything seen there is looked up, not only what lies in the middle", Rig.until { Rig.log().any { it.optJSONObject("near")?.optBoolean("all") == true } }, Rig.log().takeLast(3)); Rig.idle(300)
         at(.5f, .43f); val taken = Rig.log().lastOrNull { it.has("grab") }?.getJSONObject("grab"); shot(a, "28-taken"); Rig.yes("then a tap takes the one that is lit", taken?.optDouble("x") == 1110.0 && (taken.optDouble("y") - 206) % 36 == 0.0 && has("https://example.com/row" + ((taken.optDouble("y") - 206) / 36).toInt()), "$taken ${texts()}"); }
     /** Nobody in a call loses the picture because of a grab. */
     @Test fun whileFilming() { val a = Rig.open(); Rig.pair(); fun texts() = Rig.all(a.window.decorView).filter { it.isShown }.mapNotNull { (it as? android.widget.TextView)?.text?.toString() }

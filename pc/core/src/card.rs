@@ -92,6 +92,13 @@ fn sharp(px: &[u8], w: i32, h: i32, r: &Rect, k: f64, blind: &[Rect]) -> bool {
     all < 20 || hard * 4 >= all
 }
 
+/// Something other than words is drawn around this place: most of it differs from the colour that it has most of.
+pub fn busy(px: &[u8], w: i32, h: i32, x: i32, y: i32, s: i32) -> bool {
+    if x - s < 0 || y - s < 0 || x + s > w || y + s > h || s < 3 { return false } let mut many = std::collections::HashMap::<[u8; 3], i32>::new(); let mut all = 0;
+    for j in (y - s..y + s).step_by(2) { for i in (x - s..x + s).step_by(2) { let p = &px[((j * w + i) * 4) as usize..]; *many.entry([p[0] / 12, p[1] / 12, p[2] / 12]).or_default() += 1; all += 1 } }
+    many.values().max().is_some_and(|n| n * 2 < all)
+}
+
 /// A few points of the picture, to know it again a moment later. Those below a marker say nothing.
 pub fn print(px: &[u8], w: i32, p: Rect, blind: &[Rect]) -> Vec<Option<[u8; 3]>> {
     let (nx, ny) = (14, 10); (0..nx * ny).map(|i| { let (x, y) = (p.l + (p.r - p.l) * (2 * (i % nx) + 1) / (2 * nx), p.t + (p.b - p.t) * (2 * (i / nx) + 1) / (2 * ny)); if blind.iter().any(|b| b.has(x, y)) { return None } px.get(((y * w + x) * 4) as usize..)?.get(..3).map(|c| [c[0], c[1], c[2]]) }).collect()
@@ -173,8 +180,8 @@ pub fn owner(p: Rect, links: &[Rect], look: &Look, inside: Option<Rect>, k: f64)
         // The same picture is known again, also with a marker over its corner. Another one in the same place isn't.
         let mut a = Page::new(600, 400, [255, 255, 255]); a.photo(40, 40, 300, 168); let mut b = Page::new(600, 400, [255, 255, 255]); b.seed = 99; b.photo(40, 40, 300, 168); let p = Rect { l: 40, t: 40, r: 340, b: 208 }; let m = [Rect { l: 0, t: 0, r: 120, b: 100 }];
         assert!(alike(&print(&a.px, 600, p, &[]), &print(&a.px, 600, p, &m))); assert!(!alike(&print(&a.px, 600, p, &[]), &print(&b.px, 600, p, &[]))); assert!(!alike(&print(&a.px, 600, p, &[]), &print(&a.px, 600, p, &[p])));
-        // A picture with no title near it.
-        let mut p = Page::new(900, 700, DARK); p.photo(300, 200, 240, 135); p.link(300, 420, 200, 20, "far below"); assert!(p.at(400, 260).is_empty());
+        // A picture with no title near it. Something is drawn there, though, and words are not.
+        let mut p = Page::new(900, 700, DARK); p.photo(300, 200, 240, 135); p.words(100, 500, 400, 20); p.words(100, 524, 400, 20); assert!(busy(&p.px, 900, 700, 460, 270, 18)); assert!(!busy(&p.px, 900, 700, 250, 522, 18) && !busy(&p.px, 900, 700, 700, 600, 18)); p.link(300, 420, 200, 20, "far below"); assert!(p.at(400, 260).is_empty());
         // The page says where a card ends: what lies outside is left out.
         let mut p = Page::new(900, 700, WHITE); p.link(200, 170, 200, 20, "the card before"); p.photo(200, 202, 200, 120); p.link(200, 336, 200, 20, "mine"); let (r, look) = picture(&p.px, p.w, p.h, 300, 260, 1.0, &[]).unwrap(); let b: Vec<Rect> = p.links.iter().map(|l| l.0).collect(); assert_eq!(owner(r, &b, &look, Some(Rect { l: 196, t: 198, r: 420, b: 380 }), 1.0), [1]);
     }

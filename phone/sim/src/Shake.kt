@@ -11,7 +11,7 @@ import kotlin.math.*
 object Shake {
     class Screen(val name: String, val w: Int, val h: Int, val wide: Double, val r: Double)
     class Things(val name: String, val all: List<Spot>)
-    class Out(val wrong: Double, val none: Double, val jumps: Double, val lock: Double, val worst: Double, val ticks: Double, val busiest: Int, val took: Double)
+    class Out(val wrong: Double, val none: Double, val jumps: Double, val lock: Double, val worst: Double, val ticks: Double, val busiest: Int, val took: Double, val asks: Double = 0.0, val left: Double = 0.0)
 
     private fun things(s: Screen): List<Things> {
         val win = Spot("w", "window", "", s.w * .2, s.h * .1, s.w * .6, s.h * .8); val x = win.x + 60; val y = win.y + 60
@@ -21,21 +21,21 @@ object Shake {
     }
 
     /** [shake] says how much the hand trembles, 1 being a usual one. */
-    fun run(s: Screen, t: Things, shake: Double, pull: Float, calm: Float, magnet: Boolean, n: Int = 300, angle: Double = 12.0, looks: Boolean = false): Out {
-        val rnd = Random(11); val marks = Curve.marks(s.w, s.h); var took = 0.0; var wrong = 0; var none = 0; var jumps = 0; var held = 0.0; val locks = ArrayList<Double>(); var ticks = 0; var busiest = 0; val small = t.all.filter { it.small }; val known = HashMap<Int, Double>()
+    fun run(s: Screen, t: Things, shake: Double, pull: Float, calm: Float, magnet: Boolean, n: Int = 300, angle: Double = 12.0, looks: Boolean = false, off: Double = 0.0): Out {
+        val rnd = Random(11); var asks = 0; var left = 0; val marks = Curve.marks(s.w, s.h); var took = 0.0; var wrong = 0; var none = 0; var jumps = 0; var held = 0.0; val locks = ArrayList<Double>(); var ticks = 0; var busiest = 0; val small = t.all.filter { it.small }; val known = HashMap<Int, Double>()
         run { val c = Curve.Shot(s.w, s.h, s.wide, s.r, s.wide * 1.6, 5.0, 4.0, s.w / 2.0, s.h / 2.0); Aimer(marks, known).see(Curve.seen(marks, c, rnd)) }
         repeat(n) { k ->
             val goal = small[rnd.nextInt(small.size)]; val gx = goal.x + goal.w / 2; val gy = goal.y + goal.h / 2; val dist = .75; val yaw = (rnd.nextDouble() * 2 - 1) * angle; val pitch = (rnd.nextDouble() * 2 - 1) * 8
             // One dp on the phone is about .13 degrees of the camera's view.
             val dp = dist * Math.toRadians(.13) / (s.wide / s.w); val sx = gx + (rnd.nextDouble() * 2 - 1) * 60 * dp; val sy = gy + (rnd.nextDouble() * 2 - 1) * 60 * dp; var ex = rnd.nextGaussian() * .7 * dp; var ey = rnd.nextGaussian() * .7 * dp
-            val aimer = Aimer(marks, known); val m = Magnet(pull, calm); var dx = 0.0; var dy = 0.0; var tx = 0.0; var ty = 0.0; val ph = rnd.nextDouble() * 6; val f = 7 + 4 * rnd.nextDouble(); var before: String? = null; var lock = -1.0; var lx = sx; var ly = sy; var press: Triple<Spot?, Double, Double>? = null; val felt = ArrayList<Double>()
+            val bx = rnd.nextGaussian() * off * dp; val by = rnd.nextGaussian() * off * dp; val aimer = Aimer(marks, known); val m = Magnet(pull, calm); var dx = 0.0; var dy = 0.0; var tx = 0.0; var ty = 0.0; val ph = rnd.nextDouble() * 6; val f = 7 + 4 * rnd.nextDouble(); var before: String? = null; var lock = -1.0; var lx = sx; var ly = sy; var press: Triple<Spot?, Double, Double>? = null; val felt = ArrayList<Double>()
             val move = .45; var down = move + .7 + .5 * rnd.nextDouble(); if (looks) down = move + 2.5; var right = 0.0; var fixed = 0.0; var ms = 0.0; var i = 0
             while (ms < down + .08) { val dt = .033 + .004 * rnd.nextGaussian(); ms += dt; i++
                 val q = (ms / move).coerceIn(0.0, 1.0); val e = q * q * q * (10 - 15 * q + 6 * q * q); dx += (-dx * .8 + rnd.nextGaussian() * 1.6 * shake / sqrt(dt) * .8) * dt; dy += (-dy * .8 + rnd.nextGaussian() * 1.6 * shake / sqrt(dt) * .8) * dt; tx = sin(ms * 2 * PI * f + ph) * .9 * shake + rnd.nextGaussian() * .3 * shake; ty = cos(ms * 2 * PI * f * 1.07 + ph) * .9 * shake + rnd.nextGaussian() * .3 * shake
                 // Pressing the button pushes the phone.
                 val jolt = if (ms > down - .02) 4 * sin(((ms - down + .02) / .1).coerceIn(0.0, 1.0) * PI) else 0.0
                 lx = sx + (gx + ex - sx) * e + (dx + tx) * dp; ly = sy + (gy + ey - sy) * e + (dy + ty + jolt) * dp
-                val c = Curve.Shot(s.w, s.h, s.wide, s.r, dist, yaw, pitch, lx, ly); val v = aimer.see(Curve.seen(marks, c, rnd)); if (v == null) continue; val (ax, ay) = v.face.into(640.0, 480.0); lx = ax; ly = ay
+                val c = Curve.Shot(s.w, s.h, s.wide, s.r, dist, yaw, pitch, lx, ly); val v = aimer.see(Curve.seen(marks, c, rnd)); if (v == null) continue; val (ax, ay) = v.face.into(640.0, 480.0).let { it.first + bx to it.second + by }; lx = ax; ly = ay
                 val now: String?; if (magnet) { if (press == null && ms >= down) { press = m.meant((ms * 1000).toLong()) }; val fe = m.see((ms * 1000).toLong() + 1, ax, ay, dp, t.all); if (fe != Magnet.Feel.NONE) { ticks++; felt += ms }; now = m.on?.key; if (m.firm && lock < 0 && ms > move * .8 && m.on?.key == goal.key) lock = ms - move }
                 else now = small.minByOrNull { it.far(ax, ay) }?.key
                 // Someone who looks at what is lit moves on a little when it is the wrong one, a third of a second later, and presses once it is right.
@@ -43,9 +43,13 @@ object Shake {
                 if (ms > move + .15 && ms < down) { held += dt; if (before != null && now != before) jumps++ }; before = now }
             // Before, what lay nearest under the aim was taken when the finger came up.
             val got = if (magnet) press?.first else small.minByOrNull { it.far(lx, ly) }?.takeIf { it.far(lx, ly) <= 34 }
-            took += down - move; if (got == null || !got.small) none++ else if (got.key != goal.key) wrong++; if (lock >= 0) locks += lock; for (a in felt) busiest = max(busiest, felt.count { it >= a && it < a + 1 }) }
-        locks.sort(); return Out(wrong * 100.0 / n, none * 100.0 / n, jumps / held, if (locks.isEmpty()) -1.0 else locks[locks.size / 2] * 1000, if (locks.isEmpty()) -1.0 else locks[locks.size * 9 / 10] * 1000, ticks.toDouble() / n, busiest, took / n)
+            took += down - move; val doubt = magnet && press?.let { (o, px, py) -> Magnet.rivals(o, px, py, dp, t.all, off).isNotEmpty() } == true; if (doubt) asks++; if (got == null || !got.small) none++ else if (got.key != goal.key) { wrong++; if (!doubt) left++ }; if (lock >= 0) locks += lock; for (a in felt) busiest = max(busiest, felt.count { it >= a && it < a + 1 }) }
+        locks.sort(); return Out(wrong * 100.0 / n, none * 100.0 / n, jumps / held, if (locks.isEmpty()) -1.0 else locks[locks.size / 2] * 1000, if (locks.isEmpty()) -1.0 else locks[locks.size * 9 / 10] * 1000, ticks.toDouble() / n, busiest, took / n, asks * 100.0 / n, left * 100.0 / n)
     }
+    /** A menu whose lines are [pitch] dp apart on the phone, half of it letters and half of it space, as seen by someone who only aims and by someone who looks at what is lit. */
+    fun menus() { val s = SCREENS[1]; val dp = .75 * Math.toRadians(.13) / (s.wide / s.w); for (sure in listOf(.8, 1.5, 2.5)) { Magnet.SURE = sure; for (off in listOf(0.0, 1.0, 2.5)) for (pitch in listOf(3.0, 5.0, 7.0, 10.0, 14.0, 20.0)) { val win = Spot("w", "window", "", s.w * .2, s.h * .1, s.w * .6, s.h * .8)
+        val t = Things("menu", (0 until (s.h * .7 / (pitch * dp)).toInt().coerceAtMost(30)).map { Spot("l$it", "link", "", win.x + 60, win.y + 60 + it * pitch * dp, 60 * dp, pitch * dp * .6) } + win); val a = run(s, t, 1.0, .5f, .4f, true, 400, off = off); val b = run(s, t, 1.0, .5f, .4f, true, 400, looks = true, off = off)
+        println("sure %.1f, off %.1f, lines %4.0f dp apart: wrong %4.1f%% -> %4.1f%% with a pause in %4.1f%%;  looking at the light: %4.1f%% -> %4.1f%%, pause %4.1f%%".format(sure, off, pitch, a.wrong, a.left, a.asks, b.wrong, b.left, b.asks)) } } }
     /** What the usual setting must reach. The numbers it had when it was made leave some room, so only something really worse fails. */
     fun check() { for (s in SCREENS) for (t in things(s)) { val a = run(s, t, 1.0, Knob.PULL.usual, Knob.SHAKE.usual, false); val b = run(s, t, 1.0, Knob.PULL.usual, Knob.SHAKE.usual, true); val c = run(s, t, 1.0, Knob.PULL.usual, Knob.SHAKE.usual, true, looks = true); val f = "%.1f"
             check("${s.name}, ${t.name}: calm, right and quick with a usual hand", b.jumps <= .4 && b.wrong <= a.wrong + 1 && c.wrong <= 2 && b.lock in 1.0..300.0 && b.busiest <= 6, "jumps a second ${f.format(a.jumps)}, now ${f.format(b.jumps)}; wrong ${f.format(a.wrong)}%, now ${f.format(b.wrong)}% without looking and ${f.format(c.wrong)}% when looking at the light; held firmly after ${b.lock.toInt()} ms; at most ${b.busiest} ticks in a second") }

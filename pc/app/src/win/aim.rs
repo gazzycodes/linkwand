@@ -211,7 +211,7 @@ fn inside(a: &IUIAutomation, h: HWND, x: i32, y: i32, r: f64, ms: u64, sure: boo
         let mut seen = std::collections::HashSet::new(); let mut new = |e: &IUIAutomationElement| { let b = place(e); seen.insert((kind(e).0, b.left, b.top, b.right, b.bottom, name(e))) };
         // Goes into everything given and keeps the links.
         let dig = |first: Vec<IUIAutomationElement>, new: &mut dyn FnMut(&IUIAutomationElement) -> bool, out: &mut Vec<(i32, String, String, RECT)>| { let mut todo: std::collections::VecDeque<_> = first.into(); while let Some(e) = todo.pop_front() {
-            if late() || out.len() >= 60 { break } let b = place(&e);
+            if late() || out.len() >= if ms > 1000 { 300 } else { 60 } { break } let b = place(&e);
             if kind(&e) == UIA_HyperlinkControlTypeId { let u = e.GetCachedPropertyValue(UIA_ValueValuePropertyId).ok().and_then(|v| BSTR::try_from(&v).ok()).map(|v| v.to_string()).unwrap_or_default(); if b.right > b.left && b.bottom > b.top && sidekick_core::engine::web(&u) && !out.iter().any(|o| o.1 == u && o.3 == b) { out.push((far(&b), u, name(&e), b)) } continue }
             let t = std::time::Instant::now(); let Ok(l) = e.FindAllBuildCache(TreeScope_Children, &any, &c) else { continue }; let n = l.Length().unwrap_or(0);
             let mut v: Vec<(i32, IUIAutomationElement)> = (0..n.min(4000)).filter_map(|i| l.GetElement(i).ok()).map(|k| (far(&place(&k)), k)).filter(|(d, k)| *d <= q && new(k)).collect(); v.sort_by_key(|k| k.0); todo.extend(v.into_iter().map(|k| k.1));
@@ -295,6 +295,13 @@ fn thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, kept: bool) -> Opti
     let own = card::owner(p, &boxes, &look, frame.as_ref().map(put), k);
     let mut v: Vec<Found> = vec![]; for i in own { if !v.iter().any(|o| o.0 == all[i].0) { v.push(all[i].clone()) } } if v.is_empty() { why(&format!("{} links near, none fits", all.len())); return spare }
     *LAST.lock().unwrap() = Some(Kept { h: h.0 as isize, pic: [pic.left, pic.top, pic.right, pic.bottom], print, own: v.iter().map(|(u, n, b)| (u.clone(), n.clone(), [b.left, b.top, b.right, b.bottom])).collect(), at: std::time::Instant::now() }); Some((pic, v))
+}
+/// Whether a picture is drawn at this place that isn't most of what is seen there, like a film that plays. When nothing else is known of it, the phone lets its owner choose.
+fn drawn(h: HWND, x: i32, y: i32, k: f64) -> bool {
+    let u = |v: f64| (v * k) as i32; let b = shot::bounds(h); let Some(m) = shot::monitors().into_iter().find(|m| m.has(x, y)) else { return false };
+    let (l, t) = ((x - u(230.0)).max(b.x).max(m.x), (y - u(180.0)).max(b.y).max(m.y)); let (r, d) = ((x + u(230.0)).min(b.x + b.w).min(m.x + m.w), (y + u(180.0)).min(b.y + b.h).min(m.y + m.h)); if r - l < 60 || d - t < 60 { return false }
+    let Ok(px) = shot::glance(shot::Area { x: l, y: t, w: r - l, h: d - t }) else { return false }; let at = |dx: f64, dy: f64| card::busy(&px, r - l, d - t, x - l + u(dx), y - t + u(dy), u(18.0));
+    at(0.0, 0.0) && !(at(-200.0, 0.0) && at(200.0, 0.0) && at(0.0, -150.0) && at(0.0, 150.0))
 }
 fn both(a: &RECT, b: &RECT) -> RECT { RECT { left: a.left.min(b.left), top: a.top.min(b.top), right: a.right.max(b.right), bottom: a.bottom.max(b.bottom) } }
 fn tidy(n: &str, most: usize) -> String { n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(most).collect() }
@@ -450,7 +457,8 @@ pub fn grab(v: &Value) -> Result<Value> {
             if !shot::shut(h) && !EDITORS.contains(&exe.as_str()) { for mut l in links(h, x, y, shot::dpi(&area), false).into_iter().filter(|l| l["far"].as_i64().unwrap_or(99) <= 3).take(1) { if let Some(b) = l["box"].as_array_mut() { b[0] = json!(b[0].as_i64().unwrap_or(0) - area.x as i64); b[1] = json!(b[1].as_i64().unwrap_or(0) - area.y as i64) } items.push(l) } }
             items.extend(document(h, &title).map(|p| file(&p)))
         }
-        Ok(json!({"title": title, "app": app, "exe": exe, "items": items, "window": h.0 as isize, "shut": shot::shut(h), "why": std::mem::take(&mut *WHY.lock().unwrap())}))
+        let maybe = BROWSERS.contains(&exe.as_str()) && !items.iter().any(|i| i["kind"] == "link" && i["far"].as_i64().unwrap_or(99) <= 3) && drawn(h, x, y, shot::dpi(&area));
+        Ok(json!({"title": title, "app": app, "exe": exe, "items": items, "maybe": maybe, "window": h.0 as isize, "shut": shot::shut(h), "why": std::mem::take(&mut *WHY.lock().unwrap())}))
     })
 }
 
@@ -466,6 +474,7 @@ fn on_thumb(a: &IUIAutomation, h: HWND, x: i32, y: i32, k: f64, area: &Area, mut
 
 /// Links and files around a place, so that the aim can hold on to one of them. The whole page or folder is never asked for: only places close by, the nearest
 /// first, none twice inside something already found, and only for as long as it stays unnoticed. What is missing then comes with the next question.
+/// With `all` somebody looks at a still picture of that part and waits for everything in it, so it may take a second.
 pub fn near(v: &Value) -> Result<Value> {
     let (x, y, area) = spot(v)?; com(move || unsafe {
         let start = std::time::Instant::now(); let h = under(x, y); let exe = h.map(|h| front::app(h).0).unwrap_or("explorer".into()); let files = exe == "explorer"; let web = BROWSERS.contains(&exe.as_str());
@@ -475,22 +484,23 @@ pub fn near(v: &Value) -> Result<Value> {
         if h.is_some_and(shot::shut) || EDITORS.contains(&exe.as_str()) { return none(base) } if h.is_some_and(|h| GetAncestor(WindowFromPoint(POINT { x, y }), GA_ROOT) != h) { return none(base) }
         let a = quick()?; let is = |t: UIA_CONTROLTYPE_ID| a.CreatePropertyCondition(UIA_ControlTypePropertyId, &VARIANT::from(t.0)); let stop = is(UIA_DocumentControlTypeId)?;
         let what = if files { a.CreateOrCondition(&is(UIA_ListItemControlTypeId)?, &is(UIA_DataItemControlTypeId)?)? } else { a.CreateOrCondition(&is(UIA_HyperlinkControlTypeId)?, &stop)? }; let up = a.CreateTreeWalker(&what)?;
-        let k = shot::dpi(&area); let r = v["r"].as_f64().unwrap_or(90.0).clamp(30.0, 260.0); let (sx, sy) = ((22.0 * k).max(r / 3.0), (9.0 * k).max(r / 9.0));
+        let k = shot::dpi(&area); let every = v["all"] == true; let r = v["r"].as_f64().unwrap_or(90.0).clamp(30.0, if every { 900.0 } else { 260.0 }); let (sx, sy) = if every { ((56.0 * k).max(r / 12.0), (13.0 * k).max(r / 40.0)) } else { ((22.0 * k).max(r / 3.0), (9.0 * k).max(r / 9.0)) }; let (most, time) = if every { (300, 1500) } else { (40, 260) };
+        let maybe = |v: &[Value]| web && !every && !v.iter().any(|s| { let n = |i: usize| s["box"][i].as_i64().unwrap_or(0) as i32; let (ax, ay) = (x - area.x, y - area.y); ax >= n(0) - 3 && ax < n(0) + n(2) + 3 && ay >= n(1) - 3 && ay < n(1) + n(3) + 3 }) && h.is_some_and(|h| drawn(h, x, y, k));
         // Still on the thumbnail of a moment ago: nothing has to be asked.
-        if let (true, Some(h)) = (web, h) { let v = on_thumb(&a, h, x, y, k, &area, vec![], true); if v.len() == 1 { return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "how": "kept"})) } }
+        if let (true, false, Some(h)) = (web, every, h) { let v = on_thumb(&a, h, x, y, k, &area, vec![], true); if v.len() == 1 { return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "how": "kept"})) } }
         if h.is_some_and(|h| chromy(h, x, y)) {
-            let h = h.unwrap(); let l = inside(&a, h, x, y, r, 260, false); let v: Vec<Value> = l.into_iter().take(40).filter_map(|(_, u, n, b)| {
+            let h = h.unwrap(); let l = inside(&a, h, x, y, r, time, every); let v: Vec<Value> = l.into_iter().take(most).filter_map(|(_, u, n, b)| {
                 // A link over two lines has a hole in its box at the start of the first one, but never at the start of the last.
                 let tall = b.bottom - b.top > (30.0 * k) as i32; let (ax, ay) = if tall { (b.left + ((8.0 * k) as i32).min((b.right - b.left) / 2), b.bottom - (9.0 * k) as i32) } else { ((b.left + b.right) / 2, (b.top + b.bottom) / 2) };
                 if GetAncestor(WindowFromPoint(POINT { x: ax, y: ay }), GA_ROOT) != h { return None } // something lies over it
                 Some(json!({"kind": "link", "url": u, "name": n.split_whitespace().collect::<Vec<_>>().join(" ").chars().take(120).collect::<String>(), "box": [b.left - area.x, b.top - area.y, b.right - b.left, b.bottom - b.top], "at": [ax - area.x, ay - area.y]})) }).collect();
-            let how = HOW.with(|w| w.take()); let v = if web { on_thumb(&a, h, x, y, k, &area, v, false) } else { v };
-            return Ok(json!({"spots": v, "base": base, "ms": start.elapsed().as_millis() as u64, "how": how}))
+            let how = HOW.with(|w| w.take()); let v = if web && !every { on_thumb(&a, h, x, y, k, &area, v, false) } else { v };
+            let maybe = maybe(&v); return Ok(json!({"spots": v, "maybe": maybe, "base": base, "ms": start.elapsed().as_millis() as u64, "how": how}))
         }
-        let mut at: Vec<(f64, i32, i32)> = vec![]; for i in -9..=9 { for j in -3..=3 { let (dx, dy) = (j as f64 * sx, i as f64 * sy); let d = dx.hypot(dy); if d <= r * 1.05 { at.push((d, x + dx as i32, y + dy as i32)) } } } at.sort_by(|a, b| a.0.total_cmp(&b.0));
+        let mut at: Vec<(f64, i32, i32)> = vec![]; let (ni, nj) = if every { ((r / sy) as i32, (r / sx) as i32) } else { (9, 3) }; for i in -ni..=ni { for j in -nj..=nj { let (dx, dy) = (j as f64 * sx, i as f64 * sy); let d = dx.hypot(dy); if every || d <= r * 1.05 { at.push((d, x + dx as i32, y + dy as i32)) } } } at.sort_by(|a, b| a.0.total_cmp(&b.0));
         let (mut out, mut boxes, mut asked): (Vec<Value>, Vec<RECT>, i32) = (vec![], vec![], 0);
         for (_, px, py) in at {
-            if start.elapsed() > Duration::from_millis(260) { break } if px < area.x || py < area.y || px >= area.x + area.w || py >= area.y + area.h || boxes.iter().any(|b| px >= b.left && px < b.right && py >= b.top && py < b.bottom) { continue }
+            if start.elapsed() > Duration::from_millis(time) { break } if px < area.x || py < area.y || px >= area.x + area.w || py >= area.y + area.h || boxes.iter().any(|b| px >= b.left && px < b.right && py >= b.top && py < b.bottom) { continue }
             // Another window can lie over a part of it.
             let p = POINT { x: px, y: py }; if h.is_some_and(|h| GetAncestor(WindowFromPoint(p), GA_ROOT) != h) { continue } asked += 1;
             let Ok(e) = a.ElementFromPoint(p).and_then(|e| up.NormalizeElement(&e)) else { continue }; if !files && e.CurrentControlType().is_ok_and(|t| t == UIA_DocumentControlTypeId) { continue }
@@ -502,10 +512,10 @@ pub fn near(v: &Value) -> Result<Value> {
             if files { if name.is_empty() { continue } } else { let u = e.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId).and_then(|p| p.CurrentValue()).map(|v| v.to_string()).unwrap_or_default(); if !sidekick_core::engine::web(&u) { continue } o["kind"] = json!("link"); o["url"] = json!(u) }
             // A link over two lines has a box with a hole in it, where others can lie.
             if !(b.bottom - b.top > (30.0 * k) as i32 && !files) { boxes.push(b) } else if out.iter().any(|q: &Value| q["url"] == o["url"] && q["name"] == o["name"]) { continue }
-            out.push(o); if out.len() >= 40 { break }
+            out.push(o); if out.len() >= most { break }
         }
-        if let (true, Some(h)) = (web, h) { out = on_thumb(&a, h, x, y, k, &area, out, false) }
-        Ok(json!({"spots": out, "base": base, "ms": start.elapsed().as_millis() as u64, "asked": asked}))
+        if let (true, false, Some(h)) = (web, every, h) { out = on_thumb(&a, h, x, y, k, &area, out, false) }
+        let maybe = maybe(&out); Ok(json!({"spots": out, "maybe": maybe, "base": base, "ms": start.elapsed().as_millis() as u64, "asked": asked}))
     })
 }
 

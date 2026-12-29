@@ -32,6 +32,8 @@ class Magnet(var pull: Float = .5f, var calm: Float = .4f) {
     private class Was(val ms: Long, val spot: Spot?, val x: Double, val y: Double, val firm: Boolean)
     private val past = ArrayDeque<Was>()
 
+    /** For how long the same thing has been held, in milliseconds. */
+    fun steady(ms: Long) = if (on == null || since == 0L) 0L else ms - since
     fun reset() { last = 0; on = null; firm = false; next = null; past.clear(); vx = 0.0; vy = 0.0; speed = 0.0 }
 
     /** The aim is at [ax], [ay] now. One dp on the phone covers [unit] pixels there. [all] is what lies around, windows with the front one first. */
@@ -88,6 +90,17 @@ class Magnet(var pull: Float = .5f, var calm: Float = .4f) {
     }
 
     companion object {
+        /**
+         * What else could have been meant as well as [held], with the aim at [x], [y]: things that are hardly further away from it. [loose] is how far
+         * off the aim itself can be, in dp. Empty means that it is clear, and a grab takes [held] at once.
+         */
+        fun rivals(held: Spot?, x: Double, y: Double, unit: Double, all: List<Spot>, loose: Double = 0.0): List<Spot> {
+            if (held == null || !held.small) return emptyList(); val room = SURE + loose; val mine = held.far(x, y) / unit
+            // Something small that lies within something larger was aimed at itself, and the larger one is no question then.
+            return all.filter { it.small && it.key != held.key && (it.url.isEmpty() || it.url != held.url) && !(it.x <= held.x + 1 && it.y <= held.y + 1 && it.x + it.w >= held.x + held.w - 1 && it.y + it.h >= held.y + held.h - 1) && it.far(x, y) / unit - mine < room }.sortedBy { it.far(x, y) }
+        }
+        /** A hand that aims at one thing doesn't come closer to its neighbour than this, in dp. */
+        var SURE = .8
         /** Things so close together that the hand can hardly tell them apart. */
         fun crowded(x: Double, y: Double, unit: Double, all: List<Spot>): Boolean {
             val l = all.filter { it.small && it.far(x, y) / unit < 12 }; if (l.size < 2) return false; val n = l.minByOrNull { it.far(x, y) } ?: return false
