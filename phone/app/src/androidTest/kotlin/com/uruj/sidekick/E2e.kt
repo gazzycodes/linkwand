@@ -178,8 +178,10 @@ class E2e : Instrumentation() {
     }
 
     private fun webcamButtons() {
-        // A minute has gone by without a touch, so the screen may be resting. Then the first touch only wakes it.
-        if (sees("Live. Touch to wake.", ms = 1000)) touch(400f, 900f)
+        // A minute has gone by without a touch, so the screen rests about now, and then the first touch only wakes it.
+        // A touch on the preview is always safe, and gives another minute.
+        touch(400f, 900f)
+        SystemClock.sleep(800)
         tap("Desk")
         check("Desk cuts to the desk", scene("desk"))
         tap("Away")
