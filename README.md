@@ -1,4 +1,4 @@
-# LinkWand (working name)
+# LinkWand
 
 Your phone and your Windows PC working as one: a shared clipboard, files and photos both ways, and the phone as trackpad, keyboard, remote and "point to grab" camera.
 
@@ -7,6 +7,8 @@ Your phone and your Windows PC working as one: a shared clipboard, files and pho
 1. **PC:** [LinkWand.exe](https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.exe) for Windows 11, and for Windows 10 where it can. It isn't signed yet, so Windows may show "Windows protected your PC" the first time and names no publisher. Where Smart App Control is on, Windows may refuse unsigned apps altogether.
 2. **Phone:** [LinkWand.apk](https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.apk) for Android 10 and newer.
 3. Open both, scan the code on the PC with the phone, and say yes on the PC.
+
+**Coming from Sidekick**, as LinkWand was called before: on the PC, open LinkWand.exe. It takes over the phones, the settings and the webcam's looks, and then removes Sidekick by itself. On the phone LinkWand is a new app: install it, pair once, allow what you want to use, and remove Sidekick.
 
 Both have to be on the same network. New versions install over the old ones. If they don't find each other, guest networks often keep devices apart, and the PC's Settings take the phone's address by hand, which the phone shows under its own Settings.
 
