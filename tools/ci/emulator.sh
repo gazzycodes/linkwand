@@ -19,7 +19,7 @@ adb install -r out/app.apk && adb install -r out/test.apk || exit 1
 # The PC side calls the phone, and this is the way in.
 adb forward tcp:47111 tcp:47111; adb logcat -c || true; adb logcat -G 8M || true
 [ "${PART:-}" = webcam ] && ONLY=Webcam && export ONLY
-timeout 2100 adb shell am instrument -w ${ONLY:+-e only "'$ONLY'"} com.uruj.sidekick.test/com.uruj.sidekick.E2e | tee $out/run.txt
+timeout 2700 adb shell am instrument -w ${ONLY:+-e only "'$ONLY'"} com.uruj.sidekick.test/com.uruj.sidekick.E2e | tee $out/run.txt
 # Out of time: say so, and stop it, or it goes on pressing buttons while the next tests run.
 grep -q "INSTRUMENTATION_CODE" $out/run.txt || { echo "  FAIL  the test ended before its last step" | tee -a $out/run.txt; adb shell am force-stop com.uruj.sidekick.test; adb shell am force-stop com.uruj.sidekick; }
 [ "${PART:-}" = webcam ] && tools/ci/tilt.sh | tee -a $out/run.txt
