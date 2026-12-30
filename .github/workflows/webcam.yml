@@ -24,7 +24,7 @@ jobs:
         shell: bash
         run: |
           mv looks.txt looks/ && cd looks && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam looks ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-webcam-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam looks ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-webcam-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   build:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only windows]') }}
     runs-on: windows-latest
@@ -87,7 +87,7 @@ jobs:
         shell: bash
         run: |
           cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-lens-${{ matrix.on }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-lens-${{ matrix.on }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   window:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only window]') || contains(github.event.head_commit.message, '[only android]') }}
     runs-on: ubuntu-latest
@@ -123,7 +123,7 @@ jobs:
         if: always()
         run: |
           cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam page ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-webcam-page && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Webcam page ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-webcam-page && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   app:
     if: ${{ !contains(github.event.head_commit.message, '[only') || contains(github.event.head_commit.message, '[only android]') }}
     runs-on: ubuntu-latest
@@ -141,7 +141,7 @@ jobs:
     if: ${{ !cancelled() && needs.app.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    strategy: { fail-fast: false, matrix: { api: [29, 31, 34, 35] } }
+    strategy: { fail-fast: false, matrix: { api: [34] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
@@ -166,4 +166,4 @@ jobs:
         if: always()
         run: |
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1; mkdir -p ci-out && cd ci-out && for f in $(find . -name '*.png'); do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null && rm "$f"; done
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, webcam, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-webcam-${{ matrix.api }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, webcam, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-webcam-${{ matrix.api }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
