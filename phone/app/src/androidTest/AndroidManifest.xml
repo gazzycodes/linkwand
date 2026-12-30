@@ -1,8 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- The test brings two apps of its own along: one that shares files the way chat and mail apps do, and a small messenger. LinkWand
+     hears of its notifications as it does of any other app's. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android" xmlns:tools="http://schemas.android.com/tools">
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
-    <!-- A small messenger of the test's own, in a process of its own, so LinkWand hears of its notifications as it does of any other app's. -->
     <application android:label="Test chat" tools:replace="android:label">
         <receiver android:name="com.urujlabs.linkwand.Poster" android:exported="true" tools:ignore="ExportedReceiver" />
+        <activity android:name="com.urujlabs.linkwand.other.Shares" android:exported="true" android:process=":other" android:label="Another app" />
+        <provider android:name="com.urujlabs.linkwand.other.Holds" android:authorities="com.urujlabs.linkwand.other" android:exported="false" android:grantUriPermissions="true" android:process=":other" />
     </application>
 </manifest>

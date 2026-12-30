@@ -59,19 +59,28 @@ class Things(private val c: Context, val folders: Folders) {
     }
 
     fun items(op: JSONObject): Load { val empty = ArrayList<String>(); val left = ArrayList<String>()
-        val a = op.getJSONArray("items"); return Load((0 until a.length()).map { a.getJSONObject(it) }.flatMap { j -> if (j.has("id")) listOfNotNull(item(byId(j.getString("id")))) else { val f = open(j.getString("path")); if (f.isDirectory) { val name = { x: File -> if (x == f) f.name else f.name + "/" + x.relativeTo(f).path }; f.walkTopDown().onFail { x, _ -> left += name(x) }.filter { x -> if (x.isDirectory && x.list()?.isEmpty() == true && empty.size < 5000) empty += name(x); x.isFile }.map { file(it, name(it)) }.toList() } else listOf(file(f, f.name)) } }, empty, left)
+        val a = op.getJSONArray("items"); return Load((0 until a.length()).map { a.getJSONObject(it) }.flatMap { j -> if (j.has("id")) listOfNotNull(item(byId(j.getString("id")), false)) else { val f = open(j.getString("path")); if (f.isDirectory) { val name = { x: File -> if (x == f) f.name else f.name + "/" + x.relativeTo(f).path }; f.walkTopDown().onFail { x, _ -> left += name(x) }.filter { x -> if (x.isDirectory && x.list()?.isEmpty() == true && empty.size < 5000) empty += name(x); x.isFile }.map { file(it, name(it)) }.toList() } else listOf(file(f, f.name)) } }, empty, left)
     }
     private fun file(f: File, n: String) = Item(n, f.length(), f.lastModified()) { FileInputStream(f) }
 
-    /** Something shared with this app, or a photo. Null when it can't be read. */
-    fun item(u: Uri): Item? = try {
+    /** Something shared with this app, or a photo. Null when it can't be read. [keep] is for what other apps hand over. This phone's own photos can be thousands, and stay readable. */
+    fun item(u: Uri, keep: Boolean = true): Item? = try {
         var n: String? = null; var s = -1L; var m = 0L
         c.contentResolver.query(u, null, null, null, null)?.use { q -> if (q.moveToFirst()) { q.getColumnIndex(OpenableColumns.DISPLAY_NAME).takeIf { it >= 0 }?.let { n = q.getString(it) }; q.getColumnIndex(OpenableColumns.SIZE).takeIf { it >= 0 && !q.isNull(it) }?.let { s = q.getLong(it) }; q.getColumnIndex("date_modified").takeIf { it >= 0 }?.let { m = q.getLong(it) * 1000 } } }
-        // The size has to be exact. Some apps don't say or guess, so look at the file itself.
-        val real = c.contentResolver.openFileDescriptor(u, "r")?.use { it.statSize } ?: -1; if (real >= 0) s = real
+        // It's opened now and stays open: what another app shares may be read only while that app's page is up, and the PC may be here much later.
+        var fd = c.contentResolver.openFileDescriptor(u, "r") ?: throw Refused("can't be read")
+        // The size has to be exact. An app that hands over a stream instead of a file can't tell it, so that is written down first. The copy has no name, so it's gone with the last look at it.
+        if (fd.statSize < 0) { val f = File.createTempFile("shared", null, c.cacheDir); try { ParcelFileDescriptor.AutoCloseInputStream(fd).use { i -> f.outputStream().use { i.copyTo(it, 256 shl 10) } }; fd = ParcelFileDescriptor.open(f, ParcelFileDescriptor.MODE_READ_ONLY) } finally { f.delete() } }
+        s = fd.statSize; if (!keep) fd.close()
         var name = n ?: u.lastPathSegment?.substringAfterLast('/') ?: "file"; if ('.' !in name) c.contentResolver.getType(u)?.takeIf { it != "application/octet-stream" }?.let { MimeTypeMap.getSingleton().getExtensionFromMimeType(it) }?.let { name += ".$it" }
-        if (s >= 0) Item(name, s, m) { c.contentResolver.openInputStream(u) ?: throw Refused("$name can't be read") } else { val b = c.contentResolver.openInputStream(u)!!.use { it.readBytes() }; Item(name, b.size.toLong(), m) { b.inputStream() } }
+        Item(name, s, m) { if (keep) Kept(fd) else c.contentResolver.openInputStream(u) ?: throw Refused("$name can't be read") }
     } catch (_: Exception) { null }
+    /** Reads an open file from its start, as often as it's asked to. The file is closed once nobody can ask any more. */
+    private class Kept(private val fd: ParcelFileDescriptor) : InputStream() {
+        private var at = 0L; private val one = ByteArray(1)
+        override fun read() = if (read(one, 0, 1) < 1) -1 else one[0].toInt() and 255
+        override fun read(b: ByteArray, o: Int, n: Int): Int { if (n == 0) return 0; val k = android.system.Os.pread(fd.fileDescriptor, b, o, n, at); if (k <= 0) return -1; at += k; return k }
+    }
 
     fun sink(op: JSONObject, photosApart: Boolean): Sink = op.optString("to").takeIf { it.isNotEmpty() && allFiles }?.let { DirSink(open(it)) } ?: Shelf(photosApart, op.optString("tree").ifEmpty { null }?.let(Uri::parse))
 

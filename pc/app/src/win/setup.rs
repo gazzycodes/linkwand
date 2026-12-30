@@ -25,7 +25,9 @@ pub fn install() -> Result<PathBuf> {
     let me = std::env::current_exe()?; let to = installed(); std::fs::create_dir_all(home())?;
     // The old copy may still be closing.
     let old = home().join("LinkWand.old.exe"); let _ = std::fs::remove_file(&old); let mut done = false;
-    for _ in 0..25 { if to.exists() { let _ = std::fs::rename(&to, &old); } if std::fs::copy(&me, &to).is_ok() { done = true; break } std::thread::sleep(std::time::Duration::from_millis(200)) } if !done { bail!("LinkWand is still running. Close it and try again.") }
+    for _ in 0..25 { if to.exists() { let _ = std::fs::rename(&to, &old); } if std::fs::copy(&me, &to).is_ok() { done = true; break } std::thread::sleep(std::time::Duration::from_millis(200)) } if !done {
+        // The one that was there goes back, or a full disk would leave no LinkWand at all.
+        let _ = std::fs::remove_file(&to); let _ = std::fs::rename(&old, &to); if room(&me) { bail!("LinkWand is still running. Close it and try again.") } bail!("There isn't enough space on this PC") }
     let _ = std::fs::remove_file(&old);
     shell::shortcut(&shell::known("programs").context("no Start menu")?.join("LinkWand.lnk"), &to, "", "Your phone and your PC working as one")?;
     shell::shortcut(&shell::known("sendto").context("no Send to")?.join("My phone (LinkWand).lnk"), &to, "--send", "Send to your phone")?;
@@ -33,12 +35,15 @@ pub fn install() -> Result<PathBuf> {
     Ok(to)
 }
 
+/// Is there space for one more copy of this program?
+fn room(me: &Path) -> bool { let n = std::fs::metadata(me).map(|m| m.len()).unwrap_or(0); let mut f = 0u64; unsafe { windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(&HSTRING::from(home().as_os_str()), Some(&mut f), None, None) }.is_err() || f > n + (4 << 20) }
+
 /// Removes the program and its settings. Files that came from the phone stay.
 pub fn uninstall() {
     super::cam::remove(); super::pops::uninstall();
-    let _ = autostart(false); for (k, n) in [("programs", "LinkWand.lnk"), ("sendto", "My phone (LinkWand).lnk")] { if let Some(d) = shell::known(k) { let _ = std::fs::remove_file(d.join(n)); } } unsafe { let _ = RegDeleteTreeW(HKEY_CURRENT_USER, GONE); }
-    for f in ["linkwand.json", "linkwand.json.new", "linkwand.broken.json"] { let _ = std::fs::remove_file(data().join(f)); } let _ = std::fs::remove_dir_all(data().join("page")); let _ = std::fs::remove_dir(data());
+    let _ = autostart(false); for (k, n) in [("programs", "LinkWand.lnk"), ("sendto", "My phone (LinkWand).lnk")] { if let Some(d) = shell::known(k) { let _ = std::fs::remove_file(d.join(n)); } } unsafe { let _ = RegDeleteTreeW(HKEY_CURRENT_USER, GONE); let _ = RegDeleteTreeW(HKEY_CURRENT_USER, w!("Software\\Classes\\AppUserModelId\\com.urujlabs.linkwand")); }
+    for f in ["linkwand.json", "linkwand.json.new", "linkwand.broken.json", "last-problem.txt"] { let _ = std::fs::remove_file(data().join(f)); } let _ = std::fs::remove_dir_all(data().join("page")); let _ = std::fs::remove_dir(data());
     // A running program can't delete itself, so a small command does it a moment later.
-    let d = home(); if d.ends_with("Programs\\LinkWand") || d.ends_with(Path::new("Programs/LinkWand")) { use std::os::windows::process::CommandExt; let _ = std::process::Command::new("cmd").raw_arg(format!("/c ping -n 3 127.0.0.1 >nul & del \"{0}\\LinkWand.exe\" & rmdir \"{0}\"", d.display())).creation_flags(0x0800_0000).spawn(); }
+    let d = home(); if d.ends_with("Programs\\LinkWand") || d.ends_with(Path::new("Programs/LinkWand")) { use std::os::windows::process::CommandExt; let _ = std::process::Command::new("cmd").raw_arg(format!("/c ping -n 3 127.0.0.1 >nul & del \"{0}\\LinkWand.exe\" \"{0}\\LinkWand.old.exe\" 2>nul & rmdir \"{0}\"", d.display())).creation_flags(0x0800_0000).spawn(); }
 }
 #[allow(unused)] fn _e(_: WIN32_ERROR) {}

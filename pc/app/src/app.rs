@@ -56,7 +56,7 @@ pub fn main() {
 fn run(args: &[String]) -> Result<()> {
     let quiet = args.iter().any(|a| a == "--quiet"); let started = Instant::now();
     let ev = EventLoopBuilder::<Ask>::with_user_event().with_any_thread(false).build(); let px = ev.create_proxy();
-    let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(2).enable_all().build()?;
+    let rt = tokio::runtime::Builder::new_multi_thread().worker_threads(4).enable_all().build()?;
     let (tx, rx) = tokio::sync::mpsc::unbounded_channel::<DeskEvent>();
     let p = Mutex::new(px.clone()); let desk = Arc::new(win::Windows { tell: Box::new(move |k, w| { let _ = p.lock().unwrap().send_event(Ask::Tell(k.into(), w.into())); }), glow: Mutex::new(true), cam: win::cam::open(tx.clone()) });
     if let Some(room) = &desk.cam { let _ = ROOM.set(room.clone()); }

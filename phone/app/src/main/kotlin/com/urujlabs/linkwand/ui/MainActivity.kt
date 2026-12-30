@@ -2,6 +2,7 @@ package com.urujlabs.linkwand.ui
 
 import android.app.Activity
 import android.app.AlertDialog
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.graphics.Color
@@ -42,12 +43,19 @@ class MainActivity : Activity() {
 
     override fun onCreate(b: Bundle?) {
         super.onCreate(b); s = LinkWand.of(this); Look.use(s.store, this); Fx.level = s.store.word("fx")
-        frame = FrameLayout(this).apply { setBackgroundColor(look.bg) }; setContentView(frame); frame.setOnDragListener(Drop(this, frame)); edges(); s.hear(ear); s.start(); open(HomePage(this)); arrive(intent)
+        frame = FrameLayout(this).apply { setBackgroundColor(look.bg) }; setContentView(frame); frame.setOnDragListener(Drop(this, frame)); edges(); s.hear(ear); s.start(); open(HomePage(this)); arrive(intent, b != null || intent.flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY != 0)
     }
     override fun onNewIntent(i: Intent) { super.onNewIntent(i); intent = i; arrive(i) }
-    private fun arrive(i: Intent) {
+    /** [again]: Android brings the app back with what it was once opened with. What was asked for then has long been done. */
+    private fun arrive(i: Intent, again: Boolean = false) {
+        val own = i.component?.className == INSIDE; if (again && (own || i.data != null)) return
         val u = i.data; if (i.action == Intent.ACTION_VIEW && u?.scheme == "linkwand") { val o = Offer.parse(u.toString()); i.data = null; if (o == null) toast("That code is broken. Scan the one on your PC.") else ask("Pair with ${o.name.ifEmpty { "this PC" }}?", "It will be able to see the photos and files you allow, and share its clipboard with you. Only go on if this is your own PC and its screen shows the code.", "Pair") { open(PairPage(this, o)) }; return }
-        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "notices" -> go(NoticesPage(this)); "webcam" -> go(WebcamPage(this)); "webcam.live" -> go(WebcamPage(this, true)); "offer" -> { takeOffer(); go(MovesPage(this)) } else -> i.getStringExtra("page")?.removePrefix("allow:")?.let { Need.of(it) }?.let { if (s.allow.state(it) != Is.ON) wanted(it) } }; i.removeExtra("page")
+        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "notices" -> go(NoticesPage(this)); "webcam" -> go(WebcamPage(this)); "webcam.live" -> go(WebcamPage(this, own)); "offer" -> { if (own) takeOffer(); go(MovesPage(this)) } else -> i.getStringExtra("page")?.takeIf { own }?.removePrefix("allow:")?.let { Need.of(it) }?.let { if (s.allow.state(it) != Is.ON) wanted(it) } }; i.removeExtra("page")
+    }
+    companion object {
+        private const val INSIDE = "com.urujlabs.linkwand.ui.Inside"
+        /** Opens a page from this app's own notifications and buttons. */
+        fun to(c: Context, page: String) = Intent().setClassName(c, INSIDE).putExtra("page", page).setAction("open.$page")
     }
     /** The PC asked for something. If the app wasn't open, it waits until now. */
     private fun wanted(n: Need) { s.wished(); Notes.answered(this); (now as? SetupPage)?.let { if (it.only == n) return; stack.remove(it); it.hide() }; if (s.pcs().isNotEmpty()) open(SetupPage(this, n)) }

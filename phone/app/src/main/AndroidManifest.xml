@@ -51,7 +51,9 @@
             <intent-filter><action android:name="android.intent.action.VIEW" /><category android:name="android.intent.category.DEFAULT" /><category android:name="android.intent.category.BROWSABLE" /><data android:scheme="linkwand" android:host="pair" /></intent-filter>
             <meta-data android:name="android.app.shortcuts" android:resource="@xml/shortcuts" />
         </activity>
-        <activity android:name=".app.ClipActivity" android:exported="true" android:theme="@style/Clear" android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true" />
+        <!-- The same screen, for this app's own notifications. Only from here a page may do something by itself. -->
+        <activity-alias android:name=".ui.Inside" android:targetActivity=".ui.MainActivity" android:exported="false" />
+        <activity android:name=".app.ClipActivity" android:exported="false" android:theme="@style/Clear" android:excludeFromRecents="true" android:taskAffinity="" android:noHistory="true" />
         <activity android:name=".app.SendActivity" android:exported="true" android:theme="@style/Clear" android:excludeFromRecents="true" android:taskAffinity="" android:label="@string/send">
             <intent-filter><action android:name="android.intent.action.SEND" /><action android:name="android.intent.action.SEND_MULTIPLE" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="*/*" /></intent-filter>
             <intent-filter><action android:name="android.intent.action.PROCESS_TEXT" /><category android:name="android.intent.category.DEFAULT" /><data android:mimeType="text/plain" /></intent-filter>

@@ -199,7 +199,7 @@ class ScreensTest {
         // This stand-in for Android allows some things from the start.
         org.robolectric.Shadows.shadowOf(Rig.app.getSystemService(android.app.AppOpsManager::class.java)).setMode("android:manage_external_storage", android.os.Process.myUid(), Rig.app.packageName, android.app.AppOpsManager.MODE_ERRORED); org.robolectric.Shadows.shadowOf(Rig.app.packageManager).setSystemFeature(android.content.pm.PackageManager.FEATURE_CAMERA_ANY, true); org.robolectric.Shadows.shadowOf(Rig.app.getSystemService(android.app.NotificationManager::class.java)).setNotificationsEnabled(false)
         val a = Rig.open(); Rig.pair(); a.back(); val s = Rig.s; shot(a, "60-home-missing"); fun has(t: String) = Rig.all(a.window.decorView).any { (it as? android.widget.TextView)?.text?.contains(t) == true }
-        Rig.yes("the first screen says what is off", has("things are still off")); tap(a, "Set up"); for (n in listOf("Photos and videos", "All files", "Notifications", "Camera", "Stay awake for your PC")) { Rig.yes("asks: $n", has(n), Rig.all(a.window.decorView).mapNotNull { (it as? android.widget.TextView)?.text }.take(4)); shot(a, "61-ask-" + n.substringBefore(' ').lowercase()); tap(a, "Not now") }
+        Rig.yes("the first screen says what is off", has("things are still off")); tap(a, "Set up"); for (n in listOf("Photos and videos", "All files", "LinkWand's own notifications", "Notifications on your PC", "Camera", "Stay awake for your PC")) { Rig.yes("asks: $n", has(n), Rig.all(a.window.decorView).mapNotNull { (it as? android.widget.TextView)?.text }.take(4)); shot(a, "61-ask-" + n.substringBefore(' ').lowercase()); tap(a, "Not now") }
         Rig.yes("ends with what is on and off", has("Ready to use")); shot(a, "62-end"); tap(a, "Done"); Rig.yes("skipped things aren't asked again", !has("still off")); a.open(SettingsPage(a)); shot(a, "63-settings-off"); Rig.yes("Settings still show them", has("The PC can't show your photos") && has("Allow")); a.back()
         Rig.yes("the PC knows", Rig.until { Rig.state().getJSONArray("phones").getJSONObject(0).optJSONObject("may")?.optString("photos") == "no" }, Rig.state().getJSONArray("phones")); val r = Rig.ui("ask", "q" to obj("t" to "please", "what" to "photos")) as org.json.JSONObject
         Rig.yes("asked from the PC, it comes up here", r.optString("how") == "shown" && Rig.until { a.now is SetupPage && has("asks for this") }, r); shot(a, "64-asked"); org.robolectric.Shadows.shadowOf(Rig.app).grantPermissions(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VIDEO); s.news(); Rig.yes("allowed: the PC hears it at once", Rig.until { Rig.state().getJSONArray("phones").getJSONObject(0).optJSONObject("may")?.optString("photos") == "yes" })
@@ -222,6 +222,16 @@ class ScreensTest {
     @Test @Config(qualifiers = "w873dp-h393dp-land-440dpi") fun sideSetup() = again("81-side")
     @Test fun daySetup() { again("82-day", "paper"); Rig.s.store.set("theme", "moss") }
     @Test fun looks() { for (t in listOf("ember", "aurora", "ink", "paper")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "moss") }
+
+    /** Each page can be opened by name, and a notification's button does what it says. */
+    @Test fun openingPages() {
+        Rig.open(Manifest.permission.CAMERA).finish(); Rig.pair(); val w = Rig.s.webcam
+        fun opened(page: String, by: String): MainActivity = org.robolectric.Robolectric.buildActivity(MainActivity::class.java, android.content.Intent().setClassName(Rig.app, "com.urujlabs.linkwand.ui.$by").putExtra("page", page)).setup().get()
+        var began = false; val ear = { began = began || w.on || w.trouble.isNotEmpty() /* this computer has no camera, and it says so */ }; w.hear(ear)
+        for (page in listOf("control", "aim", "moves", "webcam")) { val a = opened(page, "MainActivity"); Rig.idle(300); Rig.yes("$page opens", a.now !is HomePage); Rig.yes("and nothing begins", !began); a.finish() }
+        var a = opened("webcam.live", "MainActivity"); Rig.idle(500); Rig.yes("the webcam's page comes, and the camera waits for a tap", a.now is WebcamPage && !began); a.finish()
+        a = opened("webcam.live", "Inside"); Rig.idle(500); Rig.yes("from our own notification it goes live", a.now is WebcamPage && began); w.stop(); a.finish(); w.deaf(ear)
+    }
 
     // ---- the webcam ----
 

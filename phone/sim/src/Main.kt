@@ -30,7 +30,9 @@ class Folder(val dir: File, override val name: String) : Host {
     val inbox = File(dir, "inbox"); val photos = File(dir, "photos").apply { mkdirs() }
     /** What the PC sees of this phone is the folder with the photos, under /p. */
     private fun at(p: Any) = File(photos, ((p as? JSONObject)?.optString("path") ?: p.toString()).removePrefix("/p").trim('/')).also { if (".." in it.path) throw Refused("no") }
-    override fun sink(op: JSONObject): Sink = DirSink(op.optString("to").ifEmpty { null }?.let(::at) ?: inbox)
+    /** No room for anything, noticed only while writing. */
+    @Volatile var full = false
+    override fun sink(op: JSONObject): Sink = DirSink(op.optString("to").ifEmpty { null }?.let(::at) ?: inbox).let { d -> object : Sink by d { override fun open(path: String, size: Long, mtime: Long, key: String) = d.open(path, size, mtime, key).let { s -> object : Slot by s { override fun add(b: ByteArray, n: Int) { if (full) throw java.io.IOException("write failed: ENOSPC (No space left on device)"); s.add(b, n) } } } } }
     override fun items(op: JSONObject) = op.getJSONArray("items").let { a -> (0 until a.length()).map { at(a.get(it)) }.flatMap { d -> d.walkTopDown().filter { it.isFile }.map { f -> Item(if (f == d) d.name else d.name + "/" + f.relativeTo(d).path, f.length(), f.lastModified()) { f.inputStream() } } }.let { l -> Load(l, (0 until a.length()).map { at(a.get(it)) }.flatMap { d -> d.walkTopDown().filter { it.isDirectory && it.list()!!.isEmpty() }.map { if (it == d) d.name else d.name + "/" + it.relativeTo(d).path } }) } }
     override fun answer(q: JSONObject) = when (q.optString("t")) { "photos" -> Frame.Msg(obj("items" to JSONArray(photos.list()!!.sorted()))); "thumb" -> Frame.Msg(JSONObject(), ByteArray(5000) { 7 }); "places" -> Frame.Msg(obj("all" to true, "places" to JSONArray(listOf(obj("name" to "Test storage", "kind" to "folder", "path" to "/p"))))); "ls" -> Frame.Msg(obj("path" to q.optString("path"), "items" to JSONArray(at(q.optString("path")).listFiles()!!.sortedWith(compareBy({ !it.isDirectory }, { it.name })).map { obj("n" to it.name, "d" to it.isDirectory, "s" to it.length(), "m" to it.lastModified()) }))); else -> throw Refused("The phone doesn't know that") }
     /** What the PC asked about notifications, and what to say to it. */
@@ -69,7 +71,7 @@ fun main(a: Array<String>) {
     if (a[0] == "code") { for (l in com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.values()) { println(l); Lens.code(a[1].toInt(), l) }; exitProcess(0) }
     if (a[0] == "lens") { Lens.run(a.getOrNull(1)?.toInt() ?: 24); println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1) }
     base = a[0]; val dir = File(a[1]); dir.deleteRecursively(); val real = a.getOrNull(2) == "windows"
-    if (a.getOrNull(2) == "stream") stream(dir, Film(File(a[3])), a[4].toInt(), File(a[5])) else if (a.getOrNull(2) == "webcam") webcam(dir, Film(File(a[3]))) else if (real) real(dir) else if (a.getOrNull(2) == "notices") talking(dir) else scenario(dir, false)
+    if (a.getOrNull(2) == "soak") soak(dir) else if (a.getOrNull(2) == "stream") stream(dir, Film(File(a[3])), a[4].toInt(), File(a[5])) else if (a.getOrNull(2) == "webcam") webcam(dir, Film(File(a[3]))) else if (real) real(dir) else if (a.getOrNull(2) == "notices") talking(dir) else scenario(dir, false)
     println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1)
 }
 

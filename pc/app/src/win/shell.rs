@@ -6,7 +6,7 @@ use windows::core::{Interface, GUID, HSTRING, PCWSTR};
 use windows::Win32::{Foundation::*, Graphics::Gdi::*, Storage::FileSystem::*, System::Com::*, UI::{Shell::*, WindowsAndMessaging::SW_SHOWNORMAL}};
 
 pub fn known(n: &str) -> Option<PathBuf> {
-    let id: GUID = match n { "desktop" => FOLDERID_Desktop, "downloads" => FOLDERID_Downloads, "documents" => FOLDERID_Documents, "pictures" => FOLDERID_Pictures, "videos" => FOLDERID_Videos, "music" => FOLDERID_Music, "screenshots" => FOLDERID_Screenshots, "recent" => FOLDERID_Recent, "public" => FOLDERID_PublicDesktop, "sendto" => FOLDERID_SendTo, "programs" => FOLDERID_Programs, "local" => FOLDERID_LocalAppData, _ => return None };
+    let id: GUID = match n { "desktop" => FOLDERID_Desktop, "downloads" => FOLDERID_Downloads, "documents" => FOLDERID_Documents, "pictures" => FOLDERID_Pictures, "videos" => FOLDERID_Videos, "music" => FOLDERID_Music, "screenshots" => FOLDERID_Screenshots, "recent" => FOLDERID_Recent, "public" => FOLDERID_PublicDesktop, "sendto" => FOLDERID_SendTo, "programs" => FOLDERID_Programs, "local" => FOLDERID_LocalAppData, "programfiles" => FOLDERID_ProgramFiles, _ => return None };
     unsafe { let p = SHGetKnownFolderPath(&id, KF_FLAG_DEFAULT, None).ok()?; let s = p.to_string().ok(); CoTaskMemFree(Some(p.0 as _)); s.map(PathBuf::from) }
 }
 /// What is on the desktop comes from two folders: this person's and everyone's.

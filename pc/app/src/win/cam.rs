@@ -91,8 +91,8 @@ fn programs() -> PathBuf {
 }
 
 fn under_programs(name: &str) -> PathBuf {
-    let base = std::env::var_os("ProgramW6432").or(std::env::var_os("ProgramFiles"));
-    base.map(PathBuf::from).unwrap_or("C:\\Program Files".into()).join(name)
+    // Asked of Windows itself. The part that runs as administrator takes no path from its surroundings.
+    super::shell::known("programfiles").unwrap_or("C:\\Program Files".into()).join(name)
 }
 
 /// Whether the library that is in place is the one of this version.
