@@ -486,7 +486,8 @@ class Webcam(private val s: LinkWand) : CamEars {
     internal fun hearNow() { h.post { cleared = true; open() } }
 
     private fun open() {
-        if (!listens || !cleared || mic != null || pc.optJSONObject("mic")?.optBoolean("on") != true) return
+        // Without a line, what the PC said last is from before. Opened on that word, it would be taken for muted right after.
+        if (!listens || !cleared || line == null || mic != null || pc.optJSONObject("mic")?.optBoolean("on") != true) return
         h.removeCallbacks(late)
         try {
             mic = Mic(s.store.on("cam.calm"), h, { bytes, taken -> line?.sound(bytes, taken) }) { t -> micNews(t) }
