@@ -106,8 +106,11 @@ fun real(dir: File) {
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe", "C:\\Program Files\\Mozilla Firefox\\firefox.exe").map(::File).filter { it.exists() }.forEach { b -> step("Thumbnails, ${b.nameWithoutExtension}") { aimed.thumbs(b) } }
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe" to false, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" to false, "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe" to true).filter { File(it.first).exists() }.forEach { (b, own) -> step("Cards and boxes in ${if (own) "another app" else File(b).nameWithoutExtension}") { aimed.deep(File(b), own) } }
     listOf("C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe", "C:\\Program Files\\Google\\Chrome\\Application\\chrome.exe").map(::File).filter { it.exists() }.forEach { b -> step("Point to grab with several pages, ${b.nameWithoutExtension}") { aimed.browser(b) } }
-    step("Notifications on Windows") { SwingUtilities.invokeAndWait { f.isVisible = false }; fun pops() = (fake("pops") as? JSONArray)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList(); fun closed() = fake("closed").toString()
-        fun list() = (ui("notices") as JSONObject).getJSONArray("list").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }; fun n(id: String) = list().first { it.optString("text") == id }.getLong("n")
+    step("Notifications on Windows") { SwingUtilities.invokeAndWait { f.isVisible = false }
+        fun pops() = (fake("pops") as? JSONArray)?.let { a -> (0 until a.length()).map { a.getString(it) } } ?: emptyList()
+        fun closed() = fake("closed").toString()
+        fun list() = (ui("notices") as JSONObject).getJSONArray("list").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }
+        fun n(id: String) = list().first { it.optString("text") == id }.getLong("n")
         fun told(t: String): JSONObject? { while (true) { val q = phone.told.poll(12, java.util.concurrent.TimeUnit.SECONDS) ?: return null; if (q.optString("t") == t) return q } }
         fun note(id: String, text: String, vararg more: Pair<String, Any?>) = s().send("notice", "id" to id, "app" to "app.chat", "name" to "Chat", "title" to "Somebody", "text" to text, "ago" to 0, "clear" to true, "loud" to true, "fresh" to true, *more)
         /** Windows' own notification, used through what it shows on the screen. */

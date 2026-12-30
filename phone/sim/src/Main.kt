@@ -69,6 +69,15 @@ fun main(a: Array<String>) {
     if (a[0] == "code") { for (l in com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.values()) { println(l); Lens.code(a[1].toInt(), l) }; exitProcess(0) }
     if (a[0] == "lens") { Lens.run(a.getOrNull(1)?.toInt() ?: 24); println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1) }
     base = a[0]; val dir = File(a[1]); dir.deleteRecursively(); val real = a.getOrNull(2) == "windows"
-    if (a.getOrNull(2) == "stream") stream(dir, Film(File(a[3])), a[4].toInt(), File(a[5])) else if (a.getOrNull(2) == "webcam") webcam(dir, Film(File(a[3]))) else if (real) real(dir) else scenario(dir, false)
+    if (a.getOrNull(2) == "stream") stream(dir, Film(File(a[3])), a[4].toInt(), File(a[5])) else if (a.getOrNull(2) == "webcam") webcam(dir, Film(File(a[3]))) else if (real) real(dir) else if (a.getOrNull(2) == "notices") talking(dir) else scenario(dir, false)
     println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1)
+}
+
+/** A phone with a few notifications that takes answers, for trying the PC's page by hand or from a browser: what it's told is printed. Ends with its input. */
+fun talking(dir: File) {
+    val phone = Folder(dir, "Test Phone"); val link = Link(phone, 47111); link.start(); ui("pair", "on" to true); link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); until { !state().getJSONObject("pairing").isNull("asking") }; ui("answer", "yes" to true); until { link.now != null }; val s = link.now!!
+    val talk = ArrayList<JSONObject>(); fun say(who: String, text: String, fresh: Boolean) { talk += obj("who" to who, "text" to text, "me" to who.isEmpty()); s.send("notice", "id" to "chat", "app" to "app.chat", "name" to "Chat", "title" to "Somebody", "text" to text, "lines" to JSONArray(talk.takeLast(6)), "ago" to 0, "clear" to true, "fresh" to fresh, "mine" to who.isEmpty(), "reply" to obj("label" to "Message", "quick" to JSONArray(listOf("Yes", "On my way"))), "acts" to JSONArray(listOf(obj("k" to "a0", "n" to "Mark as read")))) }
+    phone.says = { q -> println("told $q"); when (q.optString("t")) { "notice:reply" -> { if (q.optString("text") == "fail") throw Refused("Chat didn't take it. Answer on the phone"); Thread { Thread.sleep(400); say("", q.optString("text"), false) }.start(); Frame.Msg(JSONObject()) }; "notice:clear" -> { s.send("notice-gone", "ids" to q.getJSONArray("ids")); Frame.Msg(JSONObject()) }; "notice:icon" -> throw Refused("No picture"); else -> Frame.Msg(JSONObject()) } }
+    s.news("facts", obj("name" to phone.name, "notices" to true, "may" to obj("notices" to "yes"))); say("Somebody", "Are we still on for tonight?", true); s.send("notice", "id" to "code", "app" to "app.sms", "name" to "Messages", "title" to "Shop", "text" to "554433 is your code", "code" to "554433", "ago" to 60000, "clear" to true, "fresh" to true); s.send("notice", "id" to "link", "app" to "app.mail", "name" to "Mail", "title" to "News", "text" to "Read it at https://example.com/a?b=1.", "ago" to 120000, "clear" to true, "fresh" to false)
+    println("ready"); while (true) { val l = readlnOrNull() ?: break; if (l == "more") say("Somebody", "One more thing", true) else if (l.startsWith("gone ")) s.send("notice-gone", "ids" to JSONArray(listOf(l.drop(5)))) }; link.stop()
 }
