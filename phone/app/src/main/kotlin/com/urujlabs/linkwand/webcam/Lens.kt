@@ -111,6 +111,7 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
 
     /** Counts the openings, so that late news from an earlier one is told apart. */
     private var turn = 0
+    private var revived = -REVIVES
 
     /** Uses this camera, and draws on these. Null means not there. */
     @SuppressLint("MissingPermission")
@@ -130,7 +131,11 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
             c.getSystemService(CameraManager::class.java).openCamera(g.id, object : CameraDevice.StateCallback() {
                 override fun onOpened(d: CameraDevice) { if (mine == turn && opening) { opening = false; device = d; join() } else d.close() }
                 override fun onDisconnected(d: CameraDevice) = lost(d, mine, "Another app took the camera")
-                override fun onError(d: CameraDevice, e: Int) = lost(d, mine, if (e == ERROR_CAMERA_DISABLED) "The phone doesn't allow the camera right now" else "The camera stopped working")
+                override fun onError(d: CameraDevice, e: Int) = when (e) {
+                    ERROR_CAMERA_DISABLED -> lost(d, mine, "The phone doesn't allow the camera right now")
+                    ERROR_CAMERA_DEVICE, ERROR_CAMERA_SERVICE -> stuck(d, mine)
+                    else -> lost(d, mine, "The camera stopped working")
+                }
             }, h)
         } catch (_: SecurityException) {
             close()
@@ -146,6 +151,17 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         if (whose != turn) return
         close()
         broke(why)
+    }
+
+    /** The camera itself gave up, which some do when what they draw on changes. Opened anew it mostly works, so that's tried once. */
+    private fun stuck(d: CameraDevice, whose: Int) {
+        val now = android.os.SystemClock.elapsedRealtime()
+        if (whose != turn || now - revived < REVIVES) return lost(d, whose, "The camera stopped working")
+        Log.w("linkwand", "camera ${d.id} gave up, and is opened anew")
+        revived = now
+        close()
+        val mine = turn
+        h.postDelayed({ if (mine == turn) glass?.let { open(it, screen, video) } }, 500)
     }
 
     /** Joins the camera with where it draws. */
@@ -224,7 +240,8 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         private var said = false
         override fun onCaptureCompleted(s: CameraCaptureSession, r: CaptureRequest, t: TotalCaptureResult) {
             val now = t.get(CaptureResult.CONTROL_AE_STATE) == CameraMetadata.CONTROL_AE_STATE_LOCKED
-            if (now == holds) return
+            // Late news from a session that is over.
+            if (s !== session || now == holds) return
             holds = now
             Log.i("linkwand", "camera ${glass?.id} ${if (now) "holds its light at ${t.get(CaptureResult.SENSOR_EXPOSURE_TIME)} ns, focus ${t.get(CaptureResult.CONTROL_AF_STATE)}" else "lets its light move"}")
         }
@@ -279,5 +296,8 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     private companion object {
         /** So long light and focus need to find their place, in milliseconds. */
         const val SETTLES = 1200L
+
+        /** A camera that gives up again within this time really doesn't work, in milliseconds. */
+        const val REVIVES = 20_000L
     }
 }

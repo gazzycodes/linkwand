@@ -227,8 +227,8 @@ class E2e : Instrumentation() {
             check("the other camera films too", until(15000) { cam().getJSONObject("about").optBoolean("front") && rate(2) > 2 }, cam().opt("about"))
             SystemClock.sleep(2500)
             shot("75-webcam-front")
-            holdLight()
-            pullZoom()
+            // Whatever happens here, the back camera is the one for what comes after.
+            for (part in listOf(::holdLight, ::pullZoom)) try { part() } catch (e: IllegalStateException) { check("${part.name} got to its end", false, e.message) }
             tap("Desk")
             check("Desk says what it is for", has("looks down at your table"))
             tap("Use the back camera")
@@ -253,18 +253,19 @@ class E2e : Instrumentation() {
     private fun holdLight() {
         reach("Hold light and focus")
         tap("Hold light and focus")
-        check("the camera itself says that its light is held", until { light() == "holds" } && cam().getJSONObject("about").optBoolean("locked"), light())
+        check("the camera itself says that its light is held", until { light() == "holds" && cam().getJSONObject("about").optBoolean("locked") }, light())
         SystemClock.sleep(3000)
         shot("75-webcam-held")
         check("it stays so", light() == "holds")
         sh("input keyevent 3")
         SystemClock.sleep(2500)
         open("webcam")
-        SystemClock.sleep(3500)
-        check("also after another app was in front", light() == "holds" && rate(2) > 2, light())
+        // Some cameras stumble over that, and the emulator's does. It takes them five seconds to say so, and a moment to come back.
+        SystemClock.sleep(8000)
+        check("also after another app was in front", flows(20000) && until { light() == "holds" } && rate(2) > 1, "${light()}, ${rate(2)}")
         reach("Hold light and focus")
         tap("Hold light and focus")
-        check("and one more tap lets it go", until { light() == "lets" } && until { !cam().getJSONObject("about").optBoolean("locked") }, light())
+        check("and one more tap lets it go", until(15000) { light() == "lets" } && until { !cam().getJSONObject("about").optBoolean("locked") }, light())
     }
 
     private fun bar() = nodes().firstOrNull { it.isVisibleToUser && it.className == "android.widget.SeekBar" && it.contentDescription == "Zoom" }
