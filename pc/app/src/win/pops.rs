@@ -130,6 +130,25 @@ pub fn click(args: &str, typed: Option<String>) -> serde_json::Value {
     use windows::core::w; unsafe { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); let r = (|| -> windows::core::Result<()> { let c: INotificationActivationCallback = CoCreateInstance(&CLASS, None, CLSCTX_LOCAL_SERVER)?; let (k, v) = (wide("r"), wide(typed.as_deref().unwrap_or(""))); let d = [NOTIFICATION_USER_INPUT_DATA { Key: PCWSTR(k.as_ptr()), Value: PCWSTR(v.as_ptr()) }]; let a = args.replace("RUN", RUN.get().map_or("", |r| r)); c.Activate(w!("com.urujlabs.linkwand"), &HSTRING::from(a), if typed.is_some() { &d } else { &[] }) })(); json!(r.err().map(|e| e.to_string())) }
 }
 
+/// Uses a notification the way a person does, through what Windows shows on the screen. For tests.
+#[cfg(feature = "lab")]
+pub fn hand(what: &str, arg: &str) -> serde_json::Value {
+    use linkwand_core::input::Input; use windows::core::{w, BSTR}; use windows::Win32::UI::{Accessibility::*, WindowsAndMessaging::*}; let press = |keys: &[u16]| { for k in keys { super::keys::send(&[Input::Key(*k, true)]); } for k in keys.iter().rev() { super::keys::send(&[Input::Key(*k, false)]); } }; let wait = |ms| std::thread::sleep(Duration::from_millis(ms));
+    match what { "center" => { press(&[0x5B, 0x4E]); wait(2500) } "key" => { press(&[arg.parse().unwrap_or(0)]); wait(900); return json!("pressed") } _ => {} }
+    let r = (|| -> windows::core::Result<serde_json::Value> { unsafe {
+        let _ = CoInitializeEx(None, COINIT_MULTITHREADED); let a: IUIAutomation = CoCreateInstance(&CUIAutomation8, None, CLSCTX_ALL)?;
+        let parts = || -> windows::core::Result<Vec<(i32, String, IUIAutomationElement)>> { let mut out = vec![]; let mut h = HWND::default(); while let Ok(n) = FindWindowExW(None, Some(h), w!("Windows.UI.Core.CoreWindow"), None) { if n.is_invalid() { break } h = n; let t = super::shot::title(h); if !t.to_lowercase().contains("notification") { continue } let e = a.ElementFromHandle(h)?; let l = e.FindAll(TreeScope_Descendants, &a.CreateTrueCondition()?)?; for i in 0..l.Length()? { let x = l.GetElement(i)?; out.push((x.CurrentControlType().unwrap_or_default().0, x.CurrentName().unwrap_or_default().to_string(), x)) } } Ok(out) };
+        let mut l = parts()?; for _ in 0..30 { if l.len() > 3 { break } wait(150); l = parts()?; } let all = |l: &[(i32, String, IUIAutomationElement)]| json!(l.iter().filter(|x| !x.1.is_empty() || x.0 == UIA_EditControlTypeId.0).map(|x| format!("{} {} [{}]", x.0, x.1, x.2.CurrentAutomationId().unwrap_or_default())).collect::<Vec<_>>());
+        let click = |e: &IUIAutomationElement| -> windows::core::Result<()> { let r = e.CurrentBoundingRectangle()?; SetCursorPos((r.left + r.right) / 2, (r.top + r.bottom) / 2)?; wait(250); super::keys::send(&[Input::Button(0, true)]); wait(60); super::keys::send(&[Input::Button(0, false)]); Ok(()) };
+        Ok(match what {
+            "type" => match l.iter().find(|x| x.0 == UIA_EditControlTypeId.0) { Some(x) => { click(&x.2)?; wait(300); if let Ok(p) = x.2.GetCurrentPatternAs::<IUIAutomationValuePattern>(UIA_ValuePatternId) { p.SetValue(&BSTR::from(arg))? } json!("typed") } None => json!({"no box": all(&l)}) },
+            "press" => match l.iter().find(|x| x.0 == UIA_ButtonControlTypeId.0 && x.1.starts_with(arg)) { Some(x) => { click(&x.2)?; json!(format!("pressed {}", x.1)) } None => json!({"no button": all(&l)}) },
+            "over" => match l.iter().find(|x| x.1.contains(arg)) { Some(x) => { let r = x.2.CurrentBoundingRectangle()?; SetCursorPos((r.left + r.right) / 2, (r.top + r.bottom) / 2)?; wait(900); all(&parts()?) } None => json!({"not there": all(&l)}) },
+            _ => all(&l),
+        })
+    } })(); r.unwrap_or_else(|e| json!({"err": e.to_string()}))
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
