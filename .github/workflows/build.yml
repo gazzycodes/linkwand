@@ -25,7 +25,7 @@ jobs:
           if ($LASTEXITCODE) { exit 1 }
           ./tools/webcam/lenses.ps1
           if ($LASTEXITCODE) { exit 1 }
-          if ($env:GITHUB_REF_NAME -like 'try-windows-links*' -and (git log -1 --format=%B) -notcontains 'only: before') { cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/linkwand.exe out/lab.exe; exit 0 }
+          if ($env:GITHUB_REF_NAME -like 'try-windows-links*' -and (git log -1 --format=%B) -notcontains 'only: before') { cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/linkwand.exe out/new.exe; git fetch -q origin main; git checkout -q FETCH_HEAD -- pc; cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/linkwand.exe out/old.exe; git log -1 --format=%h FETCH_HEAD; exit 0 }
           cargo build --release --manifest-path pc/Cargo.toml -p linkwand
           if ($LASTEXITCODE) { exit 1 }
           copy pc/target/release/linkwand.exe out/LinkWand.exe
@@ -41,7 +41,9 @@ jobs:
       - name: Use it
         timeout-minutes: 40
         env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes|Thumbnails' || '' }}" }
-        run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
+        run: |
+          foreach ($v in 'new', 'old', 'new', 'old') { "===== $v"; copy out/$v.exe out/lab.exe -Force; Remove-Item -Recurse -Force "$env:RUNNER_TEMP/lab", "$env:RUNNER_TEMP/phone" -ErrorAction SilentlyContinue; powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1; Start-Sleep 5 }
+          exit 0
       - name: Use the webcam
         if: ${{ always() && !startsWith(github.ref_name, 'try-windows-links') }}
         timeout-minutes: 12
