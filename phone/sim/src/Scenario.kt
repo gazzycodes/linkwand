@@ -221,6 +221,19 @@ fun scenario(dir: File, real: Boolean) {
         ui("unpair", "id" to state().getJSONArray("phones").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.first { !it.getBoolean("on") }.getString("id")); ui("addrs", "list" to JSONArray()); check("the one that's gone can be removed", state().getJSONArray("phones").length() == 1)
     }
 
+    // Every word a phone can say, with nonsense in place of what belongs there. Whatever comes, the PC goes on as before.
+    if (!real) step("Nonsense from a phone") {
+        val dice = Random(7); val names = listOf("on", "id", "q", "name", "may", "what", "path", "share", "kind", "text", "url", "asked", "mime", "size", "m", "x", "y", "r", "all", "keep", "window", "max", "whole", "level", "at", "from", "count", "way", "to_pc", "to_phone", "items", "paths")
+        fun odd(deep: Int = 0): Any? = when (dice.nextInt(if (deep > 3) 8 else 11)) { 0 -> null; 1 -> dice.nextBoolean(); 2 -> dice.nextInt(); 3 -> dice.nextLong(); 4 -> dice.nextDouble() * 1e300; 5 -> ""; 6 -> "\u0000\u202e../..\\..\\" + "ä".repeat(dice.nextInt(300)); 7 -> listOf("text", "image", "/", "C:\\", "https://", "file:///etc", "-1")[dice.nextInt(7)]; 8 -> JSONArray((0..dice.nextInt(4)).map { odd(deep + 1) ?: JSONObject.NULL }); else -> JSONObject().also { o -> repeat(dice.nextInt(4)) { o.put(names[dice.nextInt(names.size)], odd(deep + 1) ?: JSONObject.NULL) } } }
+        fun message(t: String) = JSONObject().also { o -> repeat(dice.nextInt(7)) { o.put(names[dice.nextInt(names.size)], odd() ?: JSONObject.NULL) }; o.put("t", t) }
+        val words = listOf("pong", "ping", "awake", "battery", "facts", "fresh", "ringing", "share", "clip", "dial", "places", "ls", "stamp", "thumb", "search", "shot", "aim", "windows", "grab", "near", "read", "nothing", "")
+        val was = state().getJSONObject("settings").toString(); repeat(4000) { k -> if (link.now == null) until { link.now != null }; link.now?.send(Frame.Msg(message(words[k % words.size]), if (dice.nextInt(9) == 0) dice.nextBytes(dice.nextInt(2000)) else ByteArray(0))) }
+        check("the link is there, or comes back", until { link.now != null && link.ask(s(), "places").json.has("places") }); log(true); s().send("clip", "kind" to "text", "text" to "sense again"); check("and works as before", until { log().any { it.optString("clip") == "sense again" } })
+        // The clipboard's switches are the only thing here that a phone may change.
+        fun rest(t: String) = JSONObject(t).apply { remove("clip_in"); remove("clip_out") }.toString()
+        check("nothing was switched", rest(state().getJSONObject("settings").toString()) == rest(was)); ui("set", "key" to "clip_in", "value" to true); ui("set", "key" to "clip_out", "value" to true); s().news("facts", obj("name" to "Test Phone", "may" to JSONObject())); link.ask(s(), "aim", "on" to false)
+    }
+
     if (!real) step("Markers after a silence") {
         fun marks() = log().filter { it.has("aim") }.map { it.getBoolean("aim") }
         log(true); link.ask(s(), "aim", "on" to true); check("they come up", marks() == listOf(true)); check("they go when the phone says nothing for a while", until { marks() == listOf(true, false) })
