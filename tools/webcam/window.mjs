@@ -154,8 +154,8 @@ try {
     await faults(kind);
   }
   check('with a cable, Microphone says what to choose', await until(`document.querySelector('#group').innerText.includes('CABLE Output') && !!document.querySelector('#micto')`));
-  await js(`Cam.state.live = 'My phone'; Cam.state.mic.on = true; Cam.state.flows = true; paintCam(document.querySelector('#page'))`);
-  check('while it is on, that can\'t be missed, and Mute is beside it', await js(`document.querySelector('#micon').getBoundingClientRect().top < innerHeight && !!document.querySelector('#mutemic')`));
+  // In one piece, because the next true word from the PC side takes this pretended one away.
+  check('while it is on, that can\'t be missed, and Mute is beside it', await js(`Cam.state.live = 'My phone'; Cam.state.mic.on = true; Cam.state.flows = true; paintCam(document.querySelector('#page')); document.querySelector('#micon')?.getBoundingClientRect().top < innerHeight && !!document.querySelector('#mutemic')`));
   await shot('02-sound-on');
   await js(`call('cam:show', { v: { watch: [], cable: false } })`);
   check('without a cable it says what is missing, and that nothing has to be done', await until(`document.querySelector('#group').innerText.includes('virtual audio cable') && document.querySelector('#group').innerText.includes('own microphone')`));
