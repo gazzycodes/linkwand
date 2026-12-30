@@ -189,6 +189,16 @@ class ScreensTest {
     @Test fun daySetup() { again("82-day", "paper"); Rig.s.store.set("theme", "moss") }
     @Test fun looks() { for (t in listOf("ember", "aurora", "ink", "paper")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "moss") }
 
+    /** Each page can be opened by name, and a notification's button does what it says. */
+    @Test fun openingPages() {
+        Rig.open(Manifest.permission.CAMERA).finish(); Rig.pair(); val w = Rig.s.webcam
+        fun opened(page: String, by: String): MainActivity = org.robolectric.Robolectric.buildActivity(MainActivity::class.java, android.content.Intent().setClassName(Rig.app, "com.urujlabs.linkwand.ui.$by").putExtra("page", page)).setup().get()
+        var began = false; val ear = { began = began || w.on || w.trouble.isNotEmpty() /* this computer has no camera, and it says so */ }; w.hear(ear)
+        for (page in listOf("control", "aim", "moves", "webcam")) { val a = opened(page, "MainActivity"); Rig.idle(300); Rig.yes("$page opens", a.now !is HomePage); Rig.yes("and nothing begins", !began); a.finish() }
+        var a = opened("webcam.live", "MainActivity"); Rig.idle(500); Rig.yes("the webcam's page comes, and the camera waits for a tap", a.now is WebcamPage && !began); a.finish()
+        a = opened("webcam.live", "Inside"); Rig.idle(500); Rig.yes("from our own notification it goes live", a.now is WebcamPage && began); w.stop(); a.finish(); w.deaf(ear)
+    }
+
     // ---- the webcam ----
 
     /** Puts the webcam into a state by hand. The real camera and video chip are tried on real Androids. */
