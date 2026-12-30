@@ -26,7 +26,7 @@ pub struct Move {
 #[derive(Default)]
 struct Places(Mutex<HashMap<PathBuf, (bool, Option<Instant>, bool)>>, AtomicBool);
 
-struct Pairing { offer: Offer, asking: Option<(String, String)>, answer: Option<oneshot::Sender<bool>> }
+struct Pairing { /** Which search it belongs to. Closed and opened again there is a new one, and the old one ends. */ run: u64, offer: Offer, asking: Option<(String, String)>, answer: Option<oneshot::Sender<bool>> }
 
 pub struct Engine {
     dir: PathBuf, me: Identity, pub desk: Arc<dyn Desk>, cfg: Mutex<Config>, saving: Mutex<()>, tls: Arc<rustls::ServerConfig>,
@@ -99,7 +99,7 @@ impl Engine {
         // The markers vanish by themselves if the phone stops asking for them.
         let gone = { let mut a = self.aiming.lock().unwrap(); if a.is_some_and(|t| t.elapsed() > Duration::from_secs(4)) { *a = None; true } else { false } };
         if gone { let _ = self.desk.aim(false); }
-        let old = { let mut p = self.pairing.lock().unwrap(); if p.as_ref().is_some_and(|x| !x.offer.fresh() && x.asking.is_none()) { *p = Some(Pairing { offer: Offer::new(self.me.print(), &self.desk.name()), asking: None, answer: None }); true } else { false } };
+        let old = { let mut p = self.pairing.lock().unwrap(); if p.as_ref().is_some_and(|x| !x.offer.fresh() && x.asking.is_none()) { let run = p.as_ref().map_or(0, |x| x.run); *p = Some(Pairing { run, offer: Offer::new(self.me.print(), &self.desk.name()), asking: None, answer: None }); true } else { false } };
         if old { self.poke() }
         if self.moves.lock().unwrap().iter().any(|m| *m.state.lock().unwrap() == "go") { self.tell(json!({"t": "moves", "moves": self.moves_json()})) }
     }
@@ -522,11 +522,12 @@ impl Engine {
     // ---- pairing ----
 
     pub fn pair_start(self: &Arc<Self>) {
-        let fresh = { let mut p = self.pairing.lock().unwrap(); if p.is_some() { false } else { *p = Some(Pairing { offer: Offer::new(self.me.print(), &self.desk.name()), asking: None, answer: None }); true } };
+        let run = self.next.fetch_add(1, Relaxed);
+        let fresh = { let mut p = self.pairing.lock().unwrap(); if p.is_some() { false } else { *p = Some(Pairing { run, offer: Offer::new(self.me.print(), &self.desk.name()), asking: None, answer: None }); true } };
         if fresh { let e = self.clone(); self.rt.spawn(async move {
             let mut round = 0u32;
             loop {
-                let Some(o) = e.pairing.lock().unwrap().as_ref().map(|p| p.offer.clone()) else { return };
+                let Some(o) = e.pairing.lock().unwrap().as_ref().filter(|p| p.run == run).map(|p| p.offer.clone()) else { return };
                 let mut to: Vec<SocketAddr> = if round % 2 == 0 { e.cfg.lock().unwrap().addrs.iter().filter_map(|a| a.parse().ok()).collect() } else { vec![] };
                 if let Some(a) = e.reach(&o.find_key(), None, round % 4 == 1, Duration::from_millis(500)).await { to.insert(0, a) }
                 for a in to { match e.clone().meet(&o, a).await { Ok(true) => { *e.pairing.lock().unwrap() = None; e.poke(); return } Ok(false) => {} Err(x) => e.tell(json!({"t": "log", "text": format!("pairing {a}: {x:#}")})) } }
@@ -550,7 +551,7 @@ impl Engine {
         // The person at the PC says yes. The phone hanging up counts as no.
         let yes = { let mut b = [0u8; 1]; tokio::select! { a = rx => a.unwrap_or(false), _ = sleep(Duration::from_secs(90)) => false, _ = tokio::io::AsyncReadExt::read(&mut t, &mut b) => false } };
         // Used once, whatever the answer was.
-        if let Some(p) = self.pairing.lock().unwrap().as_mut() { *p = Pairing { offer: Offer::new(self.me.print(), &self.desk.name()), asking: None, answer: None } }
+        if let Some(p) = self.pairing.lock().unwrap().as_mut() { *p = Pairing { run: p.run, offer: Offer::new(self.me.print(), &self.desk.name()), asking: None, answer: None } }
         self.poke();
         if !yes { let _ = frame::write(&mut t, &Frame::msg(json!({"t": "pair", "ok": false, "err": "The PC said no."}))).await; return Ok(false) }
         let p = Phone { id: who.clone(), name, model, find: b64(&find), last: Some(a.ip().to_string()), since: now() };

@@ -41,6 +41,11 @@ fun scenario(dir: File, real: Boolean) {
         }
         phone.events.clear(); check("it's connected soon after the yes, every time", took.all { it in 0..2500 }, "$took ms")
     }
+    step("The page with the code, closed and opened again") {
+        val took = (1..4).map { link.stop(); phone.save(emptyList()); link.start(); phone.events.clear(); repeat(3) { ui("pair", "on" to true); Thread.sleep(60); ui("pair", "on" to false); Thread.sleep(20) }; ui("pair", "on" to true); link.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!)
+            until(20000) { !state().getJSONObject("pairing").isNull("asking") }; Thread.sleep(2500); val no = phone.next<Event.PairFailed>(50)?.why; if (state().isNull("pairing")) "gone" else { ui("answer", "yes" to true); if (!until(15000) { link.now != null }) "never" else no ?: "fine" } }
+        phone.events.clear(); check("the phone waits for the answer, every time", took.all { it == "fine" }, took)
+    }
     step("What the PC shows about the phone") {
         fun ph() = state().getJSONArray("phones").getJSONObject(0)
         fun soon(what: String, f: () -> Boolean) { val t = System.nanoTime(); val ok = until(3000, f); check(what, ok, "${(System.nanoTime() - t) / 1_000_000} ms with asking") }
