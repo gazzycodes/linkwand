@@ -33,6 +33,8 @@ class LinkWand private constructor(val c: Context) : Host {
     @Volatile var visible = false; private set
     /** This phone as the PC's camera. */
     val webcam by lazy { com.urujlabs.linkwand.webcam.Webcam(this) }
+    /** This phone's notifications on the PC. */
+    val notices by lazy { Notices(this) }
 
     override val name: String get() = store.word("name").ifEmpty { Settings.Global.getString(c.contentResolver, "device_name") ?: Build.MODEL }
     override val model: String = (if (Build.MODEL.startsWith(Build.MANUFACTURER, true)) Build.MODEL else "${Build.MANUFACTURER} ${Build.MODEL}").replaceFirstChar { it.uppercase() }
@@ -54,6 +56,7 @@ class LinkWand private constructor(val c: Context) : Host {
         }
         return things.answer(q)
     }
+    override fun answer(q: JSONObject, pc: String) = if (q.optString("t").startsWith("notice:")) notices.answer(q, pc) else answer(q)
 
     fun hear(f: (Event) -> Unit) { ears.add(f) }
     fun deaf(f: (Event) -> Unit) { ears.remove(f) }
@@ -68,7 +71,7 @@ class LinkWand private constructor(val c: Context) : Host {
             is Event.Unpaired -> if (list.isEmpty()) { offer = null; c.stopService(Intent(c, LinkService::class.java)) }
             is Event.WantsCam -> main.post { com.urujlabs.linkwand.webcam.WebcamService.wanted(this, e.who) }
             is Event.Ring -> main.post { ring(e.on) }
-            is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true) } } else if (greeted !== link.now) greeted = link.now; follow(); main.post { Notes.refresh(this) } }
+            is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true) } } else if (greeted !== link.now) greeted = link.now; follow(); notices.look(); main.post { Notes.refresh(this) } }
             else -> {}
         }
         main.post { for (f in ears) f(e) }
@@ -117,7 +120,7 @@ class LinkWand private constructor(val c: Context) : Host {
     }
     private fun level(i: Intent) = obj("level" to i.getIntExtra("level", 0) * 100 / i.getIntExtra("scale", 100).coerceAtLeast(1), "charging" to (i.getIntExtra("plugged", 0) != 0))
     /** Tells each connected PC what is new since the last time: battery, name, and what is allowed. */
-    fun news() = link.later { for (s in link.connected) { charge?.let { s.news("battery", JSONObject(it.toString())) }; s.news("facts", obj("name" to name, "may" to allow.told())) } }
+    fun news() = link.later { for (s in link.connected) { charge?.let { s.news("battery", JSONObject(it.toString())) }; s.news("facts", obj("name" to name, "may" to allow.told(), "notices" to notices.on)) } }
 
     /** While a PC looks at the photos or at a folder, it hears when something there changed. */
     private var gallery: android.database.ContentObserver? = null; private var folder: FileObserver? = null; private var at = ""

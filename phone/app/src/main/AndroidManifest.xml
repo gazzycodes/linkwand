@@ -72,12 +72,20 @@
             <meta-data android:name="android.service.quicksettings.ACTIVE_TILE" android:value="true" />
             <meta-data android:name="android.service.quicksettings.TOGGLEABLE_TILE" android:value="true" />
         </service>
+        <!-- Only Android itself can start this one, and only after its own page "Notification access" allowed it. What goes on for a while never even gets here. -->
+        <service android:name=".app.Ears" android:exported="false" android:label="@string/app_name" android:permission="android.permission.BIND_NOTIFICATION_LISTENER_SERVICE">
+            <intent-filter><action android:name="android.service.notification.NotificationListenerService" /></intent-filter>
+            <meta-data android:name="android.service.notification.default_filter_types" android:value="conversations|alerting|silent" />
+            <meta-data android:name="android.service.notification.disabled_filter_types" android:value="ongoing" />
+        </service>
         <receiver android:name=".app.Swept" android:exported="false" />
         <receiver android:name=".app.Boot" android:exported="true"><intent-filter><action android:name="android.intent.action.BOOT_COMPLETED" /><action android:name="android.intent.action.MY_PACKAGE_REPLACED" /></intent-filter></receiver>
         <provider android:name=".app.Files" android:authorities="${applicationId}.files" android:exported="false" android:grantUriPermissions="true" />
         <provider android:name=".app.Bridge" android:authorities="${applicationId}.bridge" android:exported="true" tools:ignore="ExportedContentProvider" />
     </application>
     <queries>
+        <!-- Apps a person can open, for their names and pictures in the list of who may show notifications on the PC. -->
+        <intent><action android:name="android.intent.action.MAIN" /><category android:name="android.intent.category.LAUNCHER" /></intent>
         <package android:name="com.uruj.sidekick" />
         <package android:name="com.uruj.keyboard" />
         <package android:name="com.urujlabs.thumbolt" />

@@ -16,7 +16,8 @@ import org.json.JSONObject
 enum class Need(val key: String, val icon: String, val title: String, val why: String, val off: String) {
     PHOTOS("photos", "images", "Photos and videos", "So you can see this phone's photos on the PC and save the ones you want there.", "The PC can't show your photos"),
     FILES("files", "folder", "All files", "So the PC can open the folders on this phone, like Downloads and Documents. Android asks for this on a page of its own.", "The PC can't open your folders"),
-    NOTES("notes", "bell-ring", "Notifications", "So you hear when a file arrives, and see from the shade that LinkWand is connected. Nothing else, and no ads.", "You aren't told when files arrive"),
+    NOTES("notes", "bell-ring", "LinkWand's own notifications", "So you hear when a file arrives, and see from the shade that LinkWand is connected. Nothing else, and no ads.", "You aren't told when files arrive"),
+    NOTICES("notices", "message-square", "Notifications on your PC", "So messages and other notifications show up on your PC, and you can answer them there. They go straight to your PC, encrypted, and are never saved. You choose which apps in Settings.", "Notifications stay on this phone"),
     CAMERA("camera", "camera", "Camera", "So this phone can read the pairing code and, with Point to grab, see which window you aim at, and be your webcam when you go live. Pictures are looked at on the phone and never stored.", "No webcam, and Point to grab works with a picture only"),
     MIC("microphone", "mic", "Microphone", "Only for using this phone as your PC's microphone. It stays off until you switch it on while the webcam is live, and it's never recorded.", "This phone can't be the PC's microphone"),
     BACK("background", "battery-charging", "Stay awake for your PC", "So copies and files still arrive while the app is closed. Android calls it unrestricted battery use. LinkWand sleeps until something happens, so it takes very little.", "Android may cut the link while the app is closed"),
@@ -46,6 +47,7 @@ class Allow(private val c: Context, private val things: Things, private val stor
         Need.PHOTOS -> if (!things.photos) Is.OFF else if (things.somePhotos) Is.SOME else Is.ON
         Need.FILES -> yes(things.allFiles)
         Need.NOTES -> yes(c.getSystemService(NotificationManager::class.java).areNotificationsEnabled())
+        Need.NOTICES -> yes(c.getSystemService(NotificationManager::class.java).isNotificationListenerAccessGranted(Ears.name(c)))
         Need.CAMERA -> yes(c.checkSelfPermission(Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED)
         Need.MIC -> yes(c.checkSelfPermission(Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED)
         Need.BACK -> yes(c.getSystemService(PowerManager::class.java).isIgnoringBatteryOptimizations(c.packageName))
@@ -71,6 +73,14 @@ class Allow(private val c: Context, private val things: Things, private val stor
         else -> emptyArray()
     }
 
+    /**
+     * Since Android 13 an app that came as a file, and not from a store, first has to be let in to pages like Notification access.
+     * Android says how the app came. Where it doesn't, the steps are shown too, because then nobody can know.
+     */
+    val shielded: Boolean get() = Build.VERSION.SDK_INT >= 33 && try { c.packageManager.getInstallSourceInfo(c.packageName).packageSource != android.content.pm.PackageInstaller.PACKAGE_SOURCE_STORE } catch (_: Exception) { true }
+    /** The page of this app in the phone's settings. */
+    val own: Intent get() = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.parse("package:${c.packageName}"))
+
     /** Told to the PC, so its pages say the right thing. */
     fun told() = JSONObject().apply { for (n in all) if (n != Need.BRAND && n != Need.MIC) put(n.key, when (state(n)) { Is.ON -> "yes"; Is.SOME -> "some"; Is.OFF -> "no" }) }
 
@@ -80,6 +90,7 @@ class Allow(private val c: Context, private val things: Things, private val stor
         return when (n) {
             Need.FILES -> if (Build.VERSION.SDK_INT >= 30) listOf(Intent(Settings.ACTION_MANAGE_APP_ALL_FILES_ACCESS_PERMISSION, me), Intent(Settings.ACTION_MANAGE_ALL_FILES_ACCESS_PERMISSION), app) else listOf(app)
             Need.NOTES -> listOf(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, c.packageName), app)
+            Need.NOTICES -> listOfNotNull(if (Build.VERSION.SDK_INT >= 30) Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(Settings.EXTRA_NOTIFICATION_LISTENER_COMPONENT_NAME, Ears.name(c).flattenToString()) else null, Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
             Need.BACK -> listOf(Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, me), Intent(Settings.ACTION_IGNORE_BATTERY_OPTIMIZATION_SETTINGS), app)
             Need.BRAND -> listOfNotNull(brand?.page(c)) + app
             else -> listOf(app)
