@@ -27,7 +27,7 @@ class NoticesPage(a: MainActivity) : Page(a) {
 
     /** One line on how things stand, and what would change it. */
     private fun standing(): Triple<String, String, String> { val l = s.link.now; return when {
-        !n.allowed -> Triple("lock", "Android hasn't let LinkWand in yet", "Then nothing leaves this phone.")
+        !n.allowed -> Triple("lock", "Android hasn't let LinkWand in yet", "Until then nothing leaves this phone.")
         !n.on -> Triple("bell-off", "Switched off", "Notifications stay on this phone.")
         l == null -> Triple("wifi-off", "Your PC isn't here right now", "They show up there as soon as it is.")
         !l.settings.has("notices") -> Triple("triangle-alert", "The PC needs the new version", "Update LinkWand on ${l.name}, then they show up there.")
