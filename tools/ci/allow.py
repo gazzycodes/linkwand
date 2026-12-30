@@ -101,7 +101,7 @@ def listen_in(restricted=False):
 def restricted():
     """Apps that came as a file have to be let in first, from Android 13 on. The way our words describe it, step by step."""
     fresh(); pair(); sh(f"appops set {PKG} ACCESS_RESTRICTED_SETTINGS deny"); r = ask(t="please", what="notices"); check("asked from the PC", r.get("how") == "shown" and has("asks for this"), r); check("it says what Android may answer", has("Restricted setting")); tap("Allow"); listen_in(True); time.sleep(1.5); shot("11-restricted"); print("        Android says: " + " | ".join(texts())[:300], flush=True)
-    said = has("estricted setting", 3); tap("OK", "Close", "#button1", s=4) if said else None; sh("input keyevent 4"); time.sleep(1); back = has("App info", 6); check("back in LinkWand the way on is there", back, texts()[:12]); tap("App info"); time.sleep(1.5); shot("11-app-info"); more = find("More options"); check("App info has three dots", bool(more), texts()[:12])
+    said = until(lambda: any(w in t for t in texts() for w in ("Restricted setting", "denied access")), 4); tap("OK", "Close", "#button1", s=4) if said else None; sh("input keyevent 4"); time.sleep(1); back = has("App info", 6); check("back in LinkWand the way on is there", back, texts()[:12]); tap("App info"); time.sleep(1.5); shot("11-app-info"); more = find("More options"); check("App info has three dots", bool(more), texts()[:12])
     if more: hit(more); shot("11-dots"); print("        behind them: " + " | ".join(texts())[:300], flush=True); check("with Allow restricted settings behind them", sees("Allow restricted settings", s=5)); tap("Allow restricted settings"); time.sleep(1.5)
     sh("input keyevent 4"); time.sleep(1); sees("Allow", s=6) or sh("input keyevent 4"); tap("Allow"); listen_in(); check("then it's allowed", may("notices") == "yes")
 
@@ -165,7 +165,9 @@ def no_to_all():
         if n in ("All set", "Ready to use") or not isinstance(n, str): break
         tap("Allow")
         if n == "All files": sees("Allow access to manage all files", s=15); sh("input keyevent 4")
-        elif n == "Notifications on your PC": time.sleep(2); sh("input keyevent 4")
+        elif n == "Notifications on your PC":
+            time.sleep(2); sh("input keyevent 4"); time.sleep(1.5)
+            if ask_name() == n: check("where a file has to be let in first, the question stays", has("App info")); tap("Not now")
         elif n == "Stay awake for your PC": tap("#button2")
         else: tap(*NO)
         time.sleep(1)
