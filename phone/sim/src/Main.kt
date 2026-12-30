@@ -67,6 +67,6 @@ fun main(a: Array<String>) {
     if (a[0] == "code") { for (l in com.google.zxing.qrcode.decoder.ErrorCorrectionLevel.values()) { println(l); Lens.code(a[1].toInt(), l) }; exitProcess(0) }
     if (a[0] == "lens") { Lens.run(a.getOrNull(1)?.toInt() ?: 24); println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1) }
     base = a[0]; val dir = File(a[1]); dir.deleteRecursively(); val real = a.getOrNull(2) == "windows"
-    if (a.getOrNull(2) == "stream") stream(dir, Film(File(a[3])), a[4].toInt(), File(a[5])) else if (a.getOrNull(2) == "webcam") webcam(dir, Film(File(a[3]))) else if (real) real(dir) else scenario(dir, false)
+    if (a.getOrNull(2) == "soak") soak(dir) else if (a.getOrNull(2) == "stream") stream(dir, Film(File(a[3])), a[4].toInt(), File(a[5])) else if (a.getOrNull(2) == "webcam") webcam(dir, Film(File(a[3]))) else if (real) real(dir) else scenario(dir, false)
     println("\n$passes passed, $fails failed"); exitProcess(if (fails == 0) 0 else 1)
 }
