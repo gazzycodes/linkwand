@@ -33,6 +33,9 @@ class Folder(val dir: File, override val name: String) : Host {
     override fun sink(op: JSONObject): Sink = DirSink(op.optString("to").ifEmpty { null }?.let(::at) ?: inbox)
     override fun items(op: JSONObject) = op.getJSONArray("items").let { a -> (0 until a.length()).map { at(a.get(it)) }.flatMap { d -> d.walkTopDown().filter { it.isFile }.map { f -> Item(if (f == d) d.name else d.name + "/" + f.relativeTo(d).path, f.length(), f.lastModified()) { f.inputStream() } } }.let { l -> Load(l, (0 until a.length()).map { at(a.get(it)) }.flatMap { d -> d.walkTopDown().filter { it.isDirectory && it.list()!!.isEmpty() }.map { if (it == d) d.name else d.name + "/" + it.relativeTo(d).path } }) } }
     override fun answer(q: JSONObject) = when (q.optString("t")) { "photos" -> Frame.Msg(obj("items" to JSONArray(photos.list()!!.sorted()))); "thumb" -> Frame.Msg(JSONObject(), ByteArray(5000) { 7 }); "places" -> Frame.Msg(obj("all" to true, "places" to JSONArray(listOf(obj("name" to "Test storage", "kind" to "folder", "path" to "/p"))))); "ls" -> Frame.Msg(obj("path" to q.optString("path"), "items" to JSONArray(at(q.optString("path")).listFiles()!!.sortedWith(compareBy({ !it.isDirectory }, { it.name })).map { obj("n" to it.name, "d" to it.isDirectory, "s" to it.length(), "m" to it.lastModified()) }))); else -> throw Refused("The phone doesn't know that") }
+    /** What the PC asked about notifications, and what to say to it. */
+    val told = java.util.concurrent.LinkedBlockingQueue<JSONObject>(); @Volatile var says: (JSONObject) -> Frame.Msg = { Frame.Msg(JSONObject()) }
+    override fun answer(q: JSONObject, pc: String) = if (q.optString("t").startsWith("notice:")) { told.put(q); says(q) } else answer(q)
     val events = java.util.concurrent.LinkedBlockingQueue<Event>()
     override fun event(e: Event) { if (e != Event.Changed) events.put(e) }
 }
@@ -52,6 +55,7 @@ fun check(what: String, ok: Boolean, more: Any? = null) { if (ok) { passes++; pr
 fun until(ms: Long = 8000, f: () -> Boolean): Boolean { val end = System.currentTimeMillis() + ms; while (System.currentTimeMillis() < end) { try { if (f()) return true } catch (_: Exception) { }; Thread.sleep(15) }; return false }
 inline fun <reified T : Event> Folder.next(ms: Long = 8000): T? { val end = System.currentTimeMillis() + ms; while (true) { val left = end - System.currentTimeMillis(); if (left <= 0) return null; val e = events.poll(left, java.util.concurrent.TimeUnit.MILLISECONDS) ?: return null; if (e is T) return e } }
 fun step(n: String, f: () -> Unit) { println(n); try { f() } catch (e: Throwable) { fails++; println("  FAIL  $n threw $e"); e.printStackTrace(System.out) } }
+fun failed(f: () -> Unit) = try { f(); null } catch (e: RuntimeException) { e.message ?: "" }
 fun refused(f: () -> Unit) = try { f(); null } catch (e: Refused) { e.message }
 
 fun main(a: Array<String>) {

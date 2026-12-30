@@ -12,6 +12,7 @@ import android.content.pm.ApplicationInfo
 import android.content.res.Resources
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.ImageDecoder
 import android.graphics.drawable.BitmapDrawable
 import android.graphics.drawable.Drawable
 import android.graphics.drawable.Icon
@@ -201,8 +202,8 @@ class Notices(private val s: LinkWand) {
         if (!on || !allowed) throw Refused("Notifications are switched off on the phone"); val id = q.optString("id")
         return when (q.optString("t").substringAfter(':')) {
             "icon" -> Frame.Msg(JSONObject(), png(q.optString("app").also { a -> if (!known(pc) { a in it.apps }) throw Refused("No picture") }.substringBefore('#').let { p -> try { c.packageManager.getApplicationIcon(p) } catch (_: Exception) { throw Refused("No picture") } }, 96))
-            "face" -> { val n = open(pc, id); val e = n.notification; val d = e.getLargeIcon() ?: messages(e.extras).lastOrNull { it.face != null }?.face; Frame.Msg(JSONObject(), png(d?.loadDrawable(c) ?: throw Refused("No picture"), 144)) }
-            "pic" -> { val e = open(pc, id).notification.extras; val b = when (val p = picture(e)) { is Bitmap -> p; is Icon -> p.loadDrawable(c)?.let { bitmap(it, 1000) }; else -> messages(e).lastOrNull()?.pic?.let { u -> c.contentResolver.openInputStream(u)?.use { android.graphics.BitmapFactory.decodeStream(it) } } } ?: throw Refused("No picture"); Frame.Msg(JSONObject(), jpeg(b)) }
+            "face" -> { val n = open(pc, id); val e = n.notification; val d = e.getLargeIcon() ?: messages(e.extras).lastOrNull { it.face != null }?.face; Frame.Msg(JSONObject(), png(d?.let(::load) ?: throw Refused("No picture"), 144)) }
+            "pic" -> { val e = open(pc, id).notification.extras; val b = when (val p = picture(e)) { is Bitmap -> p; is Icon -> load(p)?.let { bitmap(it, 1000) }; else -> messages(e).lastOrNull()?.pic?.takeIf(::theirs)?.let { u -> ImageDecoder.decodeBitmap(ImageDecoder.createSource(c.contentResolver, u)) { d, i, _ -> d.allocator = ImageDecoder.ALLOCATOR_SOFTWARE; d.setTargetSampleSize((maxOf(i.size.width, i.size.height) / 1000).coerceAtLeast(1)) } } } ?: throw Refused("No picture"); Frame.Msg(JSONObject(), jpeg(b)) }
             "reply" -> { reply(mine(pc, id), q.optString("text").take(5000)); Frame.Msg(JSONObject()) }
             "act" -> { press(mine(pc, id), q.optString("k")); Frame.Msg(JSONObject()) }
             "clear" -> { val l = q.optJSONArray("ids"); val ids = (0 until (l?.length() ?: 0)).map { l!!.getString(it) }; val own = known(pc) { t -> ids.filter { it in t.what } }; val e = Ears.now ?: throw Refused(GONE); if (own.isNotEmpty()) e.cancelNotifications(own.toTypedArray()); Frame.Msg(JSONObject()) }
@@ -211,6 +212,9 @@ class Notices(private val s: LinkWand) {
             else -> throw Refused("The phone doesn't know that yet")
         }
     }
+    /** An app may name any address for its pictures. Only one of another app is opened, never a file, and never something of LinkWand's own. */
+    private fun theirs(u: Uri) = u.scheme == "content" && u.authority.orEmpty().substringAfterLast('@').let { it.isNotEmpty() && !it.startsWith(c.packageName) }
+    private fun load(i: Icon): Drawable? = if ((i.type == Icon.TYPE_URI || i.type == Icon.TYPE_URI_ADAPTIVE_BITMAP) && !theirs(i.uri)) null else i.loadDrawable(c)
     /** Pictures of what is kept private stay here too. */
     private fun open(pc: String, id: String) = mine(pc, id).also { if (read(it, Ears.now?.currentRanking)?.has("hidden") != false) throw Refused("No picture") }
 

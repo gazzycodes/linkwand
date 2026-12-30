@@ -9,7 +9,7 @@ use std::path::PathBuf;
 use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 use tokio::sync::mpsc::UnboundedSender;
-use windows::core::{implement, w, Interface, BOOL, GUID, HSTRING, PCWSTR, IUnknown, Ref};
+use windows::core::{implement, Interface, BOOL, GUID, HSTRING, PCWSTR, IUnknown, Ref};
 use windows::Data::Xml::Dom::XmlDocument;
 use windows::Foundation::{DateTime, IReference, PropertyValue, TypedEventHandler};
 use windows::Win32::{Foundation::*, System::{Com::*, Registry::*, RemoteDesktop::*}, UI::Notifications::*};
@@ -91,11 +91,19 @@ pub fn pop(p: &Pop) -> Result<()> {
     let (face, pic) = (keep(&p.face, ".png"), keep(&p.pic, ".jpg")); let t = tag(p.n); let x = XmlDocument::new()?; x.LoadXml(&HSTRING::from(xml(p, &t, face.as_ref(), pic.as_ref())))?;
     let n = ToastNotification::CreateToastNotification(&x)?; n.SetTag(&HSTRING::from(&t))?; n.SetGroup(&HSTRING::from(GROUP))?; let _ = n.SetExpiresOnReboot(true);
     let end = SystemTime::now().duration_since(UNIX_EPOCH)?.as_secs() as i64 + 12 * 3600; if let Ok(d) = PropertyValue::CreateDateTime(DateTime { UniversalTime: (end + 11_644_473_600) * 10_000_000 }).and_then(|d| d.cast::<IReference<DateTime>>()) { let _ = n.SetExpirationTime(&d); }
-    // Closed by hand means done with. One that only ran out stays in Windows' list. A press closes it too, and that isn't meant.
-    let me = p.n; n.Dismissed(&TypedEventHandler::<ToastNotification, ToastDismissedEventArgs>::new(move |_, a| { if a.as_ref().is_some_and(|a| a.Reason().is_ok_and(|r| r == ToastDismissalReason::UserCanceled)) && me != 0 { std::thread::spawn(move || { std::thread::sleep(Duration::from_millis(400)); if shown().lock().unwrap().get(&me).is_some_and(|s| s.pressed.is_none()) { if let Some(t) = TX.get() { let _ = t.send(Event::Notice(json!({"n": me, "do": "clear"}))); } } }); } Ok(()) }))?;
+    // Closed by hand and gone from Windows' list too: done with. What only moved into that list isn't. A press closes it as well, and that is no clearing.
+    let me = p.n; n.Dismissed(&TypedEventHandler::<ToastNotification, ToastDismissedEventArgs>::new(move |_, a| { let by_hand = a.as_ref().is_some_and(|a| a.Reason().is_ok_and(|r| r == ToastDismissalReason::UserCanceled)); let why = a.as_ref().and_then(|a| a.Reason().ok()).map_or(-1, |r| r.0); std::thread::spawn(move || {
+        std::thread::sleep(Duration::from_millis(900)); let there = still(me); #[cfg(feature = "lab")] CLOSED.lock().unwrap().push(json!({"n": me, "why": why, "there": there})); let _ = why;
+        if by_hand && me != 0 && there == Some(false) && shown().lock().unwrap().get(&me).is_some_and(|s| s.pressed.is_none()) { if let Some(t) = TX.get() { let _ = t.send(Event::Notice(json!({"n": me, "do": "clear"}))); } }
+    }); Ok(()) }))?;
     let old = shown().lock().unwrap().insert(p.n, Shown { _toast: n.clone(), files, quick: p.quick.clone(), pressed: None }); ToastNotificationManager::CreateToastNotifierWithId(&HSTRING::from(ID))?.Show(&n)?;
     if let Some(o) = old { for f in o.files { let _ = std::fs::remove_file(f); } } Ok(())
 }
+
+/// Whether it still waits in Windows' list. Nothing when Windows doesn't say.
+fn still(n: u64) -> Option<bool> { let t = tag(n); let l = ToastNotificationManager::History().ok()?.GetHistoryWithId(&HSTRING::from(ID)).ok()?; Some(l.into_iter().any(|x| x.Tag().is_ok_and(|x| x == t))) }
+#[cfg(feature = "lab")]
+pub static CLOSED: Mutex<Vec<serde_json::Value>> = Mutex::new(vec![]);
 
 pub fn unpop(n: Option<u64>) {
     let gone: Vec<Shown> = { let mut s = shown().lock().unwrap(); match n { Some(n) => { let Some(x) = s.remove(&n) else { return }; vec![x] } None => s.drain().map(|x| x.1).collect() } };
@@ -119,7 +127,7 @@ pub fn listed() -> serde_json::Value { (|| -> windows::core::Result<_> { let h =
 #[cfg(feature = "lab")]
 pub fn click(args: &str, typed: Option<String>) -> serde_json::Value {
     // The way Windows does it: from outside, through the class it was told about.
-    unsafe { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); let r = (|| -> windows::core::Result<()> { let c: INotificationActivationCallback = CoCreateInstance(&CLASS, None, CLSCTX_LOCAL_SERVER)?; let (k, v) = (wide("r"), wide(typed.as_deref().unwrap_or(""))); let d = [NOTIFICATION_USER_INPUT_DATA { Key: PCWSTR(k.as_ptr()), Value: PCWSTR(v.as_ptr()) }]; let a = args.replace("RUN", RUN.get().map_or("", |r| r)); c.Activate(w!("com.urujlabs.linkwand"), &HSTRING::from(a), if typed.is_some() { &d } else { &[] }) })(); json!(r.err().map(|e| e.to_string())) }
+    use windows::core::w; unsafe { let _ = CoInitializeEx(None, COINIT_MULTITHREADED); let r = (|| -> windows::core::Result<()> { let c: INotificationActivationCallback = CoCreateInstance(&CLASS, None, CLSCTX_LOCAL_SERVER)?; let (k, v) = (wide("r"), wide(typed.as_deref().unwrap_or(""))); let d = [NOTIFICATION_USER_INPUT_DATA { Key: PCWSTR(k.as_ptr()), Value: PCWSTR(v.as_ptr()) }]; let a = args.replace("RUN", RUN.get().map_or("", |r| r)); c.Activate(w!("com.urujlabs.linkwand"), &HSTRING::from(a), if typed.is_some() { &d } else { &[] }) })(); json!(r.err().map(|e| e.to_string())) }
 }
 
 #[cfg(test)]

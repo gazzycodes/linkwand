@@ -38,6 +38,10 @@ object Rig {
 
     /** Whether another app is on this phone. */
     fun app(id: String, on: Boolean) { val m = org.robolectric.Shadows.shadowOf(app.packageManager); if (on) m.installPackage(android.content.pm.PackageInfo().apply { packageName = id; applicationInfo = android.content.pm.ApplicationInfo().apply { packageName = id } }) else m.removePackage(id) }
+    /** An app somebody can open, with a name. */
+    fun launch(id: String, name: String) { val i = android.content.pm.ApplicationInfo().apply { packageName = id; this.name = name; nonLocalizedLabel = name }; val m = org.robolectric.Shadows.shadowOf(app.packageManager); m.installPackage(android.content.pm.PackageInfo().apply { packageName = id; applicationInfo = i; activities = arrayOf(android.content.pm.ActivityInfo().apply { packageName = id; this.name = "$id.Main"; applicationInfo = i; exported = true }) }); m.addActivityIfNotPresent(android.content.ComponentName(id, "$id.Main")); m.addIntentFilterForActivity(android.content.ComponentName(id, "$id.Main"), android.content.IntentFilter(android.content.Intent.ACTION_MAIN).apply { addCategory(android.content.Intent.CATEGORY_LAUNCHER) }) }
+    /** Whether LinkWand may hear the phone's notifications. */
+    fun hears(on: Boolean) { val n = app.getSystemService(android.app.NotificationManager::class.java); n.javaClass.getMethod("setNotificationListenerAccessGranted", android.content.ComponentName::class.java, Boolean::class.javaPrimitiveType).invoke(n, com.urujlabs.linkwand.app.Ears.name(app), on) }
     fun all(v: View): List<View> = listOf(v) + ((v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).flatMap { all(g.getChildAt(it)) } } ?: emptyList())
     fun find(v: View, t: String) = all(v).firstOrNull { it.isClickable && (it.contentDescription?.toString() == t || all(it).any { x -> (x as? android.widget.TextView)?.text?.toString() == t }) } ?: throw AssertionError("no \"$t\" here")
 }

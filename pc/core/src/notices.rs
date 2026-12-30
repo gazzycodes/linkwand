@@ -156,7 +156,7 @@ impl Engine {
     async fn reply(self: &Arc<Self>, n: u64, text: &str) -> Result<()> {
         let text = text.trim().to_string(); if text.is_empty() { bail!("There is nothing to send") }
         let (phone, key) = self.notices.one(n, |p, o| if o.busy { None } else { o.busy = true; o.err.clear(); Some((p.to_string(), o.key.clone())) }).context(GONE)?.context("It's on its way already")?; self.notices_news();
-        let r = if self.live.lock().unwrap().contains_key(&phone) { self.ask(&phone, json!({"t": "notice:reply", "id": key, "text": text})).await.map(|_| ()) } else { Err(anyhow::anyhow!("The phone isn't here right now")) };
+        let r = if self.live.lock().unwrap().contains_key(&phone) { timeout(Duration::from_secs(10), self.ask(&phone, json!({"t": "notice:reply", "id": key, "text": text}))).await.unwrap_or_else(|_| bail!("The phone took too long")).map(|_| ()) } else { Err(anyhow::anyhow!("The phone isn't here right now")) };
         // No answer is not a no: it may have gone out.
         let r = r.map_err(|e| if e.to_string() == "The phone took too long" || e.to_string() == "The link to the phone broke" { anyhow::anyhow!("The phone didn't say whether it went out. Look there before you send it again") } else { e });
         self.notices.one(n, |_, o| { o.busy = false; match &r { Ok(()) => { o.draft.clear(); o.new = false; o.sent.push(text.clone()) } Err(e) => { o.draft = text.clone(); o.err = format!("{e:#}") } } }); if r.is_ok() { self.desk.unpop(Some(n)) } self.notices_news(); r
