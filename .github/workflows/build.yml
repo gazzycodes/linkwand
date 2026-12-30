@@ -51,7 +51,7 @@ jobs:
         shell: bash
         run: |
           rm -rf shots/sent.txt; cp out/LinkWand.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ github.ref_name == 'try-windows-links' && 'links' || startsWith(github.ref_name, 'try-windows-links') && 'links-2' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-${{ github.ref_name == 'try-windows-links' && 'links' || startsWith(github.ref_name, 'try-windows-links') && 'links-2' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   link:
     if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
     runs-on: ubuntu-latest
@@ -89,7 +89,7 @@ jobs:
         if: always()
         run: |
           mkdir -p looks/phone && cp phone/tools/local/build/shots/*.png looks/phone/ 2>/dev/null; cd looks && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Looks, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Looks, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   app:
     if: ${{ !startsWith(github.ref_name, 'try-windows') }}
     runs-on: ubuntu-latest
@@ -110,7 +110,7 @@ jobs:
       - name: Put the app on its own branch
         run: |
           mkdir -p /tmp/o && cp out/app.apk /tmp/o/unsigned.apk && cd /tmp/o && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-apk && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-apk && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
   phone:
     needs: app
     runs-on: ubuntu-latest
@@ -141,4 +141,4 @@ jobs:
         if: always()
         run: |
           sudo apt-get install -y -q imagemagick >/dev/null 2>&1; mkdir -p ci-out && cd ci-out && for f in $(find . -name '*.png'); do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null && rm "$f"; done
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, ${{ matrix.part }}, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ matrix.part == 'allow' && 'allow' || 'android' }}-${{ matrix.api }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, ${{ matrix.part }}, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-bh-${{ matrix.part == 'allow' && 'allow' || 'android' }}-${{ matrix.api }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
