@@ -236,7 +236,7 @@ class Webcam(private val s: LinkWand) : CamEars {
 
     /** Opens the line, now or as soon as the PC is there. */
     private fun connect(mine: Int) {
-        if (mine != run || !on) return
+        if (!wanted(mine)) return
         val to = s.link.now
         if (to == null) {
             wait(if (s.pcs().isEmpty()) "Pair a PC first" else "Waiting for your PC", mine)
@@ -248,8 +248,8 @@ class Webcam(private val s: LinkWand) : CamEars {
         Thread {
             try {
                 val about = lens.json(glasses).put("w", size.width).put("h", size.height)
-                val (l, first) = s.link.cam(to, about, bits(), this)
-                h.post { if (mine == run && on) joined(l, first) else l.close() }
+                val (l, first) = s.link.cam(to, about, bits(), Ears(mine))
+                h.post { if (wanted(mine)) joined(l, first) else l.close() }
             } catch (e: Refused) {
                 if (mine == run) stop(e.message ?: "The PC said no")
             } catch (_: Exception) {
@@ -258,8 +258,16 @@ class Webcam(private val s: LinkWand) : CamEars {
         }.apply { isDaemon = true; start() }
     }
 
+    /** Whether this run still goes on. In the dark nothing connects. */
+    private fun wanted(mine: Int) = mine == run && on && phase != Phase.PAUSED
+
+    /** What one line says. Its end means something only for the run it belongs to. */
+    private inner class Ears(private val mine: Int) : CamEars by this@Webcam {
+        override fun ended(why: String, final: Boolean) = gone(mine, why, final)
+    }
+
     private fun wait(why: String, mine: Int) {
-        if (mine != run || !on) return
+        if (!wanted(mine)) return
         trouble = why
         become(Phase.WAITING)
         news()
@@ -351,10 +359,11 @@ class Webcam(private val s: LinkWand) : CamEars {
     override fun key() { h.post { encoder?.key() } }
     override fun bits(perSecond: Int) { h.post { encoder?.bits(perSecond) } }
 
-    override fun ended(why: String, final: Boolean) {
-        val mine = run
+    override fun ended(why: String, final: Boolean) = gone(run, why, final)
+
+    private fun gone(mine: Int, why: String, final: Boolean) {
         h.post {
-            if (mine != run || !on) return@post
+            if (!wanted(mine)) return@post
             line = null
             hush()
             if (final) return@post stop(why)
