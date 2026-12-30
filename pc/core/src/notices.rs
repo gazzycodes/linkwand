@@ -185,6 +185,8 @@ impl Engine {
             "notices:clear" => { let l = if v["all"] == true { self.notices.all(|l| l.values().flatten().map(|o| o.n).collect()) } else { vec![n] }; self.clear(l).await?; Value::Null }
             "notices:icon" => { let (p, a) = self.notices.one(n, |p, o| (p.to_string(), o.v["app"].as_str().unwrap_or("").to_string())).context(GONE)?; data(self.icon(&p, &a).await?) }
             k @ ("notices:face" | "notices:pic") => { let (p, key) = self.notices.one(n, |p, o| (p.to_string(), o.key.clone())).context(GONE)?; data(self.ask(&p, json!({"t": k.replace("notices", "notice"), "id": key})).await?.1) }
+            // Only an address that stands in it, and only a web page.
+            "notices:web" => { let u = v["url"].as_str().unwrap_or("").trim().to_string(); let there = self.notices.one(n, |_, o| [&o.v["text"], &o.v["title"]].into_iter().chain(o.v["lines"].as_array().into_iter().flatten().map(|l| &l["text"])).any(|t| t.as_str().unwrap_or("").contains(&u))).context(GONE)?; if !there || !crate::engine::web(&u) { bail!("That's no web page") } let e = self.clone(); self.rt.spawn_blocking(move || e.desk.open(&u)).await??; Value::Null }
             // This PC's own choice. The app goes on being listed.
             "notices:quiet" => { let (a, name) = (cut(&v["app"], 200), cut(&v["name"], 60)); if a.is_empty() { bail!("which app?") } let on = v["on"] == true; self.edit(|c| { let q = &mut c.settings.notices_quiet; q.retain(|x| x.0 != a); if on { q.push((a.clone(), name.clone())) } })?; self.poke(); Value::Null }
             // Off on the phone itself. Only there it can be switched on again.
