@@ -61,7 +61,7 @@ class SetupPage(a: MainActivity, val only: Need? = null) : Page(a) {
     private fun ask(n: Need) {
         val brand = s.allow.brand
         box.addView(Halo(a, n.icon), lp(a.dp(if (low) 84 else 132), a.dp(if (low) 84 else 132), t = a.dp(if (low) 0 else 18)))
-        if (only != null && s.link.now != null) box.addView(a.label("${s.link.now!!.name} asks for this", 14f, look.a, true).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(8)))
+        s.link.now?.takeIf { only != null }?.let { pc -> box.addView(a.label("${pc.name} asks for this", 14f, look.a, true).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(8))) }
         box.addView(a.label(n.title, 25f, look.text, true).apply { gravity = Gravity.CENTER; if (Build.VERSION.SDK_INT >= 28) isAccessibilityHeading = true }, lp(MATCH_PARENT, t = a.dp(12)))
         box.addView(a.label(if (n == Need.BRAND) "${brand?.name} phones close apps by themselves, on top of what Android does. Switch that off for LinkWand, or copies and files may stop arriving after a while." else n.why, 16f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(12)))
         if (n == Need.PHOTOS && Build.VERSION.SDK_INT >= 34) box.addView(a.label("Choose Allow all to see everything. With only some photos, the PC shows just those.", 14f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))

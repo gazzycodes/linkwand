@@ -240,6 +240,14 @@ class ScreensTest {
         round(); val was = busy(); repeat(12) { round() }; Rig.yes("no threads stay behind", Rig.until(12000) { busy() <= was + 1 }, "$was before, ${busy()} after")
     }
 
+    /** The link may go in any moment, also in the middle of telling the app about it: here it is gone at the second look. */
+    @Test fun linkGoesAnyMoment() {
+        Rig.open(); Rig.pair(); val s = Rig.s; s.shown(true); val f = s.link.javaClass.getDeclaredField("sessions").apply { isAccessible = true }; val real = f.get(s.link) as java.util.concurrent.ConcurrentHashMap<String, com.urujlabs.linkwand.link.Session>; var looks = 0
+        val once = object : java.util.concurrent.ConcurrentHashMap<String, com.urujlabs.linkwand.link.Session>(real) { override val values: MutableCollection<com.urujlabs.linkwand.link.Session> get() = if (looks++ == 0) super.values else java.util.ArrayList() }
+        fun calm(what: String, f0: () -> Unit) { looks = 0; f.set(s.link, once); val r = runCatching(f0); f.set(s.link, real); Rig.yes(what, r.isSuccess, r.exceptionOrNull() ?: "") }
+        calm("news about the link") { s.event(com.urujlabs.linkwand.link.Event.Changed) }
+    }
+
     // ---- the webcam ----
 
     /** Puts the webcam into a state by hand. The real camera and video chip are tried on real Androids. */
