@@ -23,7 +23,7 @@ const REACTIONS = [['hearts', 'heart', 'Hearts'], ['confetti', 'party-popper', '
 const SCENES = [['face', 'user', 'Face', 'Shows you'], ['desk', 'square', 'Desk', 'Shows your table'], ['away', 'coffee', 'Away', 'Hides you']];
 const QUIET = 'If this PC goes quiet after you installed a cable, Windows made the cable its speaker. Choose your own speakers again under the sound icon beside the clock.';
 
-const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, zoomTo: null, zoomed: 0, turn: 0, small: new Map(), trouble: '', wordsFor: '' };
+const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, zoomTo: null, zoomed: 0, wanted: 1, turn: 0, small: new Map(), trouble: '', wordsFor: '' };
 const book = () => Cam.state.book;
 const lookOf = () => book().studio.look;
 
@@ -191,7 +191,12 @@ function syncCam() {
   document.querySelectorAll('.cam [data-o]').forEach((o) => { o.textContent = Math.round(read(o.dataset.o) * 100); });
   document.querySelectorAll('.cam [data-c]').forEach((c) => { if (Cam.held !== c) c.value = read(c.dataset.c); });
   const zoom = $('#zoom');
-  if (zoom && Cam.held !== zoom && Date.now() - Cam.zoomed > 600) { zoom.value = s.zoom.at; $('#zoomo').textContent = `${s.zoom.at.toFixed(1)}x`; }
+  if (zoom && Cam.held !== zoom) {
+    // Right after a touch the hand knows better than what the PC still says.
+    const at = Date.now() - Cam.zoomed > 600 ? s.zoom.at : Cam.wanted;
+    zoom.value = at;
+    $('#zoomo').textContent = `${at.toFixed(1)}x`;
+  }
   $('#hold')?.setAttribute('aria-checked', !!s.about?.locked);
   if ($('#lensdelay')) $('#lensdelay').textContent = s.about?.delay;
   document.querySelectorAll('.cam [data-w]').forEach((w) => { if (document.activeElement !== w) w.value = read(w.dataset.w); });
@@ -280,7 +285,7 @@ function camInput(e) {
   if (d.c) { Cam.held = t; tweak(d.c, t.value); }
   if (d.w) { tweak(d.w, t.value); if (d.w.startsWith('studio.tag') && t.value && !read('studio.tag.on')) tweak('studio.tag.on', true); syncCam(); keepWords(); }
   if (t.id === 'micto' && t.value) tweak('mic', t.value);
-  if (t.id === 'zoom') { Cam.held = t; Cam.zoomed = Date.now(); $('#zoomo').textContent = `${(+t.value).toFixed(1)}x`; zoomTo(+t.value); }
+  if (t.id === 'zoom') { Cam.held = t; Cam.zoomed = Date.now(); Cam.wanted = +t.value; $('#zoomo').textContent = `${(+t.value).toFixed(1)}x`; zoomTo(+t.value); }
 }
 
 /** A dragged slider asks for more than anybody can see, so the newest wish goes out a few times a second. */
