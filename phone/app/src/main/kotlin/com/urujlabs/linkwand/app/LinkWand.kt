@@ -232,7 +232,7 @@ object Notes {
     private fun man(c: Context) = c.getSystemService(NotificationManager::class.java)
     private fun channel(c: Context, id: String, name: String, level: Int) = man(c).createNotificationChannel(NotificationChannel(id, name, level).apply { setShowBadge(id != "link"); if (id != "ring") setSound(null, null) })
     private fun go(c: Context, i: Intent, n: Int) = PendingIntent.getActivity(c, n, i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-    private fun home(c: Context, page: String = "") = go(c, Intent(c, MainActivity::class.java).putExtra("page", page).setAction("open.$page"), page.hashCode())
+    private fun home(c: Context, page: String = "") = go(c, MainActivity.to(c, page), page.hashCode())
     private var last = ""
 
     fun steady(s: LinkWand): Notification {

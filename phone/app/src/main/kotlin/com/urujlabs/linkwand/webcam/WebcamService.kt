@@ -53,7 +53,7 @@ class WebcamService : Service() {
         fun stop(c: Context) { c.stopService(Intent(c, WebcamService::class.java)) }
 
         private fun man(c: Context) = c.getSystemService(NotificationManager::class.java)
-        private fun page(c: Context, what: String) = PendingIntent.getActivity(c, what.hashCode(), Intent(c, MainActivity::class.java).setAction("open.$what").putExtra("page", what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
+        private fun page(c: Context, what: String) = PendingIntent.getActivity(c, what.hashCode(), MainActivity.to(c, what).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK), PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         private fun channel(c: Context, id: String, name: String, level: Int) = man(c).createNotificationChannel(NotificationChannel(id, name, level).apply { setSound(null, null) })
 
         private fun live(s: LinkWand): Notification {
