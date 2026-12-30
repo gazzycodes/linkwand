@@ -6,6 +6,6 @@
     <application android:label="Test chat" tools:replace="android:label">
         <receiver android:name="com.urujlabs.linkwand.Poster" android:exported="true" tools:ignore="ExportedReceiver" />
         <activity android:name="com.urujlabs.linkwand.other.Shares" android:exported="true" android:process=":other" android:label="Another app" />
-        <provider android:name="com.urujlabs.linkwand.other.Holds" android:authorities="com.urujlabs.linkwand.other" android:exported="false" android:grantUriPermissions="true" android:process=":other" />
+        <provider android:name="com.urujlabs.linkwand.other.Holds" android:authorities="com.example.shares" android:exported="false" android:grantUriPermissions="true" android:process=":other" />
     </application>
 </manifest>

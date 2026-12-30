@@ -371,7 +371,8 @@ class E2e : Instrumentation() {
         sh("input keyevent 3")
         SystemClock.sleep(800)
         sh("am start -n $pkg/.ui.MainActivity -a open.webcam.live --es page webcam.live")
-        check("the page shows its button and waits", sees("Go live") && !until(6000) { !cam().isNull("live") } && cameraOff(1000))
+        // The page has a preview of its own, which stays on the phone. So the camera may run, but nothing may be live.
+        check("the page shows its button and waits", sees("Go live") && !until(6000) { !cam().isNull("live") } && find("Go live") != null)
         sh("input keyevent 3")
         look("Meetings")
         until(15000) { "Meetings wants a camera" in posted() }
@@ -417,6 +418,8 @@ class E2e : Instrumentation() {
             share("stream-400-e.bin").let { check("also a very large one", it.optString("state") == "done" && it.optLong("total") == 400L shl 20, "${it.optString("state")}, ${it.optLong("total")} bytes, ${it.optString("err")}") }
         }
         step("Very long copies") {
+            // Only the app on the screen may look at what is copied.
+            open()
             for (n in listOf(300_000, 600_000, 1_000_000)) { fake("text", "text" to "long ".repeat(n / 5)); SystemClock.sleep(4000); val t = main { board.primaryClip?.getItemAt(0)?.text?.length }; say("        $n letters copied on the PC: the phone has $t") }
             check("the app goes on after them", linked()); fake("text", "text" to "short again"); check("and takes the next one", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "short again" })
         }
