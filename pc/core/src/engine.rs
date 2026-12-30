@@ -145,7 +145,7 @@ impl Engine {
             if round % 2 == 0 { to.extend(self.cfg.lock().unwrap().addrs.iter().filter_map(|a| a.parse::<SocketAddr>().ok())) }
             let key = unb64(&p.find).unwrap_or_default();
             // Paired anew, awake again or on another network: then this search is the wrong one, and the next starts at once.
-            let found = tokio::select! { a = self.reach(&key, p.last.as_deref(), round % 6 == 2, Duration::from_millis(900)) => a, _ = self.woke.notified() => { round = 0; continue } };
+            let found = tokio::select! { a = self.reach(&key, p.last.as_deref(), sweeps(round), Duration::from_millis(900)) => a, _ = self.woke.notified() => { round = 0; continue } };
             if let Some(a) = found { to.insert(0, a) }
             for a in to {
                 match self.call(a, Some(&id), json!({"kind": "main", "os": std::env::consts::OS, "settings": self.told()})).await {
@@ -643,6 +643,10 @@ const APP: &str = "https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.apk";
 pub fn web(u: &str) -> bool { let l = u.trim().to_lowercase(); (l.starts_with("https://") || l.starts_with("http://")) && u.len() < 8000 && !u.chars().any(|c| c.is_control() || c == '"') }
 
 async fn refuse(t: &mut Tls, why: &str) -> Result<()> { frame::write(t, &Frame::msg(json!({"err": why}))).await?; let _ = timeout(Duration::from_secs(2), async { while frame::read(t).await.is_ok() {} }).await; bail!("{why}") }
+/// When to ask every address nearby. Often at first. A phone that stays away for long is asked for about once a minute, so no network takes this for snooping.
+fn sweeps(round: u32) -> bool { round % if round < 200 { 6 } else { 18 } == 2 }
+/// The list stays short, but nothing that still moves falls off it.
+fn trim(l: &mut VecDeque<Arc<Move>>) { while l.len() > 60 { let Some(i) = l.iter().rposition(|m| !matches!(*m.state.lock().unwrap(), "go" | "wait")) else { return }; l.remove(i); } }
 
 pub fn thumb(p: &Path, n: u32) -> Result<Vec<u8>> {
     let mut r = image::ImageReader::open(p)?.with_guessed_format()?; let mut l = image::Limits::default(); l.max_alloc = Some(400 << 20); r.limits(l);
