@@ -126,8 +126,9 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
     /** Says goodbye and hangs up. From now on nothing is heard from this line, so it can't end the one after it. */
     fun close() {
         if (!open || left) return
-        say("bye")
+        // First, because the PC hangs up as soon as it reads the goodbye, and that is no broken link.
         left = true
+        say("bye")
         Thread { Thread.sleep(250); end("", true) }.apply { isDaemon = true; start() }
     }
 
