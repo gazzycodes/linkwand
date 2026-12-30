@@ -14,7 +14,7 @@ type Tls = TlsStream<TcpStream>;
 type Out = mpsc::UnboundedSender<Frame>;
 
 /// `may` is what the phone's owner allows: photos (all, some, none), files, notes, camera, background.
-struct Live { tx: Out, addr: SocketAddr, name: Mutex<String>, may: Mutex<Value>, model: String, awake: AtomicBool, since: i64, end: Notify, battery: Mutex<Value> }
+struct Live { tx: Out, addr: SocketAddr, name: Mutex<String>, may: Mutex<Value>, held: Mutex<Held>, model: String, awake: AtomicBool, since: i64, end: Notify, battery: Mutex<Value> }
 struct Side { tx: Out, wait: Mutex<HashMap<u64, oneshot::Sender<(Value, Vec<u8>)>>> }
 
 pub struct Move {
@@ -170,7 +170,7 @@ impl Engine {
         if hi["t"] != "hello" { bail!("not a greeting") }
         let (tx, mut rx) = mpsc::unbounded_channel::<Frame>();
         let name = hi["name"].as_str().filter(|n| !n.is_empty()).unwrap_or(&p.name).chars().take(60).collect::<String>();
-        let l = Arc::new(Live { tx: tx.clone(), addr, name: Mutex::new(name.clone()), may: Mutex::new(Value::Null), model: hi["model"].as_str().unwrap_or("").chars().take(60).collect(), awake: AtomicBool::new(false), since: now(), end: Notify::new(), battery: Mutex::new(Value::Null) });
+        let l = Arc::new(Live { tx: tx.clone(), addr, name: Mutex::new(name.clone()), may: Mutex::new(Value::Null), held: Default::default(), model: hi["model"].as_str().unwrap_or("").chars().take(60).collect(), awake: AtomicBool::new(false), since: now(), end: Notify::new(), battery: Mutex::new(Value::Null) });
         self.live.lock().unwrap().insert(p.id.clone(), l.clone());
         let _ = self.edit(|c| if let Some(x) = c.phones.iter_mut().find(|x| x.id == p.id) { x.last = Some(addr.ip().to_string()); x.name = name.clone() });
         // Told once more, because something may have been switched since the greeting was sent.
@@ -180,19 +180,18 @@ impl Engine {
         let heard = Arc::new(Mutex::new(Instant::now()));
         let writer = tokio::spawn(async move { while let Some(f) = rx.recv().await { frame::write(&mut w, &f).await? } anyhow::Ok(()) });
         let mut reader = { let (e, l, heard, id) = (self.clone(), l.clone(), heard.clone(), p.id.clone()); tokio::spawn(async move {
-            let mut held = Held::default();
             let end = loop {
                 match frame::read(&mut r).await {
                     Ok(f) => { *heard.lock().unwrap() = Instant::now(); match f {
-                        Frame::Input(b) => match input::unpack(&b) { Ok(v) => e.steer(&v, &mut held), Err(x) => break x },
-                        Frame::Msg(v, b) => { let e = e.clone(); if v["t"] == "bye" { let _ = held.release(); e.forget(&id); break anyhow::anyhow!("unpaired on the phone") } e.hear(&id, &l, v, b) }
+                        Frame::Input(b) => match input::unpack(&b) { Ok(v) => e.steer(&v, &l), Err(x) => break x },
+                        Frame::Msg(v, b) => { let e = e.clone(); if v["t"] == "bye" { e.let_go(&l); e.forget(&id); break anyhow::anyhow!("unpaired on the phone") } e.hear(&id, &l, v, b) }
                         Frame::Chunk(_) => break anyhow::anyhow!("a piece of a file in the wrong place"),
                     } }
                     Err(x) => break x,
                 }
             };
             // Whatever the phone was holding down is let go.
-            let up = held.release(); if !up.is_empty() { e.desk.input(&up) }
+            e.let_go(&l);
             end
         }) };
         let mut asked: Option<Instant> = None; /* When the phone was last asked something: one that steers without a pause is never quiet, but it has to hear from here too. */ let mut spoke = Instant::now(); let mut clock = std::time::SystemTime::now();
@@ -213,7 +212,7 @@ impl Engine {
                 }
             }
         };
-        reader.abort(); writer.abort();
+        reader.abort(); writer.abort(); self.let_go(&l);
         { let mut m = self.live.lock().unwrap(); if m.get(&p.id).is_some_and(|x| Arc::ptr_eq(x, &l)) { m.remove(&p.id); } }
         self.sides.lock().await.remove(&p.id);
         if self.live.lock().unwrap().is_empty() { if self.steer.lock().unwrap().take().is_some() { self.desk.steering(false) } }
@@ -221,10 +220,11 @@ impl Engine {
         Err(end)
     }
 
-    fn steer(&self, v: &[input::Input], held: &mut Held) {
-        if self.paused() || !self.settings().control { let up = held.release(); if !up.is_empty() { self.desk.input(&up) } return }
-        for i in v { held.note(i) }
-        self.desk.input(v);
+    /// Lets go of every key and button this phone holds down here.
+    fn let_go(&self, l: &Live) { let mut h = l.held.lock().unwrap(); let up = h.release(); if !up.is_empty() { self.desk.input(&up) } }
+    fn steer(&self, v: &[input::Input], l: &Live) {
+        // Looked at while nobody else can change what is held, so a key can't go down right after a pause let go of all.
+        { let mut held = l.held.lock().unwrap(); if self.paused() || !self.settings().control { drop(held); return self.let_go(l) } for i in v { held.note(i) } self.desk.input(v); }
         if self.steer.lock().unwrap().replace(Instant::now()).is_none() { self.desk.steering(true); self.poke() }
     }
 
@@ -302,7 +302,7 @@ impl Engine {
     /// Which way copies go by themselves: `out` is from this PC to the phone.
     pub fn share(&self, out: bool, on: bool) -> Result<()> { self.edit(|c| c.settings.turn(out, on, now()))?; self.tell_phones(); self.poke(); Ok(()) }
 
-    pub fn pause(&self, on: bool) { self.paused.store(on, Relaxed); if on { self.stop_cam("Paused on the PC") } if on { self.desk.steering(false); *self.steer.lock().unwrap() = None; let _ = self.desk.aim(false); } self.tell_phones(); self.poke(); self.desk.note(if on { "paused" } else { "resumed" }, "") }
+    pub fn pause(&self, on: bool) { self.paused.store(on, Relaxed); if on { self.stop_cam("Paused on the PC") } if on { for l in self.all() { self.let_go(&l) } self.desk.steering(false); *self.steer.lock().unwrap() = None; let _ = self.desk.aim(false); } self.tell_phones(); self.poke(); self.desk.note(if on { "paused" } else { "resumed" }, "") }
 
     fn stop_cam(&self, why: &str) { if let Some(c) = self.desk.cam() { c.stop(why) } }
 
@@ -593,7 +593,7 @@ impl Engine {
             "pause" => { self.pause(v["on"] == true); Value::Null }
             "set" => {
                 let mut all = serde_json::to_value(self.settings())?; let k = s("key"); if let ("clip_out" | "clip_in", Some(on)) = (k.as_str(), v["value"].as_bool()) { self.share(k == "clip_out", on)?; self.tell(json!({"t": "set", "key": k})); return Ok(Value::Null) } if all.get(&k).is_none() { bail!("no such setting") } all[&k] = v["value"].clone(); if let ("inbox" | "photos", Some(d)) = (k.as_str(), v["value"].as_str()) { if !files::writable(Path::new(d)) { bail!("LinkWand can't save in that folder. Choose another one") } self.places.0.lock().unwrap().remove(Path::new(d)); }
-                let new: config::Settings = serde_json::from_value(all)?; let off = !new.webcam; self.edit(|c| c.settings = new)?; if off { self.stop_cam("Switched off on the PC") } self.tell_phones(); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
+                let new: config::Settings = serde_json::from_value(all)?; let (off, free) = (!new.webcam, !new.control); self.edit(|c| c.settings = new)?; if free { for l in self.all() { self.let_go(&l) } } if off { self.stop_cam("Switched off on the PC") } self.tell_phones(); self.poke(); self.tell(json!({"t": "set", "key": k})); Value::Null
             }
             "addrs" => { let a: Vec<String> = v["list"].as_array().into_iter().flatten().filter_map(|x| x.as_str()).map(|x| x.trim().to_string()).filter(|x| x.parse::<SocketAddr>().is_ok()).take(10).collect(); let n = a.len(); self.edit(|c| c.addrs = a)?; self.woke.notify_waiters(); self.poke(); json!(n) }
             "send" => json!(self.send_files(paths("paths"), to, v["into"].as_str().filter(|p| !p.is_empty()).map(String::from))?),

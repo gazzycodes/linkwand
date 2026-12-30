@@ -149,8 +149,8 @@ fun scenario(dir: File, real: Boolean) {
     if (!real) step("Mouse, keys and stopping them") {
         log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().size >= 2 }; link.lost()
         check("nothing stays held when the phone vanishes", until { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }); until { link.now != null }
-        log(true); s().send(Frame.Input(byteArrayOf(4, 0, 16, 1))); until { log().any { it.has("steering") } }; fake("stop"); check("the stop key pauses", until { state().getBoolean("paused") }); check("the phone knows", until { s().paused })
-        log(true); s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); s().send("clip", "kind" to "text", "text" to "while paused"); Thread.sleep(300); check("nothing gets through while paused", log().none { it.optString("input").startsWith("Move") || it.has("clip") }); check("held keys were let go", log().any { it.optString("input") == "Key(16, false)" })
+        log(true); s().send(Frame.Input(byteArrayOf(4, 0, 16, 1))); until { log().any { it.has("steering") } }; fake("stop"); check("the stop key pauses", until { state().getBoolean("paused") }); check("the phone knows", until { s().paused }); check("held keys were let go", until(2000) { log().any { it.optString("input") == "Key(16, false)" } })
+        log(true); s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); s().send("clip", "kind" to "text", "text" to "while paused"); Thread.sleep(300); check("nothing gets through while paused", log().none { it.optString("input").startsWith("Move") || it.has("clip") })
         check("no looking around either", refused { link.ask(s(), "ls", "path" to "/") } == "Paused on the PC"); val f = File(phone.photos, "pic.jpg"); val m = link.put(pc.id, listOf(Item("x.jpg", f.length(), 1) { f.inputStream() })); check("no files either", until { m.state == "failed" }, m.err)
         fake("stop"); until { !s().paused }; ui("set", "key" to "control", "value" to false); until { !s().allows("control") }; log(true); s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); Thread.sleep(300); check("control switched off holds", log().none { it.has("input") }); ui("set", "key" to "control", "value" to true)
         until { s().allows("control") }; log(true); val t = System.nanoTime(); repeat(2000) { s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))) }; check("2000 moves", until { log().count { it.optString("input").startsWith("Move") } == 2000 }, "${(System.nanoTime() - t) / 1_000_000} ms")
@@ -175,6 +175,9 @@ fun scenario(dir: File, real: Boolean) {
         val many = (1..40).map { Socket().apply { connect(InetSocketAddress("127.0.0.1", link.at)) } }; Thread.sleep(300); check("40 idle callers don't break the link", link.ask(s(), "places").json.has("places")); many.forEach { it.close() }
     }
 
+        // Held down and then nothing more from the phone: whoever stops it here must not be left with a key that stays down.
+        fun held(what: String, stop: () -> Unit) { until { s().allows("control") }; log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().count { it.has("input") } >= 2 }; stop(); check(what, until(3000) { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }) }
+        held("a pause lets go at once") { fake("stop") }; fake("stop"); held("and so does switching control off") { ui("set", "key" to "control", "value" to false) }; ui("set", "key" to "control", "value" to true)
     // An address typed in by hand is tried for every phone the PC knows. The one that lives there must not be taken for another that's gone, such as an app of an earlier name on the same phone.
     step("Another phone at the same address") {
         val other = Folder(File(dir, "c"), "Gone soon"); val second = Link(other, 47121); second.start(); ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}", "127.0.0.1:47121")))
