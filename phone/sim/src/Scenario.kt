@@ -168,6 +168,12 @@ fun scenario(dir: File, real: Boolean) {
         turn("grab", false); take(report).let { check("with both off nothing comes", ends(it, "failed"), it.err) }; turn("grab", true); turn("browse", true); take(other).let { check("with files on again it does", ends(it, "done"), it.err) }
     }
 
+    // Back means back: once the link is there again, it stays.
+    if (!real) step("The link after it came back") {
+        var gone = 0; var slow = 0L; repeat(12) { k -> val was = link.now; if (k % 2 == 0) link.lost() else was?.send(Frame.Input(byteArrayOf(99))); val t = System.nanoTime(); check("back", until { val x = link.now; x != null && x !== was }); slow = maxOf(slow, (System.nanoTime() - t) / 1_000_000); val back = link.now; val end = System.nanoTime() + 900_000_000; while (System.nanoTime() < end) { if (back == null || link.now !== back) { gone++; break }; Thread.sleep(1) } }
+        check("and there it stays", gone == 0, "$gone of 12 went again, the slowest took $slow ms")
+    }
+
     if (!real) step("Mouse, keys and stopping them") {
         log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().size >= 2 }; link.lost()
         check("nothing stays held when the phone vanishes", until { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }); until { link.now != null }
@@ -179,7 +185,7 @@ fun scenario(dir: File, real: Boolean) {
         fun held(what: String, stop: () -> Unit) { until { s().allows("control") }; log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().count { it.has("input") } >= 2 }; stop(); check(what, until(3000) { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }) }
         held("a pause lets go at once") { fake("stop") }; fake("stop"); held("and so does switching control off") { ui("set", "key" to "control", "value" to false) }; ui("set", "key" to "control", "value" to true)
         until { s().allows("control") }; log(true); val t = System.nanoTime(); repeat(2000) { s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))) }; check("2000 moves", until { log().count { it.optString("input").startsWith("Move") } == 2000 }, "${(System.nanoTime() - t) / 1_000_000} ms")
-        val bad = s(); bad.send(Frame.Input(byteArrayOf(99))); check("rubbish ends the link, and it comes back", until { link.now != null && link.now !== bad })
+        val bad = s(); bad.send(Frame.Input(byteArrayOf(99))); check("rubbish ends the link, and it comes back", until { link.now.let { it != null && it !== bad } })
         s().send("open", "url" to "file:///C:/Windows/System32/calc.exe"); s().send("open", "url" to "https://example.com/"); check("only web pages open", until { log().any { it.optString("open") == "https://example.com/" } } && log().none { it.optString("open").startsWith("file") })
     }
 
