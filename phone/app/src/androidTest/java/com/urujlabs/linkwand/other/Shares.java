@@ -12,7 +12,7 @@ public class Shares extends Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         ArrayList<Uri> all = new ArrayList<>();
-        for (String n : getIntent().getStringExtra("names").split(",")) all.add(Uri.parse("content://com.urujlabs.linkwand.other/" + n));
+        for (String n : getIntent().getStringExtra("names").split(",")) all.add(Uri.parse("content://com.example.shares/" + n));
         Intent i = new Intent(all.size() > 1 ? Intent.ACTION_SEND_MULTIPLE : Intent.ACTION_SEND).setClassName("com.urujlabs.linkwand", "com.urujlabs.linkwand.app.SendActivity").setType("application/octet-stream").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
         if (all.size() > 1) i.putParcelableArrayListExtra(Intent.EXTRA_STREAM, all); else i.putExtra(Intent.EXTRA_STREAM, all.get(0));
         ClipData d = ClipData.newRawUri("", all.get(0));
