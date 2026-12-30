@@ -58,6 +58,7 @@ fun scenario(dir: File, real: Boolean) {
         if (!real) { check("phone to PC", until { log().any { it.optString("clip") == t } }); fake("text", "text" to t); Thread.sleep(200); check("it doesn't echo back", phone.next<Event.Clip>(300) == null)
             val n = System.nanoTime(); fake("text", "text" to "from the PC"); val c = phone.next<Event.Clip>(); check("PC to phone", c?.msg?.json?.optString("text") == "from the PC", "${(System.nanoTime() - n) / 1_000_000} ms")
             s().send(Frame.Msg(obj("t" to "clip", "kind" to "image", "mime" to "image/png"), ByteArray(3_000_000) { it.toByte() })); check("a picture", until { log().any { it.optInt("image") == 3_000_000 } })
+            val line = s(); phone.events.clear(); val large = fake("grain", "size" to 3200) as Int; phone.next<Event.Clip>(30000)?.msg.let { check("a picture too large for the link comes as a smaller one", it != null && it.json.optString("mime") == "image/jpeg" && it.blob.size in 100_000..(16 shl 20), "${large shr 20} MB became ${(it?.blob?.size ?: 0) shr 20}") }; check("and the link holds", link.now === line && line.alive)
             fake("text", "text" to "x".repeat(2 shl 20)); check("two million letters are left alone", phone.next<Event.Clip>(400) == null) }
         check("the PC keeps a short history", until { state().getJSONArray("clips").length() >= 1 })
     }

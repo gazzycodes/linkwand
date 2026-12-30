@@ -287,7 +287,13 @@ impl Engine {
     fn send_clip(&self, c: &Clip, asked: bool) {
         let mut f = match c {
             Clip::Text(t) if t.len() <= 1 << 20 => Frame::msg(json!({"t": "clip", "kind": "text", "text": t})),
-            Clip::Text(_) => return,
+            Clip::Text(_) => return self.tell(json!({"t": "toast", "text": "That text is too long for the clipboard on the phone. Send it as a file instead."})),
+            Clip::Image(b) if b.len() > LARGE => {
+                // More than one piece on the link can hold. As a photo it is a tenth of that, and nobody sees the difference.
+                let (b, to, ui) = (b.clone(), self.all(), self.ui.clone());
+                self.rt.spawn_blocking(move || match photo(&b) { Some(b) => { let f = Frame::Msg(json!({"t": "clip", "kind": "image", "mime": "image/jpeg", "asked": asked}), b); for l in to { let _ = l.tx.send(f.clone()); } } None => { let _ = ui.send(json!({"t": "toast", "text": "That picture is too large for the clipboard on the phone. Send it as a file instead."})); } });
+                return
+            }
             Clip::Image(b) => Frame::Msg(json!({"t": "clip", "kind": "image", "mime": "image/png"}), b.clone()),
             Clip::Files(f) => {
                 let id = hex(&random::<8>()); let list: Vec<Value> = f.iter().take(50).map(|p| json!({"n": p.file_name().map(|n| n.to_string_lossy()), "s": std::fs::metadata(p).map(|m| m.len()).unwrap_or(0), "d": p.is_dir()})).collect();
@@ -644,3 +650,11 @@ pub fn thumb(p: &Path, n: u32) -> Result<Vec<u8>> {
     if i.color().has_alpha() { i.write_to(&mut o, image::ImageFormat::Png)? } else { i.to_rgb8().write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, 80))? }
     Ok(o.into_inner())
 }
+/// The largest picture that travels as it is.
+const LARGE: usize = 16 << 20;
+/// A large picture as a JPEG that fits, if there is a way.
+fn photo(b: &[u8]) -> Option<Vec<u8>> {
+    let p = image::load_from_memory(b).ok()?.to_rgb8();
+    [92, 75, 50].into_iter().find_map(|q| { let mut o = vec![]; p.write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, q)).ok()?; (o.len() <= LARGE).then_some(o) })
+}
+
