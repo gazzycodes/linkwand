@@ -639,7 +639,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             "In your call" to "Choose LinkWand Webcam as the camera in Zoom, Meet, Teams, OBS or a browser.",
             "Upright or sideways" to "Both work, and you can turn the phone while you're live. Upright, you stay as large as sideways, and your background or a soft blur fills the sides. The bright part of the preview is what others see.",
             "Follow and Closer" to "On the PC's Webcam page, under Framing. Follow me keeps your head in the picture while you move. Without it the picture stays put, and only moves after your head has been cut off for a moment.",
-            "Zoom" to "It comes closer to you, wherever you are in the picture. On Desk, or when the back camera shows a thing, the camera itself zooms, which shows more detail.",
+            "Zoom" to "It comes closer to you, wherever you are in the picture, until your head fills it. On Desk, or when the back camera shows a thing, the camera itself zooms, which shows more detail.",
             "Hold light" to "Keeps light, color and focus as they are now, so the picture doesn't get brighter or darker when something moves. It doesn't hold on to you: Follow me does that.",
             "Backwards words" to "Meet, Zoom and Teams flip your own view like a mirror, so words look backwards to you there. Others read them properly.",
             "Dark room" to "Light on your face helps more than any setting: a lamp or a window in front of you, not behind. In the dark every camera gets grainy, and the edge around you gets rougher.",

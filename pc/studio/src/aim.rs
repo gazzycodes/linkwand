@@ -10,6 +10,9 @@ const BELOW: f32 = 0.22;
 const UNKNOWN: [f32; 2] = [0.4, 0.45];
 /// With following on there must be room to move, so a wide picture is never shown whole.
 const MARGIN: f32 = 0.86;
+/// Zoomed in all the way, a head fills this much of the height, so that it's still whole. The zoom that gets there.
+const WHOLE: f32 = 0.95;
+pub const NEAREST: f32 = 4.0;
 
 /// What is asked for.
 #[derive(Clone, Copy, Debug)]
@@ -71,13 +74,25 @@ impl Wish {
             _ => filled,
         };
         let half = (base / (1.0 + self.close * 2.0)).max(filled * 0.2);
-        let half = (half / self.near).max(half.min(filled * 0.08));
+        let (half, below) = self.nearer(half, face);
         let middle = match face {
-            Some(f) if !self.desk => [f.x, f.y + half * BELOW],
+            Some(f) if !self.desk => [f.x, f.y + half * below],
             _ if self.narrow() && !self.desk => [0.5, UNKNOWN[1]],
             _ => [0.5, 0.5],
         };
         self.inside([middle[0] + self.shift[0] * 0.5, middle[1] + self.shift[1] * 0.5, half])
+    }
+
+    /// How much is shown when zoomed in, and how far below the head its middle lies. The whole way of the slider brings
+    /// the person closer, and its end is where the head would no longer fit.
+    fn nearer(&self, half: f32, face: Option<Face>) -> (f32, f32) {
+        let Some(f) = face.filter(|_| self.near > 1.0 && !self.desk) else { return (half / self.near.max(1.0), BELOW) };
+        // Somebody who is that close already still comes a little closer.
+        let end = (f.size / 2.0 / WHOLE).min(half * 0.75).max(half / NEAREST);
+        let half_now = half * (end / half).powf(self.near.min(NEAREST).ln() / NEAREST.ln());
+        // A head that fills the picture has to be in its middle.
+        let room = |half: f32| (0.98 - f.size / 2.0 / half).clamp(0.0, BELOW);
+        (half_now, room(half_now) + BELOW - room(half))
     }
 
     /// Nothing beyond the picture is shown that needn't be. A picture that is too narrow stays whole.
@@ -242,14 +257,29 @@ mod tests {
                     let before = lands(settle(&mut Aim::default(), &wish, f, 2.0), f);
                     let view = settle(&mut Aim::default(), &Wish { near: 2.0, ..wish }, f, 2.0);
                     let after = lands(view, f);
-                    assert!((after[2] / before[2] - 2.0).abs() < 0.02, "{wish:?} {f:?}: {before:?} {after:?}");
+                    assert!((1.3..2.02).contains(&(after[2] / before[2])), "{wish:?} {f:?}: {before:?} {after:?}");
                     // In the middle, or as far there as the picture goes. Beyond it there is nothing to show.
                     let ends = |middle: f32, half: f32| middle - half < 0.001 || middle + half > 0.999;
                     assert!((after[0] - 0.5).abs() < 0.05 || ends(view[0], view[2]), "{wish:?} {f:?}: {after:?}");
                     assert!((after[1] - 0.4).abs() < 0.12 || ends(view[1], view[3]), "{wish:?} {f:?}: {after:?}");
                     assert!(after[0] > 0.2 && after[0] < 0.8, "{wish:?} {f:?}: {after:?}");
+                    // All the way in, the head is as large as it can be and still whole.
+                    let most = lands(settle(&mut Aim::default(), &Wish { near: NEAREST, ..wish }, f, 2.0), f);
+                    assert!(most[2] > after[2] && most[2] <= WHOLE + 0.01, "{wish:?} {f:?}: {most:?}");
+                    assert!(most[1] - most[2] / 2.0 > -0.01 && most[1] + most[2] / 2.0 < 1.01, "{wish:?} {f:?}: {most:?}");
                 }
             }
+        }
+    }
+
+    #[test]
+    fn framing_stays_as_it_was_without_a_zoom() {
+        for close in [0.0, 0.7, 1.0] {
+            let f = face(0.5, 0.5, 0.2);
+            let goal = |near: f32| Wish { close, near, ..UPRIGHT }.goal(Some(f));
+            let (without, hardly) = (goal(1.0), goal(1.001));
+            assert!((without[1] - f.y - without[2] * BELOW).abs() < 0.001, "{close}: {without:?}");
+            assert!((0..3).all(|i| (without[i] - hardly[i]).abs() < 0.002), "{close}: {without:?} {hardly:?}");
         }
     }
 

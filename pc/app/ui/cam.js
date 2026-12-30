@@ -122,7 +122,7 @@ const PARTS = {
     if (!Cam.state.live) return part('', `<p class="dim">Lens, zoom, light and focus show here once the phone's camera is on.</p>`) + quality + asks;
     const lenses = (a.lenses || []).map((l) => `<button data-lens="${esc(l.id)}" aria-pressed="${l.id === a.lens}">${esc(l.name)}</button>`).join('');
     const z = Cam.state.zoom;
-    const nearer = z.person ? 'Comes closer to you, wherever you are in the picture.' : 'The phone\'s lens comes closer to the middle of its picture.';
+    const nearer = z.person ? 'Comes closer to you, wherever you are in the picture, until your head fills it.' : 'The phone\'s lens comes closer to the middle of its picture.';
     const zoom = z.most > z.least + .05 ? `<label class="line"><span>Zoom</span><input type="range" min="${z.least}" max="${z.most}" step="0.01" id="zoom" aria-label="Zoom"><output id="zoomo"></output></label><p class="dim small">${nearer}</p>` : '';
     const kept = a.focuses === false ? 'light and color' : 'light, color and focus';
     const hold = `<div class="tog"><div class="t">Hold the light${a.focuses === false ? '' : ' and focus'}<small>Keeps ${kept} as they are now, so nothing gets brighter or darker by itself. To stay in the picture, use Follow me under Framing.</small></div><button class="sw" role="switch" id="hold" aria-label="Hold the light"></button></div>`;

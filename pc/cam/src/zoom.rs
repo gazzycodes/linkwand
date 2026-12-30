@@ -6,7 +6,7 @@ use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 
 /// How far the framing comes closer. More would only show larger pixels.
-const CLOSE: f32 = 4.0;
+const CLOSE: f32 = linkwand_studio::aim::NEAREST;
 /// The same for a lens.
 const LENS: f32 = 10.0;
 /// So long after a touch on the slider somebody who is found in the picture is who was meant.
@@ -83,9 +83,13 @@ impl Zoom {
         !desk && (self.front || self.person)
     }
 
-    /// How much closer the framing comes.
+    /// How much closer the framing comes. A slider made for a lens that goes further is still useful all the way.
     pub fn near(&self, desk: bool) -> f32 {
-        if self.follows(desk) { self.face.max(1.0) } else { 1.0 }
+        if !self.follows(desk) {
+            return 1.0;
+        }
+        let (face, (_, most)) = (self.face.max(1.0), self.range(desk));
+        if most > CLOSE { face.powf(CLOSE.ln() / most.ln()) } else { face }
     }
 
     /// What the phone's lens should do, when it does something else now.
@@ -147,7 +151,10 @@ mod tests {
         assert_eq!(z.for_lens(false), None);
         // Somebody turns up right then, so they were meant.
         assert!(z.sees() && !z.sees());
-        assert_eq!((z.near(false), z.for_lens(false)), (5.0, Some(1.0)));
+        assert!(z.near(false) > 2.5 && z.near(false) < CLOSE);
+        assert_eq!(z.for_lens(false), Some(1.0));
+        z.ask(8.0, false, true);
+        assert!((z.near(false) - CLOSE).abs() < 0.001);
     }
 
     #[test]

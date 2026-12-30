@@ -152,17 +152,17 @@ fn zooms(folder: &Path) -> anyhow::Result<usize> {
             let before = room.head().unwrap_or_default();
             let mut lost = 0;
             for i in 0..=45 {
-                room.studio.near = 1.0 + i as f32 / 30.0;
+                room.studio.near = 1.0 + i as f32 / 15.0;
                 room.show(s)?;
                 if i % 5 == 0 {
-                    lost += room.head().is_none_or(|f| f.y - f.size / 2.0 < -0.03 || f.y + f.size / 2.0 > 1.03 || !(0.1..0.9).contains(&f.x)) as usize
+                    lost += room.head().is_none_or(|f| f.y - f.size / 2.0 < -0.06 || f.y + f.size / 2.0 > 1.06 || !(0.1..0.9).contains(&f.x)) as usize
                 }
             }
             room.stay(s, 0.7)?;
             let after = room.head().unwrap_or_default();
             room.save(&folder.join(format!("zoom-{}-{follow}.jpg", name.replace([',', ' '], "-"))))?;
             let closer = after.size / before.size.max(0.01);
-            room.check(lost == 0 && closer > 1.6, format!("zoom, {name}, follow {follow}: the head is {closer:.1} times as large, at {:.2} {:.2}, and cut {lost} times on the way", after.x, after.y));
+            room.check(lost == 0 && closer > 1.3, format!("zoom, {name}, follow {follow}: the head is {closer:.1} times as large, at {:.2} {:.2}, and cut {lost} times on the way", after.x, after.y));
             failed += room.failed
         }
     }

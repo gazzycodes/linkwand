@@ -185,14 +185,15 @@ fun webcam(dir: File, film: Film) {
         ui("cam:scene", "to" to "face")
         check("and shows everything again for a face", until { told() == 1.0 && zoom().getDouble("at") == 1.0 }, "${told()} ${zoom()}")
         // Somebody who drags the slider asks again and again.
-        check("the back camera finds somebody, so it comes closer to them", soon { ui("cam:phone", "v" to obj("zoom" to 2)); Thread.sleep(200); zoom().getBoolean("person") && told() == 1.0 && shown()[3] in 0.2..0.3 }, "${told()} ${zoom()} ${shown()}")
+        check("the back camera finds somebody, so it comes closer to them", soon { ui("cam:phone", "v" to obj("zoom" to 2)); Thread.sleep(200); zoom().getBoolean("person") && told() == 1.0 && shown()[3] in 0.3..0.42 }, "${told()} ${zoom()} ${shown()}")
         man.lens = "1"
         check("another lens begins at the beginning", soon { zoom().getDouble("at") == 1.0 && zoom().getDouble("most") == 4.0 && shown()[3] > 0.49 }, "${zoom()} ${shown()}")
         man.line!!.say("zoom", "to" to 2.5)
         check("the phone's own slider asks here too", until { zoom().getDouble("at") == 2.5 && man.last("now")?.optJSONObject("zoom")?.optDouble("at") == 2.5 }, "${zoom()}")
-        check("the front camera shows everything, and the picture comes closer here", soon { shown()[3] in 0.19..0.21 && shown()[1] < 0.45 } && told() == 1.0, "${told()} ${shown()}")
-        // The drawn person's head is a little above the middle of the film.
-        check("to the person, with the head in it", shown().let { it[1] < 0.5 && it[1] - it[3] < 0.34 }, "${shown()}")
+        check("the front camera shows everything, and the picture comes closer here", soon { shown()[3] in 0.24..0.31 && shown()[1] < 0.46 } && told() == 1.0, "${told()} ${shown()}")
+        man.line!!.say("zoom", "to" to 4)
+        // The drawn person's head goes from about 0.18 to 0.57 of the film.
+        check("all the way in, the whole head is still there", soon { shown().let { it[3] in 0.17..0.24 && it[1] - it[3] < 0.2 && it[1] + it[3] > 0.55 } }, "${shown()}")
         man.lens = "0"
         soon { zoom().getDouble("at") == 1.0 && shown()[3] > 0.49 }
         man.line!!.say("outline", "on" to false)
