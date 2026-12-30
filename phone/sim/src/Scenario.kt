@@ -133,6 +133,19 @@ fun scenario(dir: File, real: Boolean) {
         val n = 60; val t = System.nanoTime(); val th = (1..n).map { Thread { link.ask(s(), "ls", "path" to inbox) }.apply { start() } }; th.forEach { it.join() }; check("$n questions at once", true, "${(System.nanoTime() - t) / 1_000_000} ms")
     }
 
+    if (!real) step("Grabbing with files switched off") {
+        val home = link.ask(s(), "places").json.getJSONArray("places").getJSONObject(3).getString("path"); val report = File(home, "Report.pdf").apply { parentFile.mkdirs(); writeText("the report") }; val other = File(home, "Other.pdf").apply { writeText("another one") }
+        fun take(p: File) = link.get(pc.id, obj("paths" to JSONArray(listOf(p.path))), p.name)
+        fun ends(m: Move, how: String) = until { m.state != "go" && m.state != "wait" } && m.state == how
+        fun turn(k: String, v: Boolean) { ui("set", "key" to k, "value" to v); until { s().allows(k) == v } }
+        turn("browse", false); check("looking around is off", refused { link.ask(s(), "ls", "path" to home) } != null)
+        val i = link.ask(s(), "grab", "m" to 0, "x" to 500, "y" to 300).json.getJSONArray("items").getJSONObject(0); check("a grab still works", i.getString("path") == report.path, i.getString("name"))
+        take(report).let { check("and brings its file", ends(it, "done"), it.err) }; take(other).let { check("a file that wasn't grabbed stays there", ends(it, "failed"), it.err) }
+        link.get(pc.id, obj("paths" to JSONArray(listOf(report.path, other.path))), "both").let { check("nor does it come along with one that was", ends(it, "failed"), it.err) }
+        link.lost(); until { link.now != null }; take(report).let { check("after the link broke, what was grabbed can still be had", ends(it, "done"), it.err) }
+        turn("grab", false); take(report).let { check("with both off nothing comes", ends(it, "failed"), it.err) }; turn("grab", true); turn("browse", true); take(other).let { check("with files on again it does", ends(it, "done"), it.err) }
+    }
+
     if (!real) step("Mouse, keys and stopping them") {
         log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().size >= 2 }; link.lost()
         check("nothing stays held when the phone vanishes", until { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }); until { link.now != null }

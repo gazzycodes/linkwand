@@ -32,6 +32,8 @@ pub struct Engine {
     dir: PathBuf, me: Identity, pub desk: Arc<dyn Desk>, cfg: Mutex<Config>, saving: Mutex<()>, tls: Arc<rustls::ServerConfig>,
     live: Mutex<HashMap<String, Arc<Live>>>, sides: tokio::sync::Mutex<HashMap<String, Arc<Side>>>, pairing: Mutex<Option<Pairing>>,
     places: Arc<Places>, moves: Mutex<VecDeque<Arc<Move>>>, clips: Mutex<VecDeque<(i64, bool, Clip)>>, offers: Mutex<VecDeque<(String, Vec<PathBuf>)>>,
+    /// What a grab gave to which phone. Only that can be fetched while seeing files is off.
+    given: Mutex<VecDeque<(String, PathBuf)>>,
     last_clip: Mutex<([u8; 32], Option<Instant>)>, front: Mutex<Value>, media: Mutex<Value>, paused: AtomicBool, steer: Mutex<Option<Instant>>, aiming: Mutex<Option<Instant>>,
     ui: broadcast::Sender<Value>, woke: Notify, next: AtomicU64, rt: tokio::runtime::Handle, find_port: u16,
 }
@@ -51,7 +53,7 @@ impl Engine {
             let allowed = Arc::new(move |p: &[u8; 32]| w.upgrade().is_some_and(|e| { let h = hex(p); e.cfg.lock().unwrap().phones.iter().any(|x| x.id == h) || e.pairing.lock().unwrap().as_ref().is_some_and(|p| p.offer.fresh()) }));
             Engine {
                 dir: dir.into(), tls: tls::config(&me, allowed).expect("tls"), me, desk, cfg: Mutex::new(cfg), saving: Default::default(), live: Default::default(), sides: Default::default(), pairing: Default::default(), moves: Default::default(), clips: Default::default(),
-                offers: Default::default(), last_clip: Mutex::new(([0; 32], None)), front: Mutex::new(Value::Null), media: Mutex::new(Value::Null), paused: AtomicBool::new(false), steer: Default::default(), aiming: Default::default(), ui, places: Default::default(), woke: Notify::new(), next: AtomicU64::new(1), rt: tokio::runtime::Handle::current(), find_port,
+                offers: Default::default(), given: Default::default(), last_clip: Mutex::new(([0; 32], None)), front: Mutex::new(Value::Null), media: Mutex::new(Value::Null), paused: AtomicBool::new(false), steer: Default::default(), aiming: Default::default(), ui, places: Default::default(), woke: Notify::new(), next: AtomicU64::new(1), rt: tokio::runtime::Handle::current(), find_port,
             }
         });
         for p in e.cfg.lock().unwrap().phones.clone() { e.rt.spawn(e.clone().tend(p.id)); }
@@ -255,7 +257,7 @@ impl Engine {
             "open" => if self.settings().links && !self.paused() { let u = v["url"].as_str().unwrap_or("").to_string(); if web(&u) { self.rt.clone().spawn_blocking(move || { let _ = self.desk.open(&u); }); } },
             "dial" => { let (id, n, to) = (id.to_string(), v["id"].clone(), l.addr); self.rt.clone().spawn(async move { if let Err(e) = self.clone().answer(&id, to, n).await { self.tell(json!({"t": "log", "text": format!("{e:#}")})) } }); }
             // Questions may come over the main link too; long ones use their own.
-            _ => { let tx = l.tx.clone(); self.rt.clone().spawn_blocking(move || { let _ = tx.send(self.serve(v)); }); }
+            _ => { let (tx, id) = (l.tx.clone(), id.to_string()); self.rt.clone().spawn_blocking(move || { let _ = tx.send(self.serve(&id, v)); }); }
         }
     }
 
@@ -315,12 +317,18 @@ impl Engine {
 
     // ---- questions from the phone ----
 
-    fn serve(&self, v: Value) -> Frame {
+    fn serve(&self, id: &str, v: Value) -> Frame {
         let q = v["q"].clone();
         match self.respond(&v) {
-            Ok((mut a, b)) => { if !a.is_object() { a = json!({"v": a}) } a["t"] = json!("re"); a["q"] = q; a["ok"] = json!(true); Frame::Msg(a, b) }
+            Ok((mut a, b)) => { if v["t"] == "grab" { self.give(id, &a) } if !a.is_object() { a = json!({"v": a}) } a["t"] = json!("re"); a["q"] = q; a["ok"] = json!(true); Frame::Msg(a, b) }
             Err(e) => Frame::msg(json!({"t": "re", "q": q, "ok": false, "err": format!("{e:#}")})),
         }
+    }
+
+    fn give(&self, id: &str, got: &Value) {
+        let mut g = self.given.lock().unwrap();
+        for p in got["items"].as_array().into_iter().flatten().filter_map(|i| i["path"].as_str()) { let x = (id.to_string(), PathBuf::from(p)); if !g.contains(&x) { g.push_front(x) } }
+        g.truncate(5000)
     }
 
     fn respond(&self, v: &Value) -> Result<(Value, Vec<u8>)> {
@@ -378,7 +386,7 @@ impl Engine {
                 tokio::spawn(async move { while let Some(f) = rx.recv().await { if frame::write(&mut w, &f).await.is_err() { break } } });
                 while let Ok(Frame::Msg(v, _)) = frame::read(&mut r).await {
                     if self.phone(id).is_none() { break }
-                    let (e, tx) = (self.clone(), tx.clone()); self.rt.spawn_blocking(move || { let _ = tx.send(e.serve(v)); });
+                    let (e, tx, id) = (self.clone(), tx.clone(), id.to_string()); self.rt.spawn_blocking(move || { let _ = tx.send(e.serve(&id, v)); });
                 }
                 Ok(())
             }
@@ -413,11 +421,12 @@ impl Engine {
                 self.finish(&m, r, &op)
             }
             "get" => {
-                let s = self.settings(); if self.paused() || !s.browse && op["offer"].is_null() && !s.grab { return refuse(&mut t, "Switched off on the PC").await }
+                let s = self.settings(); if self.paused() { return refuse(&mut t, "Switched off on the PC").await }
                 let paths: Vec<PathBuf> = match op["offer"].as_str() {
                     Some(o) => self.offers.lock().unwrap().iter().find(|x| x.0 == o).map(|x| x.1.clone()).unwrap_or_default(),
                     None => op["paths"].as_array().into_iter().flatten().filter_map(|p| p.as_str()).map(PathBuf::from).collect(),
                 };
+                if op["offer"].is_null() && !s.browse { let ok = s.grab && { let g = self.given.lock().unwrap(); paths.iter().all(|p| g.iter().any(|(i, x)| i == id && x == p)) }; if !ok { return refuse(&mut t, "Switched off on the PC").await } }
                 let items = match tokio::task::spawn_blocking(move || files::gather(&paths)).await? { Ok(i) if !i.is_empty() => i, Ok(_) => return refuse(&mut t, "Those files are no longer there").await, Err(e) => return refuse(&mut t, &format!("{e:#}")).await };
                 let mid = format!("g{}", op["batch"].as_str().unwrap_or("").chars().take(40).collect::<String>());
                 let m = { let mut ms = self.moves.lock().unwrap(); match ms.iter().find(|m| m.id == mid).cloned() { Some(m) => m, None => { let m = Move::new(mid, true, id, &title(&items), vec![]); ms.push_front(m.clone()); ms.truncate(60); m } } };
