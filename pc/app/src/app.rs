@@ -23,7 +23,7 @@ static ROOM: OnceLock<Arc<Room>> = OnceLock::new();
 pub fn page(p: &str) -> Option<(Vec<u8>, &'static str)> {
     let p = p.split('?').next().unwrap_or(p);
     if let Some(file) = ROOM.get().and_then(|r| r.file(p)) { return Some(file) }
-    Some(match p { "/" | "/index.html" => (include_bytes!("../ui/index.html").to_vec(), "text/html; charset=utf-8"), "/app.css" => (include_bytes!("../ui/app.css").to_vec(), "text/css; charset=utf-8"), "/app.js" => (include_bytes!("../ui/app.js").to_vec(), "text/javascript; charset=utf-8"), "/cam.js" => (include_bytes!("../ui/cam.js").to_vec(), "text/javascript; charset=utf-8"), "/cam.css" => (include_bytes!("../ui/cam.css").to_vec(), "text/css; charset=utf-8"), "/icons.js" => (include_bytes!("../ui/icons.js").to_vec(), "text/javascript; charset=utf-8"), _ => return None })
+    Some(match p { "/" | "/index.html" => (include_bytes!("../ui/index.html").to_vec(), "text/html; charset=utf-8"), "/app.css" => (include_bytes!("../ui/app.css").to_vec(), "text/css; charset=utf-8"), "/app.js" => (include_bytes!("../ui/app.js").to_vec(), "text/javascript; charset=utf-8"), "/cam.js" => (include_bytes!("../ui/cam.js").to_vec(), "text/javascript; charset=utf-8"), "/cam.css" => (include_bytes!("../ui/cam.css").to_vec(), "text/css; charset=utf-8"), "/notices.js" => (include_bytes!("../ui/notices.js").to_vec(), "text/javascript; charset=utf-8"), "/notices.css" => (include_bytes!("../ui/notices.css").to_vec(), "text/css; charset=utf-8"), "/icons.js" => (include_bytes!("../ui/icons.js").to_vec(), "text/javascript; charset=utf-8"), _ => return None })
 }
 
 /// Hands a message to the copy that already runs. False when there is none.
@@ -62,7 +62,7 @@ fn run(args: &[String]) -> Result<()> {
     if let Some(room) = &desk.cam { let _ = ROOM.set(room.clone()); }
     if setup::is_installed_copy() || std::env::var_os("LINKWAND_BEFORE").is_some() { win::before::adopt()? }
     let eng = { let _g = rt.enter(); Engine::start(&setup::data(), desk.clone(), rx)? };
-    *desk.glow.lock().unwrap() = eng.settings().glow; win::clip::watch(tx.clone()); win::front::watch(tx.clone());
+    *desk.glow.lock().unwrap() = eng.settings().glow; win::clip::watch(tx.clone()); win::front::watch(tx.clone()); win::pops::watch(tx.clone());
     if setup::is_installed_copy() { let _ = setup::autostart(eng.settings().start); win::cam::prepare(); std::thread::spawn(win::before::clear); }
 
     // Another start of the program, or "Send to", talks to this one here. Only this Windows user can write to it.
@@ -95,18 +95,19 @@ fn run(args: &[String]) -> Result<()> {
             Event::NewEvents(tao::event::StartCause::Init) => { tray = TrayIconBuilder::new().with_menu(Box::new(menu.clone())).with_menu_on_left_click(false).with_tooltip("LinkWand").with_icon(picture("off", light_taskbar())).build().ok(); let _ = px.send_event(Ask::Tray); }
             Event::WindowEvent { event: WindowEvent::CloseRequested, .. } => {
                 // Closing the window keeps the link. The page itself is let go, and its memory with it.
-                win = None; let e = eng.clone(); rt.spawn(async move { e.pair_stop() }); if !eng.settings().seen_guide { let e = eng.clone(); rt.spawn(async move { let _ = e.ui(json!({"do": "set", "key": "seen_guide", "value": true})).await; }); toast(&eng, "LinkWand is still here", "It waits beside the clock. Right click its icon to quit.", None); }
+                win = None; eng.notices_look(false); let e = eng.clone(); rt.spawn(async move { e.pair_stop() }); if !eng.settings().seen_guide { let e = eng.clone(); rt.spawn(async move { let _ = e.ui(json!({"do": "set", "key": "seen_guide", "value": true})).await; }); toast(&eng, "LinkWand is still here", "It waits beside the clock. Right click its icon to quit.", None); }
             }
             Event::UserEvent(a) => match a {
                 Ask::Show(go) => { match open(target, &mut win, &mut ctx, &px) { Ok(()) => { if let (Some((_, v)), false) = (&win, go.is_empty()) { let _ = v.evaluate_script(&format!("window.__ev&&__ev({{\"t\":\"go\",\"page\":\"{go}\"}})")); } } Err(e) => message(&format!("The window can't open, because Microsoft's WebView2 is missing or broken on this PC. It comes with Windows 11 and with Edge.\n\n{e}")) } }
                 #[cfg(feature = "lab")] Ask::Menu => if let Some(t) = &tray { t.show_menu() },
-                Ask::Quit => { win = None; tray = None; win::aim::quit(); *flow = ControlFlow::Exit }
+                Ask::Quit => { win::pops::quit(); win = None; tray = None; win::aim::quit(); *flow = ControlFlow::Exit }
                 Ask::Js(js) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&js); },
                 Ask::Drag(d) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&format!("window.__ev&&__ev({d})")); },
                 Ask::Tray => { let s = eng.state(); let on = s["phones"].as_array().into_iter().flatten().find(|p| p["on"] == true).and_then(|p| p["name"].as_str()).map(String::from); let paused = s["paused"] == true; hold.set_checked(paused); let c = &s["settings"]; let (o, i) = (c["clip_out"] == true, c["clip_in"] == true); out.set_checked(o); inn.set_checked(i);
                     let way = match (o, i) { (true, true) => "", (true, false) => ". Clipboard: only to the phone", (false, true) => ". Clipboard: only from the phone", _ => ". Clipboard: off" }; let f = if paused { "pause" } else if on.is_some() { "on" } else { "off" }; if let Some(t) = &tray { let f = (f, light_taskbar()); if f != face { let _ = t.set_icon(Some(picture(f.0, f.1))); face = f } let _ = t.set_tooltip(Some(match (&on, paused) { (_, true) => "LinkWand: phone is paused".to_string(), (Some(n), _) => format!("LinkWand: {} is connected{way}", n.chars().take(40).collect::<String>()), _ => "LinkWand: no phone here".into() })); } }
                 Ask::Send(p) => { if let Err(e) = { let _g = rt.enter(); eng.send_files(p, None, None) } { toast(&eng, "Nothing was sent", &format!("{e:#}"), None) } else if win.is_none() { toast(&eng, "On its way to your phone", "", None) } }
                 Ask::Tell(k, w) => { let seen = win.as_ref().is_some_and(|(w, _)| w.is_focused()); match k.as_str() {
+                    "notices" => { let _ = px.send_event(Ask::Show("notices")); }
                     "asking" => { let _ = px.send_event(Ask::Show("home")); }
                     // Said even with the window open: the person has to know where to look.
                     "astray" => toast(&eng, "Saved in another folder", &w, None),
@@ -209,7 +210,7 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "regain" => win::guard::regain(v["how"].as_str().unwrap_or(""), v["title"].as_str().unwrap_or("")),
         "attempt" => win::guard::attempt(v["how"].as_str().unwrap_or(""), v["dx"].as_i64().unwrap_or(0) as i32, v["dy"].as_i64().unwrap_or(0) as i32),
         "sees" => { let h = unsafe { GetForegroundWindow() }; let mut c = POINT::default(); let u = unsafe { let _ = GetCursorPos(&mut c); GetAncestor(WindowFromPoint(c), GA_ROOT) }; json!({"front": win::front::app(h).1, "front_above": win::front::above(h), "under": win::front::app(u).1, "under_above": win::front::above(u), "title": win::shot::title(h), "at": [c.x, c.y], "over": win::guard::sight().0, "refused": win::guard::REFUSED.load(std::sync::atomic::Ordering::Relaxed), "marked": win::guard::marked(), "left_down": unsafe { windows::Win32::UI::Input::KeyboardAndMouse::GetAsyncKeyState(1) } < 0}) }
-        "clipboard" => json!(win::clip::describe()), "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
+        "pops" => win::pops::listed(), "click" => win::pops::click(v["args"].as_str().unwrap_or(""), v["typed"].as_str().map(String::from)), "locked" => json!(win::pops::locked()), "clipboard" => json!(win::clip::describe()), "glow" => { win::glow::play(win::glow::Kind::Landed); Value::Null }
         "overhear" => match win::sound::overhear(v["id"].as_str().unwrap_or(""), v["seconds"].as_f64().unwrap_or(2.0) as f32) {
             Ok(all) => {
                 let mut told = linkwand_cam::mic::measure(&all);

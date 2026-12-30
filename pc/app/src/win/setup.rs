@@ -35,7 +35,7 @@ pub fn install() -> Result<PathBuf> {
 
 /// Removes the program and its settings. Files that came from the phone stay.
 pub fn uninstall() {
-    super::cam::remove();
+    super::cam::remove(); super::pops::uninstall();
     let _ = autostart(false); for (k, n) in [("programs", "LinkWand.lnk"), ("sendto", "My phone (LinkWand).lnk")] { if let Some(d) = shell::known(k) { let _ = std::fs::remove_file(d.join(n)); } } unsafe { let _ = RegDeleteTreeW(HKEY_CURRENT_USER, GONE); }
     for f in ["linkwand.json", "linkwand.json.new", "linkwand.broken.json"] { let _ = std::fs::remove_file(data().join(f)); } let _ = std::fs::remove_dir_all(data().join("page")); let _ = std::fs::remove_dir(data());
     // A running program can't delete itself, so a small command does it a moment later.

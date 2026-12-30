@@ -69,10 +69,14 @@ fn plain_dib(b: &[u8]) -> Result<Vec<u8>> {
     let mut o = std::io::Cursor::new(vec![]); img.write_to(&mut o, image::ImageFormat::Png)?; Ok(o.into_inner())
 }
 
-pub fn write(c: &Clip) -> Result<()> {
+pub fn write(c: &Clip) -> Result<()> { fill(c, false) }
+/// A sign-in code: to paste once, and not for Windows' clipboard history or its cloud.
+pub fn write_once(t: &str) -> Result<()> { fill(&Clip::Text(t.into()), true) }
+fn fill(c: &Clip, once: bool) -> Result<()> {
     let hwnd = HWND(WND.load(std::sync::atomic::Ordering::Relaxed) as _);
     // Prepared before opening, so the clipboard is held only for a moment.
     let mut parts: Vec<(u32, Vec<u8>)> = vec![(format(w!("LinkWandFromPhone")), vec![1])];
+    if once { for f in [w!("ExcludeClipboardContentFromMonitorProcessing"), w!("CanIncludeInClipboardHistory"), w!("CanUploadToCloudClipboard")] { parts.push((format(f), vec![0; 4])) } }
     match c {
         Clip::Text(t) => parts.push((CF_UNICODETEXT.0 as u32, t.replace("\r\n", "\n").replace('\n', "\r\n").encode_utf16().chain([0]).flat_map(|u| u.to_le_bytes()).collect())),
         Clip::Image(b) => {

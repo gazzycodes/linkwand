@@ -26,6 +26,9 @@ pub struct Settings {
     pub inbox: Option<PathBuf>, pub photos: Option<PathBuf>, pub hidden: bool,
     /// Whether the phone may be this PC's camera.
     pub webcam: bool,
+    /// The phone's notifications: at all, popping up, with their words, with a sound, not while the phone is in use, and cleared
+    /// there when they're cleared here. Then the apps that never pop up here, each with its name.
+    pub notices: bool, pub notices_pop: bool, pub notices_words: bool, pub notices_sound: bool, pub notices_busy: bool, pub notices_clear: bool, pub notices_quiet: Vec<(String, String)>,
     pub start: bool, pub glow: bool, pub notes: bool, pub stop_key: bool,
     pub theme: String, pub motion: String, pub seen_guide: bool,
     /// What of the phone's photos was looked at last: album, kind and order. Only the window knows what is in it.
@@ -33,7 +36,7 @@ pub struct Settings {
 }
 impl Default for Settings {
     fn default() -> Self {
-        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, webcam: true, inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "moss".into(), motion: "full".into(), seen_guide: false, view: serde_json::Value::Null }
+        Settings { clip_out: true, clip_in: true, clip_out_at: 0, clip_in_at: 0, clip_pictures: true, control: true, browse: true, change: true, grab: true, shots: true, links: true, webcam: true, notices: true, notices_pop: true, notices_words: true, notices_sound: false, notices_busy: false, notices_clear: true, notices_quiet: vec![], inbox: None, photos: None, hidden: false, start: true, glow: true, notes: true, stop_key: true, theme: "moss".into(), motion: "full".into(), seen_guide: false, view: serde_json::Value::Null }
     }
 }
 

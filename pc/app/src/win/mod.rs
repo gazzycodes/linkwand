@@ -8,6 +8,7 @@ pub mod front;
 pub mod guard;
 pub mod glow;
 pub mod keys;
+pub mod pops;
 pub mod setup;
 pub mod shell;
 pub mod shot;
@@ -66,5 +67,9 @@ impl Desk for Windows {
     fn steering(&self, on: bool) { if on { self.light(glow::Kind::Steer) } (self.tell)("steering", if on { "1" } else { "" }) }
     fn landed(&self, p: &[PathBuf], h: &Value) { self.light(glow::Kind::Landed); if let Some(n) = h["note"].as_str() { (self.tell)("astray", n) } (self.tell)("landed", &p.first().map(|p| p.to_string_lossy().into_owned()).unwrap_or_default()) }
     fn note(&self, k: &str, w: &str) { if k == "clip" { self.light(glow::Kind::Copied) } if k == "gone" { front::AWAKE.store(false, Relaxed) } (self.tell)(k, w) }
+    fn pop(&self, p: &linkwand_core::notices::Pop) { let _ = pops::pop(p); }
+    fn unpop(&self, n: Option<u64>) { pops::unpop(n) }
+    fn locked(&self) -> bool { pops::locked() }
+    fn set_code(&self, t: &str) -> Result<()> { clip::write_once(t) }
     fn awake(&self, on: bool) { front::AWAKE.store(on, Relaxed) }
 }
