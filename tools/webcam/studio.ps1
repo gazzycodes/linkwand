@@ -78,7 +78,7 @@ Js "window.at = null; addEventListener('pointermove', (e) => { at = [e.clientX, 
 Js "{ const z = window.pulled = document.querySelector('#zoom'); z.scrollIntoView({ block: 'center' }); }"; Start-Sleep -Milliseconds 500
 $screen = @(Lab @{ t = 'monitors' } | ForEach-Object { $_ } | ForEach-Object { $_ })[0..3]; $spot = $null
 foreach ($p in @(0.5, 0.5), @(0.5, 0.35), @(0.4, 0.6), @(0.6, 0.6)) { $x = [int]($screen[0] + $screen[2] * $p[0]); $y = [int]($screen[1] + $screen[3] * $p[1]); Place ($x - 5) $y; Start-Sleep -Milliseconds 150; Place $x $y; Start-Sleep -Milliseconds 400; $spot = Read-Page 'at'; if ($spot) { break } }
-if (!$spot -and $env:PROCESSOR_ARCHITECTURE -eq 'ARM64') { '  not tried: pulling the slider with the pointer, because something of Windows covers this screen' }
+if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -and ![Eye]::Finds($one)) { '  not tried: pulling the slider with the pointer, because something of Windows covers this screen' }
 elseif (!$spot) { Say $false 'the pointer reaches the page' "screen $screen, at $x $y" }
 else {
   $r = Read-Page '(() => { const r = pulled.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()'
