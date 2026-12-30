@@ -1,0 +1,56 @@
+  ok    paired
+someone opens the camera on the PC
+  ok    the phone hears who wants it
+  ok    and its camera is still off
+the phone goes live
+  ok    the PC says hello, with its looks
+  ok    the picture flows
+  ok    programs get new pictures  (9.5 a second on this computer)
+  ok    nothing is late  (160 ms there and back)
+scenes
+  ok    tilting cuts to the desk
+  ok    and the phone hears it
+  ok    the Away button wins
+  ok    and the phone's button too
+  ok    a look picked on the phone
+  ok    the window can zoom the phone
+the phone outlines what others see
+  ok    it hears which part that is
+  ok    a wide picture is seen whole  ([0.5,0.5,0.5,0.5])
+  ok    nothing is sent while it stands still
+  ok    closer makes it smaller
+  ok    and a break takes it away
+the phone as microphone
+  ok    it is off
+  ok    sound that nobody switched on goes nowhere
+  ok    without a cable it stays off and says why
+  ok    with one it comes on, and the phone hears what to choose
+  ok    the tone arrives as it was  ({"loud":0.3662106990814209,"waves":500,"seconds":4.821499824523926,"rough":0.023942748084664345,"gaps":0})
+  ok    without clicks or gaps, though some came late  ({"loud":0.3662106990814209,"waves":500,"seconds":4.821499824523926,"rough":0.023942748084664345,"gaps":0})
+  ok    and the window sees how loud it is
+  ok    a clap is heard when it's seen  ({"later":30.762919297772896,"tones":[],"claps":5,"each":[29.99490077777591,37.92370070369725,31.491852666658815,26.296616740743048,28.107525599989458],"apart":7.160781405924354})
+  ok    the PC can mute it, and the phone is told
+  ok    from then on nothing more is played
+nobody looks
+  ok    the phone may rest
+  ok    and wakes at once
+  ok    with a picture
+stopping
+  ok    pausing the phone on the PC ends it  (Paused on the PC)
+  ok    and it can't start again
+  ok    switched off on the PC
+  ok    live again
+  ok    gone and back in one breath, it stays
+  ok    the phone stops, the PC shows the away card
+the PC vanishes without a word
+  ok    live
+  ok    a short silence changes nothing
+  ok    then the phone knows, and can wait for it  (The PC went quiet)
+  ok    and goes live again once it is back
+
+41 passed, 0 failed
+[pc] peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] Paused on the PC
+[pc] The webcam is switched off on the PC
+[pc] the camera went quiet
+[pc] Test Phone: unexpected end of file

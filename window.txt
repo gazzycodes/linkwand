@@ -1,0 +1,45 @@
+  ok    the page opens  (Preview without a camera
+Face
+Shows you
+Desk
+Shows your table
+Away
+Hides you
+
+Ti)
+  ok    the large picture is there to be seen
+  ok    and so is every small one
+  ok    both keep moving  (large 6.0 a second, each small one 0.22)
+  ok    looks: everything fits and has a name
+  ok    the first words go away
+  ok    a tapped look is used
+  ok    every scene shows
+  ok    back: everything fits and has a name
+  ok    light: everything fits and has a name
+  ok    style: everything fits and has a name
+  ok    frame: everything fits and has a name
+  ok    words: everything fits and has a name
+  ok    phone: everything fits and has a name
+  ok    sound: everything fits and has a name
+  ok    with a cable, Microphone says what to choose
+  ok    while it is on, that can't be missed, and Mute is beside it
+  ok    without a cable it says what is missing, and that nothing has to be done
+  ok    sound without a cable: everything fits and has a name
+  ok    a slider reaches the picture
+  ok    a typed name is on the picture
+  ok    typing is not disturbed
+  ok    Desk says what it is for
+  ok    the away card
+  ok    it says how to come back
+  ok    a look of one's own
+  ok    own looks: everything fits and has a name
+  ok    narrow: everything fits and has a name
+  ok    narrow: the picture stays in view while scrolling
+  ok    small: everything fits and has a name
+  ok    small: the picture stays in view while scrolling
+  ok    large: everything fits and has a name
+  ok    low: the last note can be reached, and the picture stays
+  ok    the sound meter waits for a PC that answers slowly  (fine)
+  ok    nothing went wrong on the way
+  numbers: {"delay":0,"looks":0.08914899826049805,"megabits":0,"rate":0}, card: llvmpipe (LLVM 22.1.2, 256 bits)
+0 problems
