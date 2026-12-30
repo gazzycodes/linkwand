@@ -2,13 +2,14 @@
 //!
 //! One thread draws. It sleeps for as long as there is nothing to do, and after a while without work it gives the
 //! graphics card back. A second one waits for programs that open or close the camera.
+use crate::about::checked;
 use crate::book::Book;
 use crate::chooser::Chooser;
 use crate::ends::{Eyes, Picture, Show, Speakers, Watcher};
 use crate::scene::{Allowed, Director};
-use crate::zoom::Zoom;
 use crate::mic::best;
 use crate::sound::Sound;
+use crate::zoom::Zoom;
 use anyhow::Result;
 use serde_json::{json, Value};
 use linkwand_core::cam::{Back, Cam, Head};
@@ -484,6 +485,7 @@ impl Inner {
 impl Cam for Room {
     fn start(&self, phone: &str, format: &Value, back: Back) -> Result<(u64, Value)> {
         self.stop("Another phone took over");
+        let format = checked(format);
         Ok(self.change(|i| {
             i.runs += 1;
             let live = Live {
@@ -498,7 +500,7 @@ impl Cam for Room {
                 outline: None,
             };
             i.live = Some(live);
-            i.zoom.starts(phone, format);
+            i.zoom.starts(phone, &format);
             i.seen = false;
             // Another phone's microphone isn't this one's.
             self.sound().off();
@@ -540,9 +542,10 @@ impl Cam for Room {
             let Some(live) = i.live.as_mut().filter(|l| l.run == run) else { return };
             match v["t"].as_str().unwrap_or("") {
                 "about" => {
-                    let lens = v["lens"] != live.about["lens"];
-                    live.about = v.clone();
-                    i.zoom.told(&live.phone, v);
+                    let about = checked(v);
+                    let lens = about["lens"] != live.about["lens"];
+                    i.zoom.told(&live.phone, &about);
+                    live.about = about;
                     i.news = true;
                     if lens {
                         i.jobs.push(Job::Forget)

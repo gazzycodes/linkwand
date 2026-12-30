@@ -8,6 +8,8 @@
 //! * `sps`: what a video stream says about its own size and colours.
 //! * `ask`: what the window can ask for.
 //! * `zoom`: who zooms, the phone's lens or the framing here.
+//! * `about`: what the phone says about its camera, checked.
+mod about;
 mod ask;
 mod book;
 mod chooser;
