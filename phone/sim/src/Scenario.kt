@@ -105,6 +105,22 @@ fun scenario(dir: File, real: Boolean) {
         check("no leftovers", inbox.walk().none { it.name.endsWith(".linkwand-part") && it.path.contains("trip") })
     }
 
+    if (!real) step("When a transfer can't go on") {
+        val inbox = File(state().getString("inbox")); val big = File(phone.photos, "large.bin").apply { writeBytes(Random(5).nextBytes(90_000_000)) }
+        fun item(n: String, wait: Boolean = false) = Item(n, big.length(), big.lastModified()) { big.inputStream().let { s -> if (!wait) s else object : java.io.FilterInputStream(s) { override fun read(b: ByteArray, o: Int, l: Int) = super.read(b, o, l).also { Thread.sleep(8) } } } }
+        fun halves(d: File) = d.walk().filter { it.name.endsWith("part") }.map { it.name }.toList()
+        link.put(pc.id, listOf(item("stopped here.bin", true))).let { m -> until { m.p.done > 20_000_000 }; check("half of it is there", halves(inbox).isNotEmpty()); link.cancel(m); check("stopped on the phone: nothing of it stays on the PC", until { m.state == "stopped" && halves(inbox).isEmpty() }, halves(inbox)) }
+        fun mine(n: String) = state().getJSONArray("moves").let { l -> (0 until l.length()).map { l.getJSONObject(it) }.firstOrNull { it.getString("title") == n } }
+        link.put(pc.id, listOf(item("stopped there.bin", true))).let { m -> until { m.p.done > 20_000_000 }; ui("stop", "id" to mine("stopped there.bin")!!.getString("id")); check("stopped on the PC: the phone hears it, and nothing stays", until { m.state == "failed" && halves(inbox).isEmpty() }, "${m.state}, ${m.err}, ${halves(inbox)}") }
+        val two = (1..2).map { link.put(pc.id, listOf(item("twice.bin", true))) }; check("the same file twice at once", until(60000) { two.all { it.state == "done" } }, two.map { it.state + " " + it.err }); val f = inbox.listFiles()!!.filter { it.name.startsWith("twice") }; check("both arrive whole", f.size == 2 && f.all { it.readBytes().contentEquals(big.readBytes()) }, f.map { it.name })
+        // The disk of this test takes no name of 400 bytes, as a full or locked drive takes no file at all.
+        val t = System.nanoTime(); link.put(pc.id, listOf(item("\u00e9".repeat(190) + ".bin"))).let { m -> check("a PC that can't save says so, and the phone doesn't try for an hour", until(12000) { m.state == "failed" }, "${m.state} after ${(System.nanoTime() - t) / 1_000_000} ms: ${m.err}"); check("in words", m.err.isNotEmpty() && "os error" !in m.err) }
+        // The same the other way: a phone that can't save.
+        val src = File(dir, "pcfiles/large.bin").apply { parentFile.mkdirs(); big.copyTo(this, true) }; phone.full = true; ui("send", "paths" to JSONArray(listOf(src.path))); check("a phone that is full says so on the PC", until(12000) { mine("large.bin")?.getString("state") == "failed" }, mine("large.bin")?.let { it.getString("state") + ", " + it.getString("err") }); phone.full = false; check("and nothing stays there", halves(phone.inbox).isEmpty(), halves(phone.inbox))
+        link.stop(); until { phoneOn() == 0 }; val many = (1..70).map { n -> link.put(pc.id, listOf(Item("queue/$n.txt", 1, 1_700_000_000_000) { byteArrayOf(65).inputStream() })) }; check("70 waiting ones all stay on the list", many.all { it in link.moves }, link.moves.size); link.start(); check("and all go when the PC is back", until(40000) { many.all { it.state == "done" } }, many.count { it.state == "done" }); check("nothing is left half", until { halves(inbox).isEmpty() }, halves(inbox))
+        big.delete(); src.delete()
+    }
+
     step("Folders chosen on the PC") {
         fun item(n: String) = ByteArray(5000) { 7 }.let { b -> Item(n, b.size.toLong(), 1_700_000_000_000) { b.inputStream() } }
         val usual = state().getString("inbox"); val a = File(dir, "chosen/files").apply { mkdirs() }; val b = File(dir, "chosen/album").apply { mkdirs() }; val once = File(dir, "chosen/once").apply { mkdirs() }
@@ -159,6 +175,9 @@ fun scenario(dir: File, real: Boolean) {
         log(true); s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); s().send("clip", "kind" to "text", "text" to "while paused"); Thread.sleep(300); check("nothing gets through while paused", log().none { it.optString("input").startsWith("Move") || it.has("clip") })
         check("no looking around either", refused { link.ask(s(), "ls", "path" to "/") } == "Paused on the PC"); val f = File(phone.photos, "pic.jpg"); val m = link.put(pc.id, listOf(Item("x.jpg", f.length(), 1) { f.inputStream() })); check("no files either", until { m.state == "failed" }, m.err)
         fake("stop"); until { !s().paused }; ui("set", "key" to "control", "value" to false); until { !s().allows("control") }; log(true); s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))); Thread.sleep(300); check("control switched off holds", log().none { it.has("input") }); ui("set", "key" to "control", "value" to true)
+        // Held down and then nothing more from the phone: whoever stops it here must not be left with a key that stays down.
+        fun held(what: String, stop: () -> Unit) { until { s().allows("control") }; log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().count { it.has("input") } >= 2 }; stop(); check(what, until(3000) { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }) }
+        held("a pause lets go at once") { fake("stop") }; fake("stop"); held("and so does switching control off") { ui("set", "key" to "control", "value" to false) }; ui("set", "key" to "control", "value" to true)
         until { s().allows("control") }; log(true); val t = System.nanoTime(); repeat(2000) { s().send(Frame.Input(byteArrayOf(1, 0, 8, 0, 8))) }; check("2000 moves", until { log().count { it.optString("input").startsWith("Move") } == 2000 }, "${(System.nanoTime() - t) / 1_000_000} ms")
         val bad = s(); bad.send(Frame.Input(byteArrayOf(99))); check("rubbish ends the link, and it comes back", until { link.now != null && link.now !== bad })
         s().send("open", "url" to "file:///C:/Windows/System32/calc.exe"); s().send("open", "url" to "https://example.com/"); check("only web pages open", until { log().any { it.optString("open") == "https://example.com/" } } && log().none { it.optString("open").startsWith("file") })
@@ -181,9 +200,6 @@ fun scenario(dir: File, real: Boolean) {
         val many = (1..40).map { Socket().apply { connect(InetSocketAddress("127.0.0.1", link.at)) } }; Thread.sleep(300); check("40 idle callers don't break the link", link.ask(s(), "places").json.has("places")); many.forEach { it.close() }
     }
 
-        // Held down and then nothing more from the phone: whoever stops it here must not be left with a key that stays down.
-        fun held(what: String, stop: () -> Unit) { until { s().allows("control") }; log(true); s().send(Frame.Input(byteArrayOf(2, 0, 1, 4, 0, 17, 1))); until { log().count { it.has("input") } >= 2 }; stop(); check(what, until(3000) { log().map { it.optString("input") }.let { "Button(0, false)" in it && "Key(17, false)" in it } }) }
-        held("a pause lets go at once") { fake("stop") }; fake("stop"); held("and so does switching control off") { ui("set", "key" to "control", "value" to false) }; ui("set", "key" to "control", "value" to true)
     // An address typed in by hand is tried for every phone the PC knows. The one that lives there must not be taken for another that's gone, such as an app of an earlier name on the same phone.
     step("Another phone at the same address") {
         val other = Folder(File(dir, "c"), "Gone soon"); val second = Link(other, 47121); second.start(); ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}", "127.0.0.1:47121")))

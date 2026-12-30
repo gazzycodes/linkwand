@@ -31,6 +31,10 @@ fun obj(vararg kv: Pair<String, Any?>) = JSONObject().apply { for ((k, v) in kv)
 class Pipe(input: InputStream, private val out: OutputStream) {
     private val inp = DataInputStream(input)
     private val lock = Any()
+    /** Set by whoever owns the socket: how long, in milliseconds, a silence may last from now on. */
+    var quiet: ((Int) -> Unit)? = null
+    /** The other side has to read [bytes] of an earlier try again before it can say anything, and an old drive needs its time for that. */
+    fun patience(bytes: Long) { quiet?.invoke((30_000 + bytes / 25_000).coerceAtMost(1_800_000).toInt()) }
 
     fun read(): Frame {
         val n = inp.readInt(); if (n <= 0 || n > Frame.MAX) throw IOException("bad frame length $n")

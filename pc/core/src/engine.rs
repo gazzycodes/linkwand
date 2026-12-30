@@ -19,7 +19,7 @@ struct Side { tx: Out, wait: Mutex<HashMap<u64, oneshot::Sender<(Value, Vec<u8>)
 
 pub struct Move {
     pub id: String, pub out: bool, pub phone: String, pub title: Mutex<String>, pub state: Mutex<&'static str>, pub err: Mutex<String>,
-    pub p: Progress, pub got: Mutex<Vec<PathBuf>>, pub at: i64, paths: Vec<PathBuf>, into: Mutex<Option<String>>, what: Mutex<Option<(Value, Option<PathBuf>)>>, memo: tokio::sync::Mutex<Memo>, rate: Mutex<(Instant, u64, f64)>,
+    pub p: Progress, pub got: Mutex<Vec<PathBuf>>, pub at: i64, paths: Vec<PathBuf>, into: Mutex<Option<String>>, what: Mutex<Option<(Value, Option<PathBuf>)>>, memo: tokio::sync::Mutex<Memo>, /** Why it can't go on. The phone may ask again before it has heard. */ no: Mutex<String>, rate: Mutex<(Instant, u64, f64)>,
 }
 
 /// Chosen folders: there or not, when that was last looked up, and whether somebody is looking right now. Then: did one change?
@@ -36,6 +36,8 @@ pub struct Engine {
     given: Mutex<VecDeque<(String, PathBuf)>>,
     last_clip: Mutex<([u8; 32], Option<Instant>)>, front: Mutex<Value>, media: Mutex<Value>, paused: AtomicBool, steer: Mutex<Option<Instant>>, aiming: Mutex<Option<Instant>>,
     ui: broadcast::Sender<Value>, woke: Notify, next: AtomicU64, rt: tokio::runtime::Handle, find_port: u16,
+    /// A few transfers move at a time and the others wait their turn. All at once they would only get in each other's way.
+    turns: tokio::sync::Semaphore,
 }
 
 pub fn now() -> i64 { files::millis(std::time::SystemTime::now()) }
@@ -53,10 +55,11 @@ impl Engine {
             let allowed = Arc::new(move |p: &[u8; 32]| w.upgrade().is_some_and(|e| { let h = hex(p); e.cfg.lock().unwrap().phones.iter().any(|x| x.id == h) || e.pairing.lock().unwrap().as_ref().is_some_and(|p| p.offer.fresh()) }));
             Engine {
                 dir: dir.into(), tls: tls::config(&me, allowed).expect("tls"), me, desk, cfg: Mutex::new(cfg), saving: Default::default(), live: Default::default(), sides: Default::default(), pairing: Default::default(), moves: Default::default(), clips: Default::default(),
-                offers: Default::default(), given: Default::default(), last_clip: Mutex::new(([0; 32], None)), front: Mutex::new(Value::Null), media: Mutex::new(Value::Null), paused: AtomicBool::new(false), steer: Default::default(), aiming: Default::default(), ui, places: Default::default(), woke: Notify::new(), next: AtomicU64::new(1), rt: tokio::runtime::Handle::current(), find_port,
+                offers: Default::default(), given: Default::default(), last_clip: Mutex::new(([0; 32], None)), front: Mutex::new(Value::Null), media: Mutex::new(Value::Null), paused: AtomicBool::new(false), steer: Default::default(), aiming: Default::default(), ui, places: Default::default(), woke: Notify::new(), next: AtomicU64::new(1), rt: tokio::runtime::Handle::current(), find_port, turns: tokio::sync::Semaphore::new(6),
             }
         });
         for p in e.cfg.lock().unwrap().phones.clone() { e.rt.spawn(e.clone().tend(p.id)); }
+        { let e = e.clone(); e.rt.clone().spawn_blocking(move || for d in [e.inbox(), e.album()] { files::tidy(&d, 1) }); }
         let w = Arc::downgrade(&e);
         e.rt.spawn(async move { loop { sleep(Duration::from_millis(500)).await; let Some(e) = w.upgrade() else { break }; e.tick() } });
         Ok(e)
@@ -261,7 +264,7 @@ impl Engine {
         }
     }
 
-    fn keep_clip(&self, from_phone: bool, c: Clip) { let mut h = self.clips.lock().unwrap(); h.retain(|x| x.2 != c); h.push_front((now(), from_phone, c)); h.truncate(30); drop(h); self.poke() }
+    fn keep_clip(&self, from_phone: bool, c: Clip) { let mut h = self.clips.lock().unwrap(); h.retain(|x| x.2 != c); h.push_front((now(), from_phone, c)); h.truncate(30); let mut n = 0; h.retain(|x| { if let Clip::Image(b) = &x.2 { n += b.len(); n == b.len() || n <= 80 << 20 } else { true } }); drop(h); self.poke() }
 
     /// Things that happened on this PC.
     pub fn event(self: &Arc<Self>, e: Event) {
@@ -419,12 +422,16 @@ impl Engine {
                 let to = { let e = self.clone(); tokio::task::spawn_blocking(move || e.route(aim)).await? };
                 let mid = format!("p{}", op["batch"].as_str().unwrap_or("").chars().filter(|c| c.is_ascii_alphanumeric()).take(40).collect::<String>());
                 // A second try of the same batch goes on where the first one stopped.
-                let m = { let mut ms = self.moves.lock().unwrap(); match ms.iter().find(|m| m.id == mid && m.phone == id).cloned() { Some(m) => m, None => { let m = Move::new(mid, false, id, op["title"].as_str().unwrap_or("Files"), vec![]); ms.push_front(m.clone()); ms.truncate(60); m } } };
+                let m = { let mut ms = self.moves.lock().unwrap(); match ms.iter().find(|m| m.id == mid && m.phone == id).cloned() { Some(m) => m, None => { let m = Move::new(mid, false, id, op["title"].as_str().unwrap_or("Files"), vec![]); ms.push_front(m.clone()); trim(&mut ms); m } } };
                 if m.p.stop.load(Relaxed) { return refuse(&mut t, "Stopped on the PC").await }
+                let no = m.no.lock().unwrap().clone(); if !no.is_empty() { return refuse(&mut t, &no).await }
                 *m.state.lock().unwrap() = "go"; self.poke();
                 let mut memo = m.memo.lock().await;
                 let r = files::receive(&mut t, &to, &m.p, &mut memo).await; drop(memo);
-                self.finish(&m, r, &op)
+                // A full or locked drive stays that way, so the phone hears it instead of trying for an hour.
+                let no = r.as_ref().err().filter(|e| !files::link_broke(e) && !e.to_string().ends_with(files::DAMAGED)).map(|e| if m.p.stop.load(Relaxed) { "Stopped on the PC".into() } else { said(e) });
+                if let Some(no) = &no { *m.no.lock().unwrap() = no.clone() }
+                let r = self.finish(&m, r, &op); if let Some(no) = no { let _ = refuse(&mut t, &no).await; } r
             }
             "get" => {
                 let s = self.settings(); if self.paused() { return refuse(&mut t, "Switched off on the PC").await }
@@ -435,7 +442,7 @@ impl Engine {
                 if op["offer"].is_null() && !s.browse { let ok = s.grab && { let g = self.given.lock().unwrap(); paths.iter().all(|p| g.iter().any(|(i, x)| i == id && x == p)) }; if !ok { return refuse(&mut t, "Switched off on the PC").await } }
                 let items = match tokio::task::spawn_blocking(move || files::gather(&paths)).await? { Ok(i) if !i.is_empty() => i, Ok(_) => return refuse(&mut t, "Those files are no longer there").await, Err(e) => return refuse(&mut t, &format!("{e:#}")).await };
                 let mid = format!("g{}", op["batch"].as_str().unwrap_or("").chars().take(40).collect::<String>());
-                let m = { let mut ms = self.moves.lock().unwrap(); match ms.iter().find(|m| m.id == mid).cloned() { Some(m) => m, None => { let m = Move::new(mid, true, id, &title(&items), vec![]); ms.push_front(m.clone()); ms.truncate(60); m } } };
+                let m = { let mut ms = self.moves.lock().unwrap(); match ms.iter().find(|m| m.id == mid).cloned() { Some(m) => m, None => { let m = Move::new(mid, true, id, &title(&items), vec![]); ms.push_front(m.clone()); trim(&mut ms); m } } };
                 *m.state.lock().unwrap() = "go"; self.poke();
                 let r = files::send(&mut t, &items, &m.p).await; if let Err(e) = &r { if !files::link_broke(e) { let _ = refuse(&mut t, &format!("{e:#}")).await; } }
                 self.finish(&m, r.map(|_| vec![]), &op)
@@ -449,6 +456,8 @@ impl Engine {
             Ok(g) => { *m.state.lock().unwrap() = "done"; *m.got.lock().unwrap() = g.clone(); if !m.out && !g.is_empty() { let mut h = hint.clone(); let n = m.p.note.lock().unwrap(); if !n.is_empty() { if !h.is_object() { h = json!({}) } h["note"] = json!(*n) } drop(n); self.desk.landed(&g, &h); self.tell(json!({"t": "landed", "id": m.id, "count": g.len()})) } Ok(()) }
             Err(e) => { let stop = m.p.stop.load(Relaxed); *m.state.lock().unwrap() = if stop { "stopped" } else if files::link_broke(&e) { "wait" } else { "failed" }; *m.err.lock().unwrap() = if stop { String::new() } else { format!("{e:#}") }; if stop { Ok(()) } else { Err(e) } }
         };
+        // Half a file is only worth keeping while somebody still wants to finish it.
+        if !m.out && matches!(*m.state.lock().unwrap(), "stopped" | "failed") { if let Ok(mut h) = m.memo.try_lock() { h.sweep() } }
         self.tell(json!({"t": "moves", "moves": self.moves_json()})); self.poke(); out
     }
 
@@ -486,7 +495,7 @@ impl Engine {
     pub fn send_files(self: &Arc<Self>, paths: Vec<PathBuf>, to: Option<&str>, into: Option<String>) -> Result<String> {
         let id = self.pick(to)?; let paths: Vec<PathBuf> = paths.into_iter().filter(|p| p.exists()).collect(); if paths.is_empty() { bail!("Nothing to send") }
         let name = paths[0].file_name().map(|n| n.to_string_lossy().into_owned()).unwrap_or_default(); let t = if paths.len() == 1 { name } else { format!("{name} and {} more", paths.len() - 1) };
-        let m = Move::new(hex(&random::<8>()), true, &id, &t, paths); *m.into.lock().unwrap() = into; { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); ms.truncate(60) } self.poke();
+        let m = Move::new(hex(&random::<8>()), true, &id, &t, paths); *m.into.lock().unwrap() = into; { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); trim(&mut ms) } self.poke();
         let (e, mid) = (self.clone(), m.id.clone());
         self.rt.spawn(async move {
             let end = Instant::now() + Duration::from_secs(3600);
@@ -494,6 +503,7 @@ impl Engine {
             loop {
                 let to = e.live.lock().unwrap().get(&id).map(|l| l.addr);
                 if let Some(to) = to {
+                    let _turn = e.turns.acquire().await; if m.p.stop.load(Relaxed) { *m.state.lock().unwrap() = "stopped"; e.poke(); return }
                     *m.state.lock().unwrap() = "go";
                     let r = async { let (mut t, _) = e.call(to, Some(&id), { let mut o = json!({"kind": "put", "batch": m.id, "title": *m.title.lock().unwrap()}); if let Some(d) = &*m.into.lock().unwrap() { o["to"] = json!(d) } o }).await?; files::send(&mut t, &items, &m.p).await }.await;
                     let _ = e.finish(&m, r.map(|_| vec![]), &Value::Null);
@@ -509,11 +519,12 @@ impl Engine {
 
     /// Takes files from the phone into a folder here.
     async fn fetch(self: Arc<Self>, id: String, what: Value, t: String, dir: Option<PathBuf>) -> Result<Vec<PathBuf>> {
-        let m = Move::new(hex(&random::<8>()), false, &id, &t, vec![]); *m.what.lock().unwrap() = Some((what.clone(), dir.clone())); { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); ms.truncate(60) } self.poke();
+        let m = Move::new(hex(&random::<8>()), false, &id, &t, vec![]); *m.what.lock().unwrap() = Some((what.clone(), dir.clone())); { let mut ms = self.moves.lock().unwrap(); ms.push_front(m.clone()); trim(&mut ms) } self.poke();
         let end = Instant::now() + Duration::from_secs(3600);
         loop {
             let to = self.live.lock().unwrap().get(&id).map(|l| l.addr);
             if let Some(to) = to {
+                let _turn = self.turns.acquire().await; if m.p.stop.load(Relaxed) { *m.state.lock().unwrap() = "stopped"; self.poke(); bail!("stopped") }
                 *m.state.lock().unwrap() = "go"; let into = { let (e, d) = (self.clone(), dir.clone()); tokio::task::spawn_blocking(move || e.route(d)).await? }; let mut memo = m.memo.lock().await;
                 let r = async { let (mut t, _) = self.call(to, Some(&id), json!({"kind": "get", "items": what, "batch": m.id})).await?; files::receive(&mut t, &into, &m.p, &mut memo).await }.await;
                 self.finish(&m, r, &Value::Null).ok();
@@ -628,10 +639,14 @@ impl Engine {
 impl Move {
     fn again(&self) -> bool { matches!(*self.state.lock().unwrap(), "failed" | "stopped") && (!self.paths.is_empty() || self.what.lock().unwrap().is_some()) }
     fn new(id: String, out: bool, phone: &str, title: &str, paths: Vec<PathBuf>) -> Arc<Move> {
-        Arc::new(Move { id, out, phone: phone.into(), title: Mutex::new(title.chars().take(120).collect()), state: Mutex::new("wait"), err: Default::default(), p: Progress::default(), got: Default::default(), at: now(), paths, into: Default::default(), what: Default::default(), memo: Default::default(), rate: Mutex::new((Instant::now(), 0, 0.0)) })
+        Arc::new(Move { id, out, phone: phone.into(), title: Mutex::new(title.chars().take(120).collect()), state: Mutex::new("wait"), err: Default::default(), p: Progress::default(), got: Default::default(), at: now(), paths, into: Default::default(), what: Default::default(), memo: Default::default(), no: Default::default(), rate: Mutex::new((Instant::now(), 0, 0.0)) })
     }
 }
 
+/// When to ask every address nearby. Often at first. A phone that stays away for long is asked for about once a minute, so no network takes this for snooping.
+fn sweeps(round: u32) -> bool { round % if round < 200 { 6 } else { 18 } == 2 }
+/// The list stays short, but nothing that still moves falls off it.
+fn trim(l: &mut VecDeque<Arc<Move>>) { while l.len() > 60 { let Some(i) = l.iter().rposition(|m| !matches!(*m.state.lock().unwrap(), "go" | "wait")) else { return }; l.remove(i); } }
 /// A folder in few words, the way the phone says where things went.
 fn short(p: &Path) -> String { let n = |p: &Path| p.file_name().map(|n| n.to_string_lossy().into_owned()); match (p.parent().and_then(n), n(p)) { (Some(a), Some(b)) => format!("{a}, {b}"), (None, Some(b)) => b, _ => p.display().to_string() } }
 /// What was picked, as people see it: a whole folder counts as one thing and goes by its own name.
@@ -642,18 +657,10 @@ const APP: &str = "https://github.com/gazzycodes/linkwand/raw/apk/LinkWand.apk";
 /// Only web pages may be opened by the other side, never programs or files.
 pub fn web(u: &str) -> bool { let l = u.trim().to_lowercase(); (l.starts_with("https://") || l.starts_with("http://")) && u.len() < 8000 && !u.chars().any(|c| c.is_control() || c == '"') }
 
+/// An error in words for the phone. Windows adds its own number, which helps nobody there.
+fn said(e: &anyhow::Error) -> String { let full = e.chain().any(|c| c.downcast_ref::<std::io::Error>().is_some_and(|i| matches!(i.kind(), std::io::ErrorKind::StorageFull | std::io::ErrorKind::QuotaExceeded))); if full { return "Not enough space on the PC".into() } if e.chain().any(|c| c.downcast_ref::<std::io::Error>().is_some_and(|i| i.kind() == std::io::ErrorKind::FileTooLarge)) { return "The drive on the PC can't hold a file that large".into() } let t = format!("{e:#}"); t.split(" (os error").next().unwrap_or(&t).chars().take(300).collect() }
 async fn refuse(t: &mut Tls, why: &str) -> Result<()> { frame::write(t, &Frame::msg(json!({"err": why}))).await?; let _ = timeout(Duration::from_secs(2), async { while frame::read(t).await.is_ok() {} }).await; bail!("{why}") }
-/// When to ask every address nearby. Often at first. A phone that stays away for long is asked for about once a minute, so no network takes this for snooping.
-fn sweeps(round: u32) -> bool { round % if round < 200 { 6 } else { 18 } == 2 }
-/// The list stays short, but nothing that still moves falls off it.
-fn trim(l: &mut VecDeque<Arc<Move>>) { while l.len() > 60 { let Some(i) = l.iter().rposition(|m| !matches!(*m.state.lock().unwrap(), "go" | "wait")) else { return }; l.remove(i); } }
 
-pub fn thumb(p: &Path, n: u32) -> Result<Vec<u8>> {
-    let mut r = image::ImageReader::open(p)?.with_guessed_format()?; let mut l = image::Limits::default(); l.max_alloc = Some(400 << 20); r.limits(l);
-    let i = r.decode()?.thumbnail(n, n); let mut o = std::io::Cursor::new(Vec::new());
-    if i.color().has_alpha() { i.write_to(&mut o, image::ImageFormat::Png)? } else { i.to_rgb8().write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, 80))? }
-    Ok(o.into_inner())
-}
 /// The largest picture that travels as it is.
 const LARGE: usize = 16 << 20;
 /// A large picture as a JPEG that fits, if there is a way.
@@ -662,3 +669,9 @@ fn photo(b: &[u8]) -> Option<Vec<u8>> {
     [92, 75, 50].into_iter().find_map(|q| { let mut o = vec![]; p.write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, q)).ok()?; (o.len() <= LARGE).then_some(o) })
 }
 
+pub fn thumb(p: &Path, n: u32) -> Result<Vec<u8>> {
+    let mut r = image::ImageReader::open(p)?.with_guessed_format()?; let mut l = image::Limits::default(); l.max_alloc = Some(400 << 20); r.limits(l);
+    let i = r.decode()?.thumbnail(n, n); let mut o = std::io::Cursor::new(Vec::new());
+    if i.color().has_alpha() { i.write_to(&mut o, image::ImageFormat::Png)? } else { i.to_rgb8().write_with_encoder(image::codecs::jpeg::JpegEncoder::new_with_quality(&mut o, 80))? }
+    Ok(o.into_inner())
+}

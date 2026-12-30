@@ -55,7 +55,7 @@ class Folders(private val c: Context, private val store: Store) {
 
     /** One file in such a folder. It carries another ending until it is whole. */
     fun open(tree: Uri, path: String, size: Long, key: String): Slot {
-        val r = c.contentResolver; val name = path.substringAfterLast('/'); val dir = make(tree, path.substringBeforeLast('/', ""))
+        val r = c.contentResolver; val name = path.substringAfterLast('/'); if (TIDY.add(tree)) tidy(tree); val dir = make(tree, path.substringBeforeLast('/', ""))
         val kept = PART[key]?.takeIf { try { r.openFileDescriptor(it, "rw")?.use { true } ?: false } catch (_: Exception) { false } }
         val u = kept ?: DocumentsContract.createDocument(r, dir, "application/octet-stream", "$name.linkwand-part")?.also { PART[key] = it } ?: throw Refused("The phone couldn't make $name")
         val fd: ParcelFileDescriptor = r.openFileDescriptor(u, "rw") ?: throw Refused("The phone couldn't make $name"); val had = fd.statSize.coerceAtLeast(0).let { if (it > size) { android.system.Os.ftruncate(fd.fileDescriptor, 0); 0 } else it }
@@ -69,6 +69,8 @@ class Folders(private val c: Context, private val store: Store) {
             override fun close() { fd.close() }
         }
     }
+    /** Halves from another day, when the app was ended in the middle. Nothing goes on with those. */
+    private fun tidy(tree: Uri) = try { val old = ArrayList<Uri>(); c.contentResolver.query(DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree)), arrayOf(Document.COLUMN_DOCUMENT_ID, Document.COLUMN_DISPLAY_NAME, Document.COLUMN_LAST_MODIFIED), null, null, null)?.use { q -> while (q.moveToNext()) if (q.getString(1).orEmpty().endsWith(".linkwand-part") && q.getLong(2) in 1..System.currentTimeMillis() - 86_400_000) old += DocumentsContract.buildDocumentUriUsingTree(tree, q.getString(0)) }; old.forEach { DocumentsContract.deleteDocument(c.contentResolver, it) } } catch (_: Exception) { }
     /** Gives the finished file its real name. When there is one like it already, it gets a number, never the other's place. */
     private fun named(tree: Uri, dir: Uri, u: Uri, name: String): Uri? { val stem = name.substringBeforeLast('.', name); val end = if ('.' in name) "." + name.substringAfterLast('.') else ""
         for (n in 1..500) { val x = if (n == 1) name else "$stem ($n)$end"; if (child(tree, dir, x) == null) return try { DocumentsContract.renameDocument(c.contentResolver, u, x) ?: u } catch (e: Exception) { if (e is java.io.FileNotFoundException || n == 500) null else continue } }; return null }
@@ -77,6 +79,7 @@ class Folders(private val c: Context, private val store: Store) {
     companion object {
         const val FILES = "to.files"; const val PHOTOS = "to.photos"
         const val BOTH = Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION
+        private val TIDY: MutableSet<Uri> = java.util.concurrent.ConcurrentHashMap.newKeySet()
         private val PART = java.util.concurrent.ConcurrentHashMap<String, Uri>()
     }
 }

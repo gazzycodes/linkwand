@@ -57,7 +57,7 @@ object Batch {
             // An app from before this says nothing about files that vanish on the way, so there the batch stops, as it always did.
             val from = if (head.optBoolean("gone") && items.size > 1) try { i.open() } catch (_: Exception) { p.write("file", "gone" to true, "name" to i.name, "size" to i.size); answer(p); gone += i.name; g.note = say(head.optString("note"), left(load.left + gone)); g.done += i.size; continue } else null
             p.write("file", "name" to i.name, "size" to i.size, "mtime" to i.mtime)
-            val r = answer(p); if (r.optBoolean("skip")) { from?.close(); g.done += i.size; g.files++; continue }
+            p.patience(i.size); val r = answer(p); p.patience(0); if (r.optBoolean("skip")) { from?.close(); g.done += i.size; g.files++; continue }
             val have = r.optLong("have").coerceIn(0, i.size); val d = MessageDigest.getInstance("SHA-256"); var at = 0L
             (from ?: i.open()).use { s ->
                 while (at < i.size) {
@@ -86,16 +86,19 @@ object Batch {
             try {
                 val d = MessageDigest.getInstance("SHA-256"); var at = s.have
                 if (at > 0) s.old().use { o -> val b = ByteArray(Frame.CHUNK); while (true) { val n = o.read(b); if (n <= 0) break; d.update(b, 0, n) } }
-                p.write(Frame.Msg(obj("have" to at))); g.done += at
+                p.write(Frame.Msg(obj("have" to at))); g.done += at; if (at > 0) p.patience(at)
                 while (true) when (val x = p.read()) {
-                    is Frame.Chunk -> { g.go(); at += x.size; if (at > size) throw IOException("more than it said"); s.add(x.bytes, x.size); d.update(x.bytes, 0, x.size); g.done += x.size }
+                    is Frame.Chunk -> { if (at == s.have) p.patience(0); g.go(); at += x.size; if (at > size) throw IOException("more than it said"); kept(name) { s.add(x.bytes, x.size) }; d.update(x.bytes, 0, x.size); g.done += x.size }
                     is Frame.Msg -> {
                         if (x.json.has("err")) throw Refused(x.json.optString("err")); if (x.t != "end") throw IOException("not a piece of a file")
                         if (at != size || x.json.optString("sha") != Id.b64(d.digest())) { s.drop(); throw IOException("$name arrived damaged") }
-                        memo.got[k] = s.keep(); fine = true; break
+                        memo.got[k] = kept(name) { s.keep() }; fine = true; break
                     }
                     else -> throw IOException("not a piece of a file")
                 }
+            } catch (e: Exception) {
+                // Half a file is only worth keeping while this batch still goes on.
+                if (e is Refused || e is Stopped) { fine = true; s.drop() }; throw e
             } finally { if (!fine) s.close() }
             g.files++; p.write(Frame.Msg(obj("ok" to true)))
         }
@@ -105,6 +108,8 @@ object Batch {
         return memo.got.values.toList().ifEmpty { made.filterNotNull() }
     }
 
+    /** A full phone isn't a broken link, so it's said instead of tried again. */
+    private fun <T> kept(name: String, f: () -> T): T = try { f() } catch (e: IOException) { throw Refused(if ("ENOSPC" in e.toString() || "No space" in e.toString()) "Not enough space on the phone" else "The phone couldn't save $name") }
     private fun answer(p: Pipe): JSONObject { val v = p.message(); if (v.has("err")) throw Refused(v.optString("err")); return v }
 }
 
