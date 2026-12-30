@@ -199,6 +199,13 @@ class ScreensTest {
         a = opened("webcam.live", "Inside"); Rig.idle(500); Rig.yes("from our own notification it goes live", a.now is WebcamPage && began); w.stop(); a.finish(); w.deaf(ear)
     }
 
+    /** Whatever is opened again and again during a day leaves nothing running behind. */
+    @Test fun openedOften() {
+        val a = Rig.open(); Rig.pair(); fun busy() = Thread.getAllStackTraces().keys.count { it.name.startsWith("pool-") || it.name.startsWith("webcam") || it.name == "cam" }
+        fun round() { for (p in listOf({ BrowsePage(a) }, { MovesPage(a) }, { SettingsPage(a) }, { GuidePage(a) }, { ControlPage(a, "pad") }, { WebcamPage(a) })) { a.open(p()); Rig.idle(60); Thread.sleep(40); Rig.idle(30); a.back() } }
+        round(); val was = busy(); repeat(12) { round() }; Rig.yes("no threads stay behind", Rig.until(12000) { busy() <= was + 1 }, "$was before, ${busy()} after")
+    }
+
     // ---- the webcam ----
 
     /** Puts the webcam into a state by hand. The real camera and video chip are tried on real Androids. */
