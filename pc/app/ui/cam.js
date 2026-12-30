@@ -23,7 +23,7 @@ const REACTIONS = [['hearts', 'heart', 'Hearts'], ['confetti', 'party-popper', '
 const SCENES = [['face', 'user', 'Face', 'Shows you'], ['desk', 'square', 'Desk', 'Shows your table'], ['away', 'coffee', 'Away', 'Hides you']];
 const QUIET = 'If this PC goes quiet after you installed a cable, Windows made the cable its speaker. Choose your own speakers again under the sound icon beside the clock.';
 
-const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, turn: 0, small: new Map(), trouble: '', wordsFor: '' };
+const Cam = { state: null, kind: 'looks', drawn: '', held: null, queue: {}, timer: 0, zoomTo: null, zoomed: 0, turn: 0, small: new Map(), trouble: '', wordsFor: '' };
 const book = () => Cam.state.book;
 const lookOf = () => book().studio.look;
 
@@ -95,7 +95,7 @@ const PARTS = {
       part('Old film', slider('studio.look.corners', 'Dark corners'), slider('studio.look.grain', 'Grain')) +
       part('Colours of glow, scenes and frames', `<div class="two"><label><input type="color" data-c="studio.look.first" aria-label="First colour">First</label><label><input type="color" data-c="studio.look.second" aria-label="Second colour">Second</label></div>`);
   },
-  frame: () => part('You', toggle('studio.framing.follow', 'Follow me', 'Keeps your whole head in the picture while you move. Off, the picture stands still.'), slider('studio.framing.close', 'Closer'), slider('studio.framing.x', 'Left or right', -1, 1), slider('studio.framing.y', 'Up or down', -1, 1), toggle('studio.framing.mirror', 'Mirror for others', 'Best left off. Meet, Zoom and Teams already flip your own view, and only yours: others see you the right way round.')) +
+  frame: () => part('You', toggle('studio.framing.follow', 'Follow me', 'Keeps your whole head in the picture while you move. Off, the picture stays put, and only moves after your head has been cut off for a moment.'), slider('studio.framing.close', 'Closer'), slider('studio.framing.x', 'Left or right', -1, 1), slider('studio.framing.y', 'Up or down', -1, 1), toggle('studio.framing.mirror', 'Mirror for others', 'Best left off. Meet, Zoom and Teams already flip your own view, and only yours: others see you the right way round.')) +
     part('Desk', toggle('tilt', 'Cut to the desk by tilting', 'Tip the phone so its camera looks down, and back again'), slider('studio.desk.close', 'Closer'), `<div class="tog"><div class="t">Turn the desk picture</div><button class="b" id="deskturn">${I('rotate-cw')}Turn</button></div>`) +
     part('Break', toggle('cover', 'Cover the lens for a break', 'A hand over the camera shows the away card')),
   words() {
@@ -121,10 +121,13 @@ const PARTS = {
     const asks = part('', toggle('invite', 'Tell me on the phone', 'When a program here opens the camera, the phone offers to start it. It never starts by itself.'));
     if (!Cam.state.live) return part('', `<p class="dim">Lens, zoom, light and focus show here once the phone's camera is on.</p>`) + quality + asks;
     const lenses = (a.lenses || []).map((l) => `<button data-lens="${esc(l.id)}" aria-pressed="${l.id === a.lens}">${esc(l.name)}</button>`).join('');
-    const most = a.most || 1;
-    return part('Lens', `<div class="chips" role="group">${lenses}</div>`, most > 1.05 ? `<label class="line"><span>Zoom</span><input type="range" min="${a.least || 1}" max="${most}" step="0.01" value="${a.zoom || 1}" id="zoom" aria-label="Zoom"><output id="zoomo">${(a.zoom || 1).toFixed(1)}x</output></label>` : '',
-      `<div class="row wrap">${a.can_torch ? `<button class="b" id="torch" aria-pressed="${!!a.torch}">${I('flashlight')}${a.torch ? 'Light off' : 'Light on'}</button>` : ''}<button class="b" id="hold">${I('lock')}${a.locked ? 'Unlock focus and light' : 'Lock focus and light'}</button></div>`) + quality + asks +
-      part('Right now', `<div class="nums"><span><b data-n="rate">${n.rate.toFixed(0)}</b> pictures a second</span><span><b data-n="delay">${n.delay.toFixed(0)}</b> ms on this PC</span><span><b data-n="megabits">${n.megabits.toFixed(1)}</b> megabits a second</span>${a.delay ? `<span><b>${a.delay}</b> ms from lens to screen</span>` : ''}<span>${esc(Cam.state.card)}</span></div>`);
+    const z = Cam.state.zoom;
+    const nearer = z.person ? 'Comes closer to you, wherever you are in the picture.' : 'The phone\'s lens comes closer to the middle of its picture.';
+    const zoom = z.most > z.least + .05 ? `<label class="line"><span>Zoom</span><input type="range" min="${z.least}" max="${z.most}" step="0.01" id="zoom" aria-label="Zoom"><output id="zoomo"></output></label><p class="dim small">${nearer}</p>` : '';
+    const kept = a.focuses === false ? 'light and color' : 'light, color and focus';
+    const hold = `<div class="tog"><div class="t">Hold the light${a.focuses === false ? '' : ' and focus'}<small>Keeps ${kept} as they are now, so nothing gets brighter or darker by itself. To stay in the picture, use Follow me under Framing.</small></div><button class="sw" role="switch" id="hold" aria-label="Hold the light"></button></div>`;
+    return part('Lens', `<div class="chips" role="group">${lenses}</div>`, zoom, a.can_torch ? `<div class="row wrap"><button class="b" id="torch" aria-pressed="${!!a.torch}">${I('flashlight')}${a.torch ? 'Light off' : 'Light on'}</button></div>` : '', hold) + quality + asks +
+      part('Right now', `<div class="nums"><span><b data-n="rate">${n.rate.toFixed(0)}</b> pictures a second</span><span><b data-n="delay">${n.delay.toFixed(0)}</b> ms on this PC</span><span><b data-n="megabits">${n.megabits.toFixed(1)}</b> megabits a second</span>${a.delay ? '<span><b id="lensdelay"></b> ms from lens to screen</span>' : ''}<span>${esc(Cam.state.card)}</span></div>`);
   },
 };
 
@@ -148,15 +151,21 @@ function paintCam(m) {
   syncCam();
 }
 
-/** The group is built anew only when its shape changes, so nothing jumps under the pointer. */
+/**
+ * The group is built anew only when its shape changes, so nothing jumps under the pointer. What only changes a value
+ * belongs into syncCam. While the pointer holds something here it isn't built at all: that would take it away from under
+ * the hand, and a slider would let go. It's made up for on letting go.
+ */
 function drawGroup() {
+  if (isHeld($('#group'))) return;
   const html = PARTS[Cam.kind](), g = $('#group');
   const shape = Cam.kind + html.replace(/aria-pressed="\w+"|value="[^"]*"|<b data-n.*?<\/b>/g, '');
   if (Cam.drawn === shape) return;
-  const focus = document.activeElement?.dataset?.w;
+  const { id, dataset } = document.activeElement || {};
+  const focus = !g.contains(document.activeElement) ? '' : id ? `#${id}` : dataset.w ? `[data-w="${dataset.w}"]` : dataset.r ? `[data-r="${dataset.r}"]` : '';
   g.innerHTML = html;
   Cam.drawn = shape;
-  if (focus) $(`[data-w="${focus}"]`, g)?.focus();
+  if (focus) $(focus, g)?.focus();
   g.querySelectorAll('[data-small]').forEach((x) => x.append(smallOf(x.dataset.small)));
 }
 
@@ -181,6 +190,10 @@ function syncCam() {
   document.querySelectorAll('.cam [data-r]').forEach((r) => { if (Cam.held !== r) r.value = read(r.dataset.r); });
   document.querySelectorAll('.cam [data-o]').forEach((o) => { o.textContent = Math.round(read(o.dataset.o) * 100); });
   document.querySelectorAll('.cam [data-c]').forEach((c) => { if (Cam.held !== c) c.value = read(c.dataset.c); });
+  const zoom = $('#zoom');
+  if (zoom && Cam.held !== zoom && Date.now() - Cam.zoomed > 600) { zoom.value = s.zoom.at; $('#zoomo').textContent = `${s.zoom.at.toFixed(1)}x`; }
+  $('#hold')?.setAttribute('aria-checked', !!s.about?.locked);
+  if ($('#lensdelay')) $('#lensdelay').textContent = s.about?.delay;
   document.querySelectorAll('.cam [data-w]').forEach((w) => { if (document.activeElement !== w) w.value = read(w.dataset.w); });
   document.querySelectorAll('.cam [data-n]').forEach((b) => { b.textContent = s.numbers[b.dataset.n].toFixed(b.dataset.n === 'megabits' ? 1 : 0); });
 }
@@ -219,7 +232,7 @@ function drawNotes() {
   if (w.built_in !== false && 'older' in w) notes.push(reachCard(w));
   for (const [box, html] of [['#notes', notes.join('')], ['#firstcam', first]]) {
     const n = $(box);
-    if (n.dataset.h !== html) { n.innerHTML = html; n.dataset.h = html; }
+    if (n.dataset.h !== html && !isHeld(n)) { n.innerHTML = html; n.dataset.h = html; }
   }
 }
 
@@ -267,8 +280,17 @@ function camInput(e) {
   if (d.c) { Cam.held = t; tweak(d.c, t.value); }
   if (d.w) { tweak(d.w, t.value); if (d.w.startsWith('studio.tag') && t.value && !read('studio.tag.on')) tweak('studio.tag.on', true); syncCam(); keepWords(); }
   if (t.id === 'micto' && t.value) tweak('mic', t.value);
-  if (t.id === 'zoom') { $('#zoomo').textContent = `${(+t.value).toFixed(1)}x`; call('cam:phone', { v: { zoom: +t.value } }).catch(() => { }); }
+  if (t.id === 'zoom') { Cam.held = t; Cam.zoomed = Date.now(); $('#zoomo').textContent = `${(+t.value).toFixed(1)}x`; zoomTo(+t.value); }
 }
+
+/** A dragged slider asks for more than anybody can see, so the newest wish goes out a few times a second. */
+function zoomTo(to) {
+  if (Cam.zoomTo === null) setTimeout(() => { const zoom = Cam.zoomTo; Cam.zoomTo = null; call('cam:phone', { v: { zoom } }).catch(() => { }); }, 50);
+  Cam.zoomTo = to;
+}
+
+// A slider that was held shows what became of it.
+addEventListener('pointerup', () => { if (Cam.held) setTimeout(() => { Cam.held = null; if (page === 'cam' && Cam.state) syncCam(); }, 0); }, true);
 
 async function addPicture() {
   if (!native) return toast('Only in the app');

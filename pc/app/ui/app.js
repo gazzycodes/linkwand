@@ -46,7 +46,7 @@ const PAGES = [['home', 'house', 'Home'], ['cam', 'video', 'Webcam'], ['phone', 
 function nav() {
   const live = S.moves.filter((m) => m.state === 'go' || m.state === 'wait').length;
   const h = `<div class="me"><i>${MARK}</i><b>LinkWand</b></div>` + PAGES.map(([k, i, n]) => `${k === 'settings' ? '<div class="gap"></div>' : ''}<button data-go="${k}" title="${n}" ${page === k ? 'aria-current="page"' : ''}>${I(i)}<span>${n}</span>${k === 'moves' && live ? `<b class="n">${live}</b>` : ''}</button>`).join('');
-  const n = $('#nav'); if (n.dataset.h !== h) { n.innerHTML = h; n.dataset.h = h; }
+  const n = $('#nav'); if (n.dataset.h !== h && !isHeld(n)) { n.innerHTML = h; n.dataset.h = h; }
 }
 $('#top').onclick = (e) => { const b = e.target.closest('[data-way]'); if (!b) return; const k = b.dataset.way, v = !S.settings[k]; b.setAttribute('aria-checked', v); S.settings[k] = v; if (v) burst(k === 'clip_out', 8); run(call('set', { key: k, value: v })); };
 $('#nav').onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
@@ -60,15 +60,36 @@ function head() {
   const state = !p ? '<small>No phone yet</small>' : S.paused ? '<small>Paused</small>' : p.on ? `<small>${S.steering ? 'is steering this PC' : 'connected'}</small>` : '<small>looking for it on your Wi-Fi</small>';
   const h = `<div class="who"><span class="dot ${S.paused ? 'wait' : p?.on ? 'on' : p ? 'wait' : ''}"></span><b>${esc(p ? p.name : S.name)}</b>${state}${p?.on && b?.level != null ? `<small class="row" style="gap:5px">${I(b.charging ? 'battery-charging' : 'battery')}${b.level}%</small>` : ''}</div>` +
     (p ? `<div class="ways" role="group" aria-label="Clipboard" title="Clipboard: ${ways()}">${I('clipboard')}${WAYS.map(([k, i, n, d]) => `<button role="switch" aria-checked="${!!S.settings[k]}" aria-label="${d}" data-way="${k}" id="w-${k}">${I(i)}${n}<i></i></button>`).join('')}</div><button class="b ${S.paused ? 'go' : 'stop'}" id="pause">${I(S.paused ? 'play' : 'pause')}${S.paused ? 'Let the phone in again' : 'Pause phone'}</button>` : '');
-  const t = $('#top'); if (t.dataset.h !== h) { const f = document.activeElement?.id; const w = t.querySelector('.ways'); if (w && t.dataset.k === h.replace(/aria-checked="\w+"|title="[^"]*"/g, '')) { w.title = `Clipboard: ${ways()}`; WAYS.forEach(([k]) => $('#w-' + k).setAttribute('aria-checked', !!S.settings[k])); t.dataset.h = h; return; } t.innerHTML = h; t.dataset.h = h; t.dataset.k = h.replace(/aria-checked="\w+"|title="[^"]*"/g, ''); if (f) document.getElementById(f)?.focus(); $('#pause') && ($('#pause').onclick = () => run(call('pause', { on: !S.paused }))); }
+  const t = $('#top'); if (t.dataset.h !== h && !isHeld(t)) { const f = document.activeElement?.id; const w = t.querySelector('.ways'); if (w && t.dataset.k === h.replace(/aria-checked="\w+"|title="[^"]*"/g, '')) { w.title = `Clipboard: ${ways()}`; WAYS.forEach(([k]) => $('#w-' + k).setAttribute('aria-checked', !!S.settings[k])); t.dataset.h = h; return; } t.innerHTML = h; t.dataset.h = h; t.dataset.k = h.replace(/aria-checked="\w+"|title="[^"]*"/g, ''); if (f) document.getElementById(f)?.focus(); $('#pause') && ($('#pause').onclick = () => run(call('pause', { on: !S.paused }))); }
 }
 
 function paint() {
   if (!S) return; nav(); head(); asking(); const m = $('#page'); m.classList.toggle('wide', page === 'phone' || page === 'cam');
   ({ home, cam: camPage, phone: browse, moves, copies, settings, guide })[page](m); dock();
 }
-/** Redraws only when something visible changed, so lists don't jump and focus stays. */
-function put(m, key, html, wire) { if (m.dataset.p === key && m.dataset.h === html) return false; const y = m.scrollTop; const f = document.activeElement?.id; m.innerHTML = html; m.dataset.p = key; m.dataset.h = html; m.scrollTop = y; if (f) document.getElementById(f)?.focus(); wire && wire(m); return true; }
+/** What the pointer holds, from pressing until letting go, wherever that is. Drawing it anew would take it away from under the hand: a slider lets go, and a click goes nowhere. */
+let pressed = null, late = false;
+const isHeld = (m) => { if (!pressed || !m?.contains(pressed)) return false; return late = true; };
+addEventListener('pointerdown', (e) => { pressed = e.target; }, true);
+function letGo(e) {
+  // Any control that loses the keyboard says blur too. Only the window's own counts.
+  if (!pressed || e.type === 'blur' && e.target !== window || e.type === 'pointermove' && e.buttons) return;
+  // The click that belongs to this comes right after, and still needs its button.
+  setTimeout(() => { pressed = null; if (late) { late = false; paint(); } }, 0);
+}
+for (const end of ['pointerup', 'pointercancel', 'pointermove', 'blur']) addEventListener(end, letGo, true);
+
+/** Redraws only when something visible changed and nobody holds it, so lists don't jump, focus stays, and so does what was typed. */
+function put(m, key, html, wire) {
+  const same = m.dataset.p === key;
+  if (same && (m.dataset.h === html || isHeld(m))) return false;
+  const y = m.scrollTop, now = document.activeElement, f = now?.id;
+  const typed = same ? [...m.querySelectorAll('input.field[id],textarea[id]')].filter((x) => x.value !== x.defaultValue).map((x) => [x.id, x.value, x === now && [x.selectionStart, x.selectionEnd]]) : [];
+  m.innerHTML = html; m.dataset.p = key; m.dataset.h = html; m.scrollTop = y;
+  if (f) document.getElementById(f)?.focus();
+  for (const [id, value, place] of typed) { const x = document.getElementById(id); if (x) { x.value = value; if (place) x.setSelectionRange(...place); } }
+  wire && wire(m); return true;
+}
 
 let asked = null;
 function asking() {
@@ -352,7 +373,7 @@ const TIPS = [
     ['video', 'Phone as webcam', 'Tap Webcam on the phone, then Go live, and pick LinkWand Webcam in your call. Looks, backgrounds, light and your name are on the Webcam page here.'],
     ['mic', 'Phone as microphone', 'Your call can keep this PC\'s own microphone. To use the phone\'s, tap Use this phone\'s microphone there while you\'re live. The PC needs a virtual audio cable for it, and Microphone on the Webcam page says how that works. It is off until you switch it on, and Mute closes it for real.'],
     ['smartphone', 'Upright or sideways', 'Both work, and you can turn the phone during a call. Held upright, you stay as large as sideways. Your background fills the sides, or a soft blur of your room when you have none. On the phone, the bright part of the preview is what others see.'],
-    ['crop', 'Follow me and Closer', 'Under Framing on the Webcam page. Follow me keeps your whole head in the picture while you move, and waits when you leave. Without it the picture stands still, set up once by where you sit. Closer zooms in on you.'],
+    ['crop', 'Follow me and Closer', 'Under Framing on the Webcam page. Follow me keeps your whole head in the picture while you move, and waits when you leave. Without it the picture is set up once by where you sit, and only moves again after your head has been cut off for a moment. Closer zooms in on you, and so does Zoom under Camera while it shows you.'],
     ['flip-horizontal-2', 'Words look backwards?', 'Meet, Zoom and Teams show you your own picture as in a mirror, so the away card and words you hold up look backwards to you. Others read them properly. Leave Mirror for others off.'],
     ['sun', 'A dark room', 'Light on your face does more than any setting: a lamp or a window in front of you, never behind. In the dark every camera gets grainy, and the edge around you gets rougher. Under Light, Help in a dark room takes out some of the grain and is on by itself.'],
     ['layers', 'Face to desk', 'Tip the phone so its camera looks down, and the picture cuts to your desk. Tip it back for your face.'],

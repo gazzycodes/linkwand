@@ -12,7 +12,7 @@ use tray_icon::{menu::{CheckMenuItem, Menu, MenuEvent, MenuItem, PredefinedMenuI
 use wry::{DragDropEvent, WebContext, WebView, WebViewBuilder};
 
 #[derive(Debug)]
-enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, String), Send(Vec<PathBuf>), Drag(Value), #[cfg(feature = "lab")] Menu }
+enum Ask { Ui(String), Js(String), Show(&'static str), Tray, Quit, Tell(String, String), Send(Vec<PathBuf>), Drag(Value), #[cfg(feature = "lab")] Menu, #[cfg(feature = "lab")] Read(String, std::sync::mpsc::Sender<String>) }
 
 fn pipe() -> String { pipe_of("linkwand", &setup::data()) }
 pub fn pipe_of(name: &str, d: &std::path::Path) -> String { let h = linkwand_core::id::sha256(d.to_string_lossy().to_lowercase().as_bytes()); format!(r"\\.\pipe\{name}-{}", h[..8].iter().map(|b| format!("{b:02x}")).collect::<String>()) }
@@ -99,6 +99,7 @@ fn run(args: &[String]) -> Result<()> {
             }
             Event::UserEvent(a) => match a {
                 Ask::Show(go) => { match open(target, &mut win, &mut ctx, &px) { Ok(()) => { if let (Some((_, v)), false) = (&win, go.is_empty()) { let _ = v.evaluate_script(&format!("window.__ev&&__ev({{\"t\":\"go\",\"page\":\"{go}\"}})")); } } Err(e) => message(&format!("The window can't open, because Microsoft's WebView2 is missing or broken on this PC. It comes with Windows 11 and with Edge.\n\n{e}")) } }
+                #[cfg(feature = "lab")] Ask::Read(js, back) => if let Some((_, v)) = &win { let _ = v.evaluate_script_with_callback(&js, move |said| { let _ = back.send(said); }); },
                 #[cfg(feature = "lab")] Ask::Menu => if let Some(t) = &tray { t.show_menu() },
                 Ask::Quit => { win = None; tray = None; win::aim::quit(); *flow = ControlFlow::Exit }
                 Ask::Js(js) => if let Some((_, v)) = &win { let _ = v.evaluate_script(&js); },
@@ -203,6 +204,12 @@ fn lab(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "place" => { unsafe { let _ = SetCursorPos(v["x"].as_i64().unwrap_or(0) as i32, v["y"].as_i64().unwrap_or(0) as i32); } Value::Null }
         "show" => { let _ = p.send_event(Ask::Show("")); Value::Null } "js" => { let _ = p.send_event(Ask::Js(v["js"].as_str().unwrap_or("").into())); Value::Null } "quit" => { let _ = p.send_event(Ask::Quit); Value::Null }
         "carry" => json!(win::carry::says()), "carry_sample" => { win::carry::sample(std::path::Path::new(v["to"].as_str().unwrap_or("."))); Value::Null }
+        // What the page in the window makes of this, such as where something is.
+        "read" => {
+            let (back, said) = std::sync::mpsc::channel();
+            let _ = p.send_event(Ask::Read(v["js"].as_str().unwrap_or("").into(), back));
+            said.recv_timeout(std::time::Duration::from_secs(3)).ok().and_then(|s| serde_json::from_str(&s).ok()).unwrap_or(Value::Null)
+        }
         "menu" => { let _ = p.send_event(Ask::Menu); Value::Null }
         // Straight to Windows, without the app's own care, to see what Windows itself lets through: moves, buttons, the wheel and keys, or placing the pointer.
         "raw" => { use linkwand_core::input::Input; let n = |i: usize| v["is"][i].as_i64().unwrap_or(0); let l = [match v["is"][0].as_str().unwrap_or("") { "move" => Input::Move(n(1) as i16 * 8, n(2) as i16 * 8), "button" => Input::Button(n(1) as u8, n(2) == 1), "wheel" => Input::Wheel(n(1) as i16, 0), "key" => Input::Key(n(1) as u16, n(2) == 1), _ => return Value::Null }]; if v["care"] == true { win::guard::send(&l) } else { win::keys::send(&l) } Value::Null }

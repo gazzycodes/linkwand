@@ -97,9 +97,16 @@ class Webcam(private val s: LinkWand) : CamEars {
     private val ears = CopyOnWriteArraySet<() -> Unit>()
 
     val on get() = phase != Phase.OFF
-    val zoom get() = lens.zoom
+
+    /** How far it is zoomed, by the lens or on the PC, and how far it goes. The PC decides who does it. */
+    val zoom: Triple<Float, Float, Float> get() {
+        val z = pc.optJSONObject("zoom").takeIf { line != null } ?: return glass.let { Triple(lens.zoom, it?.least ?: 1f, minOf(it?.most ?: 1f, 5f)) }
+        return Triple(z.optDouble("at", 1.0).toFloat(), z.optDouble("least", 1.0).toFloat(), z.optDouble("most", 1.0).toFloat())
+    }
+    private var zoomTo: Float? = null
     val torch get() = lens.torch
     val locked get() = lens.locked
+    val holds get() = lens.holds
     val glass: Glass? get() = glasses.firstOrNull { it.id == s.store.word("cam.lens") } ?: glasses.firstOrNull { !it.front } ?: glasses.firstOrNull()
 
     fun hear(f: () -> Unit) { ears.add(f) }
@@ -425,7 +432,17 @@ class Webcam(private val s: LinkWand) : CamEars {
         news()
     }
 
-    fun zoom(z: Float) { h.post { lens.zoom(z) } }
+    /** A finger on the slider asks for more than anybody can see, so the newest wish goes out a few times a second. */
+    fun zoom(z: Float) {
+        h.post {
+            if (zoomTo == null) h.postDelayed({
+                val to = zoomTo ?: return@postDelayed
+                zoomTo = null
+                if (pc.has("zoom")) line?.say("zoom", "to" to to) ?: lens.zoom(to) else lens.zoom(to)
+            }, 50)
+            zoomTo = z
+        }
+    }
     fun torch(on: Boolean) { h.post { lens.torch(on); news() } }
     fun lock(on: Boolean) { h.post { lens.lock(on); news() } }
     fun look(x: Float, y: Float) { h.post { lens.look(x, y); news() } }

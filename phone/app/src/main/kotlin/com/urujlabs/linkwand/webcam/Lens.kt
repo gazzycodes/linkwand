@@ -27,6 +27,8 @@ class Glass(m: CameraManager, val id: String) {
     val front = about.get(LENS_FACING) == LENS_FACING_FRONT
     val sensor = about.get(SENSOR_ORIENTATION) ?: 90
     val torch = about.get(FLASH_INFO_AVAILABLE) == true
+    /** Whether it can focus at all. Many front cameras are sharp everywhere and can't. */
+    val focuses = about.get(CONTROL_AF_AVAILABLE_MODES)?.any { it != CameraMetadata.CONTROL_AF_MODE_OFF } == true
     val area: Rect = about.get(SENSOR_INFO_ACTIVE_ARRAY_SIZE) ?: Rect()
 
     /** How wide it sees, in degrees. */
@@ -99,6 +101,12 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     var zoom = 1f; private set
     var torch = false; private set
     var locked = false; private set
+
+    /** The camera itself says that its light stands still. */
+    @Volatile var holds = false; private set
+
+    /** What is asked of the camera right now. After a new start it first has to find the light it should keep. */
+    private var holding = false
     private var spot: MeteringRectangle? = null
 
     /** Counts the openings, so that late news from an earlier one is told apart. */
@@ -149,7 +157,7 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         if (to.isEmpty()) return
         try {
             d.createCaptureSession(to, object : CameraCaptureSession.StateCallback() {
-                override fun onConfigured(s: CameraCaptureSession) { Log.i("linkwand", "camera ${d.id} draws on ${to.size}"); if (device === d && to == drawn()) { session = s; push() } }
+                override fun onConfigured(s: CameraCaptureSession) { Log.i("linkwand", "camera ${d.id} draws on ${to.size}"); if (device === d && to == drawn()) { session = s; settle() } }
                 override fun onConfigureFailed(s: CameraCaptureSession) { if (device === d && to == drawn()) broke("The camera didn't start") }
             }, h)
         } catch (_: Exception) {
@@ -162,8 +170,21 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     /** While nobody looks the video chip gets nothing, which saves most of the battery. */
     fun film(on: Boolean) { if (filming != on) { filming = on; push() } }
     fun zoom(z: Float) { val g = glass ?: return; zoom = z.coerceIn(g.least, g.most); push() }
-    fun torch(on: Boolean) { torch = on && glass?.torch == true; push() }
-    fun lock(on: Boolean) { locked = on; push(if (on) CameraMetadata.CONTROL_AF_TRIGGER_START else CameraMetadata.CONTROL_AF_TRIGGER_CANCEL) }
+    fun torch(on: Boolean) { torch = on && glass?.torch == true; if (locked) settle() else push() }
+    fun lock(on: Boolean) { locked = on; hold(on) }
+
+    private fun hold(on: Boolean) {
+        holding = on
+        push(if (on) CameraMetadata.CONTROL_AF_TRIGGER_START else CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
+    }
+
+    /** Something changed that light and focus depend on. They find their place, and then stay there again. */
+    private fun settle() {
+        val here = session
+        holding = false
+        push(if (locked) CameraMetadata.CONTROL_AF_TRIGGER_CANCEL else null)
+        if (locked) h.postDelayed({ if (locked && !holding && session === here) hold(true) }, SETTLES)
+    }
 
     /** Focus and light follow this place, from 0 to 1 in the sensor's own directions. */
     fun look(x: Float, y: Float) {
@@ -174,7 +195,7 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         val top = (a.height() * y - q / 2).toInt().coerceIn(0, a.height() - q)
         spot = MeteringRectangle(left, top, w, q, MeteringRectangle.METERING_WEIGHT_MAX - 1)
         locked = false
-        push(CameraMetadata.CONTROL_AF_TRIGGER_CANCEL)
+        hold(false)
     }
 
     private fun push(focus: Int? = null) {
@@ -201,6 +222,12 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
     /** Writes down once per request when a picture doesn't get to where it is drawn. */
     private inner class Losses : CameraCaptureSession.CaptureCallback() {
         private var said = false
+        override fun onCaptureCompleted(s: CameraCaptureSession, r: CaptureRequest, t: TotalCaptureResult) {
+            val now = t.get(CaptureResult.CONTROL_AE_STATE) == CameraMetadata.CONTROL_AE_STATE_LOCKED
+            if (now == holds) return
+            holds = now
+            Log.i("linkwand", "camera ${glass?.id} ${if (now) "holds its light at ${t.get(CaptureResult.SENSOR_EXPOSURE_TIME)} ns, focus ${t.get(CaptureResult.CONTROL_AF_STATE)}" else "lets its light move"}")
+        }
         override fun onCaptureBufferLost(s: CameraCaptureSession, r: CaptureRequest, to: Surface, n: Long) = say("lost picture $n for ${if (to == video) "the video chip" else "the screen"}")
         override fun onCaptureFailed(s: CameraCaptureSession, r: CaptureRequest, f: CaptureFailure) = say("failed at picture ${f.frameNumber}, reason ${f.reason}")
         private fun say(what: String) { if (!said) Log.w("linkwand", "camera ${glass?.id} $what"); said = true }
@@ -212,8 +239,8 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         g.pace()?.let { r.set(CaptureRequest.CONTROL_AE_TARGET_FPS_RANGE, it) }
         // It stands still, so steadying would only cut off the edges.
         r.set(CaptureRequest.CONTROL_VIDEO_STABILIZATION_MODE, CameraMetadata.CONTROL_VIDEO_STABILIZATION_MODE_OFF)
-        r.set(CaptureRequest.CONTROL_AE_LOCK, locked)
-        r.set(CaptureRequest.CONTROL_AWB_LOCK, locked)
+        r.set(CaptureRequest.CONTROL_AE_LOCK, holding)
+        r.set(CaptureRequest.CONTROL_AWB_LOCK, holding)
         if (g.torch) r.set(CaptureRequest.FLASH_MODE, if (torch) CameraMetadata.FLASH_MODE_TORCH else CameraMetadata.FLASH_MODE_OFF)
         spot?.let {
             if ((g.about.get(CONTROL_MAX_REGIONS_AF) ?: 0) > 0) r.set(CaptureRequest.CONTROL_AF_REGIONS, arrayOf(it))
@@ -240,11 +267,17 @@ class Lens(private val c: Context, private val h: Handler, private val broke: (S
         }
         session = null
         device = null
+        holds = false
     }
 
     fun json(all: List<Glass>): JSONObject {
         val g = glass ?: return JSONObject()
         val lenses = JSONArray(all.map { obj("id" to it.id, "name" to it.name) })
-        return obj("lens" to g.id, "front" to g.front, "lenses" to lenses, "zoom" to zoom, "least" to g.least, "most" to g.most, "can_torch" to g.torch, "torch" to torch, "locked" to locked)
+        return obj("lens" to g.id, "front" to g.front, "lenses" to lenses, "zoom" to zoom, "least" to g.least, "most" to g.most, "can_torch" to g.torch, "torch" to torch, "locked" to locked, "focuses" to g.focuses)
+    }
+
+    private companion object {
+        /** So long light and focus need to find their place, in milliseconds. */
+        const val SETTLES = 1200L
     }
 }

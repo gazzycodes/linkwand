@@ -19,6 +19,8 @@ pub struct Wish {
     pub canvas: f32,
     pub follow: bool,
     pub close: f32,
+    /// The zoom, 1 for none. It counts on top of how close it is already.
+    pub near: f32,
     pub shift: [f32; 2],
     pub desk: bool,
 }
@@ -33,7 +35,7 @@ pub struct Aim {
     /// Whether it's on its way to the face. Small movements don't start that.
     moving: bool,
     /// Without following: where the person was when it was last set up, and for which wish.
-    placed: Option<(Face, [f32; 3])>,
+    placed: Option<(Face, [f32; 4])>,
     /// How long the person has been out of sight or cut off, and how long this picture has been there.
     amiss: f32,
     age: f32,
@@ -42,6 +44,11 @@ pub struct Aim {
 impl Wish {
     fn across(&self) -> f32 {
         self.canvas / self.shape
+    }
+
+    /// Where any of this changes, the place is set up anew.
+    fn asked(&self) -> [f32; 4] {
+        [self.close, self.shape, self.near, if self.desk { 1.0 } else { 0.0 }]
     }
 
     /// Half the height at which the picture just fills the way out.
@@ -64,6 +71,7 @@ impl Wish {
             _ => filled,
         };
         let half = (base / (1.0 + self.close * 2.0)).max(filled * 0.2);
+        let half = (half / self.near).max(half.min(filled * 0.08));
         let middle = match face {
             Some(f) if !self.desk => [f.x, f.y + half * BELOW],
             _ if self.narrow() && !self.desk => [0.5, UNKNOWN[1]],
@@ -121,13 +129,13 @@ impl Aim {
 
     /// Set up once, by where the person is. After that it stays, unless they are cut off for a while.
     fn standing(&mut self, wish: &Wish, known: Option<Face>, passed: f32) -> View {
-        let asked = [wish.close, wish.shape, if wish.desk { 1.0 } else { 0.0 }];
+        let asked = wish.asked();
         let Some(f) = known else {
             self.amiss = 0.0;
             return wish.goal(self.placed.map(|p| p.0).filter(|_| !wish.desk));
         };
         let old = self.placed.filter(|p| p.1 == asked);
-        let fine = |p: &(Face, [f32; 3])| wish.holds(wish.goal(Some(p.0)), f);
+        let fine = |p: &(Face, [f32; 4])| wish.holds(wish.goal(Some(p.0)), f);
         self.amiss = if old.as_ref().is_some_and(fine) { 0.0 } else { self.amiss + passed };
         // Where even a new place couldn't show the whole head, there is no point in moving.
         if old.is_none() || self.amiss > 1.5 && differs(wish.goal(Some(f)), wish.goal(old.map(|p| p.0))) {
@@ -141,7 +149,7 @@ impl Aim {
     }
 
     fn following(&mut self, wish: &Wish, known: Option<Face>, passed: f32) -> View {
-        self.placed = known.map(|f| (f, [wish.close, wish.shape, 0.0])).or(self.placed);
+        self.placed = known.map(|f| (f, wish.asked())).or(self.placed);
         self.amiss = if known.is_some() { 0.0 } else { self.amiss + passed };
         if known.is_some() && self.age < 0.6 {
             self.view = None
@@ -184,7 +192,7 @@ fn differs(a: View, b: View) -> bool {
 mod tests {
     use super::*;
 
-    const UPRIGHT: Wish = Wish { shape: 0.75, canvas: 16.0 / 9.0, follow: false, close: 0.0, shift: [0.0; 2], desk: false };
+    const UPRIGHT: Wish = Wish { shape: 0.75, canvas: 16.0 / 9.0, follow: false, close: 0.0, near: 1.0, shift: [0.0; 2], desk: false };
     const WIDE: Wish = Wish { shape: 16.0 / 9.0, ..UPRIGHT };
 
     fn face(x: f32, y: f32, size: f32) -> Face {
@@ -223,6 +231,40 @@ mod tests {
         assert_eq!(settle(&mut Aim::default(), &WIDE, f, 1.0), [0.5, 0.5, 0.5, 0.5]);
         let close = settle(&mut Aim::default(), &Wish { close: 0.5, ..WIDE }, f, 2.0);
         assert!(close[3] < 0.3 && (lands(close, f)[0] - 0.5).abs() < 0.1, "{close:?}");
+    }
+
+    #[test]
+    fn zoom_comes_closer_to_the_person_and_not_to_the_middle() {
+        for shape in [0.5625, 0.75, 16.0 / 9.0] {
+            for follow in [false, true] {
+                for f in [face(0.25, 0.3, 0.2), face(0.75, 0.55, 0.2), face(0.5, 0.4, 0.14)] {
+                    let wish = Wish { shape, follow, ..UPRIGHT };
+                    let before = lands(settle(&mut Aim::default(), &wish, f, 2.0), f);
+                    let view = settle(&mut Aim::default(), &Wish { near: 2.0, ..wish }, f, 2.0);
+                    let after = lands(view, f);
+                    assert!((after[2] / before[2] - 2.0).abs() < 0.02, "{wish:?} {f:?}: {before:?} {after:?}");
+                    // In the middle, or as far there as the picture goes. Beyond it there is nothing to show.
+                    let ends = |middle: f32, half: f32| middle - half < 0.001 || middle + half > 0.999;
+                    assert!((after[0] - 0.5).abs() < 0.05 || ends(view[0], view[2]), "{wish:?} {f:?}: {after:?}");
+                    assert!((after[1] - 0.4).abs() < 0.12 || ends(view[1], view[3]), "{wish:?} {f:?}: {after:?}");
+                    assert!(after[0] > 0.2 && after[0] < 0.8, "{wish:?} {f:?}: {after:?}");
+                }
+            }
+        }
+    }
+
+    #[test]
+    fn a_zoom_that_is_dragged_glides_and_never_loses_the_person() {
+        let (mut aim, f) = (Aim::default(), face(0.3, 0.35, 0.2));
+        let mut last = settle(&mut aim, &WIDE, f, 2.0);
+        for i in 0..=90 {
+            let near = 1.0 + i as f32 / 30.0;
+            let view = aim.step(&Wish { near, ..WIDE }, f, 1.0 / 30.0, false);
+            let at = lands(view, f);
+            assert!(at[0] > 0.1 && at[0] < 0.9 && at[1] > 0.1 && at[1] < 0.9, "{near}: {at:?}");
+            assert!(view[3] <= last[3] + 0.001 && last[3] - view[3] < 0.05, "{near}: {last:?} {view:?}");
+            last = view
+        }
     }
 
     #[test]

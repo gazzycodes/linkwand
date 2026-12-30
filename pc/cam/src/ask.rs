@@ -39,6 +39,12 @@ pub fn answer(room: &Room, v: &Value) -> Result<Value> {
             let scene: Scene = serde_json::from_value(v["to"].clone()).context("no such scene")?;
             room.change(|i| i.choose(scene))
         }
+        "cam:phone" if v["v"]["zoom"].is_number() => {
+            let to = v["v"]["zoom"].as_f64().unwrap_or(1.0) as f32;
+            if !room.change(|i| i.zoom(to)) {
+                bail!("The phone's camera isn't on")
+            }
+        }
         "cam:phone" => {
             if !room.to_phone(v["v"].clone()) {
                 bail!("The phone's camera isn't on")

@@ -7,6 +7,7 @@
 //! * `chooser`: how many of the small looks fit between two pictures.
 //! * `sps`: what a video stream says about its own size and colours.
 //! * `ask`: what the window can ask for.
+//! * `zoom`: who zooms, the phone's lens or the framing here.
 mod ask;
 mod book;
 mod chooser;
@@ -18,6 +19,7 @@ mod room;
 mod scene;
 mod sound;
 pub mod sps;
+mod zoom;
 
 pub use ends::{Eyes, Mute, Picture, Player, Show, Speakers, Watcher};
 pub use mic::{Outlet, Stream};

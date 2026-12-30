@@ -11,6 +11,7 @@ import android.graphics.RectF
 import android.graphics.SurfaceTexture
 import android.os.Build
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.Size
 import android.view.Gravity
 import android.view.MotionEvent
@@ -185,7 +186,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private val scenes = Pick(a, listOf(Triple("face", "user", "Face"), Triple("desk", "square", "Desk"), Triple("away", "coffee", "Away")), "face") { w.scene(it) }
     private val meaning = a.label("", 14f, look.dim).apply { minLines = 3 }
     private val torch = Mini(a, "Light", "flashlight") { w.torch(!w.torch) }
-    private val lock = Mini(a, "Lock", "lock", "Lock focus and light") { w.lock(!w.locked); a.toast(if (w.locked) "Focus and light move again" else "Focus and light stay as they are") }
+    private val lock = Mini(a, "Hold light", "lock", "Hold light and focus") { val on = !w.locked; w.lock(on); a.toast(if (on) "Light and focus stay as they are now" else "Light and focus adjust by themselves again") }
     private val mine = Mini(a, "Result", "monitor", "Show what others see") { peek(!peeking) }
     private val rest = Mini(a, "Dark", "moon", "Rest the screen") { sleep(true) }
     private val tools = Grid(a, 66, 4)
@@ -226,6 +227,7 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     private var before = false
     private var built = ""
     private var zoomFor = ""
+    private var zoomed = 0L
     private var looksFor = ""
     private var touched = 0L
     private var black: View? = null
@@ -428,12 +430,20 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
     }
 
     private fun zoomBar() {
-        val g = w.glass
-        val key = "${g?.id} ${w.on}"
-        if (key == zoomFor) return
+        val (at, least, most) = w.zoom
+        val key = "${w.glass?.id} ${w.on} $least $most"
+        if (key == zoomFor) {
+            // Somebody may have zoomed on the PC. A finger on it, or one that just left, knows better.
+            val bar = zoom.findViewWithTag<android.widget.SeekBar>("zoom") ?: return
+            if (!bar.isPressed && SystemClock.elapsedRealtime() - zoomed > 600) bar.progress = Math.round((at - least) / (most - least) * bar.max)
+            return
+        }
         zoomFor = key
         zoom.removeAllViews()
-        if (g != null && w.on && g.most > g.least * 1.1f) zoom.addView(a.slider("Zoom", w.zoom, g.least, minOf(g.most, 5f)) { w.zoom(it) }, lp(MATCH_PARENT, t = a.dp(4)))
+        if (w.glass == null || !w.on || most <= least * 1.1f) return
+        val slider = a.slider("Zoom", at, least, most) { zoomed = SystemClock.elapsedRealtime(); w.zoom(it) }
+        for (i in 0 until slider.childCount) (slider.getChildAt(i) as? android.widget.SeekBar)?.tag = "zoom"
+        zoom.addView(slider, lp(MATCH_PARENT, t = a.dp(4)))
     }
 
     private fun looksRow() {
@@ -628,7 +638,9 @@ class WebcamPage(a: MainActivity, private var goLive: Boolean = false) : Page(a)
             "Go live" to "Only a tap on this phone turns the camera on. While it's live, a notification says so, and one tap there stops it.",
             "In your call" to "Choose LinkWand Webcam as the camera in Zoom, Meet, Teams, OBS or a browser.",
             "Upright or sideways" to "Both work, and you can turn the phone while you're live. Upright, you stay as large as sideways, and your background or a soft blur fills the sides. The bright part of the preview is what others see.",
-            "Follow and Closer" to "On the PC's Webcam page, under Framing. Follow me keeps your head in the picture while you move. Without it the picture stands still.",
+            "Follow and Closer" to "On the PC's Webcam page, under Framing. Follow me keeps your head in the picture while you move. Without it the picture stays put, and only moves after your head has been cut off for a moment.",
+            "Zoom" to "It comes closer to you, wherever you are in the picture. On Desk, or when the back camera shows a thing, the camera itself zooms, which shows more detail.",
+            "Hold light" to "Keeps light, color and focus as they are now, so the picture doesn't get brighter or darker when something moves. It doesn't hold on to you: Follow me does that.",
             "Backwards words" to "Meet, Zoom and Teams flip your own view like a mirror, so words look backwards to you there. Others read them properly.",
             "Dark room" to "Light on your face helps more than any setting: a lamp or a window in front of you, not behind. In the dark every camera gets grainy, and the edge around you gets rougher.",
             "Face to desk" to "Tip the phone until the camera looks down: others see your desk. Tip it back: your face. The buttons do the same.",

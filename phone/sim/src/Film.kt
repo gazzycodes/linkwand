@@ -67,10 +67,13 @@ class Cameraman(private val link: Link, private val film: Film) : CamEars {
                 next += 33_333_333
                 Thread.sleep(((next - System.nanoTime()) / 1_000_000).coerceAtLeast(0))
                 // Once a second, like the real one, also while nobody looks: a phone that says nothing counts as gone.
-                if (turn++ % 30 == 0) line?.say("about", "lens" to "0", "zoom" to 1, "least" to 1, "most" to 8, "lenses" to JSONArray(listOf(obj("id" to "0", "name" to "Back"))))
+                if (turn++ % 30 == 0) line?.say("about", "lens" to lens, "front" to (lens == "1"), "delay" to 100 + turn % 90, "zoom" to 1, "least" to 1, "most" to 8, "lenses" to JSONArray(listOf(obj("id" to "0", "name" to "Back"), obj("id" to "1", "name" to "Front"))))
             }
         }.apply { isDaemon = true; start() }
     }
+    /** The camera that films: "0" is the back one, "1" the front one. The film is the same. */
+    @Volatile var lens = "0"
+
     /** A tone of 500 Hz for as long as [singing], sent in pieces of 20 ms with some of them late, as over Wi-Fi. */
     @Volatile var singing = false
 
@@ -167,8 +170,32 @@ fun webcam(dir: File, film: Film) {
         check("and the phone's button too", until { cam().getString("scene") == "face" })
         man.line!!.say("look", "id" to "aurora")
         check("a look picked on the phone", until { cam().getJSONObject("book").getJSONObject("studio").getString("from") == "aurora" })
-        ui("cam:phone", "v" to obj("zoom" to 2))
-        check("the window can zoom the phone", until { man.last("do")?.optInt("zoom") == 2 })
+    }
+    step("one zoom, by whoever does it better") {
+        fun zoom() = cam().getJSONObject("zoom")
+        fun told() = man.last("do")?.optDouble("zoom", 1.0) ?: 1.0
+        fun shown() = man.last("outline")?.optJSONArray("at")?.let { a -> List(4) { a.getDouble(it) } } ?: List(4) { 0.0 }
+        // Without a graphics card a machine draws about one picture a second here, and a face is sure after some of them.
+        fun soon(f: () -> Boolean) = until(40_000, f)
+        man.line!!.say("outline", "on" to true)
+        ui("cam:scene", "to" to "desk")
+        until { cam().getString("scene") == "desk" }
+        ui("cam:phone", "v" to obj("zoom" to 3))
+        check("on the desk the phone's lens zooms", until { told() == 3.0 } && !zoom().getBoolean("person"), "${zoom()}")
+        ui("cam:scene", "to" to "face")
+        check("and shows everything again for a face", until { told() == 1.0 && zoom().getDouble("at") == 1.0 }, "${told()} ${zoom()}")
+        // Somebody who drags the slider asks again and again.
+        check("the back camera finds somebody, so it comes closer to them", soon { ui("cam:phone", "v" to obj("zoom" to 2)); Thread.sleep(200); zoom().getBoolean("person") && told() == 1.0 && shown()[3] in 0.2..0.3 }, "${told()} ${zoom()} ${shown()}")
+        man.lens = "1"
+        check("another lens begins at the beginning", soon { zoom().getDouble("at") == 1.0 && zoom().getDouble("most") == 4.0 && shown()[3] > 0.49 }, "${zoom()} ${shown()}")
+        man.line!!.say("zoom", "to" to 2.5)
+        check("the phone's own slider asks here too", until { zoom().getDouble("at") == 2.5 && man.last("now")?.optJSONObject("zoom")?.optDouble("at") == 2.5 }, "${zoom()}")
+        check("the front camera shows everything, and the picture comes closer here", soon { shown()[3] in 0.19..0.21 && shown()[1] < 0.45 } && told() == 1.0, "${told()} ${shown()}")
+        // The drawn person's head is a little above the middle of the film.
+        check("to the person, with the head in it", shown().let { it[1] < 0.5 && it[1] - it[3] < 0.34 }, "${shown()}")
+        man.lens = "0"
+        soon { zoom().getDouble("at") == 1.0 && shown()[3] > 0.49 }
+        man.line!!.say("outline", "on" to false)
     }
     step("the phone outlines what others see") {
         man.line!!.say("outline", "on" to true)
@@ -255,6 +282,7 @@ fun webcam(dir: File, film: Film) {
 /** Against the real Windows app: films for a while and writes down when each picture left. */
 fun film(link: Link, film: Film, seconds: Int, to: File) {
     val man = Cameraman(link, film)
+    man.lens = "1"
     val times = to.bufferedWriter()
     man.noted = { number, at -> times.write("$number $at\n"); times.flush() }
     man.live()

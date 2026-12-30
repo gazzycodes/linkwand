@@ -227,6 +227,8 @@ class E2e : Instrumentation() {
             check("the other camera films too", until(15000) { cam().getJSONObject("about").optBoolean("front") && rate(2) > 2 }, cam().opt("about"))
             SystemClock.sleep(2500)
             shot("75-webcam-front")
+            holdLight()
+            pullZoom()
             tap("Desk")
             check("Desk says what it is for", has("looks down at your table"))
             tap("Use the back camera")
@@ -243,6 +245,54 @@ class E2e : Instrumentation() {
         ui.setRotation(UiAutomation.ROTATION_FREEZE_0)
         SystemClock.sleep(1500)
         ui.setRotation(UiAutomation.ROTATION_UNFREEZE)
+    }
+
+    /** What the camera itself said last about its light: "holds" or "lets". */
+    private fun light() = sh("logcat -d -s linkwand:I").lines().lastOrNull { "its light" in it }?.let { if ("holds its light" in it) "holds" else "lets" }
+
+    private fun holdLight() {
+        reach("Hold light and focus")
+        tap("Hold light and focus")
+        check("the camera itself says that its light is held", until { light() == "holds" } && cam().getJSONObject("about").optBoolean("locked"), light())
+        SystemClock.sleep(3000)
+        shot("75-webcam-held")
+        check("it stays so", light() == "holds")
+        sh("input keyevent 3")
+        SystemClock.sleep(2500)
+        open("webcam")
+        SystemClock.sleep(3500)
+        check("also after another app was in front", light() == "holds" && rate(2) > 2, light())
+        reach("Hold light and focus")
+        tap("Hold light and focus")
+        check("and one more tap lets it go", until { light() == "lets" } && until { !cam().getJSONObject("about").optBoolean("locked") }, light())
+    }
+
+    private fun bar() = nodes().firstOrNull { it.isVisibleToUser && it.className == "android.widget.SeekBar" && it.contentDescription == "Zoom" }
+
+    /** A finger on the zoom slider for four seconds, while the PC answers all the time. */
+    private fun pullZoom() {
+        fun zoom() = cam().getJSONObject("zoom")
+        reach("Zoom")
+        val r = bar()?.let(::box) ?: return check("there is a zoom slider", false)
+        val inset = r.height() / 2f
+        fun at(part: Float) = listOf(PointF(r.left + inset + (r.width() - 2 * inset) * part, r.exactCenterY()))
+        val start = SystemClock.uptimeMillis()
+        val seen = ArrayList<Double>()
+        ev(start, MotionEvent.ACTION_DOWN, at(0f))
+        for (step in 1..40) {
+            ev(start, MotionEvent.ACTION_MOVE, at(step / 40f * .7f))
+            SystemClock.sleep(100)
+            if (step % 5 == 0) seen.add(zoom().getDouble("at"))
+        }
+        ev(start, MotionEvent.ACTION_UP, at(.7f))
+        val steady = seen.zipWithNext().all { (a, b) -> b >= a }
+        check("a pulled zoom slider is followed all the way", steady && seen.last() > seen.first() + 1, seen.joinToString(" "))
+        SystemClock.sleep(1500)
+        check("and stays where the finger left it", zoom().getDouble("at") >= seen.last() && zoom().getBoolean("person"), zoom())
+        check("the front camera itself still shows everything", cam().getJSONObject("about").getDouble("zoom") == 1.0, cam().opt("about"))
+        shot("75-webcam-zoom")
+        pc("cam:phone", "v" to JSONObject(mapOf("zoom" to 1)))
+        check("the slider here follows the one on the PC", until { bar()?.rangeInfo?.let { it.current <= it.min + 1 } == true }, bar()?.rangeInfo?.current)
     }
 
     /** How many microphones are open on this phone, whoever opened them. */

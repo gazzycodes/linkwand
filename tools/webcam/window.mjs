@@ -1,16 +1,16 @@
 // Goes through the Webcam page the way a person does, in a real browser, and takes pictures of it.
-// usage: node window.mjs <browser> <address of the PC side> <folder for pictures>
+// usage: node window.mjs <browser> <address of the PC side> <folder for pictures> <the pretend phone>
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 
-const [program, address, folder] = process.argv.slice(2);
+const [program, address, folder, phone] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const child = spawn(program, ['--headless=new', '--no-sandbox', '--no-first-run', '--remote-debugging-port=9333', `--user-data-dir=${mkdtempSync(join(tmpdir(), 'w-'))}`, 'about:blank'], { stdio: 'ignore' });
 let bad = 0;
-const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${what}${more ? `  (${more})` : ''}`); };
+const check = (what, ok, more = '') => { if (!ok) bad++; console.log(`  ${ok ? 'ok  ' : 'FAIL'}  ${what}${more ? `  (${more})` : ''}`); return ok; };
 
 async function tab() {
   for (let i = 0; i < 300; i++) {
@@ -73,6 +73,60 @@ async function moves() {
   const large = await js(`(async () => { const old = draw; let n = 0; draw = (c, ...rest) => { if (c?.id === 'camview') n++; old(c, ...rest); }; await new Promise((r) => setTimeout(r, 3000)); draw = old; return n / 3; })()`);
   const small = await state('numbers.looks');
   check('both keep moving', large > 1 && small > .05, `large ${large.toFixed(1)} a second, each small one ${small.toFixed(2)}`);
+}
+
+const mouse = (type, x, y) => send('Input.dispatchMouseEvent', { type, x, y, button: 'left', buttons: type === 'mouseReleased' ? 0 : 1, clickCount: 1 });
+
+/**
+ * Presses the zoom slider at its left end and pulls it to the right for seven seconds, while the phone says something
+ * new every second. The slider has to stay the very same one, and to follow the hand all the way.
+ */
+async function pullZoom() {
+  const r = await js(`(() => { const z = window.pulled = document.querySelector('#zoom'); z.scrollIntoView({ block: 'center' }); const { x, y, width, height } = z.getBoundingClientRect(); return { x, y, width, height }; })()`);
+  const y = r.y + r.height / 2, at = (part) => r.x + 8 + (r.width - 16) * part;
+  const seen = [], heard = new Set();
+  await mouse('mousePressed', at(0), y);
+  for (let step = 1; step <= 28; step++) {
+    await mouse('mouseMoved', at(step / 28 * .8), y);
+    await wait(250);
+    const [same, value, delay] = await js(`[document.querySelector('#zoom') === pulled, +pulled.value, Cam.state.about?.delay]`);
+    seen.push(same ? value : 'gone');
+    heard.add(delay);
+  }
+  check('the phone kept talking meanwhile', heard.size > 2, [...heard].join(', '));
+  check('a held slider follows the hand all the way', seen.every((v, i) => v !== 'gone' && (!i || v >= seen[i - 1])) && seen.at(-1) > seen[0] + 1.5, seen.join(' '));
+  await mouse('mouseReleased', at(.8), y);
+  await wait(1500);
+  const after = await js(`+document.querySelector('#zoom').value`), known = await state('zoom.at');
+  check('let go, it stays there, and the PC knows', Math.abs(after - seen.at(-1)) < .05 && Math.abs(known - after) < .05, `${after}, ${known}`);
+}
+
+/** What was typed, and a button that is held for a while, while the phone comes and goes. */
+async function withPhone() {
+  const dir = mkdtempSync(join(tmpdir(), 'p-'));
+  const man = spawn(phone, [address, dir, 'stream', 'tools/webcam/figure.h264', '100', join(folder, 'sent.txt')], { stdio: 'ignore' });
+  try {
+    if (!check('a phone films', await until(`call('cam:state').then((s) => s.flows)`, 30000))) return;
+    await js(`go('cam')`);
+    await click('[data-kind=phone]');
+    await until(`!!document.querySelector('#zoom')`);
+    await shot('10-phone');
+    await faults('a phone that films');
+    await pullZoom();
+    await shot('10-pulled');
+    const b = await js(`(() => { const b = window.pulled = document.querySelector('#hold'); b.scrollIntoView({ block: 'center' }); b.addEventListener('click', () => { window.hit = true; }); const r = b.getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]; })()`);
+    await mouse('mousePressed', ...b);
+    await wait(2500);
+    await mouse('mouseReleased', ...b);
+    check('a button that is pressed for long still counts', await until(`window.hit === true`, 1000));
+    await js(`go('home')`);
+    await click('#text');
+    await send('Input.insertText', { text: 'half a sentence' });
+    const h = `document.querySelector('#page').dataset.h`, old = await js(h);
+    man.kill();
+    check('the page notices when the phone leaves', await until(`${h} !== ${JSON.stringify(old)}`, 20000));
+    check('and what was typed is still there', await js(`document.querySelector('#text').value === 'half a sentence' && document.activeElement.id === 'text'`));
+  } finally { man.kill(); }
 }
 
 try {
@@ -177,6 +231,7 @@ try {
     return watching;
   })()`);
   check('the sound meter waits for a PC that answers slowly', slowly === 'fine', slowly);
+  if (phone) await withPhone();
   const before = await state('numbers');
   check('nothing went wrong on the way', problems.length === 0, problems.slice(0, 3).join(' | '));
   console.log(`  numbers: ${JSON.stringify(before)}, card: ${await state('card')}`);
