@@ -191,10 +191,12 @@ class LinkWand private constructor(val c: Context) : Host {
     // ---- ringing ----
 
     private var player: android.media.MediaPlayer? = null
+    private val hush = Runnable { ring(false) }
     private fun ring(on: Boolean) {
+        main.removeCallbacks(hush); if (!on) link.connected.forEach { it.send("ringing", "on" to false) }
         player?.release(); player = null; val v = c.getSystemService(Vibrator::class.java); v.cancel(); Notes.ringing(c, on); if (!on) return
         try { player = android.media.MediaPlayer().apply { setAudioAttributes(AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ALARM).build()); setDataSource(c, RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE) ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_ALARM)); isLooping = true; prepare(); start() } } catch (_: Exception) { }
-        v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 400), 0)); main.postDelayed({ if (player != null) ring(false) }, 45_000)
+        v.vibrate(VibrationEffect.createWaveform(longArrayOf(0, 500, 400), 0)); main.postDelayed(hush, 45_000)
     }
     fun quiet() = ring(false)
 

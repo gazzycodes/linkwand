@@ -249,6 +249,8 @@ impl Engine {
             }
             // Photos or a folder on the phone changed while this PC was looking at them.
             "fresh" => self.tell(json!({"t": "fresh", "what": v["what"], "path": v["path"]})),
+            // It rang for long enough, or someone found it.
+            "ringing" => self.tell(json!({"t": "ringing", "on": v["on"] == true})),
             "share" => self.shared(&v["share"]),
             // What someone sends with a tap comes through even while copies don't come by themselves.
             "clip" => if (self.settings().clip_in || v["asked"] == true) && !self.paused() {

@@ -25,6 +25,7 @@ window.__ev = (v) => {
   else if (v.t === 'moves') { if (S) { S.moves = v.moves; nav(); if (page === 'moves' || page === 'home') drawMoves(); pulse(); } }
   else if (v.t === 'cam') { camNews(v.cam); }
   else if (v.t === 'landed') { burst(); }
+  else if (v.t === 'ringing') { if (sub.ring !== v.on) { sub.ring = v.on; if (page === 'home') paint(); } }
   else if (v.t === 'fresh') fresh(v);
   else if (v.t === 'toast') toast(v.text);
   else if (v.t === 'drag') over(v); else if (v.t === 'dropped') dropped(v);
