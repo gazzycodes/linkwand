@@ -204,10 +204,27 @@ fun scenario(dir: File, real: Boolean) {
     step("Another phone at the same address") {
         val other = Folder(File(dir, "c"), "Gone soon"); val second = Link(other, 47121); second.start(); ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}", "127.0.0.1:47121")))
         ui("pair", "on" to true); second.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); until(20000) { !state().getJSONObject("pairing").isNull("asking") }; ui("answer", "yes" to true); check("a second phone is there too", until(20000) { second.now != null && phoneOn() == 2 })
+        if (!real && second.now != null && link.now != null) {
+            phone.events.clear(); other.events.clear(); fake("text", "text" to "for both"); check("a copy on the PC reaches both", other.next<Event.Clip>()?.msg?.json?.optString("text") == "for both" && phone.next<Event.Clip>()?.msg?.json?.optString("text") == "for both")
+            log(true); second.now!!.send("clip", "kind" to "text", "text" to "from the second"); check("a copy on one phone reaches the PC", until { log().any { it.optString("clip") == "from the second" } })
+            val file = File(dir, "both.bin").apply { writeBytes(Random.nextBytes(20 shl 20)) }; fun item(n: String) = listOf(Item(n, file.length(), 1) { file.inputStream() })
+            val a = link.put(pc.id, item("one.bin")); val b = second.put(other.pcs().first().id, item("two.bin")); check("both send at once, and both arrive", until(30000) { a.state == "done" && b.state == "done" }, "${a.state} ${b.state} ${a.err}${b.err}")
+            // Each holds a key. The one that goes takes only its own along.
+            log(true); s().send(Frame.Input(byteArrayOf(4, 0, 17, 1))); second.now!!.send(Frame.Input(byteArrayOf(4, 0, 16, 1))); until { log().count { it.has("input") } == 2 }; second.lost(); check("one that vanishes lets go of its own key", until { log().any { it.optString("input") == "Key(16, false)" } }); check("and of no other", log().none { it.optString("input") == "Key(17, false)" }); s().send(Frame.Input(byteArrayOf(4, 0, 17, 0)))
+            until(20000) { second.now != null }; val two = { second.now!! }
+            log(true); fun marks() = log().filter { it.has("aim") }.map { it.getBoolean("aim") }
+            link.ask(s(), "aim", "on" to true); second.ask(two(), "aim", "on" to true); second.ask(two(), "aim", "on" to false); check("the markers stay while one of them still aims", marks().last() && !marks().contains(false), marks()); link.ask(s(), "aim", "on" to false); check("and go with the last one", !marks().last(), marks())
+        }
         second.stop(); until { phoneOn() == 1 }; ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}"))); until { link.now != null }; val line = s(); val on = line.since; var gone = 0; val end = System.currentTimeMillis() + 12000
         while (System.currentTimeMillis() < end) { if (link.now !== line || !line.alive || phoneOn() != 1) gone++; Thread.sleep(50) }
         check("while the PC looks for that one, the first phone's line holds", gone == 0, "$gone of 240 looks found it broken or replaced, up since $on"); check("and it still answers", link.ask(s(), "places").json.has("places"))
         ui("unpair", "id" to state().getJSONArray("phones").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.first { !it.getBoolean("on") }.getString("id")); ui("addrs", "list" to JSONArray()); check("the one that's gone can be removed", state().getJSONArray("phones").length() == 1)
+    }
+
+    if (!real) step("Markers after a silence") {
+        fun marks() = log().filter { it.has("aim") }.map { it.getBoolean("aim") }
+        log(true); link.ask(s(), "aim", "on" to true); check("they come up", marks() == listOf(true)); check("they go when the phone says nothing for a while", until { marks() == listOf(true, false) })
+        link.ask(s(), "aim", "on" to true, "keep" to true); check("and are back once it goes on", marks() == listOf(true, false, true), marks()); link.ask(s(), "aim", "on" to false); link.ask(s(), "aim", "on" to true, "keep" to true); check("after the end nothing brings them back", marks() == listOf(true, false, true, false), marks())
     }
 
     step("Unpairing") {

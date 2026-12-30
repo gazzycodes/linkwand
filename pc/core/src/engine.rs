@@ -34,7 +34,7 @@ pub struct Engine {
     places: Arc<Places>, moves: Mutex<VecDeque<Arc<Move>>>, clips: Mutex<VecDeque<(i64, bool, Clip)>>, offers: Mutex<VecDeque<(String, Vec<PathBuf>)>>,
     /// What a grab gave to which phone. Only that can be fetched while seeing files is off.
     given: Mutex<VecDeque<(String, PathBuf)>>,
-    last_clip: Mutex<([u8; 32], Option<Instant>)>, front: Mutex<Value>, media: Mutex<Value>, paused: AtomicBool, steer: Mutex<Option<Instant>>, aiming: Mutex<Option<Instant>>,
+    last_clip: Mutex<([u8; 32], Option<Instant>)>, front: Mutex<Value>, media: Mutex<Value>, paused: AtomicBool, steer: Mutex<Option<Instant>>, aiming: Mutex<HashMap<String, (Instant, bool)>>,
     ui: broadcast::Sender<Value>, woke: Notify, next: AtomicU64, rt: tokio::runtime::Handle, find_port: u16,
     /// A few transfers move at a time and the others wait their turn. All at once they would only get in each other's way.
     turns: tokio::sync::Semaphore,
@@ -100,7 +100,7 @@ impl Engine {
         let quiet = { let mut s = self.steer.lock().unwrap(); if s.is_some_and(|t| t.elapsed() > Duration::from_secs(3)) { *s = None; true } else { false } };
         if quiet { self.desk.steering(false); self.poke() }
         // The markers vanish by themselves if the phone stops asking for them.
-        let gone = { let mut a = self.aiming.lock().unwrap(); if a.is_some_and(|t| t.elapsed() > Duration::from_secs(4)) { *a = None; true } else { false } };
+        let gone = { let mut a = self.aiming.lock().unwrap(); let was = a.values().any(|x| x.1); for x in a.values_mut() { x.1 &= x.0.elapsed() < Duration::from_secs(4) } was && !a.values().any(|x| x.1) };
         if gone { let _ = self.desk.aim(false); }
         let old = { let mut p = self.pairing.lock().unwrap(); if p.as_ref().is_some_and(|x| !x.offer.fresh() && x.asking.is_none()) { let run = p.as_ref().map_or(0, |x| x.run); *p = Some(Pairing { run, offer: Offer::new(self.me.print(), &self.desk.name()), asking: None, answer: None }); true } else { false } };
         if old { self.poke() }
@@ -330,7 +330,7 @@ impl Engine {
 
     fn serve(&self, id: &str, v: Value) -> Frame {
         let q = v["q"].clone();
-        match self.respond(&v) {
+        match self.respond(id, &v) {
             Ok((mut a, b)) => { if v["t"] == "grab" { self.give(id, &a) } if !a.is_object() { a = json!({"v": a}) } a["t"] = json!("re"); a["q"] = q; a["ok"] = json!(true); Frame::Msg(a, b) }
             Err(e) => Frame::msg(json!({"t": "re", "q": q, "ok": false, "err": format!("{e:#}")})),
         }
@@ -342,7 +342,15 @@ impl Engine {
         g.truncate(5000)
     }
 
-    fn respond(&self, v: &Value) -> Result<(Value, Vec<u8>)> {
+    /// The markers are up while any phone aims. One that was silent for a while gets them back as soon as it asks again.
+    fn aim(&self, id: &str, on: bool, keep: bool) -> Result<Value> {
+        let show = { let mut a = self.aiming.lock().unwrap(); let up = a.values().any(|x| x.1);
+            if keep { if let Some(x) = a.get_mut(id) { *x = (Instant::now(), true) } } else if on { a.insert(id.into(), (Instant::now(), true)); } else { a.remove(id); }
+            let now = a.values().any(|x| x.1); (now != up).then_some(now) };
+        if keep { if show == Some(true) { self.desk.aim(true)?; } return Ok(json!({"windows": self.desk.windows()?})) }
+        if on || show.is_some() { self.desk.aim(on) } else { Ok(json!({})) }
+    }
+    fn respond(&self, id: &str, v: &Value) -> Result<(Value, Vec<u8>)> {
         let s = self.settings(); let what = v["t"].as_str().unwrap_or("");
         if self.paused() { bail!("Paused on the PC") }
         let need = |ok: bool, w: &str| if ok { Ok(()) } else { Err(anyhow::anyhow!("{w} is switched off on the PC")) };
@@ -360,7 +368,7 @@ impl Engine {
             "trash" => { let p = path()?; if p.parent().is_none() { bail!("Not a whole drive") } self.desk.trash(&p)?; (json!({}), vec![]) }
             "openfile" => { self.desk.open(&path()?.to_string_lossy())?; (json!({}), vec![]) }
             "shot" => self.desk.shot(v)?,
-            "aim" => { let on = v["on"] == true; *self.aiming.lock().unwrap() = on.then(Instant::now); if v["keep"] == true { return Ok((json!({"windows": self.desk.windows()?}), vec![])) } (self.desk.aim(on)?, vec![]) }
+            "aim" => (self.aim(id, v["on"] == true, v["keep"] == true)?, vec![]),
             "windows" => (json!({"windows": self.desk.windows()?}), vec![]),
             "grab" => (self.desk.grab(v)?, vec![]),
             "near" => (self.desk.near(v)?, vec![]),
