@@ -154,7 +154,7 @@ class Notices(private val s: LinkWand) {
         if (known && (r.importance == NotificationManager.IMPORTANCE_MIN || r.importance == NotificationManager.IMPORTANCE_NONE || r.isSuspended)) return null
         val silent = known && r.importance < NotificationManager.IMPORTANCE_DEFAULT; if (silent && !s.store.on("notices.silent")) return null
 
-        @Suppress("DEPRECATION") val info = try { e.getParcelable<ApplicationInfo>("android.appInfo") } catch (_: Exception) { null }
+        @Suppress("DEPRECATION") val info = try { e.getParcelable<ApplicationInfo>("android.appInfo")?.takeIf { it.packageName == n.packageName /* What Android covers up carries Android's own. */ } } catch (_: Exception) { null }
         val j = obj("id" to n.key, "app" to app, "name" to label(app, info), "ago" to (System.currentTimeMillis() - (if (x.`when` in 1..System.currentTimeMillis() && System.currentTimeMillis() - x.`when` < 7 * 86_400_000L) x.`when` else n.postTime)).coerceAtLeast(0), "clear" to n.isClearable, "busy" to busy(),
             "loud" to (!silent && !rule.calm && !(known && !r.matchesInterruptionFilter())))
         var title = clean(e.getCharSequence(Notification.EXTRA_TITLE_BIG) ?: e.getCharSequence(Notification.EXTRA_TITLE), 200); var text = clean(e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() } ?: e.getCharSequence(Notification.EXTRA_TEXT), 4000)
