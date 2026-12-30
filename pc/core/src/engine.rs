@@ -240,7 +240,7 @@ impl Engine {
                 if on { for (t, x) in [("front", &self.front), ("media", &self.media)] { let x = x.lock().unwrap().clone(); if !x.is_null() { let mut x = x; x["t"] = json!(t); let _ = l.tx.send(Frame::msg(x)); } } }
                 self.poke()
             }
-            "battery" => { *l.battery.lock().unwrap() = v; self.poke() }
+            "battery" => { *l.battery.lock().unwrap() = json!({"level": v["level"].as_i64(), "charging": v["charging"] == true}); self.poke() }
             // Sent on greeting and whenever one of them changes, so the window never shows an old one.
             "facts" => {
                 let name = v["name"].as_str().unwrap_or("").chars().filter(|c| !c.is_control()).take(60).collect::<String>();
