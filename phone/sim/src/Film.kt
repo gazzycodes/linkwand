@@ -249,6 +249,24 @@ fun webcam(dir: File, film: Film) {
         man.cut()
         check("the phone stops, the PC shows the away card", until { cam().isNull("live") && cam().getString("scene") == "away" })
     }
+    // The program there is held still, as when the PC falls asleep in the middle of a call.
+    System.getenv("LINKWAND_PC")?.let { pc ->
+        step("the PC vanishes without a word") {
+            fun hold(on: Boolean) = ProcessBuilder("kill", if (on) "-STOP" else "-CONT", pc).start().waitFor()
+            man.live()
+            man.roll()
+            check("live", until { cam().getBoolean("flows") })
+            Thread.sleep(1500)
+            hold(true)
+            try {
+                Thread.sleep(6000)
+                check("a short silence changes nothing", man.why == null)
+                check("then the phone knows, and can wait for it", until(6000) { man.why != null }, man.why)
+            } finally { hold(false) }
+            check("and goes live again once it is back", until(20_000) { try { man.live(); true } catch (_: Exception) { false } } && until { cam().getBoolean("flows") })
+            man.cut()
+        }
+    }
     link.stop()
 }
 
