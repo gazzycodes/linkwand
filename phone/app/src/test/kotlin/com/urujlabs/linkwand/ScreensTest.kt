@@ -250,6 +250,14 @@ class ScreensTest {
 
     // ---- the webcam ----
 
+    /** A line that ends while the screen is dark starts nothing new. It once went live again there, and then threw itself out. */
+    @Test fun darkStaysDark() {
+        Rig.open(Manifest.permission.CAMERA); Rig.pair(); webcam("PAUSED"); val w = Rig.s.webcam
+        val at = (w.javaClass.getDeclaredField("h").apply { isAccessible = true }.get(w) as android.os.Handler).looper
+        w.ended("The link to the PC broke", false); org.robolectric.Shadows.shadowOf(at).idleFor(java.time.Duration.ofSeconds(3))
+        Rig.yes("a line that ends in the dark isn't replaced", w.trouble == "" && w.phase == com.urujlabs.linkwand.webcam.Webcam.Phase.PAUSED, "${w.phase} ${w.trouble}"); webcam("OFF")
+    }
+
     /** Puts the webcam into a state by hand. The real camera and video chip are tried on real Androids. */
     private fun webcam(phase: String, more: org.json.JSONObject = obj()) {
         val w = Rig.s.webcam
