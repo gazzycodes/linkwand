@@ -371,7 +371,8 @@ class E2e : Instrumentation() {
         sh("input keyevent 3")
         SystemClock.sleep(800)
         sh("am start -n $pkg/.ui.MainActivity -a open.webcam.live --es page webcam.live")
-        check("the page shows its button and waits", sees("Go live") && !until(6000) { !cam().isNull("live") } && cameraOff(1000))
+        // The page has a preview of its own, which stays on the phone. So the camera may run, but nothing may be live.
+        check("the page shows its button and waits", sees("Go live") && !until(6000) { !cam().isNull("live") } && find("Go live") != null)
         sh("input keyevent 3")
         look("Meetings")
         until(15000) { "Meetings wants a camera" in posted() }
