@@ -138,6 +138,37 @@ fn moves(folder: &Path) -> anyhow::Result<usize> {
     Ok(failed)
 }
 
+/// Somebody who doesn't sit in the middle, with the zoom pulled out slowly: they come closer and stay in the picture.
+fn zooms(folder: &Path) -> anyhow::Result<usize> {
+    let mut failed = 0;
+    for (name, size, s) in [
+        ("upright, to the left", (720, 960), Stance { x: 0.3, y: 0.42, size: 0.2, ..Default::default() }),
+        ("on its side, to the right", (960, 540), Stance { x: 0.72, y: 0.4, size: 0.25, ..Default::default() }),
+        ("on its side, low", (960, 540), Stance { x: 0.35, y: 0.6, size: 0.25, ..Default::default() }),
+    ] {
+        for follow in [false, true] {
+            let mut room = Room::new(folder, size, "natural", Framing { follow, ..Default::default() })?;
+            room.stay(s, 1.5)?;
+            let before = room.head().unwrap_or_default();
+            let mut lost = 0;
+            for i in 0..=45 {
+                room.studio.near = 1.0 + i as f32 / 30.0;
+                room.show(s)?;
+                if i % 5 == 0 {
+                    lost += room.head().is_none_or(|f| f.y - f.size / 2.0 < -0.03 || f.y + f.size / 2.0 > 1.03 || !(0.1..0.9).contains(&f.x)) as usize
+                }
+            }
+            room.stay(s, 0.7)?;
+            let after = room.head().unwrap_or_default();
+            room.save(&folder.join(format!("zoom-{}-{follow}.jpg", name.replace([',', ' '], "-"))))?;
+            let closer = after.size / before.size.max(0.01);
+            room.check(lost == 0 && closer > 1.6, format!("zoom, {name}, follow {follow}: the head is {closer:.1} times as large, at {:.2} {:.2}, and cut {lost} times on the way", after.x, after.y));
+            failed += room.failed
+        }
+    }
+    Ok(failed)
+}
+
 fn calm(folder: &Path) -> anyhow::Result<usize> {
     let base = Stance { size: 0.22, y: 0.45, ..Default::default() };
     let mut failed = 0;
@@ -263,7 +294,7 @@ fn main() -> anyhow::Result<()> {
     std::fs::create_dir_all(folder)?;
     let only = std::env::args().nth(2).unwrap_or_default();
     let mut failed = 0;
-    for (name, part) in [("still", still as fn(&Path) -> anyhow::Result<usize>), ("moves", moves), ("calm", calm), ("edges", edges), ("cost", cost)] {
+    for (name, part) in [("still", still as fn(&Path) -> anyhow::Result<usize>), ("moves", moves), ("zooms", zooms), ("calm", calm), ("edges", edges), ("cost", cost)] {
         if only.is_empty() || only == name {
             println!("{name}");
             failed += part(folder)?
