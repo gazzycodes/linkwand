@@ -249,7 +249,7 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
 
     private fun settle(m: Move, p: Pipe, s: Socket, work: () -> Unit) {
         m.state = "go"; m.err = ""; host.event(Event.Changed); s.soTimeout = 30_000; p.quiet = { s.soTimeout = it }
-        try { work(); m.state = "done"; if (!m.out) host.event(Event.Arrived(m)) }
+        try { work(); m.state = "done"; m.redo = null; if (!m.out) host.event(Event.Arrived(m)) }
         catch (e: Stopped) { m.state = "stopped"; try { p.write(Frame.Msg(obj("err" to "Stopped on the phone"))) } catch (_: Exception) { } }
         catch (e: Refused) { m.state = "failed"; m.err = e.message ?: ""; try { p.write(Frame.Msg(obj("err" to m.err))); drain(p, s) } catch (_: Exception) { } }
         catch (e: IOException) { m.state = if (m.p.stop) "stopped" else "wait"; m.err = e.message ?: "" }

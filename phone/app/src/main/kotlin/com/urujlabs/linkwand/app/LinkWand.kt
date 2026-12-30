@@ -153,11 +153,13 @@ class LinkWand private constructor(val c: Context) : Host {
         // What someone sends from the PC with a click comes through even while copies don't come by themselves.
         val j = e.msg.json; if (!share(e.from.pc.id).toPhone && !j.optBoolean("asked")) return
         when (j.optString("kind")) {
-            "text" -> { val t = j.optString("text"); lastSent = "t$t"; main.post { board.setPrimaryClip(ClipData.newPlainText(MARK, t)) } }
-            "image" -> if (store.on("clip.pics")) { val f = File(c.cacheDir, "clip").apply { mkdirs() }.let { File(it, "copied.png") }; f.writeBytes(e.msg.blob); lastSent = "p"; main.post { board.setPrimaryClip(ClipData(MARK, arrayOf("image/png"), ClipData.Item(Files.uri(c, f)))) } }
+            "text" -> { val t = j.optString("text"); lastSent = "t$t"; main.post { place(ClipData.newPlainText(MARK, t)) } }
+            "image" -> if (store.on("clip.pics")) { val mime = if (j.optString("mime") == "image/jpeg") "image/jpeg" else "image/png"; val f = File(c.cacheDir, "clip").apply { mkdirs() }.let { File(it, if (mime == "image/jpeg") "copied.jpg" else "copied.png") }; f.writeBytes(e.msg.blob); lastSent = "p"; main.post { place(ClipData(MARK, arrayOf(mime), ClipData.Item(Files.uri(c, f)))) } }
             "files" -> { offer = j; Notes.offered(c, j) }
         }
     }
+    /** Android hands copies from app to app in pieces of at most a megabyte, and throws at whoever comes with more. */
+    private fun place(d: ClipData) = try { board.setPrimaryClip(d) } catch (_: RuntimeException) { android.widget.Toast.makeText(c, "What was copied on the PC is too long for this phone's clipboard", android.widget.Toast.LENGTH_LONG).show() }
     enum class Copied { SENT, ONCE, NOTHING, NO_PC, SAME, OFF }
     /** Whether copies go to this PC without anyone asking. */
     private fun flows(s: Session) = share(s.pc.id).toPc && !s.paused && (s.shares || s.allows("clip"))
@@ -174,12 +176,16 @@ class LinkWand private constructor(val c: Context) : Host {
     }
     /** [asked]: someone tapped for just this text, so it goes even while copies stay here by themselves. */
     fun sendText(t: String, asked: Boolean): Boolean { val s = link.now ?: return false; if (if (asked) s.paused else !flows(s)) return false; lastSent = "t$t"; s.send("clip", "kind" to "text", "text" to t.take(1 shl 20), "asked" to asked); return true }
-    private fun picture(u: Uri): ByteArray? = try { val b = c.contentResolver.openInputStream(u)!!.use { BitmapFactory.decodeStream(it) }; ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray().takeIf { it.size < 20 shl 20 } } catch (_: Exception) { null }
+    private fun picture(u: Uri): ByteArray? = try { val b = c.contentResolver.openInputStream(u)!!.use { BitmapFactory.decodeStream(it) }; ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.PNG, 100, it) }.toByteArray().takeIf { it.size < 16 shl 20 } ?: listOf(95, 80).firstNotNullOfOrNull { q -> ByteArrayOutputStream().also { b.compress(Bitmap.CompressFormat.JPEG, q, it) }.toByteArray().takeIf { it.size < 16 shl 20 } } } catch (_: Exception) { null }
 
     /** Sends files, photos or anything shared with the app. */
     fun send(uris: List<Uri>, at: JSONObject? = null, to: String? = null, done: (Move?) -> Unit = {}) = give({ Load(uris.mapNotNull { things.item(it) }) }, at, to, done)
     /** A whole folder somebody picked, with everything in it. */
-    fun sendFolder(tree: Uri, to: String? = null, done: (Move?) -> Unit = {}) = give({ things.folders.load(tree) }, null, to, done)
+    fun sendFolder(tree: Uri, to: String? = null, done: (Move?) -> Unit = {}) {
+        // Without this the folder could be read only until the app is swiped away, in the middle of a long way.
+        val r = c.contentResolver; val had = r.persistedUriPermissions.any { it.uri == tree }; val read = Intent.FLAG_GRANT_READ_URI_PERMISSION; if (!had) try { r.takePersistableUriPermission(tree, read) } catch (_: Exception) { }
+        give({ things.folders.load(tree) }, null, to) { m -> done(m); if (!had) link.later { while (m != null && (m.state == "go" || m.state == "wait")) Thread.sleep(3000); if (things.folders.chosen(Folders.FILES) != tree && things.folders.chosen(Folders.PHOTOS) != tree) r.releasePersistableUriPermission(tree, read) } }
+    }
     private fun give(what: () -> Load, at: JSONObject?, to: String?, done: (Move?) -> Unit) { val id = link.now?.pc?.id ?: list.firstOrNull()?.id ?: return done(null); link.later { val i = try { what() } catch (_: Exception) { Load(emptyList()) }; val m = if (i.none) null else link.put(id, i, JSONObject().apply { at?.let { put("at", it) }; to?.let { put("dir", it) } }); main.post { done(m) } } }
 
     // ---- ringing ----

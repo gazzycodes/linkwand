@@ -408,6 +408,18 @@ class E2e : Instrumentation() {
             val t = ArrayList<Long>(); open(); repeat(10) { i -> val s = System.nanoTime(); fake("text", "text" to "speed $i"); if (until(3000) { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "speed $i" }) t += (System.nanoTime() - s) / 1_000_000 }; check("copies are here fast", t.size == 10, "middle ${t.sorted().getOrNull(5)} ms with looking")
             fake("text", "text" to "same"); SystemClock.sleep(600); log(true); sh("input keyevent 3"); SystemClock.sleep(900); open(); SystemClock.sleep(1200); check("what came from the PC isn't sent back", "same" !in log())
         }
+        step("Shared by another app") {
+            // The test's own package is another app here: it hands over its files and is gone, long before the last one is read.
+            fun share(vararg n: String): JSONObject { val had = state().getJSONArray("moves").optJSONObject(0)?.optString("id"); sh("input keyevent 3"); SystemClock.sleep(900); sh("am start -n $pkg.test/$pkg.other.Shares --es names ${n.joinToString(",")}"); fun m() = state().getJSONArray("moves").optJSONObject(0) ?: JSONObject()
+                until(15000) { m().optString("id").let { it.isNotEmpty() && it != had } }; until(90000) { m().optString("state") !in listOf("go", "wait") }; return m() }
+            share("20-a.bin", "20-b.bin", "20-c.bin").let { check("three files from it all arrive", it.optString("state") == "done" && it.optInt("files") == 3 && it.optString("note").isEmpty(), "${it.optString("state")}, ${it.optInt("files")} files, ${it.optString("note")}${it.optString("err")}") }
+            share("stream-9-d.bin").let { check("one that comes as a stream too", it.optString("state") == "done" && it.optLong("total") == 9L shl 20, "${it.optString("state")}, ${it.optLong("total")} bytes, ${it.optString("err")}") }
+            share("stream-400-e.bin").let { check("also a very large one", it.optString("state") == "done" && it.optLong("total") == 400L shl 20, "${it.optString("state")}, ${it.optLong("total")} bytes, ${it.optString("err")}") }
+        }
+        step("Very long copies") {
+            for (n in listOf(300_000, 600_000, 1_000_000)) { fake("text", "text" to "long ".repeat(n / 5)); SystemClock.sleep(4000); val t = main { board.primaryClip?.getItemAt(0)?.text?.length }; say("        $n letters copied on the PC: the phone has $t") }
+            check("the app goes on after them", linked()); fake("text", "text" to "short again"); check("and takes the next one", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "short again" })
+        }
         step("Switching the clipboard") {
             fun pcHas(a: Boolean, b: Boolean) = until { state().getJSONObject("settings").let { it.getBoolean("clip_in") == a && it.getBoolean("clip_out") == b } }
             fun copy(t: String) = main { board.setPrimaryClip(ClipData.newPlainText("x", t)) }
