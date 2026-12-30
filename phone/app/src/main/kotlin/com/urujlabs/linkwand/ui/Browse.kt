@@ -9,7 +9,9 @@ import android.widget.*
 import com.urujlabs.linkwand.link.*
 import org.json.JSONArray
 import org.json.JSONObject
-import java.util.concurrent.Executors
+import java.util.concurrent.LinkedBlockingQueue
+import java.util.concurrent.ThreadPoolExecutor
+import java.util.concurrent.TimeUnit
 
 /** The PC's folders on the phone. */
 class BrowsePage(a: MainActivity) : Page(a) {
@@ -17,7 +19,7 @@ class BrowsePage(a: MainActivity) : Page(a) {
     private var path: String? = null; private val trail = ArrayList<Pair<String?, Int>>(); private var all = listOf<Entry>(); private val chosen = LinkedHashMap<String, Entry>(); private var turn = 0; private var found = false
     private val title = a.label("PC files", 20f, look.text, true, 1).foreign(); private val where = a.label("", 13f, look.dim, false, 1).foreign().apply { ellipsize = android.text.TextUtils.TruncateAt.START }; private val find = a.field("Search this PC").apply { imeOptions = EditorInfo.IME_ACTION_SEARCH or EditorInfo.IME_FLAG_NO_FULLSCREEN; setOnEditorActionListener { _, _, _ -> a.hideKeys(this); search(text.toString().trim()); true } }
     private val add = a.square("plus", "Add here") { addHere() }; private val bar = row(a) { visibility = View.GONE; background = shape(look.high, 0f); pad(14, 9) }; private val note = a.label("", 15f, look.dim).apply { gravity = Gravity.CENTER; pad(28, 40) }
-    private val pool = Executors.newFixedThreadPool(3); private val pics = object : android.util.LruCache<String, Bitmap>(24 shl 20) { override fun sizeOf(k: String, v: Bitmap) = v.byteCount }
+    /* Its threads end by themselves once there is nothing to look up. A page that was left would keep them for good otherwise. */ private val pool = ThreadPoolExecutor(3, 3, 5, TimeUnit.SECONDS, LinkedBlockingQueue()).apply { allowCoreThreadTimeOut(true) }; private val pics = object : android.util.LruCache<String, Bitmap>(24 shl 20) { override fun sizeOf(k: String, v: Bitmap) = v.byteCount }
     private val ad = object : BaseAdapter() {
         override fun getCount() = all.size; override fun getItem(i: Int) = all[i]; override fun getItemId(i: Int) = i.toLong()
         override fun getView(i: Int, v: View?, p: ViewGroup): View { val e = all[i]; val l = (v as? Line) ?: Line(a, "file", " ", " ", tail = a.square("ellipsis-vertical", "More", 48) { }.apply { tag = "more" }).outside(sub = true).apply { background = a.touch(0, 0f) }

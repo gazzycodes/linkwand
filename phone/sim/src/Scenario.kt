@@ -49,7 +49,7 @@ fun scenario(dir: File, real: Boolean) {
     step("What the PC shows about the phone") {
         fun ph() = state().getJSONArray("phones").getJSONObject(0)
         fun soon(what: String, f: () -> Boolean) { val t = System.nanoTime(); val ok = until(3000, f); check(what, ok, "${(System.nanoTime() - t) / 1_000_000} ms with asking") }
-        s().news("battery", obj("level" to 48, "charging" to false)); soon("its battery") { ph().getJSONObject("battery").getInt("level") == 48 }; s().news("battery", obj("level" to 49, "charging" to true)); soon("each new level") { ph().getJSONObject("battery").let { it.getInt("level") == 49 && it.getBoolean("charging") } }
+        s().news("battery", obj("level" to 48, "charging" to false)); soon("its battery") { ph().getJSONObject("battery").getInt("level") == 48 }; s().news("battery", obj("level" to 49, "charging" to true)); soon("each new level") { ph().getJSONObject("battery").let { it.getInt("level") == 49 && it.getBoolean("charging") } }; s().news("battery", obj("level" to "<b>9</b>", "charging" to true)); soon("only a number counts as one") { ph().getJSONObject("battery").isNull("level") }; s().news("battery", obj("level" to 49, "charging" to true))
         s().news("facts", obj("name" to "New name", "may" to obj("photos" to "some", "files" to "no"))); soon("its new name") { ph().getString("name") == "New name" }; soon("what it allows") { ph().getJSONObject("may").getString("photos") == "some" }; s().news("facts", obj("name" to phone.name, "may" to obj("photos" to "yes"))); soon("and back") { ph().getString("name") == phone.name && ph().getJSONObject("may").getString("photos") == "yes" }
         if (!real) { val d = link.ask(s(), "places").json.getJSONArray("places").getJSONObject(0).getString("path"); val a = link.ask(s(), "stamp", "path" to d).json.getLong("at"); Thread.sleep(30); link.ask(s(), "mkdir", "path" to d, "name" to "stamped"); check("a folder that changed says so", link.ask(s(), "stamp", "path" to d).json.getLong("at") > a); File(d, "stamped").delete() }
     }
@@ -248,10 +248,40 @@ fun scenario(dir: File, real: Boolean) {
     step("Another phone at the same address") {
         val other = Folder(File(dir, "c"), "Gone soon"); val second = Link(other, 47121); second.start(); ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}", "127.0.0.1:47121")))
         ui("pair", "on" to true); second.pair(Offer.parse(state().getJSONObject("pairing").getString("link"))!!); until(20000) { !state().getJSONObject("pairing").isNull("asking") }; ui("answer", "yes" to true); check("a second phone is there too", until(20000) { second.now != null && phoneOn() == 2 })
+        if (!real && second.now != null && link.now != null) {
+            phone.events.clear(); other.events.clear(); fake("text", "text" to "for both"); check("a copy on the PC reaches both", other.next<Event.Clip>()?.msg?.json?.optString("text") == "for both" && phone.next<Event.Clip>()?.msg?.json?.optString("text") == "for both")
+            log(true); second.now!!.send("clip", "kind" to "text", "text" to "from the second"); check("a copy on one phone reaches the PC", until { log().any { it.optString("clip") == "from the second" } })
+            val file = File(dir, "both.bin").apply { writeBytes(Random.nextBytes(20 shl 20)) }; fun item(n: String) = listOf(Item(n, file.length(), 1) { file.inputStream() })
+            val a = link.put(pc.id, item("one.bin")); val b = second.put(other.pcs().first().id, item("two.bin")); check("both send at once, and both arrive", until(30000) { a.state == "done" && b.state == "done" }, "${a.state} ${b.state} ${a.err}${b.err}")
+            // Each holds a key. The one that goes takes only its own along.
+            log(true); s().send(Frame.Input(byteArrayOf(4, 0, 17, 1))); second.now!!.send(Frame.Input(byteArrayOf(4, 0, 16, 1))); until { log().count { it.has("input") } == 2 }; second.lost(); check("one that vanishes lets go of its own key", until { log().any { it.optString("input") == "Key(16, false)" } }); check("and of no other", log().none { it.optString("input") == "Key(17, false)" }); s().send(Frame.Input(byteArrayOf(4, 0, 17, 0)))
+            until(20000) { second.now != null }; val two = { second.now!! }
+            log(true); fun marks() = log().filter { it.has("aim") }.map { it.getBoolean("aim") }
+            link.ask(s(), "aim", "on" to true); second.ask(two(), "aim", "on" to true); second.ask(two(), "aim", "on" to false); check("the markers stay while one of them still aims", marks().last() && !marks().contains(false), marks()); link.ask(s(), "aim", "on" to false); check("and go with the last one", !marks().last(), marks())
+        }
         second.stop(); until { phoneOn() == 1 }; ui("addrs", "list" to JSONArray(listOf("127.0.0.1:${link.at}"))); until { link.now != null }; val line = s(); val on = line.since; var gone = 0; val end = System.currentTimeMillis() + 12000
         while (System.currentTimeMillis() < end) { if (link.now !== line || !line.alive || phoneOn() != 1) gone++; Thread.sleep(50) }
         check("while the PC looks for that one, the first phone's line holds", gone == 0, "$gone of 240 looks found it broken or replaced, up since $on"); check("and it still answers", link.ask(s(), "places").json.has("places"))
         ui("unpair", "id" to state().getJSONArray("phones").let { a -> (0 until a.length()).map { a.getJSONObject(it) } }.first { !it.getBoolean("on") }.getString("id")); ui("addrs", "list" to JSONArray()); check("the one that's gone can be removed", state().getJSONArray("phones").length() == 1)
+    }
+
+    // Every word a phone can say, with nonsense in place of what belongs there. Whatever comes, the PC goes on as before.
+    if (!real) step("Nonsense from a phone") {
+        val dice = Random(7); val names = listOf("on", "id", "q", "name", "may", "what", "path", "share", "kind", "text", "url", "asked", "mime", "size", "m", "x", "y", "r", "all", "keep", "window", "max", "whole", "level", "at", "from", "count", "way", "to_pc", "to_phone", "items", "paths")
+        fun odd(deep: Int = 0): Any? = when (dice.nextInt(if (deep > 3) 8 else 11)) { 0 -> null; 1 -> dice.nextBoolean(); 2 -> dice.nextInt(); 3 -> dice.nextLong(); 4 -> dice.nextDouble() * 1e300; 5 -> ""; 6 -> "\u0000\u202e../..\\..\\" + "ä".repeat(dice.nextInt(300)); 7 -> listOf("text", "image", "/", "C:\\", "https://", "file:///etc", "-1")[dice.nextInt(7)]; 8 -> JSONArray((0..dice.nextInt(4)).map { odd(deep + 1) ?: JSONObject.NULL }); else -> JSONObject().also { o -> repeat(dice.nextInt(4)) { o.put(names[dice.nextInt(names.size)], odd(deep + 1) ?: JSONObject.NULL) } } }
+        fun message(t: String) = JSONObject().also { o -> repeat(dice.nextInt(7)) { o.put(names[dice.nextInt(names.size)], odd() ?: JSONObject.NULL) }; o.put("t", t) }
+        val words = listOf("pong", "ping", "awake", "battery", "facts", "fresh", "ringing", "share", "clip", "dial", "places", "ls", "stamp", "thumb", "search", "shot", "aim", "windows", "grab", "near", "read", "nothing", "")
+        val was = state().getJSONObject("settings").toString(); repeat(4000) { k -> if (link.now == null) until { link.now != null }; link.now?.send(Frame.Msg(message(words[k % words.size]), if (dice.nextInt(9) == 0) dice.nextBytes(dice.nextInt(2000)) else ByteArray(0))) }
+        check("the link is there, or comes back", until { link.now != null && link.ask(s(), "places").json.has("places") }); log(true); s().send("clip", "kind" to "text", "text" to "sense again"); check("and works as before", until { log().any { it.optString("clip") == "sense again" } })
+        // The clipboard's switches are the only thing here that a phone may change.
+        fun rest(t: String) = JSONObject(t).apply { remove("clip_in"); remove("clip_out") }.toString()
+        check("nothing was switched", rest(state().getJSONObject("settings").toString()) == rest(was)); ui("set", "key" to "clip_in", "value" to true); ui("set", "key" to "clip_out", "value" to true); s().news("facts", obj("name" to "Test Phone", "may" to JSONObject())); link.ask(s(), "aim", "on" to false)
+    }
+
+    if (!real) step("Markers after a silence") {
+        fun marks() = log().filter { it.has("aim") }.map { it.getBoolean("aim") }
+        log(true); link.ask(s(), "aim", "on" to true); check("they come up", marks() == listOf(true)); check("they go when the phone says nothing for a while", until { marks() == listOf(true, false) })
+        link.ask(s(), "aim", "on" to true, "keep" to true); check("and are back once it goes on", marks() == listOf(true, false, true), marks()); link.ask(s(), "aim", "on" to false); link.ask(s(), "aim", "on" to true, "keep" to true); check("after the end nothing brings them back", marks() == listOf(true, false, true, false), marks())
     }
 
     step("Unpairing") {
