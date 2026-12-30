@@ -299,6 +299,20 @@ fun webcamLogic() {
         while (t < from + ms) { feel((9.8 * -sin(r) * cos(p)).toFloat(), (9.8 * cos(r) * cos(p)).toFloat(), (9.8 * sin(p)).toFloat(), front, t); t += 100 }
         return t
     }
+    // The PC hangs up as soon as it reads the goodbye. The phone must not take that for a broken link, however busy it is.
+    step("Saying goodbye") {
+        val broken = java.util.concurrent.atomic.AtomicInteger(); val until = System.nanoTime() + 6_000_000_000; var n = 0
+        val busy = List(Runtime.getRuntime().availableProcessors() * 3) { Thread { while (System.nanoTime() < until) Math.sqrt(n.toDouble()) }.apply { isDaemon = true; start() } }
+        while (System.nanoTime() < until) { n++
+            val gone = java.util.concurrent.CountDownLatch(1)
+            val hears = object : java.io.InputStream() { override fun read(): Int { gone.await(); return -1 } }
+            val says = object : java.io.OutputStream() { override fun write(b: Int) {}; override fun write(b: ByteArray, o: Int, k: Int) { if ("bye" in String(b, o, k)) gone.countDown() } }
+            val l = CamLine(Pipe(hears, says), java.net.Socket(), 1_000_000, object : CamEars { override fun told(m: Frame.Msg) {}; override fun key() {}; override fun bits(perSecond: Int) {}; override fun ended(why: String, final: Boolean) { broken.incrementAndGet() } })
+            l.run(); l.close(); gone.await()
+        }
+        busy.forEach { it.join() }; Thread.sleep(400)
+        check("no goodbye is taken for a broken link", broken.get() == 0, "${broken.get()} of $n")
+    }
     step("how the webcam stands") {
         for ((roll, turned) in listOf(0.0 to 0, 90.0 to 1, 180.0 to 2, 270.0 to 3)) {
             val s = Stand(); s.hold(5.0, roll, false, 600, 0)
