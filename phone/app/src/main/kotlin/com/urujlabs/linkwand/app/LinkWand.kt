@@ -68,7 +68,7 @@ class LinkWand private constructor(val c: Context) : Host {
             is Event.Unpaired -> if (list.isEmpty()) { offer = null; c.stopService(Intent(c, LinkService::class.java)) }
             is Event.WantsCam -> main.post { com.urujlabs.linkwand.webcam.WebcamService.wanted(this, e.who) }
             is Event.Ring -> main.post { ring(e.on) }
-            is Event.Changed -> { if (link.now == null) { front = null; media = null } else if (visible) { val s = link.now!!; if (greeted !== s) { greeted = s; s.send("awake", "on" to true) } } else if (greeted !== link.now) greeted = link.now; follow(); main.post { Notes.refresh(this) } }
+            is Event.Changed -> { /* Looked at once: the link can go in this very moment. */ val s = link.now; if (s == null) { front = null; media = null } else if (visible) { if (greeted !== s) { greeted = s; s.send("awake", "on" to true) } } else if (greeted !== s) greeted = s; follow(); main.post { Notes.refresh(this) } }
             else -> {}
         }
         main.post { for (f in ears) f(e) }
