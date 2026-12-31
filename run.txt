@@ -1,0 +1,300 @@
+Android 15 (35)
+- Pairing
+  ok    a new phone is told what to do
+  ok    it asks before pairing
+  ok    the PC asks too
+  ok    connected
+  ok    the setup begins
+  ok    the phone says so
+  ok    the first tips go away with one tap
+- Clipboard
+  ok    PC to phone
+  ok    phone to PC, with the button
+  ok    and with the button in Quick Settings
+  ok    nothing goes without one of the app's own buttons
+  ok    and with the button in the notification
+  ok    the icon's menu is there
+  ok    and with the shortcut on the icon
+  ok    and from selected text
+  ok    a shared link opens on the PC
+  ok    copies are here fast  (middle 699 ms with looking)
+  ok    what came from the PC isn't sent back
+- Shared by another app
+  ok    three files from it all arrive  (done, 3 files, )
+  ok    one that comes as a stream too  (done, 9437184 bytes, )
+  ok    also a very large one  (done, 419430400 bytes, )
+- Very long copies
+        300000 letters copied on the PC: the phone has 300000
+        600000 letters copied on the PC: the phone has 600000
+        1000000 letters copied on the PC: the phone has 1000000
+  ok    the app goes on after them
+  ok    and takes the next one
+- Switching the clipboard
+  ok    both ways are on
+  ok    one tap on the first screen turns copies to the PC off, there too
+  ok    opening the app sends nothing
+  ok    a tap on Copy to PC still sends one
+  ok    on again
+  ok    what was copied while off stays here
+  ok    what is copied after it goes
+  ok    turned on the PC, the phone shows it
+  ok    and nothing comes  (copied after)
+  ok    not later either  (copied after)
+  ok    the next copy does
+        new buttons: Clip from PC, On | Clip from PC | On | Clip to PC, On | Clip to PC | On | On | Off | Off | Off
+        ToPcTile, press 1: 514 ms
+  ok    Quick Settings turns copies to the PC off
+        FromPcTile, press 1: 514 ms
+  ok    and copies from it
+        turned off: Clip from PC, Off | Clip from PC | Off | Clip to PC, Off | Clip to PC | Off | On | Off | Off | Off
+        ToPcTile, press 1: 515 ms
+        FromPcTile, press 1: 523 ms
+  ok    and on again
+  ok    the notification has both switches  ([Send copy, To PC: on, From PC: on])
+  ok    and turns them
+  ok    both ways
+  ok    no other app gets in where the keyboard does
+- Files
+  ok    a photo lands in the gallery
+  ok    a file lands in Download
+  ok    150 MB arrive  (96 MB/s)
+  ok    bit for bit
+  ok    and go back through Share
+  ok    the list shows them
+  ok    files copied on the PC are offered
+  ok    and come over
+- Folders
+  ok    a folder it can't use: the file is in the usual place
+  ok    and the PC hears why  (The folder Documents, Letters couldn't be used, so this went to the usual place)
+  ok    the folder's name is there  (12:07|LinkWand notification: |LinkWand notification: Connected to Test PC|Android System notification: |Wifi signal full.|Phone signal full.|Battery charging, 100 percent.|Back|Settings|Guide|Your PC|Test PC|Connected|Unpair|Pair another PC|Scan the code it shows|What this phone allows|Photos and videos|The PC can't show your photos|Allow|All files|The PC can't open your folders|Allow|Notification)
+  ok    and the other one's
+  ok    a file lands in the chosen folder  ([note2.txt])
+  ok    a photo in its own  ([photo.png])
+  ok    nothing to explain now  ()
+  ok    the same name twice keeps both  ([note2 (2).txt, note2.txt])
+  ok    150 MB arrive whole  (72 MB/s)
+  ok    no leftovers  ([big.bin, note2 (2).txt, note2.txt])
+  ok    the list shows it
+  ok    the folder is gone: said on the PC  (The folder Movies, Trips couldn't be used, so this went to Documents, Letters)
+  ok    and in the gallery again
+  ok    and said here
+  ok    one tap goes back to the usual
+  ok    Android's permission is given back too  ([])
+- Whole folders
+  ok    Android's window for folders
+  ok    the whole folder is on the PC, the empty one too  ([a.txt, deep/, deep/café-東京.txt, deep/er/, deep/er/film.bin, nothing/])
+  ok    the list says so, by the folder's name  (12:08|LinkWand notification: |LinkWand notification: Connected to Test PC|Android System notification: |Wifi signal full.|Phone three bars.|Battery charging, 100 percent.|Back|Files|Clear|Trip|Sent just now, 31 MB|photo.png|Arrived just now, 34 KB. The folder Movies, Trips couldn't be used, so this )
+  ok    places
+  ok    a folder of the PC
+  ok    the window again
+  ok    it lands in the open folder  ([a.txt, deep/, deep/café-東京.txt, deep/er/, deep/er/film.bin, nothing/])
+  ok    and shows up there
+  ok    while something hangs over it, it says where it goes  (12:08|LinkWand notification: |LinkWand notification: Connected to Test PC|Android System notification: |Wifi signal full.|Phone signal full.|Battery charging, 100 percent.|Test PC|Connected|Guide|Sett)
+  ok    let go: it is on the PC  ([20-a.bin, 20-b.bin, 20-c.bin, Trip/, Trip/a.txt, Trip/deep/, Trip/deep/café-東京.txt, Trip/deep/er/, Trip/deep/er/film.bin, Trip/nothing/, big.bin, dropped-369346.txt, stream-400-e.bin, stream-9-d.bin])
+  ok    and the page is itself again
+  ok    the folder again
+  ok    over an open folder it names that one
+  ok    and it lands there  ([Report.pdf, Trip/, Trip/a.txt, Trip/deep/, Trip/deep/café-東京.txt, Trip/deep/er/, Trip/deep/er/film.bin, Trip/nothing/, dropped-369346.txt])
+  ok    words: it says that they are copied
+  ok    and they are on the PC  ([{"clip":"words let go over it","us":1798675737600797},{"note":"clip","us":1798675737600808,"who":""}])
+- Control
+  ok    the trackpad opens
+  ok    its buttons follow the PC's app  (12:09|LinkWand notification: |LinkWand notification: Connected to Test PC|Android System notification: |Wifi signal full.|Phone signal full.|Battery charging, 100 percent.|Back|Pad|Remote|Grab|Auto: follow how I hold the phone, on|Auto|Test PC: Browser|Tune|Trackpad|Click|Type|Right click|New tab|Ne)
+  ok    one finger moves the pointer
+  ok    a tap clicks
+  ok    two fingers scroll
+  ok    a tap with two is a right click
+  ok    three fingers up shows all windows  ([{"input":"Key(91, true)","us":1798675751508090},{"input":"Key(9, true)","us":1798675751508093},{"input":"Key(9, false)","us":1798675751508095},{"input":"Key(91, false)","us":1798675751508096}])
+  ok    and there is a plain button
+  ok    the pointer answers quickly  (middle 502 ms, and asking alone takes 501 ms)
+        round 1 doesn't count, the two clocks couldn't be lined up: middle 31 ms, slowest in ten 31 ms, worst 31 ms, 30 of 30 arrived, clocks within 31.953 ms
+        round 2 doesn't count, the two clocks couldn't be lined up: middle 9 ms, slowest in ten 10 ms, worst 13 ms, 30 of 30 arrived, clocks within 11.004 ms
+        round 3 doesn't count, the two clocks couldn't be lined up: middle -194 ms, slowest in ten 27 ms, worst 250 ms, 30 of 30 arrived, clocks within 250.293 ms
+  ok    by the clock the pointer is quick, round 4  (middle 0 ms, slowest in ten 1 ms, worst 2 ms, 30 of 30 arrived, clocks within 1.948 ms)
+  ok    by the clock the pointer is quick, round 5  (middle 1 ms, slowest in ten 1 ms, worst 1 ms, 30 of 30 arrived, clocks within 1.646 ms)
+        round 6 doesn't count, the two clocks couldn't be lined up: middle -194 ms, slowest in ten 26 ms, worst 249 ms, 30 of 30 arrived, clocks within 250.346 ms
+        round 7 doesn't count, the two clocks couldn't be lined up: middle 6 ms, slowest in ten 7 ms, worst 7 ms, 30 of 30 arrived, clocks within 27.2265 ms
+        round 8 doesn't count, the two clocks couldn't be lined up: middle -194 ms, slowest in ten 26 ms, worst 249 ms, 30 of 30 arrived, clocks within 250.3815 ms
+        round 9 doesn't count, the two clocks couldn't be lined up: middle -73 ms, slowest in ten -73 ms, worst 148 ms, 30 of 30 arrived, clocks within 149.5325 ms
+  ok    by the clock the pointer is quick, round 10  (middle 0 ms, slowest in ten 0 ms, worst 0 ms, 30 of 30 arrived, clocks within 2.0025 ms)
+  ok    typing  ([{"input":"Text(\"h\")","us":1798676368005917},{"steering":true,"us":1798676368005921},{"input":"Text(\"e\")","us":1798676368170924},{"input":"Text(\"l\")","us":1798676368380183},{"input":"Text(\"l\")","us":1798676368423576},{"input":"Text(\"o\")","us":1798676368494902}])
+  ok    backspace
+  ok    Ctrl and C  ([{"input":"Key(67, true)","us":1798676370969172},{"input":"Key(67, false)","us":1798676370969176},{"input":"Key(17, false)","us":1798676370969178}])
+  ok    back closes only the typing
+  ok    sideways it still has everything
+  ok    what plays is shown
+  ok    next  ([{"input":"Key(176, true)","us":1798676381249494},{"input":"Key(176, false)","us":1798676381249498},{"steering":true,"us":1798676381249499}])
+  ok    volume
+  ok    Pause on the PC stops it
+  ok    nothing gets through
+  ok    and it comes back
+- Setting off
+  ok    the trackpad opens
+  ok    slowly in eight directions: it sets off from the spot, without a skip  (first step 0.18 px at most, a full one 0.4, the longest growth 0.18 of that)
+  ok    at medium speed in eight directions: it sets off from the spot, without a skip  (first step 0.25 px at most, a full one 3.3, the longest growth 0.16 of that)
+  ok    fast in eight directions: it sets off from the spot, without a skip  (first step 0.75 px at most, a full one 15.3, the longest growth 0.13 of that)
+  ok    a nudge of 4 dp is a pixel or two  ([2.1, 2.1, 2.1, 1.9, 2.1, 2.1, 2.1, 2.1])
+  ok    also when the phone is busy in the middle of it  ([2.4, 2.3, 2.4, 2.3, 2.4, 2.3, 2.4, 2.3])
+  ok    taps don't move it  ([{"input":"Button(0, true)","us":1798676518916850},{"input":"Button(0, false)","us":1798676519118481},{"input":"Button(0, true)","us":1798676519572904},{"input":"Button(0, false)","us":179867651970719)
+- Tuning
+  ok    the pad and the sliders are both there  (12:22|LinkWand notification: |LinkWand notification: Connected to Test PC|Android System notification: |Wifi signal full.|Phone signal full.|Battery charging, 100 percent.|Back|Pad|Remote|Grab|Auto: follow how I hold the phone, on|Auto|Test PC: Browser|Trackpad|Tune|Reset|Done|Usual: Right for most )
+  ok    Quick goes further at once  (233 and 393 px)
+  ok    Exact goes less far  (155 px)
+  ok    Calm still arrives  (188 px)
+  ok    a slider counts at once  (560 px)
+  ok    it is called a mix of one's own
+  ok    Reset brings the usual back  (233 and 233 px)
+  ok    and the buttons are back
+  ok    tilt has its own
+  ok    back closes only the tuning
+- Browsing
+  ok    places
+  ok    a folder
+  ok    the PC sees the phone's photos  ({"by":"taken","items":[{"id":"i1000000031","m":1798675664000,"n":"photo (1).png","s":34843,"v":false},{"id":"i1000000019","m":1798675587000,"n":"photo.png","s":)
+  ok    and their previews  ({"data":"\/9j\/4AAQSkZJRgABAQAAAQABAAD\/4gHYSUNDX1BST0ZJTEUAAQEAAAHIAAAAAAQwAABt)
+        places: {"all":false,"ok":true,"places":[],"q":4,"t":"re"}
+- Albums
+        Camera 2, Screenshots 1, LinkWand 2, Holiday 1, all 6, photos 6, videos 0, shots 1
+  ok    the camera's album is first, the others follow  ([Camera, Screenshots, LinkWand, Holiday])
+  ok    an album holds only its own  ([older.jpg])
+  ok    its cover can be shown
+  ok    by the day they were taken  ([Screenshot_1.jpg, photo (1).png, photo.png, june.jpg, march.jpg, older.jpg])
+  ok    the oldest first  ([older.jpg, march.jpg, june.jpg, photo.png, photo (1).png, Screenshot_1.jpg])
+  ok    by when they came here  ([Screenshot_1.jpg, older.jpg, june.jpg, march.jpg, photo (1).png, photo.png])
+  ok    by size
+  ok    only screenshots  ([Screenshot_1.jpg])
+  ok    only videos  ([])
+  ok    the months are known  ([[2026,12,3],[2025,6,1],[2024,3,1],[2023,1,1]])
+        20,000 rows in 16865 ms
+        a question alone takes [509, 504, 503, 505, 504] ms here
+  ok    with 20,000 photos: the first page  ([504, 505, 505] ms)
+  ok    it knows how many  (20006)
+  ok    with 20,000 photos: a page far down  ([504, 505, 505] ms)
+  ok    with 20,000 photos: the albums  ([501, 502, 504] ms)
+  ok    with 20,000 photos: the months  ([501, 501, 502] ms)
+  ok    with 20,000 photos: choosing them all, a quarter at a time  ([536, 539, 540] ms)
+        tidying up: Row too big to fit into CursorWindow requiredPos=14841, totalRows=5159
+- Point to grab
+        on screen: 12:25|LinkWand notification: |LinkWand notification: Connected to Test PC|Android System notification: |Wifi signal full.|Phone signal full.|Battery charging, 100 percent.|Back|Pad|Remote|Grab|Auto: follow how I hold the phone, on|Auto|Test PC: Browser|Tune|Your PC's screen|Picture|Aim at something,
+  ok    the PC puts up its markers
+  ok    the camera finds the pretend monitor
+  ok    a phone held still asks the PC seldom  (4 times in 6 s)
+        aimed at: "near":{"all":false,"m":0,"q":69,"r":143.62299930475675,"t":"near","x":1080.6139414249394,"y":504.352002552288}
+  ok    a finger that covers several links: that place comes closer  ([Tap grabs, New picture, Tap the one you want, Your newest photo, Swipe up to throw it at the PC, Throw it at the PC])
+  ok    back leads to the camera again
+        the light asked 3 times since
+  ok    between two links the picture stands still instead of taking one  ([Tap grabs, New picture, Tap the one you want, Your newest photo, Swipe up to throw it at the PC, Throw it at the PC])
+  ok    everything seen there is looked up
+  ok    a finger takes the one it touches  ([The upper one, Whole page, Open here, Text, Picture, Your newest photo, Swipe up to throw it at the PC, Throw it at the PC])
+  ok    closed, the camera goes on
+        the light asked 3 times since
+  ok    on a picture nobody knows a link of, it asks too, and never passes the page off as it  ([Tap grabs, New picture, Tap the one you want, Your newest photo, Swipe up to throw it at the PC, Throw it at the PC])
+  ok    touched there, it says so instead of giving the page  ([Tap grabs, New picture, No link can be read there. Tap its title instead, Your newest photo, Swipe up to throw it at the PC, Throw it at the PC])
+        the light asked 3 times since
+  ok    when the page moved in between, it asks and takes neither  ([Tap grabs, New picture, Tap the one you want, Your newest photo, Swipe up to throw it at the PC, Throw it at the PC])
+  ok    back to the camera
+  ok    swiped up, the picture's card is seen flying over the camera  (100% as it was)
+  ok    the magnet costs hardly any processor  (17080 ms with it, 16270 ms without, in 16 s of aiming)
+  ok    Grab takes what is under the cross  ([{"near":{"all":false,"m":0,"q":255,"r":143.62299930475675,"t":"near","x":1080.6139390781457,"y":504.352002852625},"us":1798676859120100},{"grab":{"m":0,"q":256,"t":"grab","x":1110,"y":494},"us":17986)
+  ok    a tap in the picture grabs
+  ok    the camera is off again  (Active Camera Clients:
+[]
+Allowed user IDs: 0
+
+== Camera service events log (most recent at top): ==
+  12-31 00:27:49 : DISCONNECT device 10 c)
+- Tuning the aim
+  ok    the camera shows the monitor
+  ok    ten times Tune, both sliders, Done, sideways and back: the camera runs on  ([])
+  ok    without losing its picture for a moment
+  ok    and finds the monitor
+  ok    a lost surface: it comes back by itself
+  ok    no pictures: it says so
+  ok    and Grab can't be pressed
+  ok    then it starts again by itself
+  ok    Picture closes the camera
+  ok    and Camera opens it
+  ok    another tab closes it
+  ok    back on Grab it runs
+  ok    quickly back and forth, it still runs
+  ok    leaving the app closes it
+- Webcam
+        not tried here: this PC side has no webcam
+- Ring
+  ok    it rings
+  ok    and stops
+- Swiping the notification away
+        beside it: 8 others
+  ok    it is there
+        asked for: android.widget.FrameLayout, true
+        gone with the screen reader's way
+  ok    it is in the shade, beside those of the files  (Clip from PC, On|Clip from PC|On|Clip to PC, On|Clip to PC|On|Copy to PC, Test PC|Copy to PC|Test PC|Internet, AndroidWifi|Internet|AndroidWifi|LinkWand|Expand|7|photo.png|From your PC. Tap to open.|big.bin|From your PC. Tap to open.|note2.txt|From your PC. Tap to open.|note2.txt and 1 more|2 files )
+  ok    it can be taken away, by a finger or the way a screen reader does it
+  ok    and it comes back by itself
+  ok    where one can see it, with the shade still open
+  ok    and in a shade opened anew
+  ok    with both buttons for the clipboard  (3)
+  ok    without a sound
+  ok    the link never stopped
+        Clear all left it alone
+  ok    after Clear all it is there too
+  ok    its buttons work
+        asked for: android.widget.FrameLayout, true
+        gone with the screen reader's way
+  ok    with Stay connected off it stays away  (true)
+  ok    opening the app brings it again
+- Asleep
+        in deep sleep the link is still there
+  ok    awake it is connected again
+  ok    and shows it
+  ok    copies work again
+- Losing Wi-Fi
+  ok    it finds back by itself
+  ok    and shows it
+- Resting
+  ok    the first screen is up  (12:34|LinkWand notification: Connected to Test PC|Android System notification: Serial console enabled|Wifi signal full.|Phone three bars.|Battery charging, 100 percent.|Test PC|Connected|Guide|Setting)
+  ok    a still home screen draws nothing  (0 frames in 20 s, 10 ms of processor)
+  ok    nor does a still trackpad  (0 frames in 10 s)
+  ok    in the background it rests  (0 ms of processor in 40 s)
+  ok    still connected
+- Settings
+  ok    settings open
+- Own icon
+  ok    it stands in the list of apps  ([YT Music, YouTube, Clock, Photos, Contacts, All apps, Search, Google app, Search web and more, Voice search, Google Lens, Home])
+  ok    a tap there opens it  ([Arrived 8 min ago, 9 B, Open, dropped-369346.txt, Sent 27 min ago, 6 B, dropped-369346.txt, Sent 27 min ago, 6 B])
+- Unpairing
+  ok    the phone forgets too
+  ok    the notification is gone
+203 passed, 0 failed
+ALL GOOD
+INSTRUMENTATION_CODE: -1
+- Pairing by camera
+OK
+  ok    the camera read the code  (3 s)
+  ok    paired by camera  (2 s)
+OK
+- Coming back
+  ok    lying flat, the trackpad
+  ok    leaning back, the remote
+  ok    flat again, the trackpad
+        gravity: 2041.793480957 -0.00 6.09 7.69 ;2041.943480957 -0.00 6.10 7.68 ;2042.093480957 -0.00 6.12 7.66 ;2042.243480957 -0.00 6.13 7.65 ;2042.393480957 -0.00 5.85 7.87 ;2042.543480957 -0.00 5.43 8.16 ;2042.693480957 -0.00 5.04 8.42 ;2042.843480957 -0.00 4.66 8.63 ;2042.993480957 -0.00 4.30 8.81 ;2043.143480957 -0.00 3.97 8.97 ;2043.293480957 -0.00 3.67 9.09 ;2043.443480957 -0.00 3.38 9.20 ;2043.593480957 -0.00 3.12 9.30 ;2043.743480957 -0.00 2.88 9.37 ;2043.893480957 -0.00 2.67 9.44 ;2044.043480957 -0.00 2.47 9.49 ;2044.193480957 -0.00 2.28 9.54 ;2044.343480957 -0.00 2.12 9.58 ;2044.493480957 -0.00 1.97 9.61 ;2044.643480957 -0.00 1.83 9.63 ;2044.793480957 -0.00 1.70 9.66 ;2044.943480957 -0.00 1.59 9.68 ;2045.093480957 -0.00 1.49 9.69 ;2045.243480957 -0.00 1.40 9.71 ;2045.393480957 -0.00 1.31 9.72 ;2045.543480957 -0.00 1.24 9.73 ;2045.693480957 -0.00 1.17 9.74 ;2045.843480957 -0.00 1.11 9.74 ;2045.993480957 -0.01 1.05 9.75 ;2046.143480957 -0.01 1.00 9.76 ;2046.293480957 -0.01 0.95 9.76 ;2046.443480957 -0.01 0.91 9.76 ;2046.593480957 -0.01 0.87 9.77 ;2046.743480957 -0.01 0.84 9.77 ;2046.893480957 -0.01 0.81 9.77 ;2047.043480957 -0.01 0.78 9.78 ;2047.193480957 -0.01 0.75 9.78 ;2047.343480957 -0.01 0.73 9.78 ;2047.493480957 -0.01 0.71 9.78 ;2047.643480957 -0.01 0.69 9.78 ;2047.793480957 -0.01 0.67 9.78 ;2047.943480957 -0.01 0.66 9.78 ;2048.093480957 -0.01 0.64 9.79 ;2048.243480957 -0.01 0.63 9.79 ;2048.393480957 -0.01 0.62 9.79 ;2048.543480957 -0.01 0.61 9.79 ;2048.693480957 -0.01 0.60 9.79 ;2048.843480957 -0.01 0.59 9.79 ;2048.993480957 -0.01 0.58 9.79 ;2049.143480957 -0.01 0.58 9.79 ;2049.293480957 -0.01 0.57 9.79 ;2049.443480957 -0.01 0.57 9.79 ;2049.593480957 -0.01 0.56 9.79 ;2049.743480957 -0.01 0.56 9.79 ;2049.893480957 -0.01 0.55 9.79 ;2050.043480957 -0.01 0.55 9.79 ;2050.193480957 -0.01 0.54 9.79 ;2050.343480957 -0.01 0.54 9.79 ;2050.493480957 -0.01 0.54 9.79 ;2050.643480957 -0.01 0.54 9.79 ;2050.793480957 -0.01 0.53 9.79 ;2050.943480957 -0.01 0.53 9.79 ;2051.093480957 -0.01 0.53 9.79 ;2051.243480957 -0.01 0.53 9.79 ;2051.393480957 -0.01 0.53 9.79 ;2051.543480957 -0.01 0.53 9.79 ;2051.693480957 -0.01 0.52 9.79 ;2051.843480957 -0.01 0.52 9.79 ;2051.993480957 -0.01 0.52 9.79 ;2052.143480957 -0.01 0.52 9.79 ;2052.293480957 -0.01 0.52 9.79 ;2052.443480957 -0.01 0.52 9.79 ;2052.593480957 -0.01 0.52 9.79 ;2052.743480957 -0.01 0.52 9.79 ;2052.893480957 -0.01 0.52 9.79 ;2053.043480957 -0.01 0.52 9.79 ;2053.193480957 -0.01 0.52 9.79 ;2053.343480957 -0.01 0.52 9.79 ;2053.493480957 -0.01 0.52 9.79 ;2053.643480957 -0.01 0.52 9.79 ;2053.793480957 -0.01 0.52 9.79 ;2053.943480957 -0.01 0.52 9.79 ;2054.093480957 -0.01 0.51 9.79 ;2054.243480957 -0.01 0.51 9.79 ;2054.393480957 -0.01 0.51 9.79 ;2054.543480957 -0.01 0.51 9.79 ;
+47111
+  ok    the link is back after adb started anew  (4 s)
+- The keyboard's copies
+  ok    a stranger is turned away
+  ok    it is told that a PC is there  (there=true)
+  ok    its copy is taken  (sent=true)
+  ok    and is on the PC
+  ok    with copies to the PC off it isn't  (sent=false)
+  ok    nor later
+  ok    on again, the next one is  (sent=true)
+  ok    and is on the PC too
+- And back again
+  ok    after its process died  (8 s)
+  ok    and a minute later it is still there
+  ok    after an update  (7 s)
+47111
+  ok    after the phone restarted, without opening the app  (16 s)
+  ok    the clipboard is as it was left
+  ok    and the phone says so
+  ok    and follows
