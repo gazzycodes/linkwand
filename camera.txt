@@ -1,0 +1,1500 @@
+12-31 17:22:41.274  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:41.350  5300  5300 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-31 17:22:41.360  1145  5083 E HardwareInfoFeatureProviderImpl: 	at com.android.settings.core.PreferenceControllerListHelper.getPreferenceControllersFromXml(PreferenceControllerListHelper.java:83)
+12-31 17:22:41.637  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:41.895  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:41.973  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:42.048   913   959 V WindowManagerShell: Transition requested: android.os.BinderProxy@9589cf4 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=64454 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3455c1d} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{2073e92 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:22:42.355   548   566 V WindowManager: Sent Transition #9 createdAt=12-31 17:22:42.024 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=64454 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7f9f584 Task{6c26464 #8 type=standard A=10192:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{653f16d com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:22:42.933  5319  5368 I Gralloc4: mapper 4.x is not supported
+12-31 17:22:43.034  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:43.551  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:43.997  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.082  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.090  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.098  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.114  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.364  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.648  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.814  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.844  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.884  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:44.942  1543  5163 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:45.097  1543  5163 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:45.232  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:45.272  1543  2835 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:45.305  1543  2835 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:45.592  5300  5317 I Gralloc4: mapper 4.x is not supported
+12-31 17:22:45.651  1543  2835 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:45.737  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:45.845  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.018  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.092  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.170  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.237  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.297  1543  5163 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.642  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.786  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:46.889  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.126  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.208  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.341  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.394   548   642 D ActivityManager: freezing 3861 com.android.camera2
+12-31 17:22:47.703  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.776  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.836  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.845  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.864  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.897  1543  3549 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.913  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:47.964  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.070  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.100  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.211  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.389  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.543  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.612  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.628  1543  2835 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.764  1543  2835 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.939  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:48.973  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.109  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.148  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.164  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.198  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.206  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.213  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.248  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.273  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.287  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.297  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.322  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.351  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.366  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.379  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.387  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.396  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.421  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.440  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.474  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.492  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.512  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.527  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.548  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.573  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.592  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.604  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.611  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.618  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.629  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.651  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.670  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.679  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.709  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.724  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.756  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.768  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.798  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.812  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.815  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.824  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.857  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.868  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.887  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.960  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:49.981  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.051  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.062  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.094  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.108  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.160  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.173  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.199  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.291  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.322  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.347  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.363  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.396  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.613  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.659  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.826  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:50.942  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.012  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.041  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.072  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.090  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.099  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.108  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.115  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.122  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.151  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.159  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.511  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.537  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.544  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.550  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.555  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.560  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.568  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.594  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.606  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.619  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.623  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.627  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.631  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.641  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.648  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.652  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.659  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.667  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.673  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.688  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.697  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.703  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.708  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.713  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.717  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.721  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.726  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.732  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.742  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.751  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.757  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.762  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.767  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.781  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.786  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.793  1543  4138 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.796  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.806  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.813  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.824  1543  3546 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.837  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.857  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.863  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.871  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.874  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.897  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.208  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.248  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.254  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.258  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.260  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.269  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.275  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.281  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.330  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.491  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.493  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.494  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.500  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.508  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.526  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.561  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.595  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.597  1543  3550 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.710  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.717  1543  5594 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.720  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.928  1543  5593 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.996  1543  5653 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.366  1543  5653 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.368  1543  5653 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.370  1543  5653 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.372  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.373  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.375  1543  5595 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.377  1543  5653 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.380  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.464  1543  5418 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.468  1543  2835 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.540  1543  2835 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.558  1543  3551 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.602  1543  5652 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.622  1543  5652 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.635  1543  5652 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.654  1543  5606 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.667  1543  5596 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:54.083  1604  1644 I ModuleSetMgr: Download of container feature cameraconnectivity_impl is disabled.
+12-31 17:22:54.845  5677  5677 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 17:22:55.502  5754  5754 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 17:22:56.074  5677  5826 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.149  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.243  5874  5874 D nativeloader: InitVndkspLibrariesProduct: android.hardware.common-V2-ndk.so:android.hardware.common.fmq-V1-ndk.so:android.hardware.graphics.allocator-V2-ndk.so:android.hardware.graphics.common-V4-ndk.so:android.hardware.graphics.common@1.0.so:android.hardware.graphics.common@1.1.so:android.hardware.graphics.common@1.2.so:android.hardware.graphics.composer3-V1-ndk.so:android.hardware.graphics.mapper@2.0.so:android.hardware.graphics.mapper@2.1.so:android.hardware.graphics.mapper@3.0.so:android.hardware.graphics.mapper@4.0.so:android.hardware.renderscript@1.0.so:android.hidl.memory.token@1.0.so:android.hidl.memory@1.0-impl.so:android.hidl.memory@1.0.so:android.hidl.safe_union@1.0.so:libRSCpuRef.so:libRSDriver.so:libRS_internal.so:libbase.so:libbcinfo.so:libblas.so:libc++.so:libcompiler_rt.so:libcutils.so:libdmabufheap.so:libgralloctypes.so:libhardware.so:libhidlbase.so:libhidlmemory.so:libion.so:libjsoncpp.so:liblzma.so:libprocessgroup.so:libunwindstack.so:libutils.so:libutilscallstack.so:libz.so
+12-31 17:23:01.392  5754  5840 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:03.248   913   959 V WindowManagerShell: Transition requested: android.os.BinderProxy@4044364 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=85653 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@5b159cd} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{76de282 com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:23:03.924   548   566 V WindowManager: Sent Transition #11 createdAt=12-31 17:23:03.244 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=85653 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7f588b4 Task{13c5ca1 #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d1c3f1d com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:23:04.829  5319  5361 I E2E     :   ok    the phone says who wants a camera
+12-31 17:23:04.890  3890  3890 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAFIAfAMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAADAAECBAUGB//EAEIQAAEDAgQCBwQDDgcAAAAAAAECAxEABAUSITFBUQYTImFxgZEUMpPRkqHBFSMzQ1JTVGJyc7HC4fAkJSZCg7Lx/8QAGQEAAwEBAQAAAAAAAAAAAAAAAAECBAMF/8QAKhEAAgECBAQHAAMAAAAAAAAAAAECAxEEElFSMUFCkQUTFCFhoeEiksH/2gAMAwEAAhEDEQA/APM3HkvulaSopOkq3rXax3EQqU3BBO8JTznlzrnrT8H51q2Fnc3istqwt1XJIoSb4CbS92aZxW9etvZ3HyWSACnKkTG2sTwqwjErtTiXTcLzpQGwr9UGQPXWs122uLRZbuWVtrHBQojaqTTXEuLTV0a6MRvDH+KeEGRCyI3+Zp03dwCSLh0KKchOczl5eHdVFs0dJpDLYun+rydapKdZCTGaTrPPzo6b24LZbLyoJzHmSOZ3qkiYNTToPKqsSWAo6a1MLNCTUposK5Mud9QK6Y1GiwXHJqJpzUFHSnYBlUM0e4YftwkvsuN5xKc6CJ8Kqk60rCucZZJKkpSNyqK9xwnCWrPoxh71gHMrf3666s5VOCDpPGOXjXk2OYMjAsSNk0+p4BIXnUkA612GFdNrtOHNWiGmnAlsoWhSoERsEgazzqkrxcSW7SUjo+kpTjGAqXcw4beEIdygr1kAlQ3GnLQ67THI4FjGH2mHKtr63W9KlaIbEdoRJObtRpAgcdddFc9JLn2J9lZyKeKSGwfc01EDYa8ftoGG4nh7LFqi5s1OOMxLiSAdFqVoZ7wPKh3SSYR4tr34dzV9vwFp0NjDg6kCS4iTKjkOkkaA9YI4gJozWL4OhtxtGGqyue8IEHRW0qMHUDmIJnWKyzfYau3W2i0UDKi32RCQRAHvbgwc25jbXSgjhUnQ0b523euiu1a6tspAiAmSNzAJjwmhJ8KCjgP74UVEmmhB0idzUyKGDFSK6oQxFDJqRVUCQaAHmolUHaaaaiVQQdNOdAjSxzFmr8xb26WW1LLq+yASs76jcQB371iKVrV2/ubd0JFtaBjUqX2yqSeA5JHAanmTWcpWtAgVwsdKMSfxG2t/ZkKgLC3AZIETOnCB5UROAL/PN/TT86r9Fz/k1z3PD+FaNxe29j2HCC5xAGYg8o+013tSjGOaN21fjYxVKtXNLLK1na1r8l8g0YC5wdT9JPzoyMBc/LB8x86lhd+L5xSAyEEe6pJ3PI9/hXR2OGOXVmm4bUiC4puDwypCiSeAifSkqlB9H2VBYiS9qi/r+mE3gToPvT5ijowR6eP1d3fW+xgz7i8hUyNUg9qQCQCNp4KH18qQw0hhDhcazLSpaAntSEiTqNNhTzUdv2XkxG9dv0xEYLcSISv+4oqMFuiNGnT4Iq82lJg5Uwe7wqwlLegyJ4cKalR2/ZLp4nlNdv0zfuHefo9x5NGm+4d5+j3PwVVsJQ1H4NHpTltr82j0qs9DaR5eL3rsYpwO8/R7n4KqicFux+JfH/Ea2ShvghPpTBCeVGahtZShi9y7GKcGufzT3wjUFYPcfkOfDNdCEJ5fXTlI7/U082H2s5uON5Sj2OXVgz/Jf0DVN3DX0rIia7IpHNX0jVV/KsNlwZjlIlWpjMqu1GjQru0U0ZcRisVhUpVLNPQ8+6LKnB7z96Psqw1cNYV0kNzcWpumX1FxAICt1ZpEgiRqnbnqNDQMFxGwcFwyhr2RtzLAEHUcdIrYZXbBOUXaFJmcq0HT5eVZZUZVYwcOStxWpqlUVOc82t+D0Xwy09c2K8WQnBbG5t8PSEx1wgpjc6knhz38q18PtLhy2D7Ly0an3dEpAiZMyOGgB4VjoLREJuWQniAlWvnE1Yaygdm4a1/WI+ym8NXbu19oKOIowu27N/DNsWl+0gK68gZSvRxQgCAT5SAeNSSw6A+x7UsJbWUlEkIVAKue3ZNZrbigQRcIkbHrYooWoknrEGd/vydfr7z60vTVdp39ZQ3o0G8NuSpQXkbO4zLGuoFJu1eVbouAnsKJA8hv9R9DVdLz8gh1Wmoh8GNZ586m05ct/gy4mAQMqv6959al0ai5FLFUX1ruWnrZ1lKitI7IBMKBjQH+YetO7butIK15QArLIO+8HwOU60LrLtaSlQfWkkSMpPL5D0HKnK7haMq0PlIygAtnYAgcOEn1peXPQfqKO9dyFSSKYApHaQseKTS6xA3MeNPy56MrzqW5dwlMe6odc3+Wn1puuRoUuAEbEKpZJaBni+ZImfCs+6XlSz+wf+6q0HrkvEFxxJjYCAO/QVlXxgMfu/5lVv8ADk1Nnj+MfyjBfP8Ah5tizKLfEnm2lFSQdFERm766LDOjDGJsWCrTE2mXnkpDqHnkKUFGdQkQQJAAkknNsIg8kX1XLilqAB2iutssEwpGF2N67ijlvdPglvtBICwRG40AJImeEyK8qC9j2YpqKTLbfQ64IaLeK2x61SUpBCplSkpCTAMKBVqOHfRrfohiqnEgXTOUjMSM85ZOwKRroZE6f7ooLvRywsVh+16QNJdQgvNq7AJAAKVDtzB258QCK5xl5xHuLWj9lUVdykrnVo6PYolBUX0yM3ZnjCSlMmO0cw7u87UzOE4v7ebNam0rSJUsupKRqRuDqZSRA10OlYLeIXgTlTd3ATlyQHVRlO4327qOxil8y4pxu8fStacqlBwyQTJB8yT50Z5aiyLQv3oxDDn+ovWy07lCsqoOhnlUE3r07j0o9pijDzL6sVUp55Z3LKVqWnKoQFH3TJBnu41c/wBOOOqyuONNyYHbUSIHdprPP0qlVnqJ04bSkL56RtvyqacReH9CatJRgikKQHyglSgl0qUSASjKSCkbdsmO8CdKMzZYJDbntxUIUS24sJgRoSYHhG86jSqVaoupkOhSfSionF7kbLWPBZqacbux+Ne+KadNrh7OLW7SrhL1soKKiViJ7QTJSdAYSdwQFaxE1tY7YJbxBSMGwpu8ssqcrimVAzxEpUNO/wD9qvU1V1HN4LDvjBGN93rofjnviGkcfuOK3D4maoYq20zfONsEZBGiV5glUAqSFcQDInjFDw9hFzdBteaMpMJOpgeB/gar1VbUh+HYV9CNE487xJPilJ+yqb+LOOuFahJ76WMWrVuG3GUlAWSMsyIAGo358z41mTSliqr4sdPA4eDvGCOUttleNWm96VKsqNpYQdKImlSqgCI4UUbUqVIAqaIj3qVKmAUbVLjSpUxDingRSpUAI0M09KgRBxxbpK3VqWs7qUZJoZNKlSGf/9k=,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=rockstar games gta vi,group_id=web73524,response_id=a5821f5e-b95d-4ba9-8d05-223d6b54a341,support_query_builder=false,} searchAction=rockstar games gta vi searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestio
+12-31 17:23:04.946  5319  5361 I E2E     :   ok    and its camera is off
+12-31 17:23:05.241   913   959 V WindowManagerShell: Transition requested: android.os.BinderProxy@10c2122 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=85653 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@68ea7b3} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{9482170 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:23:06.181   548   566 V WindowManager: Sent Transition #12 createdAt=12-31 17:23:05.236 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=85653 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7f9f584 Task{6c26464 #8 type=standard A=10192:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{653f16d com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:23:09.340  5319  5319 I CameraManagerGlobal: Connecting to camera service
+12-31 17:23:11.492   913   959 V WindowManagerShell: Transition requested: android.os.BinderProxy@fe12dee TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=2 lastActiveTime=93893 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@2f3428f} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{975191c com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:23:12.310   916   916 I Gralloc4: mapper 4.x is not supported
+12-31 17:23:12.684   548   566 V WindowManager: Sent Transition #13 createdAt=12-31 17:23:11.481 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=2 lastActiveTime=93893 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7f9f584 Task{6c26464 #8 type=standard A=10192:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ceb745a com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:23:19.891   916   916 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.CAMERA uid=10192 selectedPrecision=0 package=com.urujlabs.linkwand presentedButtons=44 clickedButton=4 isPermissionRationaleShown=false sessionId=2794457520664999350 targetSdk=35
+12-31 17:23:19.897   916   916 V GrantPermissionsViewModel: Permission grant result requestId=2794457520664999350 callingUid=10192 callingPackage=com.urujlabs.linkwand permission=android.permission.CAMERA isImplicit=false result=4 isPermissionRationaleShown=false
+12-31 17:23:20.005  5319  5374 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:23:20.124  5319  6201 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:23:20.127  5319  6201 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 17:23:20.136  5319  6201 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:23:20.142   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:23:20.143   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:23:20.143   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:23:20.143   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:23:20.144  5319  6201 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:23:20.144  5319  6201 D CCodecConfig: read media type: video/avc
+12-31 17:23:20.158  5319  6201 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:23:20.158  5319  6201 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-31 17:23:20.158  5319  6201 D CCodecConfig: c2 config diff is Dict {
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:23:20.158  5319  6201 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:23:20.158  5319  6201 D CCodecConfig: }
+12-31 17:23:20.160  5319  6199 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:23:20.212  5319  5374 D CodecSeeding: Seed: codec c2.android.avc.encoder, mediatype video/avc, overrideable 1
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-bpp,0)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-bpp-1080p,1.90)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-bpp-720p,2.25)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-bpp-540p,2.65)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-bpp-480p,3.00)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-bpp-320x240,0)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-qpmax,-1)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-qpmax-1080p,45)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-qpmax-720p,43)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-qpmax-540p,42)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-target-qpmax-480p,38)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-bitrate-phaseout,1.75)
+12-31 17:23:20.212  5319  5374 D CodecProperties: setTuningValue(vq-boost-missing-qp,0.20)
+12-31 17:23:20.213  5319  5374 D CodecProperties: setFeatureValue(intra-refresh,0)
+12-31 17:23:20.213  5319  5374 D CodecProperties: setFeatureValue(qp-bounds,0)
+12-31 17:23:20.213  5319  5374 D CodecProperties: setFeatureValue(_vq_eligible.device,1)
+12-31 17:23:20.213  5319  5374 D CodecProperties: setFeatureValue(_quality.target,1)
+12-31 17:23:20.213  5319  5374 D CodecSeeding: Seed: codec c2.android.avc.encoder, mediatype video/avc, overrideable 0
+12-31 17:23:20.213  5319  5374 D MediaCodec: shapeMediaFormat: deltas(1): AMessage(what = 0x00000000) = {
+12-31 17:23:20.213  5319  5374 D MediaCodec:     int32_t android._encoding-quality-level = 0
+12-31 17:23:20.213  5319  5374 D MediaCodec:   }
+12-31 17:23:20.213  5319  6199 D MediaCodec: flushMediametrics
+12-31 17:23:20.213  5319  6201 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:23:20.214  5319  6201 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:23:20.214  5319  6201 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:23:20.214  5319  6201 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:23:20.214  5319  6201 D CCodecConfig: no c2 equivalents for flags
+12-31 17:23:20.214  5319  6201 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:23:20.222  5319  6201 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 9000000
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:23:20.222  5319  6201 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:23:20.222  5319  6201 D CCodec  : encoding statistics level = 0
+12-31 17:23:20.222  5319  6201 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:23:20.222  5319  6201 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t color-range = 2
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t height = 960
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:20.222  5319  6201 D CCodec  :   string mime = "video/raw"
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t width = 1280
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:23:20.222  5319  6201 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:23:20.222  5319  6201 D CCodec  : }
+12-31 17:23:20.222  5319  6201 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:23:20.222  5319  6201 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t color-range = 2
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t height = 960
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t level = 4096
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:23:20.222  5319  6201 D CCodec  :   string mime = "video/avc"
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t profile = 65536
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:23:20.222  5319  6201 D CCodec  :   int32_t width = 1280
+12-31 17:23:20.222  5319  6201 D CCodec  : }
+12-31 17:23:20.222  5319  6201 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:23:20.223  5319  6201 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:23:20.223  5319  6201 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t color-range = 2
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t height = 960
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:20.223  5319  6201 D CCodec  :   string mime = "video/raw"
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t width = 1280
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:23:20.223  5319  6201 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:23:20.223  5319  6201 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:23:20.223  5319  6201 D CCodec  : }
+12-31 17:23:20.225  5319  6201 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:23:20.225  5319  6201 D CCodec  : ISConfig not changed
+12-31 17:23:20.225  5319  5374 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:23:20.225  5319  5374 D MediaCodec: keep callback message for reclaim
+12-31 17:23:20.225  5319  6201 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:23:20.225  5319  6201 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:23:20.225  5319  6201 D CCodecBufferChannel: [c2.android.avc.encoder#562] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:23:20.230  5319  6201 I CCodecBufferChannel: [c2.android.avc.encoder#562] Created output block pool with allocatorID 16 => poolID 27 - OK
+12-31 17:23:20.230  5319  6201 D CCodecBufferChannel: [c2.android.avc.encoder#562] Configured output block pool ids 27 => OK
+12-31 17:23:20.265   548  1303 W System.err: 	at com.android.server.devicepolicy.DevicePolicyManagerService.getCameraDisabled(DevicePolicyManagerService.java:9311)
+12-31 17:23:20.265   548  1303 W System.err: 	at android.app.admin.DevicePolicyManager.getCameraDisabled(DevicePolicyManager.java:8423)
+12-31 17:23:20.265   548  1303 W System.err: 	at com.android.server.camera.CameraServiceProxy$2.isCameraDisabled(CameraServiceProxy.java:622)
+12-31 17:23:20.265   548  1303 W System.err: 	at android.hardware.ICameraServiceProxy$Stub.onTransact(ICameraServiceProxy.java:174)
+12-31 17:23:20.265   470   470 I CameraService: CameraService::connect call (PID 5319 "com.urujlabs.linkwand", camera ID 10) and Camera API version 2
+12-31 17:23:20.294   470   470 I Camera2ClientBase: Camera 10: Opened. Client: com.urujlabs.linkwand (PID 5319, UID 10192)
+12-31 17:23:20.295   470   470 I CameraDeviceClient: CameraDeviceClient 10: Opened
+12-31 17:23:20.295   470   470 I CameraService: makeClient: Camera2 API, override to portrait 1
+12-31 17:23:20.338   548  2901 V CameraService_proxy: Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+12-31 17:23:20.362   470   470 D cameraserver: FGS Logger Transaction failed
+12-31 17:23:20.362   470   470 D cameraserver: -129
+12-31 17:23:20.433   470   470 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:23:20.433   470   470 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:23:20.483   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=1, .multiResolutionInputImage=false }
+12-31 17:23:20.483   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=0, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:23:20.483   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:23:20.804   470   470 D Camera3-Device: Set real time priority for request queue thread (tid 6221)
+12-31 17:23:20.805  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:20.806  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:23:20.815  5319  5374 I linkwand: camera 10 draws on 2
+12-31 17:23:20.818  5319  5374 I linkwand: camera 10 draws on 2
+12-31 17:23:20.832   470  6221 I Gralloc4: mapper 4.x is not supported
+12-31 17:23:20.908   371   371 I Gralloc4: mapper 4.x is not supported
+12-31 17:23:21.058  5319  5630 D GraphicBufferSource: got buffer with new dataSpace #8c20000
+12-31 17:23:21.058  5319  5630 D C2OMXNode: dataspace changed to 0x8c20000 pixel format: 0x23
+12-31 17:23:21.160   499  6208 I Gralloc4: mapper 4.x is not supported
+12-31 17:23:21.172  5677  5859 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:21.527  5319  6201 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:23:21.527  5319  6201 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 05 00 79 a4 60 a0  ....gB.).h..y.`.
+12-31 17:23:21.527  5319  6201 D CCodecConfig:     00000010:  20 c0 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8   ...F.....h...5.
+12-31 17:23:21.527  5319  6201 D CCodecConfig:   }
+12-31 17:23:22.077  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:22.081  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 5850000
+12-31 17:23:22.610  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:22.611  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 3802500
+12-31 17:23:23.612  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:26.643  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:26.670  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 4753125
+12-31 17:23:33.152  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:33.159  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 3089531
+12-31 17:23:34.752  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:34.766  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 2008195
+12-31 17:23:39.020  5319  5361 I E2E     :   ok    Android shows that the camera is live
+12-31 17:23:49.710  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:49.723  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 1305326
+12-31 17:23:50.968  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:50.971  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 848461
+12-31 17:23:52.375  5319  6199 D CCodec  : ISConfig not changed
+12-31 17:23:52.376  5319  6199 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 700000
+12-31 17:24:13.640  5319  5361 I E2E     :   ok    and back by itself, because the camera goes on
+12-31 17:24:14.752  5319  5361 I E2E     :   ok    as a service of the camera kind
+12-31 17:24:50.916  5677  6262 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:51.031  5677  6262 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:51.084  5677  9174 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:51.539  5677  9225 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:52.275  5677  6262 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:52.331  5677  9229 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:52.679  5677  6262 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:52.708  5677  6262 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:53.037  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:53.275  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:54.547  5677  6262 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:55.518  5677  9378 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:55.575  5677  9225 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:57.791  5677  9225 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:57.958  5677  9225 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:58.204  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:24:59.603  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:00.085  5677  9427 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:00.606  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:00.840  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:03.745  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:03.761  5677  9378 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:04.360  5677  9392 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:04.367  5677  5854 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:05.325  5677  5854 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:05.689  5677  9229 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:05.916  5677  5854 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:07.042  5677  5854 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:07.147  5677  9615 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:07.395  5677  9373 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:07.842  5677  9373 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:08.280  5677  9373 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:08.548  5677  9616 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:10.308  5677  5854 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:10.407  5677  9552 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:10.549  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:10.737  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:11.124  5677  9552 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:11.359  5677  9552 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:11.746  5677  9552 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:12.098  5677  9552 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:12.542  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:12.736  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:13.599  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:13.804  5677  9373 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:14.149  5677  9373 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:14.455  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:14.477  5677  9901 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:14.518  5677  9901 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:14.980  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.058  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.157  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.470  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.499  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.516  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.562  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.602  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.668  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:15.700  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:16.455  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:16.500  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:16.988  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:17.186  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:17.398  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:17.684  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:17.919  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:18.673  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:18.793  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:18.887  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:18.948  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:18.961  5677  9613 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:18.974  5677  9393 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:19.083  5677  9809 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:19.821  5677  9809 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:19.847  5677  9393 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:19.860  5677  9809 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:19.993  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.136  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.372  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.444  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.475  5677  9393 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.516  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.522  5677  5854 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.649  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.785  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.802  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:20.996  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:21.288  5677  9229 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:21.657  5677  9229 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:21.787  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:21.991  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:22.204  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:22.893  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:22.897  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:23.356  5677  5860 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:23.700  5677  9393 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:23.946  5677  9899 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:23.953  5677  9900 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:23.962  5677  9900 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:23.982  5677  9615 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:24.047  5677  9615 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:24.053  5677  9615 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:24.059  5677  9899 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:24.066  5677  9809 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:24.528  5677  9900 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:24.900  5677  9809 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:25.386  5677  9612 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:25.636  5677  9615 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:25.853  5677  9899 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:26.019  5677  9899 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:26.159  5677  9899 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:26.578  5677  9900 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:27.486  5677  9615 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:27.498  5677  9612 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:27.755  5677  9612 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:27.979  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:28.283  5677  9395 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:28.379  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:28.442  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:28.732  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:28.915  5677  9393 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:28.975  5677  9898 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.153  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.280  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.302  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.433  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.459  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.771  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.953  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:29.962  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:30.137  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:30.498  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:30.636  5677  9614 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:30.791  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:25:51.708   470  6229 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:25:51.753   470  6229 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:25:51.797   470  6229 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:25:51.863   470  6229 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:25:51.891   470  6221 E Camera3-OutputStream: getBufferLockedCommon: Stream 0: Can't dequeue next output buffer: No such device (-19)
+12-31 17:25:51.943   470  2373 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (1464) samples:
+12-31 17:25:51.944   470  2373 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:25:51.944   470  2373 I CameraLatencyHistogram:      83.95   4.51   1.91   1.84   1.91   1.71   1.30   0.89   0.61   1.37 (%)
+12-31 17:25:51.947   470  2373 I CameraLatencyHistogram: Stream 0 latency histogram for wait on max_buffers (718) samples:
+12-31 17:25:51.947   470  2373 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-31 17:25:51.947   470  2373 I CameraLatencyHistogram:      44.43   22.70   14.76   9.19   4.04   3.06   1.39   0.14   0.14   0.14 (%)
+12-31 17:25:51.947   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=1, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=2, .multiResolutionInputImage=false }
+12-31 17:25:51.947   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:25:51.986   470  2373 D Camera3-Device: Set real time priority for request queue thread (tid 6221)
+12-31 17:25:51.988   470  2373 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:25:51.995   470  2373 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:25:52.002   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=3, .multiResolutionInputImage=false }
+12-31 17:25:52.002   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:25:52.002   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=2, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:25:52.010   470  2373 D Camera3-Device: Set real time priority for request queue thread (tid 6221)
+12-31 17:25:52.014  5319  5374 I linkwand: camera 10 draws on 1
+12-31 17:25:52.014  5319  5374 I linkwand: camera 10 draws on 2
+12-31 17:25:52.015  5319  5374 W linkwand: camera 10 failed at picture 1463, reason 0
+12-31 17:25:59.685  5319 11088 E BufferQueueProducer: [GraphicBufferSource](id:14c700000005,api:4,p:470,c:5319) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:25:59.686   470  6221 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:25:59.699  5319  5374 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:25:59.699  5319  5374 D MediaCodec: MediaCodec::reclaim(0x788e1c7f8480) c2.android.avc.encoder
+12-31 17:25:59.702  5319  6199 D MediaCodec: flushMediametrics
+12-31 17:25:59.715  5319  5374 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-31 17:25:59.719  5319  5374 D MediaCodec: flushMediametrics
+12-31 17:25:59.722  5319  5374 W MediaCodec: no metrics handle found
+12-31 17:25:59.732  5319 11301 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:25:59.735  5319 11301 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:25:59.735   499   952 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:25:59.735   499   952 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:25:59.736   499   952 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:25:59.736   499   952 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:25:59.736  5319 11301 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:25:59.736  5319 11301 D CCodecConfig: read media type: video/avc
+12-31 17:25:59.747  5319 11301 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:25:59.751  5319 11301 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-31 17:25:59.754  5319 11301 D CCodecConfig: c2 config diff is Dict {
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:25:59.754  5319 11301 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:25:59.754  5319 11301 D CCodecConfig: }
+12-31 17:25:59.756  5319 11300 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:25:59.757  5319  5374 D MediaCodec: shapeMediaFormat: deltas(1): AMessage(what = 0x00000000) = {
+12-31 17:25:59.757  5319  5374 D MediaCodec:     int32_t android._encoding-quality-level = 0
+12-31 17:25:59.757  5319  5374 D MediaCodec:   }
+12-31 17:25:59.757  5319 11300 D MediaCodec: flushMediametrics
+12-31 17:25:59.757  5319 11301 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:25:59.758  5319 11301 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:25:59.758  5319 11301 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:25:59.758  5319 11301 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:25:59.758  5319 11301 D CCodecConfig: no c2 equivalents for flags
+12-31 17:25:59.758  5319 11301 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:25:59.760  5319 11301 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 5000000
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 raw.size.height = 768
+12-31 17:25:59.760  5319 11301 D CCodecConfig:   c2::u32 raw.size.width = 1024
+12-31 17:25:59.763  5319 11301 D CCodec  : encoding statistics level = 0
+12-31 17:25:59.763  5319 11301 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:25:59.763  5319 11301 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t color-standard = 1
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t color-range = 2
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t color-transfer = 3
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t frame-rate = 30
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t height = 768
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:25:59.763  5319 11301 D CCodec  :   string mime = "video/raw"
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t width = 1024
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:25:59.763  5319 11301 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:25:59.763  5319 11301 D CCodec  : }
+12-31 17:25:59.763  5319 11301 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t bitrate = 5000000
+12-31 17:25:59.763  5319 11301 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t color-standard = 1
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t color-range = 2
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t color-transfer = 3
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t frame-rate = 30
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t height = 768
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t level = 4096
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t max-bitrate = 5000000
+12-31 17:25:59.763  5319 11301 D CCodec  :   string mime = "video/avc"
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t profile = 65536
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:25:59.763  5319 11301 D CCodec  :   int32_t width = 1024
+12-31 17:25:59.763  5319 11301 D CCodec  : }
+12-31 17:25:59.763  5319 11301 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:25:59.764  5319 11301 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:25:59.764  5319 11301 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t color-standard = 1
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t color-range = 2
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t color-transfer = 3
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t frame-rate = 30
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t height = 768
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:25:59.764  5319 11301 D CCodec  :   string mime = "video/raw"
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t width = 1024
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:25:59.764  5319 11301 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:25:59.764  5319 11301 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:25:59.764  5319 11301 D CCodec  : }
+12-31 17:25:59.764  5319 11301 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:25:59.764  5319 11301 D CCodec  : ISConfig not changed
+12-31 17:25:59.765  5319  5374 I linkwand: video chip c2.android.avc.encoder, 1024x768, SOONEST
+12-31 17:25:59.765  5319  5374 D MediaCodec: keep callback message for reclaim
+12-31 17:25:59.766  5319 11301 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:25:59.766  5319 11301 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:25:59.766  5319 11301 D CCodecBufferChannel: [c2.android.avc.encoder#398] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:25:59.767  5319 11301 I CCodecBufferChannel: [c2.android.avc.encoder#398] Created output block pool with allocatorID 16 => poolID 28 - OK
+12-31 17:25:59.767  5319 11301 D CCodecBufferChannel: [c2.android.avc.encoder#398] Configured output block pool ids 28 => OK
+12-31 17:25:59.768   470   544 D Camera2ClientBase: Camera 10: start to disconnect
+12-31 17:25:59.768   470   544 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-31 17:25:59.768   470   544 D Camera2ClientBase: Camera 10: Shutting down
+12-31 17:25:59.768   470   544 D Camera2ClientBase: Camera 10: start to cacheDump
+12-31 17:25:59.780   470   544 I Camera3-Device: disconnectImpl: E
+12-31 17:25:59.780   470   544 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (1530) samples:
+12-31 17:25:59.780   470   544 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:25:59.780   470   544 I CameraLatencyHistogram:      99.48   0.46   0.07   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-31 17:25:59.791   470   544 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (1532) samples:
+12-31 17:25:59.791   470   544 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:25:59.791   470   544 I CameraLatencyHistogram:      34.01   4.24   3.66   2.94   2.74   2.61   2.87   1.89   2.81   42.23 (%)
+12-31 17:25:59.792   470   544 I CameraLatencyHistogram: Stream 2 dequeueBuffer latency histogram (67) samples:
+12-31 17:25:59.792   470   544 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:25:59.792   470   544 I CameraLatencyHistogram:      71.64   7.46   0.00   2.99   0.00   2.99   4.48   1.49   2.99   5.97 (%)
+12-31 17:25:59.792   470   544 I Camera3-Device: disconnectImpl: X
+12-31 17:25:59.793   470   544 I CameraService: disconnect: Disconnected client for camera 10 for PID 5319
+12-31 17:25:59.793   470   544 D cameraserver: FGS Logger Transaction failed
+12-31 17:25:59.793   470   544 D cameraserver: -129
+12-31 17:25:59.793  5319  5374 I linkwand: camera 10 closed in 26 ms
+12-31 17:25:59.797   548  1008 W System.err: 	at com.android.server.devicepolicy.DevicePolicyManagerService.getCameraDisabled(DevicePolicyManagerService.java:9311)
+12-31 17:25:59.797   548  1008 W System.err: 	at android.app.admin.DevicePolicyManager.getCameraDisabled(DevicePolicyManager.java:8423)
+12-31 17:25:59.797   548  1008 W System.err: 	at com.android.server.camera.CameraServiceProxy$2.isCameraDisabled(CameraServiceProxy.java:622)
+12-31 17:25:59.797   548  1008 W System.err: 	at android.hardware.ICameraServiceProxy$Stub.onTransact(ICameraServiceProxy.java:174)
+12-31 17:25:59.797   470   544 I CameraService: CameraService::connect call (PID 5319 "com.urujlabs.linkwand", camera ID 1) and Camera API version 2
+12-31 17:25:59.797   470   544 I Camera2ClientBase: Camera 1: Opened. Client: com.urujlabs.linkwand (PID 5319, UID 10192)
+12-31 17:25:59.797   470   544 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-31 17:25:59.797   470   544 I CameraService: makeClient: Camera2 API, override to portrait 1
+12-31 17:25:59.806   470   544 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+12-31 17:25:59.806   470   544 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-31 17:25:59.811   372   372 I GCH_CameraDeviceSession: Initialize: measure buffer allocation time: 0 
+12-31 17:25:59.888   372   372 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 2 physical cameras: 3 4 
+12-31 17:25:59.956   372   372 W GCH_AidlCameraDeviceSession: Thermal AIDL service is not declared; trying Thermal HIDL service
+12-31 17:26:00.122     0     0 E SELinux : avc:  denied  { find } for pid=372 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+12-31 17:25:59.956   154   154 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=372 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-31 17:25:59.957   372   372 E GCH_AidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-31 17:25:59.957   372   372 E GCH_AidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-31 17:25:59.957   372   372 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-31 17:25:59.963   548   972 V CameraService_proxy: Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+12-31 17:25:59.975   470   544 D cameraserver: FGS Logger Transaction failed
+12-31 17:25:59.978   470   544 D cameraserver: -129
+12-31 17:25:59.979  5319 11300 D CCodec  : ISConfig not changed
+12-31 17:25:59.982  5319 11300 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:26:00.005   470   544 W cameraserver: createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:26:00.005   470   544 W cameraserver: createSurfaceFromGbp: Camera 1: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:26:00.025   372   372 D GCH_HdrplusCaptureSession: IsStreamConfigurationSupported: HdrplusCaptureSession doesn't support 2 physical cameras
+12-31 17:26:00.025   372   372 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 2 physical cameras
+12-31 17:26:00.025   372   372 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: camera 3 is not an IR or MONO camera
+12-31 17:26:00.026   372   372 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 0 into SBC manager.
+12-31 17:26:00.026   372   372 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 1 into SBC manager.
+12-31 17:26:00.052   470   544 D Camera3-Device: Set real time priority for request queue thread (tid 11315)
+12-31 17:26:00.052  5319  5374 I linkwand: camera 1 draws on 2
+12-31 17:26:00.059   372   372 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 1 1st req arrived, notify SBC Manager.
+12-31 17:26:00.059   372   372 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 0 1st req arrived, notify SBC Manager.
+12-31 17:26:00.180  5319 11088 D GraphicBufferSource: got buffer with new dataSpace #104
+12-31 17:26:00.182  5319 11088 D C2OMXNode: dataspace changed to 0x104 pixel format: 0x23
+12-31 17:26:00.298   372 11307 I GCH_AidlCameraDeviceSession: ProcessCaptureResult: First frame done
+12-31 17:26:00.387  5319 11301 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:26:00.387  5319 11301 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 04 00 61 a4 20 20  ....gB.).h..a.  
+12-31 17:26:00.387  5319 11301 D CCodecConfig:     00000010:  20 20 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8    ..F.....h...5.
+12-31 17:26:00.387  5319 11301 D CCodecConfig:   }
+12-31 17:26:04.203  5319  5361 I E2E     :   ok    the other camera films too  ({"can_torch":true,"delay":388,"focuses":true,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1024,"zoom":1})
+12-31 17:26:11.016  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:11.041  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:11.997  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:12.640  5677 11717 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:13.029  5677 11717 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:13.333  5677 11717 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:13.542  5677 11717 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:16.069  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:16.437  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:17.615  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:17.883  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:18.071  5319  5374 I linkwand: camera 1 holds its light at 3275553 ns, focus 4
+12-31 17:26:19.053  5677 11803 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:20.193  5319  5361 I E2E     :   ok    the camera itself says that its light is held  (holds)
+12-31 17:26:20.547  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:20.783  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:21.588  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:21.598  5677 11715 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:21.961  5677 12176 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.234  5677 12176 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.253  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.717  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.870  5677 11802 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.914  5677  9424 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.943  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.951  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:22.954  5677 10365 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:23.162  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:23.410  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:23.451  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:23.843  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:24.075  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:24.358  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:24.360  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:24.445   913   959 V WindowManagerShell: Transition requested: android.os.BinderProxy@8aa8da TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=286847 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@d18810b} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{4427be8 com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:26:25.025  3890  3890 D SearchTargetUtil: layoutType=extra_tall_icon_row resultType=131072 packageName=com.google.android.googlequicksearchbox extras=Bundle{bitmap_url=data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAFIAfAMBIgACEQEDEQH/xAAbAAABBQEBAAAAAAAAAAAAAAADAAECBAUGB//EAEIQAAEDAgQCBwQDDgcAAAAAAAECAxEABAUSITFBUQYTImFxgZEUMpPRkqHBFSMzQ1JTVGJyc7HC4fAkJSZCg7Lx/8QAGQEAAwEBAQAAAAAAAAAAAAAAAAECBAMF/8QAKhEAAgECBAQHAAMAAAAAAAAAAAECAxEEElFSMUFCkQUTFCFhoeEiksH/2gAMAwEAAhEDEQA/APM3HkvulaSopOkq3rXax3EQqU3BBO8JTznlzrnrT8H51q2Fnc3istqwt1XJIoSb4CbS92aZxW9etvZ3HyWSACnKkTG2sTwqwjErtTiXTcLzpQGwr9UGQPXWs122uLRZbuWVtrHBQojaqTTXEuLTV0a6MRvDH+KeEGRCyI3+Zp03dwCSLh0KKchOczl5eHdVFs0dJpDLYun+rydapKdZCTGaTrPPzo6b24LZbLyoJzHmSOZ3qkiYNTToPKqsSWAo6a1MLNCTUposK5Mud9QK6Y1GiwXHJqJpzUFHSnYBlUM0e4YftwkvsuN5xKc6CJ8Kqk60rCucZZJKkpSNyqK9xwnCWrPoxh71gHMrf3666s5VOCDpPGOXjXk2OYMjAsSNk0+p4BIXnUkA612GFdNrtOHNWiGmnAlsoWhSoERsEgazzqkrxcSW7SUjo+kpTjGAqXcw4beEIdygr1kAlQ3GnLQ67THI4FjGH2mHKtr63W9KlaIbEdoRJObtRpAgcdddFc9JLn2J9lZyKeKSGwfc01EDYa8ftoGG4nh7LFqi5s1OOMxLiSAdFqVoZ7wPKh3SSYR4tr34dzV9vwFp0NjDg6kCS4iTKjkOkkaA9YI4gJozWL4OhtxtGGqyue8IEHRW0qMHUDmIJnWKyzfYau3W2i0UDKi32RCQRAHvbgwc25jbXSgjhUnQ0b523euiu1a6tspAiAmSNzAJjwmhJ8KCjgP74UVEmmhB0idzUyKGDFSK6oQxFDJqRVUCQaAHmolUHaaaaiVQQdNOdAjSxzFmr8xb26WW1LLq+yASs76jcQB371iKVrV2/ubd0JFtaBjUqX2yqSeA5JHAanmTWcpWtAgVwsdKMSfxG2t/ZkKgLC3AZIETOnCB5UROAL/PN/TT86r9Fz/k1z3PD+FaNxe29j2HCC5xAGYg8o+013tSjGOaN21fjYxVKtXNLLK1na1r8l8g0YC5wdT9JPzoyMBc/LB8x86lhd+L5xSAyEEe6pJ3PI9/hXR2OGOXVmm4bUiC4puDwypCiSeAifSkqlB9H2VBYiS9qi/r+mE3gToPvT5ijowR6eP1d3fW+xgz7i8hUyNUg9qQCQCNp4KH18qQw0hhDhcazLSpaAntSEiTqNNhTzUdv2XkxG9dv0xEYLcSISv+4oqMFuiNGnT4Iq82lJg5Uwe7wqwlLegyJ4cKalR2/ZLp4nlNdv0zfuHefo9x5NGm+4d5+j3PwVVsJQ1H4NHpTltr82j0qs9DaR5eL3rsYpwO8/R7n4KqicFux+JfH/Ea2ShvghPpTBCeVGahtZShi9y7GKcGufzT3wjUFYPcfkOfDNdCEJ5fXTlI7/U082H2s5uON5Sj2OXVgz/Jf0DVN3DX0rIia7IpHNX0jVV/KsNlwZjlIlWpjMqu1GjQru0U0ZcRisVhUpVLNPQ8+6LKnB7z96Psqw1cNYV0kNzcWpumX1FxAICt1ZpEgiRqnbnqNDQMFxGwcFwyhr2RtzLAEHUcdIrYZXbBOUXaFJmcq0HT5eVZZUZVYwcOStxWpqlUVOc82t+D0Xwy09c2K8WQnBbG5t8PSEx1wgpjc6knhz38q18PtLhy2D7Ly0an3dEpAiZMyOGgB4VjoLREJuWQniAlWvnE1Yaygdm4a1/WI+ym8NXbu19oKOIowu27N/DNsWl+0gK68gZSvRxQgCAT5SAeNSSw6A+x7UsJbWUlEkIVAKue3ZNZrbigQRcIkbHrYooWoknrEGd/vydfr7z60vTVdp39ZQ3o0G8NuSpQXkbO4zLGuoFJu1eVbouAnsKJA8hv9R9DVdLz8gh1Wmoh8GNZ586m05ct/gy4mAQMqv6959al0ai5FLFUX1ruWnrZ1lKitI7IBMKBjQH+YetO7butIK15QArLIO+8HwOU60LrLtaSlQfWkkSMpPL5D0HKnK7haMq0PlIygAtnYAgcOEn1peXPQfqKO9dyFSSKYApHaQseKTS6xA3MeNPy56MrzqW5dwlMe6odc3+Wn1puuRoUuAEbEKpZJaBni+ZImfCs+6XlSz+wf+6q0HrkvEFxxJjYCAO/QVlXxgMfu/5lVv8ADk1Nnj+MfyjBfP8Ah5tizKLfEnm2lFSQdFERm766LDOjDGJsWCrTE2mXnkpDqHnkKUFGdQkQQJAAkknNsIg8kX1XLilqAB2iutssEwpGF2N67ijlvdPglvtBICwRG40AJImeEyK8qC9j2YpqKTLbfQ64IaLeK2x61SUpBCplSkpCTAMKBVqOHfRrfohiqnEgXTOUjMSM85ZOwKRroZE6f7ooLvRywsVh+16QNJdQgvNq7AJAAKVDtzB258QCK5xl5xHuLWj9lUVdykrnVo6PYolBUX0yM3ZnjCSlMmO0cw7u87UzOE4v7ebNam0rSJUsupKRqRuDqZSRA10OlYLeIXgTlTd3ATlyQHVRlO4327qOxil8y4pxu8fStacqlBwyQTJB8yT50Z5aiyLQv3oxDDn+ovWy07lCsqoOhnlUE3r07j0o9pijDzL6sVUp55Z3LKVqWnKoQFH3TJBnu41c/wBOOOqyuONNyYHbUSIHdprPP0qlVnqJ04bSkL56RtvyqacReH9CatJRgikKQHyglSgl0qUSASjKSCkbdsmO8CdKMzZYJDbntxUIUS24sJgRoSYHhG86jSqVaoupkOhSfSionF7kbLWPBZqacbux+Ne+KadNrh7OLW7SrhL1soKKiViJ7QTJSdAYSdwQFaxE1tY7YJbxBSMGwpu8ssqcrimVAzxEpUNO/wD9qvU1V1HN4LDvjBGN93rofjnviGkcfuOK3D4maoYq20zfONsEZBGiV5glUAqSFcQDInjFDw9hFzdBteaMpMJOpgeB/gar1VbUh+HYV9CNE487xJPilJ+yqb+LOOuFahJ76WMWrVuG3GUlAWSMsyIAGo358z41mTSliqr4sdPA4eDvGCOUttleNWm96VKsqNpYQdKImlSqgCI4UUbUqVIAqaIj3qVKmAUbVLjSpUxDingRSpUAI0M09KgRBxxbpK3VqWs7qUZJoZNKlSGf/9k=,suggestion_type=33,suggest_truncate_start=false,is_answer=false,is_entity=true,is_personal=false,suggest_raw_text=rockstar games gta vi,group_id=web73524,response_id=ad70775e-b2f6-4384-bb0e-a9cfb731406d,support_query_builder=false,} searchAction=rockstar games gta vi searchActionExtras=Bundle{learn_more_url=https://support.google.com/websearch/answer/106230?hl=106230,suggestio
+12-31 17:26:25.149   548   566 V WindowManager: Sent Transition #16 createdAt=12-31 17:26:24.437 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=286847 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7f588b4 Task{13c5ca1 #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{d1c3f1d com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:26:25.487   470  4617 D Camera2ClientBase: Camera 10: start to disconnect
+12-31 17:26:25.488   470  4617 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-31 17:26:25.488   470  4617 D Camera2ClientBase: Camera 10: Shutting down
+12-31 17:26:25.488   470  4617 I Camera3-Device: disconnectImpl: E
+12-31 17:26:25.488   470  4617 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 10 completed. Client was: com.urujlabs.linkwand (PID 5319, UID 10192)
+12-31 17:26:25.488   470  4617 I Camera3-Device: disconnectImpl: E
+12-31 17:26:25.488   470  4617 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-31 17:26:25.796   372 11769 I Gralloc4: mapper 4.x is not supported
+12-31 17:26:26.166   372 11769 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:26:26.166   372 11769 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:26:26.166   372 11769 E GCH_CameraDeviceSession: RequestBuffersFromStreamBufferCacheManager: Failed to get stream buffer from SBC manager.
+12-31 17:26:26.344  5319  5374 W linkwand: camera 1 failed at picture 311, reason 0
+12-31 17:26:26.972   913   959 V WindowManagerShell: Transition requested: android.os.BinderProxy@d9fc2c TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=286846 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@dadf6f5} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{acefc8a com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:26:27.012   470 11320 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:26:27.112   470 11320 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:26:27.180   548   566 V WindowManager: Sent Transition #17 createdAt=12-31 17:26:26.966 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=286846 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{7f9f584 Task{6c26464 #8 type=standard A=10192:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{653f16d com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=false isSleeping=false topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= false topActivityLetterboxed= false isFromDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 locusId=null displayAreaFeatureId=1 cameraCompatControlState=hidden}, remoteTransition = null, displayChange = null }
+12-31 17:26:31.551  5677 12434 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.573  5677 12439 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.604  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.628  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.640  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.692  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.715  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.737   470  2519 I Camera3-Status: dumpActiveComponents: component 0 (InflightRequests) is active
+12-31 17:26:31.737   470  2519 I Camera3-Status: dumpActiveComponents: component 3 (Stream 0) is active
+12-31 17:26:31.737   470  2519 I Camera3-Status: dumpActiveComponents: component 4 (Stream 1) is active
+12-31 17:26:31.737   470  2519 E Camera3-Device: Camera 1: waitUntilDrainedLocked: Error waiting for HAL to drain: Connection timed out (-110)
+12-31 17:26:31.741  5677 12445 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.792  5677 11951 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.796   470  2519 D CameraTraces: Process trace saved. Use dumpsys media.camera to view.
+12-31 17:26:31.796  5319  5374 E CameraCaptureSession: Session 1: Failed to create capture session; configuration failed
+12-31 17:26:31.799  5319  6226 W ujlabs.linkwand: Long monitor contention with owner webcam (5374) at void android.hardware.camera2.impl.CameraDeviceImpl.stopRepeating()(CameraDeviceImpl.java:1374) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 5.083s
+12-31 17:26:31.801  5319  5374 E Camera-SurfaceUtils-JNI: SurfaceUtils_nativeDetectSurfaceDimens: Error while querying surface width No such device (-19).
+12-31 17:26:31.802  5319  5374 W linkwand: camera 1 gave up, and is opened anew
+12-31 17:26:31.802   470  2519 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:26:31.802   470  2519 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:26:31.802   470  2519 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:26:31.802   470  2519 D Camera2ClientBase: Camera 1: start to cacheDump
+12-31 17:26:31.814  5677 12438 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.835  5677 12443 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.847  5677 12439 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.862   470  2519 I Camera3-Device: disconnectImpl: E
+12-31 17:26:31.862   470  2519 E Camera3-Device: Camera 1: disconnectImpl: Shutting down in an error state
+12-31 17:26:31.862   470  2519 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (322) samples:
+12-31 17:26:31.862   470  2519 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:26:31.862   470  2519 I CameraLatencyHistogram:      30.75   32.92   18.32   5.59   4.04   4.04   1.86   1.55   0.00   0.93 (%)
+12-31 17:26:31.874  5677 12439 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.933   470  2519 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now AVAILABLE_OFF
+12-31 17:26:31.933   470  2519 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-31 17:26:31.936   372 11319 I GCH_CameraDeviceSession: operator(): [sbc] Flushed buf[0x704ccaa73790] bid[20] strm[0] frm[xx]
+12-31 17:26:31.936   372 11319 I GCH_CameraDeviceSession: operator(): [sbc] Flushed buf[0x704ccaa71d20] bid[4] strm[1] frm[xx]
+12-31 17:26:31.936  5677 12453 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.937   470  2519 W Camera3-OutputUtils: flushInflightRequests: Frame 311 |  Timestamp: 0, metadata arrived: false, buffers left: 2.
+12-31 17:26:31.938   470  2519 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (323) samples:
+12-31 17:26:31.938   470  2519 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:26:31.938   470  2519 I CameraLatencyHistogram:      76.78   10.53   4.33   2.48   1.24   1.55   0.31   0.31   0.62   1.86 (%)
+12-31 17:26:31.939  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.940  5319  5374 W GraphicBufferSource: released unpopulated slots: [24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63]
+12-31 17:26:31.943   470  2519 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (322) samples:
+12-31 17:26:31.943   470  2519 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:26:31.943   470  2519 I CameraLatencyHistogram:      40.68   8.39   5.28   5.90   2.80   1.86   0.62   1.55   2.17   30.75 (%)
+12-31 17:26:31.944   470  2519 I Camera3-Device: disconnectImpl: X
+12-31 17:26:31.946  5677 11722 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.953   470  2519 I CameraService: disconnect: Disconnected client for camera 1 for PID 5319
+12-31 17:26:31.953   470  2519 D cameraserver: FGS Logger Transaction failed
+12-31 17:26:31.953   470  2519 D cameraserver: -129
+12-31 17:26:31.953  5319  5374 I linkwand: camera 1 closed in 151 ms
+12-31 17:26:31.955  5319 11300 D CCodec  : ISConfig not changed
+12-31 17:26:31.963  5677 12434 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.975  5677 12439 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:31.978  5319 11300 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 875000
+12-31 17:26:32.018  5677 12439 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:32.139  5677 12457 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:32.168  5677 12435 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:26:32.457   548  2426 W System.err: 	at com.android.server.devicepolicy.DevicePolicyManagerService.getCameraDisabled(DevicePolicyManagerService.java:9311)
+12-31 17:26:32.457   548  2426 W System.err: 	at android.app.admin.DevicePolicyManager.getCameraDisabled(DevicePolicyManager.java:8423)
+12-31 17:26:32.457   548  2426 W System.err: 	at com.android.server.camera.CameraServiceProxy$2.isCameraDisabled(CameraServiceProxy.java:622)
+12-31 17:26:32.457   548  2426 W System.err: 	at android.hardware.ICameraServiceProxy$Stub.onTransact(ICameraServiceProxy.java:174)
+12-31 17:26:32.457   470  2519 I CameraService: CameraService::connect call (PID 5319 "com.urujlabs.linkwand", camera ID 1) and Camera API version 2
+12-31 17:26:32.460   470  2519 I Camera2ClientBase: Camera 1: Opened. Client: com.urujlabs.linkwand (PID 5319, UID 10192)
+12-31 17:26:32.460   470  2519 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-31 17:26:32.460   470  2519 I CameraService: makeClient: Camera2 API, override to portrait 1
+12-31 17:26:32.463   470  2519 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+12-31 17:26:32.463   470  2519 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-31 17:26:32.463   372 11769 I GCH_CameraDeviceSession: Initialize: measure buffer allocation time: 0 
+12-31 17:26:32.473   372 11769 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 2 physical cameras: 3 4 
+12-31 17:26:32.489   372 11769 W GCH_AidlCameraDeviceSession: Thermal AIDL service is not declared; trying Thermal HIDL service
+12-31 17:26:32.489   154   154 E SELinux : avc:  denied  { find } for interface=android.hardware.thermal::IThermal sid=u:r:hal_camera_default:s0 pid=372 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_hwservice:s0 tclass=hwservice_manager permissive=0
+12-31 17:26:32.489   372 11769 E GCH_AidlCameraDeviceSession: Initialize: Getting thermal failed.
+12-31 17:26:32.489   372 11769 E GCH_AidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-31 17:26:32.489   372 11769 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-31 17:26:32.662     0     0 E SELinux : avc:  denied  { find } for pid=372 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+12-31 17:26:32.493   548  2453 V CameraService_proxy: Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+12-31 17:26:32.494   470  2519 D cameraserver: FGS Logger Transaction failed
+12-31 17:26:32.494   470  2519 D cameraserver: -129
+12-31 17:26:32.495   470  2373 W cameraserver: createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:26:32.496   470  2373 W cameraserver: createSurfaceFromGbp: Camera 1: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:26:32.497   372 11769 D GCH_HdrplusCaptureSession: IsStreamConfigurationSupported: HdrplusCaptureSession doesn't support 2 physical cameras
+12-31 17:26:32.497   372 11769 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 2 physical cameras
+12-31 17:26:32.497   372 11769 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: camera 3 is not an IR or MONO camera
+12-31 17:26:32.497   372 11769 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 0 into SBC manager.
+12-31 17:26:32.497   372 11769 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 1 into SBC manager.
+12-31 17:26:32.515   470  2373 D Camera3-Device: Set real time priority for request queue thread (tid 12486)
+12-31 17:26:32.516  5319  5374 I linkwand: camera 1 draws on 2
+12-31 17:26:32.517   372 11769 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 1 1st req arrived, notify SBC Manager.
+12-31 17:26:32.517   372 11769 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 0 1st req arrived, notify SBC Manager.
+12-31 17:26:32.628   372 12482 I GCH_AidlCameraDeviceSession: ProcessCaptureResult: First frame done
+12-31 17:26:33.400  5319 11300 D CCodec  : ISConfig not changed
+12-31 17:26:33.404  5319 11300 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 700000
+12-31 17:26:34.187  5319  5374 I linkwand: camera 1 holds its light at 3627301 ns, focus 5
+12-31 17:26:47.528   470   544 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:26:47.532   470   544 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:26:47.533   470   544 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:26:47.533   470   544 I Camera3-Device: disconnectImpl: E
+12-31 17:26:47.533   470   544 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.urujlabs.linkwand (PID 5319, UID 10192)
+12-31 17:26:47.533   470   544 I Camera3-Device: disconnectImpl: E
+12-31 17:26:47.533   470   544 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-31 17:26:48.161  5319  5374 I linkwand: camera 1 lets its light move
+12-31 17:26:48.583   372 11769 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:26:48.583   372 11769 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:26:48.583   372 11769 E GCH_CameraDeviceSession: RequestBuffersFromStreamBufferCacheManager: Failed to get stream buffer from SBC manager.
+12-31 17:26:48.867  5319  5374 W linkwand: camera 1 failed at picture 212, reason 0
+12-31 17:27:02.776   372 11769 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:27:02.776   372 11769 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:27:02.776   372 11769 E GCH_CameraDeviceSession: RequestBuffersFromStreamBufferCacheManager: Failed to get stream buffer from SBC manager.
+12-31 17:27:05.350  5677 12818 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:05.943  5677 12818 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:09.724  5319  5361 I E2E     :   ok    the front camera itself still shows everything  ({"can_torch":true,"delay":334,"focuses":true,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1024,"zoom":1})
+12-31 17:27:13.813   372   411 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:27:13.813   372   411 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:27:13.813   372   411 E GCH_CameraDeviceSession: RequestBuffersFromStreamBufferCacheManager: Failed to get stream buffer from SBC manager.
+12-31 17:27:15.892  5677 12457 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:16.200  5677 12818 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:16.510  5677 14038 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:16.668  5677 12457 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:17.224  5677 12457 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:17.353  5677 12457 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:18.160  5677 14039 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:18.300  5677 14035 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:18.581  5677 12457 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:18.702  5677 14039 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.105  5677 14039 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.156  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.240  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.251  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.254  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.394  5677 14035 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.696  5677 14035 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.791  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.894  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.905  5677 14034 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:19.967  5677 12457 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:20.119  5677 14034 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:20.149  5677 14035 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:20.268  5677 14039 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:20.528  5677 14039 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:20.885  5677 14039 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:20.904  5677 14035 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:20.910  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:21.068  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:29.572  5319 11089 E BufferQueueProducer: [GraphicBufferSource](id:14c700000007,api:4,p:470,c:5319) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:27:29.572   470 13858 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:27:29.572   372 12490 W GCH_CameraDeviceSession: RequestStreamBuffers: Requesting stream buffer failed. (buffer_returns has 1 entries)
+12-31 17:27:29.572   372 12490 I GCH_CameraDeviceSession: RequestStreamBuffers: stream -1, buffer request error 3
+12-31 17:27:29.572  5319  5374 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:27:29.573   372 12490 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:27:29.573   372 12490 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:27:29.573  5319  5374 D MediaCodec: MediaCodec::reclaim(0x788e1c7ff3c0) c2.android.avc.encoder
+12-31 17:27:29.595  5319 11089 E BufferQueueProducer: [GraphicBufferSource](id:14c700000007,api:4,p:470,c:5319) queueBuffer: BufferQueue has been abandoned
+12-31 17:27:29.608   372 12490 W GCH_CameraDeviceSession: RequestStreamBuffers: Requesting stream buffer failed. (buffer_returns has 1 entries)
+12-31 17:27:29.608   372 12490 I GCH_CameraDeviceSession: RequestStreamBuffers: stream -1, buffer request error 3
+12-31 17:27:29.611   372 12490 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:27:29.611   372 12490 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:27:29.619  5319 11300 D MediaCodec: flushMediametrics
+12-31 17:27:29.620  5319  5374 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-31 17:27:29.620  5319  5374 D MediaCodec: flushMediametrics
+12-31 17:27:29.620  5319  5374 W MediaCodec: no metrics handle found
+12-31 17:27:29.639  5319 14633 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:27:29.640  5319  5424 E BufferQueueProducer: [GraphicBufferSource](id:14c700000007,api:4,p:470,c:5319) queueBuffer: BufferQueue has been abandoned
+12-31 17:27:29.642  5319 14633 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:27:29.643   499   510 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:27:29.643   499   510 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:27:29.643   499   510 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:27:29.643   499   510 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:27:29.644  5319 14633 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:27:29.644  5319 14633 D CCodecConfig: read media type: video/avc
+12-31 17:27:29.648  5319 14633 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:27:29.649  5319 14633 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-31 17:27:29.649  5319 14633 D CCodecConfig: c2 config diff is Dict {
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:27:29.649  5319 14633 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:27:29.649  5319 14633 D CCodecConfig: }
+12-31 17:27:29.651  5319 14632 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:27:29.652  5319  5374 D MediaCodec: shapeMediaFormat: deltas(1): AMessage(what = 0x00000000) = {
+12-31 17:27:29.652  5319  5374 D MediaCodec:     int32_t android._encoding-quality-level = 0
+12-31 17:27:29.652  5319  5374 D MediaCodec:   }
+12-31 17:27:29.652  5319 14632 D MediaCodec: flushMediametrics
+12-31 17:27:29.652  5319 14633 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:27:29.652  5319 14633 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:27:29.652  5319 14633 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:27:29.652  5319 14633 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:27:29.652  5319 14633 D CCodecConfig: no c2 equivalents for flags
+12-31 17:27:29.652  5319 14633 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:27:29.653  5319 14633 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 9000000
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:27:29.653  5319 14633 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:27:29.653  5319 14633 D CCodec  : encoding statistics level = 0
+12-31 17:27:29.653  5319 14633 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:27:29.653  5319 14633 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t color-standard = 1
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t color-range = 2
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t color-transfer = 3
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t frame-rate = 30
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t height = 960
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:27:29.653  5319 14633 D CCodec  :   string mime = "video/raw"
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t width = 1280
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:27:29.653  5319 14633 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:27:29.653  5319 14633 D CCodec  : }
+12-31 17:27:29.653  5319 14633 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:27:29.653  5319 14633 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t color-standard = 1
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t color-range = 2
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t color-transfer = 3
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t frame-rate = 30
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t height = 960
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t level = 4096
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:27:29.653  5319 14633 D CCodec  :   string mime = "video/avc"
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t profile = 65536
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:27:29.653  5319 14633 D CCodec  :   int32_t width = 1280
+12-31 17:27:29.653  5319 14633 D CCodec  : }
+12-31 17:27:29.653  5319 14633 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:27:29.654  5319 14633 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:27:29.654  5319 14633 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t color-standard = 1
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t color-range = 2
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t color-transfer = 3
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t frame-rate = 30
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t height = 960
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:27:29.654  5319 14633 D CCodec  :   string mime = "video/raw"
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t width = 1280
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:27:29.654  5319 14633 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:27:29.654  5319 14633 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:27:29.654  5319 14633 D CCodec  : }
+12-31 17:27:29.654  5319 14633 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:27:29.654  5319 14633 D CCodec  : ISConfig not changed
+12-31 17:27:29.654  5319  5374 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:27:29.654  5319  5374 D MediaCodec: keep callback message for reclaim
+12-31 17:27:29.654  5319 14633 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:27:29.654  5319 14633 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:27:29.654  5319 14633 D CCodecBufferChannel: [c2.android.avc.encoder#828] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:27:29.655  5319 14633 I CCodecBufferChannel: [c2.android.avc.encoder#828] Created output block pool with allocatorID 16 => poolID 29 - OK
+12-31 17:27:29.655  5319 14633 D CCodecBufferChannel: [c2.android.avc.encoder#828] Configured output block pool ids 29 => OK
+12-31 17:27:29.657   470 13858 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:27:29.657   470 13858 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:27:29.657   470 13858 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:27:29.657   470 13858 D Camera2ClientBase: Camera 1: start to cacheDump
+12-31 17:27:30.006   372   372 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:27:30.006   372   372 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:27:30.007   372   372 E GCH_CameraDeviceSession: RequestBuffersFromStreamBufferCacheManager: Failed to get stream buffer from SBC manager.
+12-31 17:27:30.007   372 12490 W GCH_CameraDeviceSession: RequestStreamBuffers: Requesting stream buffer failed. (buffer_returns has 1 entries)
+12-31 17:27:30.007   372 12490 I GCH_CameraDeviceSession: RequestStreamBuffers: stream -1, buffer request error 3
+12-31 17:27:30.007   372 12490 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:27:30.007   372 12490 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:27:30.018  5319  5649 E BufferQueueProducer: [GraphicBufferSource](id:14c700000007,api:4,p:470,c:5319) queueBuffer: BufferQueue has been abandoned
+12-31 17:27:30.081  5319  5374 E BufferQueueProducer: [GraphicBufferSource](id:14c700000007,api:4,p:470,c:5319) cancelBuffer: BufferQueue has been abandoned
+12-31 17:27:30.085  5319  5374 E BufferQueueProducer: [GraphicBufferSource](id:14c700000007,api:4,p:470,c:5319) cancelBuffer: BufferQueue has been abandoned
+12-31 17:27:32.687  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.715  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.754  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.771  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.784  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.806  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.872  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.952  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.978  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:32.999  5677 14639 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.017  5677 14639 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.021  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.053  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.069  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.079  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.088  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.094  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.102  5677 14644 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.109  5677 14662 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.113  5677 14640 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.117  5677 14640 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.153  5677 14644 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.171  5677 14640 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.179  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.194  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.206  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.230  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.267  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.280  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.291  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.311  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.323  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.336  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.358  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.428  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.435  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.456  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.491  5677 14662 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.505  5677 14640 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.524  5677 14640 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.537  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.541  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.555  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.565  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.569  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.579  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.588  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.621  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.624  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.629  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.634  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.639  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.645  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.661  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.674  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.693  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.707  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.720  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.729  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.737  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.741  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.746  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.751  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.756  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.761  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.766  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.771  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.786  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.810  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.818  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.832  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.852  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.865  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.905  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.920  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.926  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.931  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.939  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.945  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.950  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.961  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.967  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.973  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.978  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.983  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.988  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:33.993  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.002  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.028  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.039  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.044  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.050  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.059  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.065  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.070  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.075  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.083  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.088  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.093  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.098  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.104  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.126  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.136  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.142  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.151  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.165  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.172  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.178  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.184  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.189  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.194  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.200  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.205  5677 14643 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.222  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.232  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.238  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.245  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.251  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.256  5677 14665 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.262  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.268  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.275  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.282  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.290  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.296  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.301  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.306  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.333  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.338  5677 14642 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.346  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.350  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.355  5677 14641 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.372  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.390  5677 14023 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.396  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.408  5677 14666 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:34.413  5677 14036 I NamespaceManager: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:27:35.086   470 13858 I Camera3-Status: dumpActiveComponents: component 0 (InflightRequests) is active
+12-31 17:27:35.086   470 13858 I Camera3-Status: dumpActiveComponents: component 3 (Stream 0) is active
+12-31 17:27:35.086   470 13858 E Camera3-Device: Camera 1: waitUntilDrainedLocked: Error waiting for HAL to drain: Connection timed out (-110)
+12-31 17:27:35.142   470 13858 D CameraTraces: Process trace saved. Use dumpsys media.camera to view.
+12-31 17:27:35.142   470 13858 E CameraDeviceClient: detachDevice: waitUntilDrained failed with code 0xffffff92
+12-31 17:27:35.142   470 13858 I Camera3-Device: disconnectImpl: E
+12-31 17:27:35.142   470 13858 E Camera3-Device: Camera 1: disconnectImpl: Shutting down in an error state
+12-31 17:27:35.142   470 13858 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (703) samples:
+12-31 17:27:35.142   470 13858 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:27:35.142   470 13858 I CameraLatencyHistogram:      27.74   35.56   17.78   6.40   5.12   4.27   0.71   0.85   0.57   1.00 (%)
+12-31 17:27:35.204   470 13858 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now AVAILABLE_OFF
+12-31 17:27:35.204   470 13858 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-31 17:27:35.206   372 12490 I GCH_CameraDeviceSession: operator(): [sbc] Flushed buf[0x704ccaa742d0] bid[11] strm[0] frm[xx]
+12-31 17:27:35.207   470 13858 W Camera3-OutputUtils: flushInflightRequests: Frame 212 |  Timestamp: 0, metadata arrived: false, buffers left: 2.
+12-31 17:27:35.207   470 13858 W Camera3-OutputUtils: flushInflightRequests: Frame 360 |  Timestamp: 0, metadata arrived: false, buffers left: 2.
+12-31 17:27:35.207   470 13858 W Camera3-OutputUtils: flushInflightRequests: Frame 489 |  Timestamp: 0, metadata arrived: false, buffers left: 2.
+12-31 17:27:35.207   470 13858 W Camera3-OutputUtils: flushInflightRequests: Frame 702 |  Timestamp: 0, metadata arrived: false, buffers left: 2.
+12-31 17:27:35.207   470 13858 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (704) samples:
+12-31 17:27:35.207   470 13858 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:27:35.207   470 13858 I CameraLatencyHistogram:      82.67   8.10   3.55   1.70   0.00   0.85   0.85   0.99   0.28   0.99 (%)
+12-31 17:27:35.209   470 13858 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (700) samples:
+12-31 17:27:35.209   470 13858 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:27:35.209   470 13858 I CameraLatencyHistogram:      45.57   6.43   3.86   4.29   1.71   1.57   2.71   0.71   2.00   31.14 (%)
+12-31 17:27:35.209   470 13858 I Camera3-Device: disconnectImpl: X
+12-31 17:27:35.210   470 13858 I CameraService: disconnect: Disconnected client for camera 1 for PID 5319
+12-31 17:27:35.210   470 13858 D cameraserver: FGS Logger Transaction failed
+12-31 17:27:35.210   470 13858 D cameraserver: -129
+12-31 17:27:35.210  5319  5374 I linkwand: camera 1 closed in 5554 ms
+12-31 17:27:35.210  5319  5424 W ujlabs.linkwand: Long monitor contention with owner webcam (5374) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1457) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onResultReceived(android.hardware.camera2.impl.CameraMetadataNative, android.hardware.camera2.impl.CaptureResultExtras, android.hardware.camera2.impl.PhysicalCaptureResultInfo[]) for 5.550s
+12-31 17:27:35.213   548  2900 W System.err: 	at com.android.server.devicepolicy.DevicePolicyManagerService.getCameraDisabled(DevicePolicyManagerService.java:9311)
+12-31 17:27:35.213   548  2900 W System.err: 	at android.app.admin.DevicePolicyManager.getCameraDisabled(DevicePolicyManager.java:8423)
+12-31 17:27:35.213   548  2900 W System.err: 	at com.android.server.camera.CameraServiceProxy$2.isCameraDisabled(CameraServiceProxy.java:622)
+12-31 17:27:35.213   548  2900 W System.err: 	at android.hardware.ICameraServiceProxy$Stub.onTransact(ICameraServiceProxy.java:174)
+12-31 17:27:35.213   470  4617 I CameraService: CameraService::connect call (PID 5319 "com.urujlabs.linkwand", camera ID 10) and Camera API version 2
+12-31 17:27:35.213   470  4617 I Camera2ClientBase: Camera 10: Opened. Client: com.urujlabs.linkwand (PID 5319, UID 10192)
+12-31 17:27:35.213   470  4617 I CameraDeviceClient: CameraDeviceClient 10: Opened
+12-31 17:27:35.213   470  4617 I CameraService: makeClient: Camera2 API, override to portrait 1
+12-31 17:27:35.215   548  2356 V CameraService_proxy: Disable Rotate and Crop to avoid conflicts with WM force rotation treatment.
+12-31 17:27:35.215   470  4617 D cameraserver: FGS Logger Transaction failed
+12-31 17:27:35.215   470  4617 D cameraserver: -129
+12-31 17:27:35.216  5319 14632 D CCodec  : ISConfig not changed
+12-31 17:27:35.216  5319 14632 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:27:35.219  5319 14632 D MediaCodec: flushMediametrics
+12-31 17:27:35.220  5319  5374 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:27:35.220  5319 14632 D MediaCodec: flushMediametrics
+12-31 17:27:35.220  5319 14632 W MediaCodec: no metrics handle found
+12-31 17:27:35.221  5319 14690 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:27:35.222  5319 14690 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:27:35.222   499  6209 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:27:35.222   499  6209 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:27:35.222   499  6209 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:27:35.222   499  6209 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:27:35.224  5319 14690 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:27:35.224  5319 14690 D CCodecConfig: read media type: video/avc
+12-31 17:27:35.226  5319 14690 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:27:35.227  5319 14690 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-31 17:27:35.227  5319 14690 D CCodecConfig: c2 config diff is Dict {
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:27:35.227  5319 14690 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:27:35.227  5319 14690 D CCodecConfig: }
+12-31 17:27:35.230  5319 14689 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:27:35.231  5319  5374 D MediaCodec: shapeMediaFormat: deltas(1): AMessage(what = 0x00000000) = {
+12-31 17:27:35.231  5319  5374 D MediaCodec:     int32_t android._encoding-quality-level = 0
+12-31 17:27:35.231  5319  5374 D MediaCodec:   }
+12-31 17:27:35.231  5319 14689 D MediaCodec: flushMediametrics
+12-31 17:27:35.231  5319 14690 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:27:35.231  5319 14690 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:27:35.231  5319 14690 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:27:35.231  5319 14690 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:27:35.231  5319 14690 D CCodecConfig: no c2 equivalents for flags
+12-31 17:27:35.231  5319 14690 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:27:35.232  5319 14690 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 9000000
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:27:35.232  5319 14690 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:27:35.232  5319 14690 D CCodec  : encoding statistics level = 0
+12-31 17:27:35.232  5319 14690 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:27:35.232  5319 14690 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-standard = 1
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-range = 2
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-transfer = 3
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t frame-rate = 30
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t height = 960
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:27:35.232  5319 14690 D CCodec  :   string mime = "video/raw"
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t width = 1280
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:27:35.232  5319 14690 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:27:35.232  5319 14690 D CCodec  : }
+12-31 17:27:35.232  5319 14690 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:27:35.232  5319 14690 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-standard = 1
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-range = 2
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-transfer = 3
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t frame-rate = 30
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t height = 960
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t level = 4096
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:27:35.232  5319 14690 D CCodec  :   string mime = "video/avc"
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t profile = 65536
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t width = 1280
+12-31 17:27:35.232  5319 14690 D CCodec  : }
+12-31 17:27:35.232  5319 14690 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:27:35.232  5319 14690 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:27:35.232  5319 14690 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-standard = 1
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-range = 2
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-transfer = 3
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t frame-rate = 30
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t height = 960
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:27:35.232  5319 14690 D CCodec  :   string mime = "video/raw"
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t width = 1280
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:27:35.232  5319 14690 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:27:35.232  5319 14690 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:27:35.232  5319 14690 D CCodec  : }
+12-31 17:27:35.233  5319 14690 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:27:35.233  5319 14690 D CCodec  : ISConfig not changed
+12-31 17:27:35.233  5319  5374 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:27:35.233  5319  5374 D MediaCodec: keep callback message for reclaim
+12-31 17:27:35.233  5319 14690 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:27:35.233  5319 14690 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:27:35.233  5319 14690 D CCodecBufferChannel: [c2.android.avc.encoder#95] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:27:35.233  5319 14690 I CCodecBufferChannel: [c2.android.avc.encoder#95] Created output block pool with allocatorID 16 => poolID 30 - OK
+12-31 17:27:35.234  5319 14690 D CCodecBufferChannel: [c2.android.avc.encoder#95] Configured output block pool ids 30 => OK
+12-31 17:27:35.238   470  4617 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:27:35.238   470  4617 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:27:35.248   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=1, .multiResolutionInputImage=false }
+12-31 17:27:35.248   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=0, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:27:35.248   371   371 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:27:35.253   470  4617 D Camera3-Device: Set real time priority for request queue thread (tid 14684)
+12-31 17:27:35.253  5319  5374 I linkwand: camera 10 draws on 2
+12-31 17:27:35.322  5319  5424 D GraphicBufferSource: got buffer with new dataSpace #8c20000
+12-31 17:27:35.322  5319  5424 D C2OMXNode: dataspace changed to 0x8c20000 pixel format: 0x23
+12-31 17:27:35.651  5319 14690 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:27:35.651  5319 14690 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 05 00 79 a4 60 a0  ....gB.).h..y.`.
+12-31 17:27:35.651  5319 14690 D CCodecConfig:     00000010:  20 c0 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8   ...F.....h...5.
+12-31 17:27:35.651  5319 14690 D CCodecConfig:   }
+12-31 17:27:35.676  5319 14689 D CCodec  : ISConfig not changed
+12-31 17:27:35.696  5319 14689 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 875000
+12-31 17:27:36.746  5319 14689 D CCodec  : ISConfig not changed
+12-31 17:27:36.748  5319 14689 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 700000
+12-31 17:27:39.087  5319  5361 I E2E     :   ok    one tap has the back camera look at the desk  ({"can_torch":false,"delay":223,"focuses":true,"front":false,"h":960,"hot":false,"least":1,"lens":"10","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":1,"torch":false,"w":1280,"zoom":1})
+12-31 17:27:43.840   470  4617 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:27:43.841   470  4617 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:27:43.841   470  4617 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:27:43.841   470  4617 I Camera3-Device: disconnectImpl: E
+12-31 17:27:43.842   470  4617 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.urujlabs.linkwand (PID 5319, UID 10192)
+12-31 17:27:43.843   470  4617 I Camera3-Device: disconnectImpl: E
+12-31 17:27:43.844   470  4617 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-31 17:27:52.885  5319  6226 E BufferQueueProducer: [GraphicBufferSource](id:14c70000000b,api:4,p:470,c:5319) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:27:52.886   470 14684 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:27:52.887  5319  5374 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:27:52.887  5319  5374 D MediaCodec: MediaCodec::reclaim(0x788e1c7ff3c0) c2.android.avc.encoder
+12-31 17:27:52.896  5319 14689 D MediaCodec: flushMediametrics
+12-31 17:27:52.897  5319  5374 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-31 17:27:52.900  5319  5374 D MediaCodec: flushMediametrics
+12-31 17:27:52.900  5319  5374 W MediaCodec: no metrics handle found
+12-31 17:27:52.912  5319 15290 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:27:52.916  5319 15290 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:27:52.916   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:27:52.916   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:27:52.917   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:27:52.917   499   951 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:27:52.930  5319 15290 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:27:52.930  5319 15290 D CCodecConfig: read media type: video/avc
+12-31 17:27:52.932  5319 15290 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:27:52.933  5319 15290 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-31 17:27:52.933  5319 15290 D CCodecConfig: c2 config diff is Dict {
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:27:52.933  5319 15290 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:27:52.933  5319 15290 D CCodecConfig: }
+12-31 17:27:52.957  5319 15289 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:27:52.961  5319  5374 D MediaCodec: shapeMediaFormat: deltas(1): AMessage(what = 0x00000000) = {
+12-31 17:27:52.961  5319  5374 D MediaCodec:     int32_t android._encoding-quality-level = 0
+12-31 17:27:52.961  5319  5374 D MediaCodec:   }
+12-31 17:27:52.961  5319 15289 D MediaCodec: flushMediametrics
