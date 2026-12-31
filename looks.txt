@@ -1,0 +1,52 @@
+  scene_colours: ready after 38 ms
+  away: ready after 41 ms
+  lift: ready after 44 ms
+  settle: ready after 66 ms
+  soften: ready after 73 ms
+  upright: ready after 75 ms
+  plane_tint: ready after 20 ms
+  wash: ready after 127 ms
+  plane_light: ready after 29 ms
+  plain: ready after 6 ms
+  fly: ready after 64 ms
+  matte: ready after 135 ms
+  calm: ready after 137 ms
+  finish: ready after 81 ms
+  compose: ready after 248 ms
+  scene_softbox: ready after 6 ms
+  compose_glow: ready after 200 ms
+  scene_aurora: ready after 29 ms
+  scene_grid: ready after 11 ms
+  style_neon: ready after 14 ms
+  scene_city: ready after 19 ms
+  air_3: ready after 12 ms
+  near_3: ready after 12 ms
+  scene_stars: ready after 26 ms
+  compose_line: ready after 162 ms
+  scene_dusk: ready after 21 ms
+  style_film: ready after 8 ms
+  style_noir: ready after 7 ms
+  style_dream: ready after 21 ms
+  air_4: ready after 14 ms
+  style_hologram: ready after 12 ms
+  compose_sticker: ready after 175 ms
+  style_comic: ready after 23 ms
+  scene_waves: ready after 12 ms
+  air_1: ready after 13 ms
+  near_1: ready after 14 ms
+  ok    natural, 338 ms
+  ok    soft, 1337 ms
+  ok    studio, 1321 ms
+  ok    aura, 2365 ms
+  ok    aurora, 2418 ms
+  ok    synth, 2265 ms
+  ok    city, 765 ms
+  ok    space, 1095 ms
+  ok    dusk, 752 ms
+  ok    film, 712 ms
+  ok    noir, 635 ms
+  ok    dream, 1783 ms
+  ok    hologram, 2290 ms
+  ok    comic, 1479 ms
+  ok    sticker, 1458 ms
+  ok    winter, 777 ms
