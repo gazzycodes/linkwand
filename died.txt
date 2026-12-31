@@ -1,0 +1,100 @@
+6010
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{2f8fef1 u0 com.urujlabs.linkwand/.app.LinkService}
+    intent={cmp=com.urujlabs.linkwand/.app.LinkService}
+    packageName=com.urujlabs.linkwand
+    processName=com.urujlabs.linkwand
+    baseDir=/data/app/com.urujlabs.linkwand-Fb0C_zmF6pobV9IEtd1P9w==/base.apk
+    dataDir=/data/user/0/com.urujlabs.linkwand
+    app=ProcessRecord{882fb06 6010:com.urujlabs.linkwand/u0a116}
+    isForeground=true foregroundId=1 foregroundNoti=Notification(channel=link pri=0 contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 groupKey=link actions=3 vis=SECRET)
+    createTime=-1m29s866ms startingBgTimeout=--
+    lastActivity=-50s810ms restartTime=-53s35ms createdFromFg=false
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=26
+    restartCount=1 restartDelay=-29m2s653ms nextRestartTime=-23s67ms crashCount=0
+12-31 00:23:26.902  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:23:26.902  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:30.246  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:34.758  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:23:34.762  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:35.023  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:43.169  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:23:43.169  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:44.074  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:50.304  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:23:50.309  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:53.503  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:23:57.967  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:23:57.969  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:00.567  1790  1790 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:01.932  1790  1790 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:24:01.935  1790  1790 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:05.704  1790  1790 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:07.352  1790  1790 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:24:07.352  1790  1790 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:09.431  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:12.025  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:24:12.027  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:17.545  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:24:17.545  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:18.400  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:18.402  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:22.517  1790  2857 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:24:22.519  1790  2857 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:24.985  1790  2857 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:28.805  1742  1742 E Layer   : [Surface(name=AppWindowToken{9b3d583 token=Token{b152432 ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0x3025163 - animation-leash#0] No local sync point found
+12-31 00:24:28.806  1742  1742 E Layer   : [Surface(name=AppWindowToken{9b3d583 token=Token{b152432 ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0x3025163 - animation-leash#0] No local sync point found
+12-31 00:24:39.745  1790  2036 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:24:44.508  3738  3759 I E2E     :   ok    it is in the shade, beside those of the files  (Back|Overview|Home|12:24|Thu, Dec 31|Wifi signal full.|Phone two bars.|Battery charging, 100 percent.|100%|Clip from PC|Clip to PC|Copy to PC|On|Off|On|Page 1 of 2|LinkWand|Expand|+ 2|photo.png|From your PC. Tap to open.|big.bin|From your PC. Tap to open.|note2.txt|From your PC. Tap to open.|note2.t)
+12-31 00:25:10.641  1958  2055 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 00:25:10.752  1790  2036 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:25:10.753  1790  2036 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:25:12.785  1742  1742 E Layer   : [Surface(name=AppWindowToken{9b3d583 token=Token{b152432 ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0x3025163 - animation-leash#0] No local sync point found
+12-31 00:25:26.220  1958  5303 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 00:25:26.404  1790  5187 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:25:26.405  1790  5187 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:25:28.015  1790  5187 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:25:29.202  1958  5302 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 00:25:40.269  1958  2188 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 00:25:50.115  1790  5187 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3738, UID 10116)
+12-31 00:25:50.729  3738  3759 I E2E     :   ok    the first screen is up  (Back|Overview|Home|12:25|LinkWand notification: Connected to Test PC|Android System notification: USB debugging connected|Wifi signal full.|Phone two bars.|Battery charging, 100 percent.|Test PC|Conne)
+12-31 00:26:14.749  1958  3034 I ActivityTaskManager: START u0 {act=open.control flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 00:27:12.660  1958  5303 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 00:27:33.891  1742  1742 E Layer   : [Surface(name=AppWindowToken{9b3d583 token=Token{b152432 ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0x3025163 - animation-leash#0] No local sync point found
+12-31 00:27:33.891  1742  1742 E Layer   : [Surface(name=AppWindowToken{9b3d583 token=Token{b152432 ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0x3025163 - animation-leash#0] No local sync point found
+12-31 00:27:37.472  3738  3759 I E2E     :   ok    it stands in the list of apps  ([Camera, Clock, Contacts, Email, Files, Gallery, LinkWand, Messaging, Phone, Search, Settings, WebView Browser Tester])
+12-31 00:27:38.211  1958  5303 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.urujlabs.linkwand/.ui.MainActivity bnds=[439,574][641,922]} from uid 10100
+12-31 00:27:39.168  1742  1742 E Layer   : [Surface(name=AppWindowToken{9b3d583 token=Token{b152432 ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0x3025163 - animation-leash#0] No local sync point found
+12-31 00:27:39.237  1742  1742 E Layer   : [Surface(name=AppWindowToken{9b3d583 token=Token{b152432 ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0x3025163 - animation-leash#0] No local sync point found
+12-31 00:27:41.454  1958  5303 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10116 user=0: finished inst
+12-31 00:27:41.454  1958  5303 I ActivityManager: Killing 3738:com.urujlabs.linkwand/u0a116 (adj 0): stop com.urujlabs.linkwand
+12-31 00:27:41.459  1958  5303 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.ClipTile in 1000ms
+12-31 00:27:41.459  1958  5303 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.ToPcTile in 11000ms
+12-31 00:27:41.459  1958  5303 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.FromPcTile in 21000ms
+12-31 00:27:41.460  1958  5303 W ActivityTaskManager: Force removing ActivityRecord{82ad43d u0 com.urujlabs.linkwand/.ui.MainActivity t6 f}: app died, no saved state
+12-31 00:27:41.481  1958  5303 I ActivityManager:   Force stopping service ServiceRecord{a235fb7 u0 com.urujlabs.linkwand/.app.ToPcTile}
+12-31 00:27:41.481  1958  5303 I ActivityManager:   Force stopping service ServiceRecord{a526689 u0 com.urujlabs.linkwand/.app.ClipTile}
+12-31 00:27:41.481  1958  5303 I ActivityManager:   Force stopping service ServiceRecord{8ac3842 u0 com.urujlabs.linkwand/.app.FromPcTile}
+12-31 00:27:41.956  1958  3660 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity} from uid 2000
+12-31 00:27:41.976  1958  1993 I ActivityManager: Start proc 5621:com.urujlabs.linkwand/u0a116 for activity {com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}
+12-31 00:27:42.210  5621  5621 W RenderThread: type=1400 audit(0.0:264): avc: denied { write } for name="property_service" dev="tmpfs" ino=7463 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.urujlabs.linkwand
+12-31 00:27:43.215  1958  1991 I ActivityTaskManager: Displayed com.urujlabs.linkwand/.ui.MainActivity: +1s216ms
+12-31 00:27:46.107  5650  5650 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d60e; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 1155 - 1038, 1155); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:27:46.406  1790  2549 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 00:27:46.406  1790  2549 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5621, UID 10116)
+12-31 00:27:51.482  1958  5303 I ActivityTaskManager: START u0 {act=open.control flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 2000
+12-31 00:28:16.285  1742  1742 E Layer   : [Surface(name=AppWindowToken{9a17816 token=Token{e4e3931 ActivityRecord{23d31d8 u0 com.urujlabs.linkwand/.ui.MainActivity t16}}})/@0xdc6d5dd - animation-leash#0] No local sync point found
+12-31 00:28:16.285  1742  1742 E Layer   : [Surface(name=AppWindowToken{9a17816 token=Token{e4e3931 ActivityRecord{23d31d8 u0 com.urujlabs.linkwand/.ui.MainActivity t16}}})/@0xdc6d5dd - animation-leash#0] No local sync point found
+12-31 00:28:22.684  5621  5638 E DatabaseUtils: 	at com.urujlabs.linkwand.app.Bridge.call(Unknown Source:203)
+12-31 00:28:25.750  1958  2052 W InputDispatcher: channel '8309a50 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-31 00:28:25.750  1958  2052 E InputDispatcher: channel '8309a50 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-31 00:28:25.753  1958  2308 I ActivityManager: Process com.urujlabs.linkwand (pid 5621) has died: fore  +50 FGS 
+12-31 00:28:25.754  1958  2308 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.ClipTile in 1000ms
+12-31 00:28:25.754  1958  2308 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.FromPcTile in 11000ms
+12-31 00:28:25.754  1958  2308 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.ToPcTile in 21000ms
+12-31 00:28:25.754  1958  2308 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.LinkService in 31000ms
+12-31 00:28:25.758  1958  2308 I WindowManager: WIN DEATH: Window{8309a50 u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}
+12-31 00:28:25.758  1958  2308 W InputDispatcher: Attempted to unregister already unregistered input channel '8309a50 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity (server)'
+12-31 00:28:25.759  1790  2036 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5621, UID 10116)
+12-31 00:28:26.767  1958  1993 I ActivityManager: Start proc 6010:com.urujlabs.linkwand/u0a116 for service {com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
