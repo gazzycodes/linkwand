@@ -1,0 +1,1500 @@
+12-31 17:39:47.586  4027  4027 D nativeloader: InitDefaultPublicLibraries for_preload=1: libandroid.so:libaaudio.so:libamidi.so:libbinder_ndk.so:libc.so:libcamera2ndk.so:libdl.so:libEGL.so:libGLESv1_CM.so:libGLESv2.so:libGLESv3.so:libicu.so:libicui18n.so:libicuuc.so:libjnigraphics.so:liblog.so:libmediandk.so:libm.so:libnativehelper.so:libnativewindow.so:libOpenMAXAL.so:libOpenSLES.so:libRS.so:libstdc++.so:libsync.so:libvulkan.so:libwebviewchromium_plat_support.so:libz.so
+12-31 17:39:48.406   986  1030 V WindowManagerShell: Transition requested (#17): android.os.BinderProxy@a51549a TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=63996 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@58421cb} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{9906da8 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 17 }
+12-31 17:39:48.707   582   604 V WindowManager: Sent Transition (#17) createdAt=12-31 17:39:48.355 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=63996 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fd27c06 Task{e897512 #8 type=standard A=10209:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{10cd2c7 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 17 }
+12-31 17:39:48.945  1444  1450 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 1 weak references
+12-31 17:39:49.030  1444  1450 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk' with 1 weak references
+12-31 17:39:49.718  4045  4064 I Gralloc4: mapper 4.x is not supported
+12-31 17:39:55.330  1444  1450 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 1 weak references
+12-31 17:39:55.367  1444  1450 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk' with 1 weak references
+12-31 17:39:57.675   582   688 D ActivityManager: freezing 3123 com.android.camera2
+12-31 17:39:59.511  1444  1450 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk' with 1 weak references
+12-31 17:40:05.098  1444  1450 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 1 weak references
+12-31 17:40:05.106  1444  1450 W .apps.wellbeing: ApkAssets: Deleting an ApkAssets object '<empty> and /system/app/CameraExtensionsProxy/CameraExtensionsProxy.apk' with 1 weak references
+12-31 17:40:12.648   986  1030 V WindowManagerShell: Transition requested (#22): android.os.BinderProxy@eb1ac4 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=88216 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@dda4dad} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a6bf8e2 com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 22 }
+12-31 17:40:13.084   582   604 V WindowManager: Sent Transition (#22) createdAt=12-31 17:40:12.622 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=88216 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{11173cd Task{487e18d #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7ec29ae com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 22 }
+12-31 17:40:14.156  4045  4059 I E2E     :   ok    the phone says who wants a camera
+12-31 17:40:14.242  4045  4059 I E2E     :   ok    and its camera is off
+12-31 17:40:14.496   986  1030 V WindowManagerShell: Transition requested (#23): android.os.BinderProxy@c65c0e1 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=88214 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@71dde06} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{18cc7 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 23 }
+12-31 17:40:15.278   582   604 V WindowManager: Sent Transition (#23) createdAt=12-31 17:40:14.493 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=88214 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fd27c06 Task{e897512 #8 type=standard A=10209:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{10cd2c7 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 23 }
+12-31 17:40:18.492  4045  4045 I CameraManagerGlobal: Connecting to camera service
+12-31 17:40:20.506   986  1030 V WindowManagerShell: Transition requested (#24): android.os.BinderProxy@ae5a735 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=2 lastActiveTime=96087 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@4b887ca} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{c2d8d3b com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 24 }
+12-31 17:40:21.385   989  4407 I Gralloc4: mapper 4.x is not supported
+12-31 17:40:21.455   582   604 V WindowManager: Sent Transition (#24) createdAt=12-31 17:40:20.489 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=2 lastActiveTime=96087 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fd27c06 Task{e897512 #8 type=standard A=10209:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{366d1ac com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 24 }
+12-31 17:40:24.933   989   989 I GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.CAMERA uid=10209 selectedPrecision=0 package=com.urujlabs.linkwand presentedButtons=44 clickedButton=4 isPermissionRationaleShown=false sessionId=-497500433590390462 targetSdk=35
+12-31 17:40:25.043   493  3155 D Camera3-Utils: Set real time priority for thread (tid 3155)
+12-31 17:40:25.050   493  3155 I CameraService: CameraService::connect call (PID 4045 "com.urujlabs.linkwand", camera ID 10) and Camera API version 2
+12-31 17:40:25.062   493  3155 I Camera2ClientBase: Camera 10: Opened. Client: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:40:25.062   493  3155 I CameraDeviceClient: CameraDeviceClient 10: Opened
+12-31 17:40:25.062   493  3155 I CameraService: makeClient: Camera2 API, rotationOverride 1
+12-31 17:40:25.141   493  3155 D cameraserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-31 17:40:25.148   493  3155 D Camera3-Utils: Set regular priority for thread (tid 3155)
+12-31 17:40:25.375  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:40:25.436  4045  4447 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:40:25.446  4045  4447 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 17:40:25.477  4045  4447 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:40:25.730   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:40:25.730   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:40:25.737   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:40:25.737   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:40:26.035  4045  4447 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:40:26.036  4045  4447 D CCodecConfig: read media type: video/avc
+12-31 17:40:26.037  4045  4447 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:40:26.038  4045  4447 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:40:26.038  4045  4447 D CCodecConfig: c2 config diff is Dict {
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:40:26.038  4045  4447 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:40:26.038  4045  4447 D CCodecConfig: }
+12-31 17:40:26.110  4045  4442 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:40:26.478  4045  4068 D CodecSeeding: Seed: codec c2.android.avc.encoder, mediatype video/avc, overrideable 1
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-bpp,0)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-bpp-1080p,1.90)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-bpp-720p,2.25)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-bpp-540p,2.65)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-bpp-480p,3.00)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-bpp-320x240,0)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-qpmax,-1)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-qpmax-1080p,45)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-qpmax-720p,43)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-qpmax-540p,42)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-target-qpmax-480p,38)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-bitrate-phaseout,1.75)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setTuningValue(vq-boost-missing-qp,0.20)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setFeatureValue(intra-refresh,0)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setFeatureValue(qp-bounds,0)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setFeatureValue(_vq_eligible.device,1)
+12-31 17:40:26.479  4045  4068 D CodecProperties: setFeatureValue(_quality.target,1)
+12-31 17:40:26.479  4045  4068 D CodecSeeding: Seed: codec c2.android.avc.encoder, mediatype video/avc, overrideable 0
+12-31 17:40:26.479  4045  4068 D MediaCodec: shapeMediaFormat: deltas(0): AMessage(what = 0x00000000) = {
+12-31 17:40:26.479  4045  4068 D MediaCodec:   }
+12-31 17:40:26.480  4045  4447 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:40:26.481  4045  4447 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:40:26.481  4045  4447 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:40:26.481  4045  4447 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:40:26.481  4045  4447 D CCodecConfig: no c2 equivalents for flags
+12-31 17:40:26.481  4045  4447 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:40:26.485  4045  4447 D CCodecConfig: c2 config diff is   c2::u32 algo.bitrate-mode.value = 1
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 coded.bitrate.value = 9000000
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:40:26.485  4045  4447 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:40:26.485  4045  4447 D CCodec  : encoding statistics level = 0
+12-31 17:40:26.485  4045  4447 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:40:26.485  4045  4447 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t color-standard = 1
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t color-range = 2
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t color-transfer = 3
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t frame-rate = 30
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t height = 960
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:40:26.485  4045  4447 D CCodec  :   string mime = "video/raw"
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t width = 1280
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:40:26.485  4045  4447 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:40:26.485  4045  4447 D CCodec  : }
+12-31 17:40:26.485  4045  4447 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t bitrate-mode = 2
+12-31 17:40:26.485  4045  4447 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t color-standard = 1
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t color-range = 2
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t color-transfer = 3
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t frame-rate = 30
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t height = 960
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t level = 4096
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:40:26.485  4045  4447 D CCodec  :   string mime = "video/avc"
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t profile = 65536
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:40:26.485  4045  4447 D CCodec  :   int32_t width = 1280
+12-31 17:40:26.485  4045  4447 D CCodec  : }
+12-31 17:40:26.485  4045  4447 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-31 17:40:26.486  4045  4447 D CCodec  : hidl based PersistentSurface created
+12-31 17:40:26.490  4045  4447 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:40:26.490  4045  4447 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t color-standard = 1
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t color-range = 2
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t color-transfer = 3
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t frame-rate = 30
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t height = 960
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:40:26.490  4045  4447 D CCodec  :   string mime = "video/raw"
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t width = 1280
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:40:26.490  4045  4447 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:40:26.490  4045  4447 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:40:26.490  4045  4447 D CCodec  : }
+12-31 17:40:26.496  4045  4447 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:40:26.497  4045  4447 D CCodec  : ISConfig not changed
+12-31 17:40:26.498  4045  4068 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:40:26.498  4045  4068 D MediaCodec: keep callback message for reclaim
+12-31 17:40:26.517  4045  4447 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:40:26.517  4045  4447 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:40:26.517  4045  4447 D CCodecBufferChannel: [c2.android.avc.encoder#187] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:40:26.557  4045  4447 I CCodecBufferChannel: [c2.android.avc.encoder#187] Created output block pool with allocatorID 16 => poolID 35 - OK
+12-31 17:40:26.557  4045  4447 D CCodecBufferChannel: [c2.android.avc.encoder#187] Configured output block pool ids 35 => OK
+12-31 17:40:26.572   493   570 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:40:26.575   493   570 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:40:26.587   493  3155 D Camera3-Utils: Set real time priority for thread (tid 3155)
+12-31 17:40:26.587   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=1, .multiResolutionInputImage=false }
+12-31 17:40:26.587   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=0, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:40:26.587   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:40:26.884  1486  1497 W gle.android.gms: ApkAssets: Deleting an ApkAssets object '<empty> and /product/app/Camera2/Camera2.apk' with 1 weak references
+12-31 17:40:26.898   493  3155 D Camera3-Device: Set real time priority for request queue thread (tid 4434)
+12-31 17:40:26.898   493  3155 D Camera3-Utils: Set regular priority for thread (tid 3155)
+12-31 17:40:26.985   493  3155 D Camera3-Utils: Set real time priority for thread (tid 3155)
+12-31 17:40:26.985   493  3155 D Camera3-Utils: Set regular priority for thread (tid 3155)
+12-31 17:40:26.985  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:26.985  4045  4442 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:40:26.986  4045  4438 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at boolean android.hardware.camera2.impl.CameraDeviceImpl.configureStreamsChecked(android.hardware.camera2.params.InputConfiguration, java.util.List, int, android.hardware.camera2.CaptureRequest, long)(CameraDeviceImpl.java:640) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 421ms
+12-31 17:40:26.986  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:40:26.997  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:40:27.174     0     0 I servicemanager: Caller(pid=493,uid=1047,sid=u:r:cameraserver:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-31 17:40:27.060   493  4434 I Gralloc4: mapper 4.x is not supported
+12-31 17:40:27.581     0     0 I servicemanager: Caller(pid=393,uid=1000,sid=u:r:hal_camera_default:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-31 17:40:27.507   393   453 I Gralloc4: mapper 4.x is not supported
+12-31 17:40:27.831  4045  4055 D GraphicBufferSource: got buffer with new dataSpace 0x8c20000
+12-31 17:40:28.071     0     0 I servicemanager: Caller(pid=505,uid=1046,sid=u:r:mediaswcodec:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-31 17:40:28.000   505  4458 I Gralloc4: mapper 4.x is not supported
+12-31 17:40:28.628  4045  4447 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:40:28.628  4045  4447 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 05 00 79 a4 60 a0  ....gB.).h..y.`.
+12-31 17:40:28.628  4045  4447 D CCodecConfig:     00000010:  20 c0 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8   ...F.....h...5.
+12-31 17:40:28.628  4045  4447 D CCodecConfig:   }
+12-31 17:40:29.186  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:29.202  4045  4442 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 5850000
+12-31 17:40:29.682  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:29.684  4045  4442 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 3802500
+12-31 17:40:31.051  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:31.991  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:31.995  4045  4442 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 2471625
+12-31 17:40:33.764  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:33.809  4045  4442 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 1606556
+12-31 17:40:34.358  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:34.358  4045  4442 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 1044261
+12-31 17:40:37.291  4045  4442 D CCodec  : ISConfig not changed
+12-31 17:40:37.390  4045  4442 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 700000
+12-31 17:40:46.235  4045  4059 I E2E     :   ok    Android shows that the camera is live
+12-31 17:40:59.720  4045  4269 W ujlabs.linkwand: Long monitor contention with owner FinalizerDaemon (4052) at void android.hardware.camera2.impl.CameraMetadataNative.nativeClose(long)(CameraMetadataNative.java:-2) waiters=1 in long android.hardware.camera2.impl.CameraMetadataNative.nativeGetBufferSize(long) for 152ms
+12-31 17:41:14.970  4045  4059 I E2E     :   ok    and back by itself, because the camera goes on
+12-31 17:41:16.050  4045  4059 I E2E     :   ok    as a service of the camera kind
+12-31 17:42:40.937   493  4481 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:42:40.937   493  4434 E Camera3-OutputStream: getBufferLockedCommon: Stream 0: Can't dequeue next output buffer: No such device (-19)
+12-31 17:42:41.146   493   570 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (1341) samples:
+12-31 17:42:41.146   493   570 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:42:41.146   493   570 I CameraLatencyHistogram:      81.73   7.01   3.28   1.49   1.42   0.89   0.89   0.60   0.75   1.94 (%)
+12-31 17:42:41.146   493   570 I CameraLatencyHistogram: Stream 0 latency histogram for wait on max_buffers (1041) samples:
+12-31 17:42:41.146   493   570 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-31 17:42:41.146   493   570 I CameraLatencyHistogram:      42.17   17.87   15.75   10.09   6.82   4.71   1.25   1.06   0.10   0.19 (%)
+12-31 17:42:41.146   493   570 D Camera3-Utils: Set real time priority for thread (tid 570)
+12-31 17:42:41.146   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=1, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=2, .multiResolutionInputImage=false }
+12-31 17:42:41.146   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:42:41.146   493   570 D Camera3-Device: Set real time priority for request queue thread (tid 4434)
+12-31 17:42:41.146   493   570 D Camera3-Utils: Set regular priority for thread (tid 570)
+12-31 17:42:41.146  4045  4569 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 209ms
+12-31 17:42:41.166   493   570 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:42:41.166   493   570 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:42:41.182   493  3155 D Camera3-Utils: Set real time priority for thread (tid 3155)
+12-31 17:42:41.182   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=3, .multiResolutionInputImage=false }
+12-31 17:42:41.182   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:42:41.182   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=2, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:42:41.198   493  3155 D Camera3-Device: Set real time priority for request queue thread (tid 4434)
+12-31 17:42:41.198   493  3155 D Camera3-Utils: Set regular priority for thread (tid 3155)
+12-31 17:42:41.217  4045  4068 I linkwand: camera 10 draws on 1
+12-31 17:42:41.217  4045  4068 W linkwand: camera 10 failed at picture 1340, reason 0
+12-31 17:42:41.217  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:42:47.837  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:42:47.847  4045  4056 E BufferQueueProducer: [GraphicBufferSource](id:fcd00000005,api:4,p:493,c:4045) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:42:47.848   493  4434 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:42:47.860  4045  8796 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:42:47.863  4045  8796 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:42:47.864   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:42:47.864   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:42:47.864   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:42:47.864   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:42:47.865  4045  8796 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:42:47.865  4045  8796 D CCodecConfig: read media type: video/avc
+12-31 17:42:47.874  4045  8796 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:42:47.874  4045  8796 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:42:47.880  4045  8796 D CCodecConfig: c2 config diff is Dict {
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:42:47.880  4045  8796 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:42:47.880  4045  8796 D CCodecConfig: }
+12-31 17:42:47.886  4045  8795 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:42:47.894  4045  4068 D MediaCodec: shapeMediaFormat: deltas(0): AMessage(what = 0x00000000) = {
+12-31 17:42:47.894  4045  4068 D MediaCodec:   }
+12-31 17:42:47.897  4045  8796 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:42:47.897  4045  8796 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:42:47.897  4045  8796 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:42:47.897  4045  8796 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:42:47.897  4045  8796 D CCodecConfig: no c2 equivalents for flags
+12-31 17:42:47.897  4045  8796 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:42:47.897  4045  8796 D CCodecConfig: c2 config diff is   c2::u32 algo.bitrate-mode.value = 1
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 coded.bitrate.value = 5000000
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 raw.size.height = 768
+12-31 17:42:47.897  4045  8796 D CCodecConfig:   c2::u32 raw.size.width = 1024
+12-31 17:42:47.897  4045  8796 D CCodec  : encoding statistics level = 0
+12-31 17:42:47.897  4045  8796 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:42:47.897  4045  8796 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t color-standard = 1
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t color-range = 2
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t color-transfer = 3
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t frame-rate = 30
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t height = 768
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:42:47.897  4045  8796 D CCodec  :   string mime = "video/raw"
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t width = 1024
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:42:47.897  4045  8796 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:42:47.897  4045  8796 D CCodec  : }
+12-31 17:42:47.897  4045  8796 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t bitrate = 5000000
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t bitrate-mode = 2
+12-31 17:42:47.897  4045  8796 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t color-standard = 1
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t color-range = 2
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t color-transfer = 3
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t frame-rate = 30
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t height = 768
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t level = 4096
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t max-bitrate = 5000000
+12-31 17:42:47.897  4045  8796 D CCodec  :   string mime = "video/avc"
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t profile = 65536
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:42:47.897  4045  8796 D CCodec  :   int32_t width = 1024
+12-31 17:42:47.897  4045  8796 D CCodec  : }
+12-31 17:42:47.897  4045  8796 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-31 17:42:47.902  4045  8796 D CCodec  : hidl based PersistentSurface created
+12-31 17:42:47.902  4045  8796 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:42:47.902  4045  8796 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t color-standard = 1
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t color-range = 2
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t color-transfer = 3
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t frame-rate = 30
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t height = 768
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:42:47.902  4045  8796 D CCodec  :   string mime = "video/raw"
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t width = 1024
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:42:47.902  4045  8796 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:42:47.902  4045  8796 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:42:47.902  4045  8796 D CCodec  : }
+12-31 17:42:47.902  4045  8796 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:42:47.902  4045  8796 D CCodec  : ISConfig not changed
+12-31 17:42:47.903  4045  4068 I linkwand: video chip c2.android.avc.encoder, 1024x768, SOONEST
+12-31 17:42:47.903  4045  4068 D MediaCodec: keep callback message for reclaim
+12-31 17:42:47.904  4045  8796 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:42:47.908  4045  8796 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:42:47.909  4045  8796 D CCodecBufferChannel: [c2.android.avc.encoder#220] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:42:47.909  4045  8796 I CCodecBufferChannel: [c2.android.avc.encoder#220] Created output block pool with allocatorID 16 => poolID 36 - OK
+12-31 17:42:47.910  4045  8796 D CCodecBufferChannel: [c2.android.avc.encoder#220] Configured output block pool ids 36 => OK
+12-31 17:42:47.911   493   493 D Camera2ClientBase: Camera 10: start to disconnect
+12-31 17:42:47.911   493   493 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-31 17:42:47.911   493   493 D Camera2ClientBase: Camera 10: Shutting down
+12-31 17:42:47.911   493   493 D Camera2ClientBase: Camera 10: start to cacheDump
+12-31 17:42:48.025  4045  4144 E BufferQueueProducer: [GraphicBufferSource](id:fcd00000005,api:4,p:493,c:4045) queueBuffer: BufferQueue has been abandoned
+12-31 17:42:48.026   393   453 W camera.provider.ranchu: CameraDeviceSession:waitFlushingDone:345: flushing took 111ms, Android recommends 100ms latency and requires no more than 1000ms
+12-31 17:42:48.027   493   493 I Camera3-Device: disconnectImpl: E
+12-31 17:42:48.027   493   493 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (1400) samples:
+12-31 17:42:48.027   493   493 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:42:48.027   493   493 I CameraLatencyHistogram:      99.07   0.79   0.07   0.00   0.07   0.00   0.00   0.00   0.00   0.00 (%)
+12-31 17:42:48.044   493   493 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (1401) samples:
+12-31 17:42:48.044   493   493 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:42:48.044   493   493 I CameraLatencyHistogram:      42.40   6.21   4.35   3.35   2.50   2.78   2.36   2.50   1.78   31.76 (%)
+12-31 17:42:48.046   493   493 I CameraLatencyHistogram: Stream 2 dequeueBuffer latency histogram (61) samples:
+12-31 17:42:48.046   493   493 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:42:48.046   493   493 I CameraLatencyHistogram:      83.61   3.28   3.28   0.00   0.00   1.64   0.00   0.00   1.64   6.56 (%)
+12-31 17:42:48.046   493   493 I Camera3-Device: disconnectImpl: X
+12-31 17:42:48.053   493   493 I CameraService: disconnect: Disconnected client for camera 10 for PID 4045
+12-31 17:42:48.054   493   493 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-31 17:42:48.054  4045  4068 I linkwand: camera 10 closed in 143 ms
+12-31 17:42:48.055   493  3155 D Camera3-Utils: Set real time priority for thread (tid 3155)
+12-31 17:42:48.055   493  3155 I CameraService: CameraService::connect call (PID 4045 "com.urujlabs.linkwand", camera ID 1) and Camera API version 2
+12-31 17:42:48.056   493  3155 I Camera2ClientBase: Camera 1: Opened. Client: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:42:48.056   493  3155 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-31 17:42:48.056   493  3155 I CameraService: makeClient: Camera2 API, rotationOverride 1
+12-31 17:42:48.056   493  3155 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-31 17:42:48.059   394   559 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:42:48.072   394   559 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:42:48.073   394   559 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:42:48.073   394   559 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:42:48.074   493  3155 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+12-31 17:42:48.074   493  3155 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-31 17:42:48.074   394   559 I GCH_CameraDeviceSession: Initialize: measure buffer allocation time: 0 
+12-31 17:42:48.106   394   559 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 2 physical cameras: 4 5 
+12-31 17:42:48.124   394   559 W GCH_AidlCameraDeviceSession: Thermal AIDL service is not declared
+12-31 17:42:48.124   394   559 E GCH_AidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-31 17:42:48.124   394   559 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-31 17:42:48.248     0     0 E SELinux : avc:  denied  { find } for pid=394 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+12-31 17:42:48.134   493  3155 D cameraserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-31 17:42:48.134   493  3155 D Camera3-Utils: Set regular priority for thread (tid 3155)
+12-31 17:42:48.135  4045  8795 D CCodec  : ISConfig not changed
+12-31 17:42:48.138  4045  8795 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:42:48.143  4045  4068 W linkwand: camera 1 failed at picture 1401, reason 0
+12-31 17:42:48.143   493  3155 W cameraserver: createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:42:48.143   493  3155 W cameraserver: createSurfaceFromGbp: Camera 1: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:42:48.164   493  3155 D Camera3-Utils: Set real time priority for thread (tid 3155)
+12-31 17:42:48.168   394   394 D GCH_HdrplusCaptureSession: IsStreamConfigurationSupported: HdrplusCaptureSession doesn't support 2 physical cameras
+12-31 17:42:48.170   394   394 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 2 physical cameras
+12-31 17:42:48.170   394   394 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: camera 4 is not an IR or MONO camera
+12-31 17:42:48.170   394   394 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 1 into SBC manager.
+12-31 17:42:48.171   493  3155 D Camera3-Device: Set real time priority for request queue thread (tid 8809)
+12-31 17:42:48.171   493  3155 D Camera3-Utils: Set regular priority for thread (tid 3155)
+12-31 17:42:48.171  4045  4068 I linkwand: camera 1 draws on 2
+12-31 17:42:48.315     0     0 I servicemanager: Caller(pid=394,uid=1000,sid=u:r:hal_camera_default:s0) Could not find android.hardware.graphics.allocator.IAllocator/default in the VINTF manifest. No alternative instances declared in VINTF.
+12-31 17:42:48.190   394   394 I Gralloc4: mapper 4.x is not supported
+12-31 17:42:48.203   394   394 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 1 1st req arrived, notify SBC Manager.
+12-31 17:42:48.284  4045  4054 D GraphicBufferSource: got buffer with new dataSpace 0x104
+12-31 17:42:48.372  4045  8796 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:42:48.372  4045  8796 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 04 00 61 a4 20 20  ....gB.).h..a.  
+12-31 17:42:48.372  4045  8796 D CCodecConfig:     00000010:  20 20 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8    ..F.....h...5.
+12-31 17:42:48.372  4045  8796 D CCodecConfig:   }
+12-31 17:42:48.434   394  8813 I GCH_AidlCameraDeviceSession: ProcessBatchCaptureResult: First frame done
+12-31 17:42:52.336  4045  4059 I E2E     :   ok    the other camera films too  ({"can_torch":true,"delay":385,"focuses":true,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1024,"zoom":1})
+12-31 17:42:55.819   493  2514 D Camera2ClientBase: Camera 10: start to disconnect
+12-31 17:42:55.819   493  2514 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-31 17:42:55.819   493  2514 D Camera2ClientBase: Camera 10: Shutting down
+12-31 17:42:55.819   493  2514 I Camera3-Device: disconnectImpl: E
+12-31 17:42:55.819   493  2514 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 10 completed. Client was: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:42:55.819   493  2514 I Camera3-Device: disconnectImpl: E
+12-31 17:42:55.819   493  2514 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-31 17:43:04.116  4045  4068 I linkwand: camera 1 holds its light at 3318412 ns, focus 4
+12-31 17:43:05.630  4045  4059 I E2E     :   ok    the camera itself says that its light is held  (holds)
+12-31 17:43:09.967   986  1030 V WindowManagerShell: Transition requested (#28): android.os.BinderProxy@5de65e5 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=265554 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6db58ba} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{a49a36b com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 28 }
+12-31 17:43:10.335   582   604 V WindowManager: Sent Transition (#28) createdAt=12-31 17:43:09.958 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=265554 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{11173cd Task{487e18d #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7ec29ae com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 28 }
+12-31 17:43:12.221   394  8813 I GCH_CameraDeviceSession: UpdatePendingRequest: [sbc] All inflight requests/streams cleared. Notified SBC for flushing.
+12-31 17:43:12.225   394  8814 I GCH_CameraDeviceSession: operator(): [sbc] Flushed buf[0x77dea21366f0] bid[7] strm[1] frm[xx]
+12-31 17:43:12.239   493  8872 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (304) samples:
+12-31 17:43:12.242   493  8872 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:43:12.242   493  8872 I CameraLatencyHistogram:      68.75   11.84   5.92   3.62   2.63   1.64   0.99   0.66   0.66   3.29 (%)
+12-31 17:43:12.242   493  8872 D Camera3-Utils: Set real time priority for thread (tid 8872)
+12-31 17:43:12.335   394   437 D GCH_HdrplusCaptureSession: IsStreamConfigurationSupported: HdrplusCaptureSession doesn't support 2 physical cameras
+12-31 17:43:12.335   394   437 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 2 physical cameras
+12-31 17:43:12.335   394   437 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: camera 4 is not an IR or MONO camera
+12-31 17:43:12.350   394   437 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:43:12.350   394   437 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:43:12.350   394   437 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:43:12.353   394   437 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 1 into SBC manager.
+12-31 17:43:12.355   493  8872 D Camera3-Device: Set real time priority for request queue thread (tid 8809)
+12-31 17:43:12.355   493  8872 D Camera3-Utils: Set regular priority for thread (tid 8872)
+12-31 17:43:12.356  4045  8812 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 368ms
+12-31 17:43:12.360  4045  4055 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 287ms
+12-31 17:43:12.367  4045  4068 I linkwand: camera 1 draws on 1
+12-31 17:43:12.395   394   437 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 1 1st req arrived, notify SBC Manager.
+12-31 17:43:12.461   394  9709 I GCH_AidlCameraDeviceSession: ProcessBatchCaptureResult: First frame done
+12-31 17:43:12.607  4045  4068 I linkwand: camera 1 lets its light move
+12-31 17:43:12.620   986  1030 V WindowManagerShell: Transition requested (#29): android.os.BinderProxy@31b8bb7 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=265551 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@dd66f24} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{4027a8d com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 29 }
+12-31 17:43:12.980   394  9709 I GCH_CameraDeviceSession: UpdatePendingRequest: [sbc] All inflight requests/streams cleared. Notified SBC for flushing.
+12-31 17:43:12.981   394  9716 I GCH_CameraDeviceSession: operator(): [sbc] Flushed buf[0x77dea21388b0] bid[31] strm[1] frm[xx]
+12-31 17:43:12.981   493   570 W cameraserver: createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:43:12.981   493   570 E cameraserver: createSurfaceFromGbp: Camera 1: Failed to query Surface width: No such device (-19)
+12-31 17:43:12.982  4045  4068 E CameraCaptureSession: Session 2: Failed to create capture session; configuration failed
+12-31 17:43:12.983  4045  4056 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 264ms
+12-31 17:43:12.997   493   570 D Camera3-Utils: Set real time priority for thread (tid 570)
+12-31 17:43:12.997   493   570 D Camera3-Utils: Set regular priority for thread (tid 570)
+12-31 17:43:12.998   493   570 W cameraserver: createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:43:12.998   493   570 W cameraserver: createSurfaceFromGbp: Camera 1: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:43:13.017   493   570 D Camera3-Utils: Set real time priority for thread (tid 570)
+12-31 17:43:13.053   582   604 V WindowManager: Sent Transition (#29) createdAt=12-31 17:43:12.481 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=265551 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fd27c06 Task{e897512 #8 type=standard A=10209:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{10cd2c7 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 29 }
+12-31 17:43:13.134   394   394 D GCH_HdrplusCaptureSession: IsStreamConfigurationSupported: HdrplusCaptureSession doesn't support 2 physical cameras
+12-31 17:43:13.134   394   394 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 2 physical cameras
+12-31 17:43:13.134   394   394 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: camera 4 is not an IR or MONO camera
+12-31 17:43:13.235   394   394 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:43:13.236   394   394 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:43:13.236   394   394 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:43:13.250   394   394 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 1 into SBC manager.
+12-31 17:43:13.251   493   570 D Camera3-Device: Set real time priority for request queue thread (tid 8809)
+12-31 17:43:13.251   493   570 D Camera3-Utils: Set regular priority for thread (tid 570)
+12-31 17:43:13.251  4045  4068 I linkwand: camera 1 draws on 1
+12-31 17:43:13.254  4045  4068 I linkwand: camera 1 draws on 2
+12-31 17:43:13.349   394   394 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 1 1st req arrived, notify SBC Manager.
+12-31 17:43:13.704   394  9753 I GCH_AidlCameraDeviceSession: ProcessBatchCaptureResult: First frame done
+12-31 17:43:15.217  4045  4068 I linkwand: camera 1 holds its light at 4125964 ns, focus 5
+12-31 17:43:31.118  4045  4068 I linkwand: camera 1 lets its light move
+12-31 17:43:49.804  4045  4059 I E2E     :   ok    the front camera itself still shows everything  ({"can_torch":true,"delay":454,"focuses":true,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1024,"zoom":1})
+12-31 17:44:06.887  4045  4565 E BufferQueueProducer: [GraphicBufferSource](id:fcd00000007,api:4,p:493,c:4045) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:44:06.887   493   493 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:44:06.889   394  9757 W GCH_CameraDeviceSession: RequestStreamBuffers: Requesting stream buffer failed. (buffer_returns has 1 entries; status is Success(4)).
+12-31 17:44:06.889   394  9757 I GCH_CameraDeviceSession: RequestStreamBuffers: stream -1, buffer request error 3
+12-31 17:44:06.890  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:44:06.893   394  9757 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:44:06.893   394  9757 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:44:06.897   394  9757 W GCH_CameraDeviceSession: RequestStreamBuffers: Requesting stream buffer failed. (buffer_returns has 1 entries; status is Success(4)).
+12-31 17:44:06.897   394  9757 I GCH_CameraDeviceSession: RequestStreamBuffers: stream -1, buffer request error 3
+12-31 17:44:06.897   394  9757 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:44:06.897   394  9757 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:44:06.903  4045 11620 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:44:06.903  4045 11620 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:44:06.904   505  1365 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:06.904   505  1365 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:06.904   505  1365 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:06.904   505  1365 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:06.905  4045 11620 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:44:06.905  4045 11620 D CCodecConfig: read media type: video/avc
+12-31 17:44:06.906  4045 11620 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:44:06.907  4045 11620 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:44:06.908  4045 11620 D CCodecConfig: c2 config diff is Dict {
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:44:06.908  4045 11620 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:44:06.908  4045 11620 D CCodecConfig: }
+12-31 17:44:06.914  4045 11619 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:44:06.914  4045  4068 D MediaCodec: shapeMediaFormat: deltas(0): AMessage(what = 0x00000000) = {
+12-31 17:44:06.914  4045  4068 D MediaCodec:   }
+12-31 17:44:06.914  4045 11620 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:44:06.915  4045 11620 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:44:06.915  4045 11620 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:44:06.915  4045 11620 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:44:06.915  4045 11620 D CCodecConfig: no c2 equivalents for flags
+12-31 17:44:06.915  4045 11620 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:44:06.915  4045 11620 D CCodecConfig: c2 config diff is   c2::u32 algo.bitrate-mode.value = 1
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 coded.bitrate.value = 9000000
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:44:06.915  4045 11620 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:44:06.915  4045 11620 D CCodec  : encoding statistics level = 0
+12-31 17:44:06.915  4045 11620 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:44:06.915  4045 11620 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-range = 2
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t height = 960
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:06.915  4045 11620 D CCodec  :   string mime = "video/raw"
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t width = 1280
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:06.915  4045 11620 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:06.915  4045 11620 D CCodec  : }
+12-31 17:44:06.915  4045 11620 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t bitrate-mode = 2
+12-31 17:44:06.915  4045 11620 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-range = 2
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t height = 960
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t level = 4096
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:44:06.915  4045 11620 D CCodec  :   string mime = "video/avc"
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t profile = 65536
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t width = 1280
+12-31 17:44:06.915  4045 11620 D CCodec  : }
+12-31 17:44:06.915  4045 11620 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-31 17:44:06.915  4045 11620 D CCodec  : hidl based PersistentSurface created
+12-31 17:44:06.915  4045 11620 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:44:06.915  4045 11620 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-range = 2
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t height = 960
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:06.915  4045 11620 D CCodec  :   string mime = "video/raw"
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t width = 1280
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:06.915  4045 11620 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:06.915  4045 11620 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:06.915  4045 11620 D CCodec  : }
+12-31 17:44:06.918  4045 11620 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:44:06.918  4045 11620 D CCodec  : ISConfig not changed
+12-31 17:44:06.919  4045  4068 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:44:06.919  4045  4068 D MediaCodec: keep callback message for reclaim
+12-31 17:44:06.920  4045 11620 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:44:06.921  4045 11620 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:44:06.921  4045 11620 D CCodecBufferChannel: [c2.android.avc.encoder#220] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:44:06.924  4045 11620 I CCodecBufferChannel: [c2.android.avc.encoder#220] Created output block pool with allocatorID 16 => poolID 37 - OK
+12-31 17:44:06.925  4045 11620 D CCodecBufferChannel: [c2.android.avc.encoder#220] Configured output block pool ids 37 => OK
+12-31 17:44:06.927   493   493 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:44:06.927   493   493 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:44:06.927   493   493 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:44:06.927   493   493 D Camera2ClientBase: Camera 1: start to cacheDump
+12-31 17:44:07.063   394   394 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:44:07.063   394   394 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:44:07.063   394   394 E GCH_CameraDeviceSession: RequestBuffersFromStreamBufferCacheManager: Failed to get stream buffer from SBC manager, error status: Unknown error -2147483648(-2147483648).
+12-31 17:44:07.064   493  8809 E AidlCamera3-OutputUtils: returnStreamBuffersT: Camera 1 does not support HAL buffer management for stream id 2
+12-31 17:44:07.064   394   394 E android.hardware.camera.provider@2.7-service-google: Could not close FD 18: Bad file descriptor
+12-31 17:44:07.087  4045  4269 E BufferQueueProducer: [GraphicBufferSource](id:fcd00000007,api:4,p:493,c:4045) queueBuffer: BufferQueue has been abandoned
+12-31 17:44:07.161  4045  4144 E BufferQueueProducer: [GraphicBufferSource](id:fcd00000007,api:4,p:493,c:4045) cancelBuffer: BufferQueue has been abandoned
+12-31 17:44:07.162  4045  4144 E BufferQueueProducer: [GraphicBufferSource](id:fcd00000007,api:4,p:493,c:4045) cancelBuffer: BufferQueue has been abandoned
+12-31 17:44:12.160   493   493 I Camera3-Status: dumpActiveComponents: component 0 (InflightRequests) is active
+12-31 17:44:12.160   493   493 I Camera3-Status: dumpActiveComponents: component 7 (Stream 2) is active
+12-31 17:44:12.160   493   493 E Camera3-Device: Camera 1: waitUntilDrainedLocked: Error waiting for HAL to drain: Connection timed out (-110)
+12-31 17:44:12.221   493   493 D CameraTraces: Process trace saved. Use dumpsys media.camera to view.
+12-31 17:44:12.221   493   493 E CameraDeviceClient: detachDevice: waitUntilDrained failed with code 0xffffff92
+12-31 17:44:12.221   493   493 I Camera3-Device: disconnectImpl: E
+12-31 17:44:12.222   493   493 E Camera3-Device: Camera 1: disconnectImpl: Shutting down in an error state
+12-31 17:44:12.222   493   493 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (926) samples:
+12-31 17:44:12.222   493   493 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:44:12.222   493   493 I CameraLatencyHistogram:      34.23   28.40   16.95   8.64   5.72   3.13   1.08   0.76   0.54   0.54 (%)
+12-31 17:44:12.288   493   493 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now AVAILABLE_OFF
+12-31 17:44:12.288   493   493 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-31 17:44:12.289   493   493 W Camera3-OutputUtils: flushInflightRequests: Frame 925 |  Timestamp: 0, metadata arrived: false, buffers left: 2.
+12-31 17:44:12.291   493   493 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (928) samples:
+12-31 17:44:12.291   493   493 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:12.291   493   493 I CameraLatencyHistogram:      30.93   6.14   4.96   5.39   3.88   3.12   3.02   1.51   1.40   39.66 (%)
+12-31 17:44:12.291   493   493 I CameraLatencyHistogram: Stream 2 dequeueBuffer latency histogram (612) samples:
+12-31 17:44:12.291   493   493 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:12.291   493   493 I CameraLatencyHistogram:      73.86   9.64   5.56   2.94   2.45   1.80   0.49   0.16   0.49   2.61 (%)
+12-31 17:44:12.291   493   493 I Camera3-Device: disconnectImpl: X
+12-31 17:44:12.293   493   493 I CameraService: disconnect: Disconnected client for camera 1 for PID 4045
+12-31 17:44:12.293   493   493 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-31 17:44:12.293  4045  4068 I linkwand: camera 1 closed in 5367 ms
+12-31 17:44:12.293  4045  4565 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1549) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 5.206s
+12-31 17:44:12.294   493   493 D Camera3-Utils: Set real time priority for thread (tid 493)
+12-31 17:44:12.294   493   493 I CameraService: CameraService::connect call (PID 4045 "com.urujlabs.linkwand", camera ID 10) and Camera API version 2
+12-31 17:44:12.295   493   493 I Camera2ClientBase: Camera 10: Opened. Client: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:44:12.295   493   493 I CameraDeviceClient: CameraDeviceClient 10: Opened
+12-31 17:44:12.295   493   493 I CameraService: makeClient: Camera2 API, rotationOverride 1
+12-31 17:44:12.296   493   493 D cameraserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-31 17:44:12.296   493   493 D Camera3-Utils: Set regular priority for thread (tid 493)
+12-31 17:44:12.297  4045 11619 D CCodec  : ISConfig not changed
+12-31 17:44:12.297  4045 11619 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:44:12.299  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:44:12.300  4045  4068 D MediaCodec: MediaCodec::reclaim(0x70cce0b32c90) c2.android.avc.encoder
+12-31 17:44:12.300  4045 11619 E MediaCodec: Released by resource manager
+12-31 17:44:12.302  4045 11634 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:44:12.303  4045 11634 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:44:12.303   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:12.303   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:12.303   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:12.303   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:12.307  4045 11634 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:44:12.307  4045 11634 D CCodecConfig: read media type: video/avc
+12-31 17:44:12.321  4045 11634 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:44:12.321  4045 11634 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:44:12.322  4045 11634 D CCodecConfig: c2 config diff is Dict {
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:44:12.322  4045 11634 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:44:12.322  4045 11634 D CCodecConfig: }
+12-31 17:44:12.326  4045 11633 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:44:12.327  4045  4068 D MediaCodec: shapeMediaFormat: deltas(0): AMessage(what = 0x00000000) = {
+12-31 17:44:12.327  4045  4068 D MediaCodec:   }
+12-31 17:44:12.327  4045 11634 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:44:12.327  4045 11634 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:44:12.327  4045 11634 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:44:12.327  4045 11634 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:44:12.327  4045 11634 D CCodecConfig: no c2 equivalents for flags
+12-31 17:44:12.327  4045 11634 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:44:12.328  4045 11634 D CCodecConfig: c2 config diff is   c2::u32 algo.bitrate-mode.value = 1
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 coded.bitrate.value = 9000000
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:44:12.328  4045 11634 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:44:12.329  4045 11634 D CCodec  : encoding statistics level = 0
+12-31 17:44:12.329  4045 11634 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:44:12.329  4045 11634 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t color-range = 2
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t height = 960
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:12.329  4045 11634 D CCodec  :   string mime = "video/raw"
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t width = 1280
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:12.329  4045 11634 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:12.329  4045 11634 D CCodec  : }
+12-31 17:44:12.329  4045 11634 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t bitrate-mode = 2
+12-31 17:44:12.329  4045 11634 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t color-range = 2
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t height = 960
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t level = 4096
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:44:12.329  4045 11634 D CCodec  :   string mime = "video/avc"
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t profile = 65536
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:12.329  4045 11634 D CCodec  :   int32_t width = 1280
+12-31 17:44:12.329  4045 11634 D CCodec  : }
+12-31 17:44:12.329  4045 11634 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-31 17:44:12.331  4045 11634 D CCodec  : hidl based PersistentSurface created
+12-31 17:44:12.331  4045 11634 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:44:12.331  4045 11634 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t color-range = 2
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t height = 960
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:12.331  4045 11634 D CCodec  :   string mime = "video/raw"
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t width = 1280
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:12.331  4045 11634 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:12.331  4045 11634 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:12.331  4045 11634 D CCodec  : }
+12-31 17:44:12.331  4045 11634 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:44:12.331  4045 11634 D CCodec  : ISConfig not changed
+12-31 17:44:12.331  4045  4068 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:44:12.331  4045  4068 D MediaCodec: keep callback message for reclaim
+12-31 17:44:12.333  4045 11634 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:44:12.333  4045 11634 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:44:12.336  4045 11634 D CCodecBufferChannel: [c2.android.avc.encoder#187] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:44:12.336  4045 11634 I CCodecBufferChannel: [c2.android.avc.encoder#187] Created output block pool with allocatorID 16 => poolID 38 - OK
+12-31 17:44:12.336  4045 11634 D CCodecBufferChannel: [c2.android.avc.encoder#187] Configured output block pool ids 38 => OK
+12-31 17:44:12.344   493  8825 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:44:12.344   493  8825 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:44:12.347   493  8825 D Camera3-Utils: Set real time priority for thread (tid 8825)
+12-31 17:44:12.347   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=1, .multiResolutionInputImage=false }
+12-31 17:44:12.347   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=0, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:12.347   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:12.358   493  8825 D Camera3-Device: Set real time priority for request queue thread (tid 11628)
+12-31 17:44:12.358   493  8825 D Camera3-Utils: Set regular priority for thread (tid 8825)
+12-31 17:44:12.358  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:44:12.417  4045  4269 D GraphicBufferSource: got buffer with new dataSpace 0x8c20000
+12-31 17:44:12.602  4045 11634 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:44:12.602  4045 11634 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 05 00 79 a4 60 a0  ....gB.).h..y.`.
+12-31 17:44:12.602  4045 11634 D CCodecConfig:     00000010:  20 c0 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8   ...F.....h...5.
+12-31 17:44:12.602  4045 11634 D CCodecConfig:   }
+12-31 17:44:12.616  4045 11633 D CCodec  : ISConfig not changed
+12-31 17:44:12.651  4045 11633 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 875000
+12-31 17:44:13.212   493   493 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:44:13.212   493   493 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:44:13.212   493   493 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:44:13.212   493   493 I Camera3-Device: disconnectImpl: E
+12-31 17:44:13.212   493   493 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:44:13.212   493   493 I Camera3-Device: disconnectImpl: E
+12-31 17:44:13.212   493   493 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-31 17:44:13.589  4045 11633 D CCodec  : ISConfig not changed
+12-31 17:44:13.589  4045 11633 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 700000
+12-31 17:44:15.562  4045  4059 I E2E     :   ok    one tap has the back camera look at the desk  ({"can_torch":false,"delay":221,"focuses":true,"front":false,"h":960,"hot":false,"least":1,"lens":"10","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":1,"torch":false,"w":1280,"zoom":1})
+12-31 17:44:25.435  4045  4144 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000b,api:4,p:493,c:4045) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:44:25.435   493 11628 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:44:25.448  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:44:25.451  4045  4068 D MediaCodec: MediaCodec::reclaim(0x70cce0b10050) c2.android.avc.encoder
+12-31 17:44:25.483  4045  4068 D MediaCodec: MediaCodec looper is gone, skip reclaim
+12-31 17:44:25.505  4045 12023 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:44:25.509  4045  4144 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000b,api:4,p:493,c:4045) queueBuffer: BufferQueue has been abandoned
+12-31 17:44:25.510  4045 12023 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:44:25.510   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:25.510   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:25.510   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:25.510   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:25.511  4045 12023 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:44:25.511  4045 12023 D CCodecConfig: read media type: video/avc
+12-31 17:44:25.541  4045 12023 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:44:25.542  4045 12023 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:44:25.542  4045 12023 D CCodecConfig: c2 config diff is Dict {
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:44:25.542  4045 12023 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:44:25.542  4045 12023 D CCodecConfig: }
+12-31 17:44:25.543  4045 12022 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:44:25.543  4045  4068 D MediaCodec: shapeMediaFormat: deltas(0): AMessage(what = 0x00000000) = {
+12-31 17:44:25.543  4045  4068 D MediaCodec:   }
+12-31 17:44:25.543  4045 12023 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:44:25.543  4045 12023 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:44:25.543  4045 12023 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:44:25.543  4045 12023 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:44:25.543  4045 12023 D CCodecConfig: no c2 equivalents for flags
+12-31 17:44:25.543  4045 12023 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:44:25.543  4045 12023 D CCodecConfig: c2 config diff is   c2::u32 algo.bitrate-mode.value = 1
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 coded.bitrate.value = 5000000
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 raw.size.height = 768
+12-31 17:44:25.543  4045 12023 D CCodecConfig:   c2::u32 raw.size.width = 1024
+12-31 17:44:25.544  4045 12023 D CCodec  : encoding statistics level = 0
+12-31 17:44:25.544  4045 12023 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:44:25.544  4045 12023 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-range = 2
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t height = 768
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:25.544  4045 12023 D CCodec  :   string mime = "video/raw"
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t width = 1024
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:25.544  4045 12023 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:25.544  4045 12023 D CCodec  : }
+12-31 17:44:25.544  4045 12023 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t bitrate = 5000000
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t bitrate-mode = 2
+12-31 17:44:25.544  4045 12023 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-range = 2
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t height = 768
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t level = 4096
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t max-bitrate = 5000000
+12-31 17:44:25.544  4045 12023 D CCodec  :   string mime = "video/avc"
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t profile = 65536
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t width = 1024
+12-31 17:44:25.544  4045 12023 D CCodec  : }
+12-31 17:44:25.544  4045 12023 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-31 17:44:25.544  4045 12023 D CCodec  : hidl based PersistentSurface created
+12-31 17:44:25.544  4045 12023 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:44:25.544  4045 12023 D CCodec  :   Rect crop(0, 0, 1023, 767)
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-range = 2
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t height = 768
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:25.544  4045 12023 D CCodec  :   string mime = "video/raw"
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t width = 1024
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:25.544  4045 12023 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:25.544  4045 12023 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:25.544  4045 12023 D CCodec  : }
+12-31 17:44:25.544  4045 12023 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:44:25.544  4045 12023 D CCodec  : ISConfig not changed
+12-31 17:44:25.544  4045  4068 I linkwand: video chip c2.android.avc.encoder, 1024x768, SOONEST
+12-31 17:44:25.544  4045  4068 D MediaCodec: keep callback message for reclaim
+12-31 17:44:25.544  4045 12023 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:44:25.544  4045 12023 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:44:25.544  4045 12023 D CCodecBufferChannel: [c2.android.avc.encoder#623] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:44:25.545  4045 12023 I CCodecBufferChannel: [c2.android.avc.encoder#623] Created output block pool with allocatorID 16 => poolID 39 - OK
+12-31 17:44:25.545  4045 12023 D CCodecBufferChannel: [c2.android.avc.encoder#623] Configured output block pool ids 39 => OK
+12-31 17:44:25.551   493  8825 D Camera2ClientBase: Camera 10: start to disconnect
+12-31 17:44:25.551   493  8825 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-31 17:44:25.551   493  8825 D Camera2ClientBase: Camera 10: Shutting down
+12-31 17:44:25.551   493  8825 D Camera2ClientBase: Camera 10: start to cacheDump
+12-31 17:44:25.552   493  8825 I Camera3-Device: disconnectImpl: E
+12-31 17:44:25.552   493  8825 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (134) samples:
+12-31 17:44:25.552   493  8825 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:44:25.552   493  8825 I CameraLatencyHistogram:      100.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-31 17:44:25.586   493  8825 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (135) samples:
+12-31 17:44:25.586   493  8825 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:25.586   493  8825 I CameraLatencyHistogram:      80.00   4.44   2.96   2.96   3.70   2.22   0.74   0.74   0.00   2.22 (%)
+12-31 17:44:25.589   493  8825 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (135) samples:
+12-31 17:44:25.589   493  8825 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:25.589   493  8825 I CameraLatencyHistogram:      37.04   8.15   2.96   2.22   3.70   3.70   2.96   2.22   0.74   36.30 (%)
+12-31 17:44:25.589   493  8825 I Camera3-Device: disconnectImpl: X
+12-31 17:44:25.590   493  8825 I CameraService: disconnect: Disconnected client for camera 10 for PID 4045
+12-31 17:44:25.590   493  8825 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-31 17:44:25.590  4045  4068 I linkwand: camera 10 closed in 40 ms
+12-31 17:44:25.591   493  8825 D Camera3-Utils: Set real time priority for thread (tid 8825)
+12-31 17:44:25.591   493  8825 I CameraService: CameraService::connect call (PID 4045 "com.urujlabs.linkwand", camera ID 1) and Camera API version 2
+12-31 17:44:25.591   493  8825 I Camera2ClientBase: Camera 1: Opened. Client: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:44:25.591   493  8825 I CameraDeviceClient: CameraDeviceClient 1: Opened
+12-31 17:44:25.591   493  8825 I CameraService: makeClient: Camera2 API, rotationOverride 1
+12-31 17:44:25.592   493  8825 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-31 17:44:25.592   394   394 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:44:25.594   394   394 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:44:25.595   394   394 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:44:25.595   394   394 W EmulatedCameraDeviceInfo: InitializeControlDefaults: No available post RAW boost! Setting default!
+12-31 17:44:25.595   493  8825 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now NOT_AVAILABLE
+12-31 17:44:25.595   493  8825 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=0
+12-31 17:44:25.595   394   394 I GCH_CameraDeviceSession: Initialize: measure buffer allocation time: 0 
+12-31 17:44:25.595   394   394 I GCH_CameraDeviceSession: Create: Created a device session for camera 1 with 2 physical cameras: 4 5 
+12-31 17:44:25.731     0     0 E SELinux : avc:  denied  { find } for pid=394 uid=1000 name=android.hardware.thermal.IThermal/default scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:hal_thermal_service:s0 tclass=service_manager permissive=0
+12-31 17:44:25.615   394   394 W GCH_AidlCameraDeviceSession: Thermal AIDL service is not declared
+12-31 17:44:25.615   394   394 E GCH_AidlCameraDeviceSession: RegisterThermalChangedCallback: thermal was not initialized.
+12-31 17:44:25.615   394   394 W GCH_CameraDeviceSession: SetSessionCallback: Registering thermal callback failed: No such device(-19)
+12-31 17:44:25.618   493  8825 D cameraserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-31 17:44:25.618   493  8825 D Camera3-Utils: Set regular priority for thread (tid 8825)
+12-31 17:44:25.619  4045 12022 D CCodec  : ISConfig not changed
+12-31 17:44:25.624  4045 12022 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:44:25.626  4045  4068 W linkwand: camera 1 failed at picture 134, reason 0
+12-31 17:44:25.626   493  8872 W cameraserver: createSurfaceFromGbp: Camera 1 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:44:25.626   493  8872 W cameraserver: createSurfaceFromGbp: Camera 1: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:44:25.627   493  8825 D Camera3-Utils: Set real time priority for thread (tid 8825)
+12-31 17:44:25.628   394   436 D GCH_HdrplusCaptureSession: IsStreamConfigurationSupported: HdrplusCaptureSession doesn't support 2 physical cameras
+12-31 17:44:25.628   394   436 D GCH_RgbirdCaptureSession: IsStreamConfigurationSupported: RgbirdCaptureSession doesn't support 2 physical cameras
+12-31 17:44:25.628   394   436 D GCH_DualIrCaptureSession: IsStreamConfigurationSupported: camera 4 is not an IR or MONO camera
+12-31 17:44:25.628   394   436 I GCH_CameraDeviceSession: RegisterStreamsIntoCacheManagerLocked: [sbc] Registered stream 1 into SBC manager.
+12-31 17:44:25.628   493  8825 D Camera3-Device: Set real time priority for request queue thread (tid 12033)
+12-31 17:44:25.629   493  8825 D Camera3-Utils: Set regular priority for thread (tid 8825)
+12-31 17:44:25.629  4045  4068 I linkwand: camera 1 draws on 2
+12-31 17:44:25.644   394   437 I GCH_CameraDeviceSession: ProcessCaptureRequest: [sbc] Stream 1 1st req arrived, notify SBC Manager.
+12-31 17:44:25.794   394 12037 I GCH_AidlCameraDeviceSession: ProcessBatchCaptureResult: First frame done
+12-31 17:44:25.794  4045  4269 D GraphicBufferSource: got buffer with new dataSpace 0x104
+12-31 17:44:26.110  4045 12023 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:44:26.110  4045 12023 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 04 00 61 a4 20 20  ....gB.).h..a.  
+12-31 17:44:26.110  4045 12023 D CCodecConfig:     00000010:  20 20 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8    ..F.....h...5.
+12-31 17:44:26.110  4045 12023 D CCodecConfig:   }
+12-31 17:44:31.175   493  2514 D Camera2ClientBase: Camera 10: start to disconnect
+12-31 17:44:31.175   493  2514 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-31 17:44:31.175   493  2514 D Camera2ClientBase: Camera 10: Shutting down
+12-31 17:44:31.175   493  2514 I Camera3-Device: disconnectImpl: E
+12-31 17:44:31.175   493  2514 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 10 completed. Client was: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:44:31.175   493  2514 I Camera3-Device: disconnectImpl: E
+12-31 17:44:31.177   493  2514 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-31 17:44:32.593  4045  4057 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000c,api:4,p:493,c:4045) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:44:32.597   493   493 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:44:32.597   394 12038 W GCH_CameraDeviceSession: RequestStreamBuffers: Requesting stream buffer failed. (buffer_returns has 1 entries; status is Success(4)).
+12-31 17:44:32.597   394 12038 I GCH_CameraDeviceSession: RequestStreamBuffers: stream -1, buffer request error 3
+12-31 17:44:32.597   394 12038 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:44:32.597   394 12038 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:44:32.598   394 12038 W GCH_CameraDeviceSession: RequestStreamBuffers: Requesting stream buffer failed. (buffer_returns has 1 entries; status is Success(4)).
+12-31 17:44:32.598   394 12038 I GCH_CameraDeviceSession: RequestStreamBuffers: stream -1, buffer request error 3
+12-31 17:44:32.598   394 12038 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:44:32.598   394 12038 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:44:32.635  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:44:32.643  4045 12271 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:44:32.653  4045 12271 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:44:32.654   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:32.654   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:32.655   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:32.655   505  1071 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:32.663  4045  9749 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000c,api:4,p:493,c:4045) queueBuffer: BufferQueue has been abandoned
+12-31 17:44:32.677  4045 12271 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:44:32.677  4045 12271 D CCodecConfig: read media type: video/avc
+12-31 17:44:32.695  4045 12271 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:44:32.703  4045 12271 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:44:32.710  4045 12271 D CCodecConfig: c2 config diff is Dict {
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:44:32.710  4045 12271 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:44:32.710  4045 12271 D CCodecConfig: }
+12-31 17:44:32.719  4045 12270 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:44:32.720  4045  4068 D MediaCodec: shapeMediaFormat: deltas(0): AMessage(what = 0x00000000) = {
+12-31 17:44:32.720  4045  4068 D MediaCodec:   }
+12-31 17:44:32.720  4045 12271 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:44:32.721  4045 12271 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:44:32.721  4045 12271 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:44:32.721  4045 12271 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:44:32.721  4045 12271 D CCodecConfig: no c2 equivalents for flags
+12-31 17:44:32.721  4045 12271 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:44:32.723  4045 12271 D CCodecConfig: c2 config diff is   c2::u32 algo.bitrate-mode.value = 1
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 coded.bitrate.value = 9000000
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:44:32.723  4045 12271 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:44:32.723  4045 12271 D CCodec  : encoding statistics level = 0
+12-31 17:44:32.723  4045 12271 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:44:32.723  4045 12271 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t color-range = 2
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t height = 960
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:32.723  4045 12271 D CCodec  :   string mime = "video/raw"
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t width = 1280
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:32.723  4045 12271 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:32.723  4045 12271 D CCodec  : }
+12-31 17:44:32.723  4045 12271 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t bitrate-mode = 2
+12-31 17:44:32.723  4045 12271 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t color-range = 2
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t height = 960
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t level = 4096
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:44:32.723  4045 12271 D CCodec  :   string mime = "video/avc"
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t profile = 65536
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:32.723  4045 12271 D CCodec  :   int32_t width = 1280
+12-31 17:44:32.723  4045 12271 D CCodec  : }
+12-31 17:44:32.725  4045 12271 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-31 17:44:32.726  4045 12271 D CCodec  : hidl based PersistentSurface created
+12-31 17:44:32.726  4045 12271 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:44:32.726  4045 12271 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t color-range = 2
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t height = 960
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:32.726  4045 12271 D CCodec  :   string mime = "video/raw"
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t width = 1280
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:32.726  4045 12271 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:32.726  4045 12271 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:32.726  4045 12271 D CCodec  : }
+12-31 17:44:32.727  4045 12271 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:44:32.727  4045 12271 D CCodec  : ISConfig not changed
+12-31 17:44:32.727  4045  4068 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:44:32.727  4045  4068 D MediaCodec: keep callback message for reclaim
+12-31 17:44:32.730  4045 12271 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:44:32.730  4045 12271 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:44:32.730  4045 12271 D CCodecBufferChannel: [c2.android.avc.encoder#473] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:44:32.730  4045 12271 I CCodecBufferChannel: [c2.android.avc.encoder#473] Created output block pool with allocatorID 16 => poolID 40 - OK
+12-31 17:44:32.730  4045 12271 D CCodecBufferChannel: [c2.android.avc.encoder#473] Configured output block pool ids 40 => OK
+12-31 17:44:32.738   493   493 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:44:32.738   493   493 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:44:32.738   493   493 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:44:32.738   493   493 D Camera2ClientBase: Camera 1: start to cacheDump
+12-31 17:44:32.955   394   436 E GraphicBufferAllocator: Failed to allocate (1024 x 768) layerCount 1 format 34 usage 60030: 7
+12-31 17:44:32.955   394   436 E GCH_GrallocBufferAllocator: AllocateBuffers: Failed to allocate gralloc buffer: Unknown error -7(7)
+12-31 17:44:32.955   394   436 E GCH_CameraDeviceSession: RequestBuffersFromStreamBufferCacheManager: Failed to get stream buffer from SBC manager, error status: Unknown error -2147483648(-2147483648).
+12-31 17:44:32.955   493 12033 E AidlCamera3-OutputUtils: returnStreamBuffersT: Camera 1 does not support HAL buffer management for stream id 0
+12-31 17:44:33.009  4045  4083 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000c,api:4,p:493,c:4045) queueBuffer: BufferQueue has been abandoned
+12-31 17:44:33.060   582   607 W OptProp : Cannot read opt property android.window.PROPERTY_CAMERA_COMPAT_ALLOW_REFRESH
+12-31 17:44:33.083  4045  4057 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000c,api:4,p:493,c:4045) cancelBuffer: BufferQueue has been abandoned
+12-31 17:44:33.095  4045  4269 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000c,api:4,p:493,c:4045) cancelBuffer: BufferQueue has been abandoned
+12-31 17:44:38.086   493   493 I Camera3-Status: dumpActiveComponents: component 0 (InflightRequests) is active
+12-31 17:44:38.086   493   493 I Camera3-Status: dumpActiveComponents: component 3 (Stream 0) is active
+12-31 17:44:38.086   493   493 E Camera3-Device: Camera 1: waitUntilDrainedLocked: Error waiting for HAL to drain: Connection timed out (-110)
+12-31 17:44:38.127   493   493 D CameraTraces: Process trace saved. Use dumpsys media.camera to view.
+12-31 17:44:38.127   493   493 E CameraDeviceClient: detachDevice: waitUntilDrained failed with code 0xffffff92
+12-31 17:44:38.127   493   493 I Camera3-Device: disconnectImpl: E
+12-31 17:44:38.127   493   493 E Camera3-Device: Camera 1: disconnectImpl: Shutting down in an error state
+12-31 17:44:38.127   493   493 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (100) samples:
+12-31 17:44:38.127   493   493 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:44:38.127   493   493 I CameraLatencyHistogram:      36.00   38.00   15.00   6.00   3.00   1.00   0.00   0.00   0.00   1.00 (%)
+12-31 17:44:38.194   493   493 I CameraProviderManager: Camera device device@1.1/internal/1 torch status is now AVAILABLE_OFF
+12-31 17:44:38.194   493   493 I CameraService: onTorchStatusChangedLocked: Torch status changed for cameraId=1, newStatus=1
+12-31 17:44:38.195   493   493 W Camera3-OutputUtils: flushInflightRequests: Frame 99 |  Timestamp: 0, metadata arrived: false, buffers left: 2.
+12-31 17:44:38.196   493   493 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (100) samples:
+12-31 17:44:38.196   493   493 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:38.196   493   493 I CameraLatencyHistogram:      66.00   18.00   3.00   1.00   4.00   1.00   0.00   0.00   0.00   7.00 (%)
+12-31 17:44:38.197   493   493 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (100) samples:
+12-31 17:44:38.197   493   493 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:38.197   493   493 I CameraLatencyHistogram:      47.00   13.00   9.00   2.00   3.00   3.00   2.00   2.00   0.00   19.00 (%)
+12-31 17:44:38.197   493   493 I Camera3-Device: disconnectImpl: X
+12-31 17:44:38.199   493   493 I CameraService: disconnect: Disconnected client for camera 1 for PID 4045
+12-31 17:44:38.199   493   493 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-31 17:44:38.199  4045  4068 I linkwand: camera 1 closed in 5462 ms
+12-31 17:44:38.200  4045  9749 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.close()(CameraDeviceImpl.java:1549) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 5.214s
+12-31 17:44:38.201   493   493 D Camera3-Utils: Set real time priority for thread (tid 493)
+12-31 17:44:38.201   493   493 I CameraService: CameraService::connect call (PID 4045 "com.urujlabs.linkwand", camera ID 10) and Camera API version 2
+12-31 17:44:38.201   493   493 I Camera2ClientBase: Camera 10: Opened. Client: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:44:38.201   493   493 I CameraDeviceClient: CameraDeviceClient 10: Opened
+12-31 17:44:38.201   493   493 I CameraService: makeClient: Camera2 API, rotationOverride 1
+12-31 17:44:38.203   493   493 D cameraserver: logFgsApiBegin: FGS Logger Transaction failed, -129
+12-31 17:44:38.203   493   493 D Camera3-Utils: Set regular priority for thread (tid 493)
+12-31 17:44:38.203  4045 12270 D CCodec  : ISConfig not changed
+12-31 17:44:38.204  4045 12270 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:44:38.206  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:44:38.207  4045  4068 D MediaCodec: MediaCodec::reclaim(0x70cce0b1faa0) c2.android.avc.encoder
+12-31 17:44:38.207  4045 12270 E MediaCodec: Released by resource manager
+12-31 17:44:38.208  4045 12300 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:44:38.209  4045 12300 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:44:38.209   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:38.209   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:38.209   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:44:38.209   505   544 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:44:38.210  4045 12300 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:44:38.210  4045 12300 D CCodecConfig: read media type: video/avc
+12-31 17:44:38.212  4045 12300 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:44:38.213  4045 12300 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:44:38.213  4045 12300 D CCodecConfig: c2 config diff is Dict {
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:44:38.213  4045 12300 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:44:38.213  4045 12300 D CCodecConfig: }
+12-31 17:44:38.214  4045 12299 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:44:38.215  4045  4068 D MediaCodec: shapeMediaFormat: deltas(0): AMessage(what = 0x00000000) = {
+12-31 17:44:38.215  4045  4068 D MediaCodec:   }
+12-31 17:44:38.217  4045 12300 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:44:38.217  4045 12300 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:44:38.217  4045 12300 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:44:38.217  4045 12300 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:44:38.217  4045 12300 D CCodecConfig: no c2 equivalents for flags
+12-31 17:44:38.217  4045 12300 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:44:38.218  4045 12300 D CCodecConfig: c2 config diff is   c2::u32 algo.bitrate-mode.value = 1
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 coded.bitrate.value = 9000000
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:44:38.218  4045 12300 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:44:38.218  4045 12300 D CCodec  : encoding statistics level = 0
+12-31 17:44:38.218  4045 12300 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:44:38.218  4045 12300 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t color-range = 2
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t height = 960
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:38.218  4045 12300 D CCodec  :   string mime = "video/raw"
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t width = 1280
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:38.218  4045 12300 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:38.218  4045 12300 D CCodec  : }
+12-31 17:44:38.218  4045 12300 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t bitrate-mode = 2
+12-31 17:44:38.218  4045 12300 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t color-range = 2
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t height = 960
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t level = 4096
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:44:38.218  4045 12300 D CCodec  :   string mime = "video/avc"
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t profile = 65536
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:38.218  4045 12300 D CCodec  :   int32_t width = 1280
+12-31 17:44:38.218  4045 12300 D CCodec  : }
+12-31 17:44:38.218  4045 12300 I CCodecConfig: query failed after returning 14 values (BAD_INDEX)
+12-31 17:44:38.219  4045 12300 D CCodec  : hidl based PersistentSurface created
+12-31 17:44:38.219  4045 12300 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:44:38.219  4045 12300 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t color-standard = 1
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t color-range = 2
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t color-transfer = 3
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t frame-rate = 30
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t height = 960
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:44:38.219  4045 12300 D CCodec  :   string mime = "video/raw"
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t video-qp-average = 0
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t width = 1280
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:44:38.219  4045 12300 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:44:38.219  4045 12300 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:44:38.219  4045 12300 D CCodec  : }
+12-31 17:44:38.219  4045 12300 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:44:38.219  4045 12300 D CCodec  : ISConfig not changed
+12-31 17:44:38.220  4045  4068 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:44:38.220  4045  4068 D MediaCodec: keep callback message for reclaim
+12-31 17:44:38.221  4045 12300 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:44:38.221  4045 12300 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:44:38.222  4045 12300 D CCodecBufferChannel: [c2.android.avc.encoder#517] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:44:38.223  4045 12300 I CCodecBufferChannel: [c2.android.avc.encoder#517] Created output block pool with allocatorID 16 => poolID 41 - OK
+12-31 17:44:38.223  4045 12300 D CCodecBufferChannel: [c2.android.avc.encoder#517] Configured output block pool ids 41 => OK
+12-31 17:44:38.227   493   493 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:44:38.227   493   493 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:44:38.229   493  8825 D Camera3-Utils: Set real time priority for thread (tid 8825)
+12-31 17:44:38.230   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=1, .multiResolutionInputImage=false }
+12-31 17:44:38.230   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=0, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:38.230   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:38.232   493  8825 D Camera3-Device: Set real time priority for request queue thread (tid 12294)
+12-31 17:44:38.232   493  8825 D Camera3-Utils: Set regular priority for thread (tid 8825)
+12-31 17:44:38.233  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:44:38.292  4045  9749 D GraphicBufferSource: got buffer with new dataSpace 0x8c20000
+12-31 17:44:38.503  4045 12300 D CCodecConfig: c2 config diff is   Buffer coded.init-data.value = {
+12-31 17:44:38.503  4045 12300 D CCodecConfig:     00000000:  00 00 00 01 67 42 c0 29  8d 68 05 00 79 a4 60 a0  ....gB.).h..y.`.
+12-31 17:44:38.503  4045 12300 D CCodecConfig:     00000010:  20 c0 f0 88 46 a0 00 00  00 01 68 ce 01 a8 35 c8   ...F.....h...5.
+12-31 17:44:38.503  4045 12300 D CCodecConfig:   }
+12-31 17:44:38.610  4045 12299 D CCodec  : ISConfig not changed
+12-31 17:44:38.652  4045 12299 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 875000
+12-31 17:44:39.362  4045 12299 D CCodec  : ISConfig not changed
+12-31 17:44:39.366  4045 12299 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 700000
+12-31 17:44:41.545   493 12294 E Camera3-OutputStream: getBufferLockedCommon: Stream 0: Can't dequeue next output buffer: No such device (-19)
+12-31 17:44:41.736   493   493 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (46) samples:
+12-31 17:44:41.736   493   493 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:41.736   493   493 I CameraLatencyHistogram:      82.61   4.35   2.17   0.00   2.17   0.00   2.17   0.00   2.17   4.35 (%)
+12-31 17:44:41.736   493   493 I CameraLatencyHistogram: Stream 0 latency histogram for wait on max_buffers (60) samples:
+12-31 17:44:41.736   493   493 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-31 17:44:41.736   493   493 I CameraLatencyHistogram:      60.00   18.33   10.00   5.00   3.33   1.67   1.67   0.00   0.00   0.00 (%)
+12-31 17:44:41.736   493  8872 D Camera3-Utils: Set real time priority for thread (tid 8872)
+12-31 17:44:41.736   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=1, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=2, .multiResolutionInputImage=false }
+12-31 17:44:41.736   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:41.736   493  8872 D Camera3-Device: Set real time priority for request queue thread (tid 12294)
+12-31 17:44:41.736   493  8872 D Camera3-Utils: Set regular priority for thread (tid 8872)
+12-31 17:44:41.737  4045 12297 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 207ms
+12-31 17:44:41.737   493   493 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:44:41.738   493   493 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:44:41.741   493   493 D Camera3-Utils: Set real time priority for thread (tid 493)
+12-31 17:44:41.748   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=3, .multiResolutionInputImage=false }
+12-31 17:44:41.748   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:41.748   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=2, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:41.773   493   493 D Camera3-Device: Set real time priority for request queue thread (tid 12294)
+12-31 17:44:41.774   493   493 D Camera3-Utils: Set regular priority for thread (tid 493)
+12-31 17:44:41.774  4045  4068 I linkwand: camera 10 draws on 1
+12-31 17:44:41.774  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:44:41.777  4045  4068 W linkwand: camera 10 failed at picture 45, reason 0
+12-31 17:44:43.187   493   493 D Camera2ClientBase: Camera 1: start to disconnect
+12-31 17:44:43.191   493   493 D Camera2ClientBase: Camera 1: serializationLock acquired
+12-31 17:44:43.191   493   493 D Camera2ClientBase: Camera 1: Shutting down
+12-31 17:44:43.191   493   493 I Camera3-Device: disconnectImpl: E
+12-31 17:44:43.191   493   493 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 1 completed. Client was: com.urujlabs.linkwand (PID 4045, UID 10209)
+12-31 17:44:43.193   493   493 I Camera3-Device: disconnectImpl: E
+12-31 17:44:43.193   493   493 I Camera3DeviceInjectionMethods: injectionDisconnectImpl: Injection camera disconnect
+12-31 17:44:43.201   493 12405 E Camera3-PreviewFrameSpacer: queueBufferToClientLocked: Failed to queue buffer to client: No such device(-19)
+12-31 17:44:43.201   493 12294 E Camera3-OutputStream: getBufferLockedCommon: Stream 2: Can't dequeue next output buffer: No such device (-19)
+12-31 17:44:43.632   493  8872 I CameraLatencyHistogram: Stream 2 dequeueBuffer latency histogram (15) samples:
+12-31 17:44:43.632   493  8872 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:44:43.632   493  8872 I CameraLatencyHistogram:      40.00   6.67   0.00   0.00   0.00   0.00   6.67   6.67   0.00   40.00 (%)
+12-31 17:44:43.632   493  8872 I CameraLatencyHistogram: Stream 2 latency histogram for wait on max_buffers (8) samples:
+12-31 17:44:43.632   493  8872 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-31 17:44:43.632   493  8872 I CameraLatencyHistogram:      62.50   12.50   0.00   12.50   0.00   0.00   0.00   0.00   12.50   0.00 (%)
+12-31 17:44:43.632   493   493 D Camera3-Utils: Set real time priority for thread (tid 493)
+12-31 17:44:43.633   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=1, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=4, .multiResolutionInputImage=false }
+12-31 17:44:43.633   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:43.633   493   493 D Camera3-Device: Set real time priority for request queue thread (tid 12294)
+12-31 17:44:43.634   493   493 D Camera3-Utils: Set regular priority for thread (tid 493)
+12-31 17:44:43.634  4045 12297 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 537ms
+12-31 17:44:43.634  4045  4052 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=1 in void android.hardware.camera2.impl.CameraCaptureSessionImpl.close() for 439ms
+12-31 17:44:43.635   493   493 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:44:43.635   493   493 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:44:43.636   493   493 D Camera3-Utils: Set real time priority for thread (tid 493)
+12-31 17:44:43.638   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=5, .multiResolutionInputImage=false }
+12-31 17:44:43.638   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:43.638   393   453 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=3, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:44:43.638   493   493 D Camera3-Device: Set real time priority for request queue thread (tid 12294)
+12-31 17:44:43.638   493   493 D Camera3-Utils: Set regular priority for thread (tid 493)
+12-31 17:44:43.638  4045  4057 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at boolean android.hardware.camera2.impl.CameraDeviceImpl.configureStreamsChecked(android.hardware.camera2.params.InputConfiguration, java.util.List, int, android.hardware.camera2.CaptureRequest, long)(CameraDeviceImpl.java:640) waiters=2 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 438ms
+12-31 17:44:43.638  4045  4068 I linkwand: camera 10 draws on 1
+12-31 17:44:43.638  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:44:43.639  4045  4068 W linkwand: camera 10 failed at picture 60, reason 0
+12-31 17:44:48.320   986  1030 V WindowManagerShell: Transition requested (#36): android.os.BinderProxy@6c3fda2 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=2 lastActiveTime=363886 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@6068a33} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{55691f0 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 36 }
+12-31 17:44:49.506   582   604 V WindowManager: Sent Transition (#36) createdAt=12-31 17:44:48.271 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=2 lastActiveTime=363886 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fd27c06 Task{e897512 #8 type=standard A=10209:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{ac63b10 com.android.permissioncontroller.permission.ui.GrantPermissionsActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 36 }
+12-31 17:45:16.405   986  1030 V WindowManagerShell: Transition requested (#38): android.os.BinderProxy@816c339 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=391992 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@842ad7e} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{2b472df com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 38 }
+12-31 17:45:17.137   582   604 V WindowManager: Sent Transition (#38) createdAt=12-31 17:45:16.367 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=7 displayId=0 isRunning=true baseIntent=Intent { act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity } baseActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} topActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} origActivity=null realActivity=ComponentInfo{com.google.android.apps.nexuslauncher/com.google.android.apps.nexuslauncher.NexusLauncherActivity} numActivities=1 lastActiveTime=391992 supportsMultiWindow=true resizeMode=2 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{11173cd Task{487e18d #7 type=home I=com.google.android.apps.nexuslauncher/.NexusLauncherActivity}}} topActivityType=2 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=null topActivityInfo=ActivityInfo{7ec29ae com.google.android.apps.nexuslauncher.NexusLauncherActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=false isVisibleRequested=true isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 38 }
+12-31 17:45:18.578   493  8825 I CameraLatencyHistogram: Stream 3 dequeueBuffer latency histogram (319) samples:
+12-31 17:45:18.578   493  8825 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:45:18.578   493  8825 I CameraLatencyHistogram:      74.92   9.09   2.51   2.19   2.51   2.51   0.94   1.25   0.00   4.08 (%)
+12-31 17:45:18.578   493  8825 I CameraLatencyHistogram: Stream 3 latency histogram for wait on max_buffers (169) samples:
+12-31 17:45:18.578   493  8825 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-31 17:45:18.578   493  8825 I CameraLatencyHistogram:      44.97   15.38   13.61   11.24   4.73   2.96   4.73   0.00   1.18   1.18 (%)
+12-31 17:45:18.578   493  8825 D Camera3-Utils: Set real time priority for thread (tid 8825)
+12-31 17:45:18.578   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=1, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=6, .multiResolutionInputImage=false }
+12-31 17:45:18.578   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:45:18.582   493  8825 D Camera3-Device: Set real time priority for request queue thread (tid 12294)
+12-31 17:45:18.582   493  8825 D Camera3-Utils: Set regular priority for thread (tid 8825)
+12-31 17:45:18.584  4045  4565 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 449ms
+12-31 17:45:18.585  4045 12297 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=1 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 425ms
+12-31 17:45:18.585  4045  4068 I linkwand: camera 10 draws on 1
+12-31 17:45:18.738  4045 12299 D CCodec  : ISConfig not changed
+12-31 17:45:19.229  4045 12299 D CCodec  : ISConfig not changed
+12-31 17:45:19.230  4045 12299 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:45:19.653   986  1030 V WindowManagerShell: Transition requested (#39): android.os.BinderProxy@1c7ffd4 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=391976 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@412b57d} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{af18c72 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 39 }
+12-31 17:45:19.677  4045  4068 E Camera-SurfaceUtils-JNI: SurfaceUtils_nativeDetectSurfaceDimens: Error while querying surface width No such device (-19).
+12-31 17:45:20.167   582   604 V WindowManager: Sent Transition (#39) createdAt=12-31 17:45:19.641 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=8 displayId=0 isRunning=true baseIntent=Intent { act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=391976 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{fd27c06 Task{e897512 #8 type=standard A=10209:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{10cd2c7 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false topActivityEligibleForLetterboxEducation= falseisLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false topActivityEligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=1080 topActivityLetterboxHeight=2400 isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false cameraCompatTaskInfo=CameraCompatTaskInfo { cameraCompatControlState=hidden freeformCameraCompatMode=inactive}}}, pipTask = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 39 }
+12-31 17:45:20.176   493   493 D Camera3-Utils: Set real time priority for thread (tid 493)
+12-31 17:45:20.176   493   493 D Camera3-Utils: Set regular priority for thread (tid 493)
+12-31 17:45:20.176  4045 12297 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.waitUntilIdle()(CameraDeviceImpl.java:1479) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$4.run() for 497ms
+12-31 17:45:20.177   493  8872 W cameraserver: createSurfaceFromGbp: Camera 10 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:45:20.177   493  8872 W cameraserver: createSurfaceFromGbp: Camera 10: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:45:20.205   493  8872 D Camera3-Utils: Set real time priority for thread (tid 8872)
+12-31 17:45:20.206   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:176 cfg={ .streams.size=2, .operationMode=0, .cfg.sessionParams.size()=64,  .streamConfigCounter=7, .multiResolutionInputImage=false }
+12-31 17:45:20.206   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=1, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x10003, .dataSpace={ .low=0x104, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:45:20.206   393   393 D camera.provider.ranchu: CameraDeviceSession:configureStreams:199 stream={ .id=4, .streamType=0, .width=1280, .height=960, .format=IMPLEMENTATION_DEFINED, .usage=0x100, .dataSpace={ .low=0x0, .s=0, .t=0, .r=0 }, .rotation=0, .physicalCameraId='', .bufferSize=0, .groupId=-1, .dynamicRangeProfile=0x1 }
+12-31 17:45:20.206   493  8872 D Camera3-Device: Set real time priority for request queue thread (tid 12294)
+12-31 17:45:20.207   493  8872 D Camera3-Utils: Set regular priority for thread (tid 8872)
+12-31 17:45:20.207  4045  4052 W ujlabs.linkwand: Long monitor contention with owner webcam (4068) at void android.hardware.camera2.impl.CameraDeviceImpl.stopRepeating()(CameraDeviceImpl.java:1466) waiters=1 in void android.hardware.camera2.impl.CameraCaptureSessionImpl.close() for 471ms
+12-31 17:45:20.214  4045  4068 I linkwand: camera 10 draws on 1
+12-31 17:45:20.214  4045  4068 I linkwand: camera 10 draws on 2
+12-31 17:45:47.961  4045  4057 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000f,api:4,p:493,c:4045) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:45:48.013   493 12294 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:45:48.023   493  8872 D Camera2ClientBase: Camera 10: start to disconnect
+12-31 17:45:48.023   493  8872 D Camera2ClientBase: Camera 10: serializationLock acquired
+12-31 17:45:48.023   493  8872 D Camera2ClientBase: Camera 10: Shutting down
+12-31 17:45:48.023   493  8872 D Camera2ClientBase: Camera 10: start to cacheDump
+12-31 17:45:48.245  4045  4057 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000f,api:4,p:493,c:4045) queueBuffer: BufferQueue has been abandoned
+12-31 17:45:48.245  4045  4057 E BufferQueueProducer: [GraphicBufferSource](id:fcd0000000f,api:4,p:493,c:4045) cancelBuffer: BufferQueue has been abandoned
+12-31 17:45:48.245   393   393 W camera.provider.ranchu: CameraDeviceSession:waitFlushingDone:345: flushing took 209ms, Android recommends 100ms latency and requires no more than 1000ms
+12-31 17:45:48.245   493  8872 I Camera3-Device: disconnectImpl: E
+12-31 17:45:48.245   493  8872 I CameraLatencyHistogram: ProcessCaptureRequest latency histogram (670) samples:
+12-31 17:45:48.245   493  8872 I CameraLatencyHistogram:        40     80    120    160    200    240    280    320    360    inf (max ms)
+12-31 17:45:48.245   493  8872 I CameraLatencyHistogram:      98.66   1.34   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-31 17:45:48.265   493  8872 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (673) samples:
+12-31 17:45:48.265   493  8872 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:45:48.265   493  8872 I CameraLatencyHistogram:      35.81   6.09   3.42   2.23   2.38   2.53   1.93   2.82   2.23   40.56 (%)
+12-31 17:45:48.265   493  8872 I CameraLatencyHistogram: Stream 4 dequeueBuffer latency histogram (262) samples:
+12-31 17:45:48.265   493  8872 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:45:48.265   493  8872 I CameraLatencyHistogram:      81.68   4.96   1.15   1.53   1.15   1.15   3.05   0.76   0.76   3.82 (%)
+12-31 17:45:48.265   493  8872 I Camera3-Device: disconnectImpl: X
+12-31 17:45:48.269   493  8872 I CameraService: disconnect: Disconnected client for camera 10 for PID 4045
+12-31 17:45:48.269   493  8872 D cameraserver: logFgsApiEnd: FGS Logger Transaction failed, -129
+12-31 17:45:48.269  4045  4068 I linkwand: camera 10 closed in 247 ms
+12-31 17:45:48.269  4045  4068 W linkwand: camera 10 failed at picture 672, reason 0
+12-31 17:45:48.355   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:48.667   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:48.768   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:48.868   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:48.968   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:49.069   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:49.173   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:49.277   582 14321 W CameraService_proxy: Unknown extension type: -1
+12-31 17:45:49.411  4045  4068 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:45:49.417  4045 14340 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:45:49.417  4045 14340 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:45:49.418   505   982 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:45:49.419   505   982 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:45:49.419   505   982 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:45:49.419   505   982 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:45:49.422  4045 14340 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:45:49.423  4045 14340 D CCodecConfig: read media type: video/avc
+12-31 17:45:49.457  4045 14340 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:45:49.458  4045 14340 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:45:49.458  4045 14340 D CCodecConfig: c2 config diff is Dict {
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 algo.bitrate-mode.value = 3
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::i32 coded.average-qp.value = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.picture-type.value = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:45:49.458  4045 14340 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:45:49.458  4045 14340 D CCodecConfig: }
