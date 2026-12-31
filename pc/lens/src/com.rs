@@ -10,6 +10,7 @@ use windows::Win32::System::Com::{IClassFactory, IClassFactory_Impl};
 static ALIVE: AtomicIsize = AtomicIsize::new(0);
 
 pub struct Alive;
+
 impl Alive {
     pub fn new() -> Alive {
         ALIVE.fetch_add(1, SeqCst);

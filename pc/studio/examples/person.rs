@@ -1,5 +1,6 @@
 //! `person <picture> <mask.png>`: what the network finds in a picture, and how long it takes.
 use linkwand_studio::net::Net;
+
 fn main() -> anyhow::Result<()> {
     let args: Vec<String> = std::env::args().collect();
     let picture = image::open(&args[1])?.to_rgb8();
