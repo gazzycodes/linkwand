@@ -1,0 +1,106 @@
+- A new user says yes to everything
+  ok    a new phone is told what to do
+  ok    the camera is asked for when the code is to be read
+  ok    and then it looks for the code
+  ok    the PC asks
+  ok    paired
+  ok    the PC hears it, photos  (0.0 s)
+  ok    Android's page for all files
+  ok    the PC hears it  (0.0 s, before going back)
+  ok    the PC hears it, notes  (0.0 s)
+  ok    Android's page for LinkWand's access to notifications  (['Device & app notifications', 'Navigate up', 'LinkWand', 'LinkWand', 'Allow notification access', 'Real-time', 'Ongoing communication from apps in use, navigation, phone calls, and more', 'Conversations'])
+  ok    the PC hears it, notices
+  ok    Android's own question about the background
+  ok    one question at a time, and none for what is allowed already  (['Photos and videos', 'All files', "LinkWand's own notifications", 'Notifications on your PC', 'Stay awake for your PC', 'All set'])
+  ok    the PC knows it all  ({'background': 'yes', 'camera': 'yes', 'files': 'yes', 'notes': 'yes', 'notices': 'yes', 'photos': 'yes'})
+  ok    back on the first page, with nothing missing
+  ok    the PC sees the photos  (3)
+  ok    and the folders
+- What the PC shows is live
+  ok    the battery's level is on the PC, app open  (0.03 s with telling the phone)
+  ok    the battery's level is on the PC, app open  (0.03 s with telling the phone)
+  ok    unplugged  (0.07 s)
+  ok    plugged in  (0.06 s)
+  ok    the battery's level is on the PC, app closed  (0.16 s with telling the phone)
+  ok    the battery's level is on the PC, screen off  (0.53 s with telling the phone)
+  ok    the battery's level is on the PC, deep sleep, with the background allowed  (0.52 s with telling the phone)
+  ok    a new name  (0.18 s)
+  ok    a new photo is announced while the PC looks  (1.3 s)
+  ok    and is the first in the list
+  ok    a new file in the open folder is announced  (0.7 s)
+  ok    and is in the folder
+  ok    Copies to the PC off on the PC, off on the phone
+  ok    Copies from it off on the PC, off on the phone
+  ok    paused shows on the phone
+  ok    and that it's over
+- Taken back later
+        closed by Android, back by itself: True, 9 s
+  ok    taken back in the phone's settings: the PC knows  ({'background': 'yes', 'camera': 'yes', 'files': 'no', 'notes': 'yes', 'notices': 'yes', 'photos': 'no'})
+  ok    and sees no photo
+  ok    the first page says what is off now
+- Asked from the PC
+  ok    asked while the app is closed: a notification  ({'how': 'notice', 'ok': True, 'q': 9, 't': 're'})
+  ok    it says who asks
+  ok    a tap brings the question
+  ok    allowed, and the PC hears it
+  ok    it says so
+  ok    back on the first page
+  ok    asked again: nothing to do  ({'how': 'done', 'ok': True, 'q': 10, 't': 're'})
+  ok    asked for nonsense: no  ({'err': '{"err":"The phone doesn\'t know that yet"}'})
+  ok    asked while the app is open: the question comes up  ({'how': 'shown', 'ok': True, 'q': 12, 't': 're'})
+  ok    said no: still off
+  ok    without notifications the PC says: open the app  ({'how': 'open', 'ok': True, 'q': 13, 't': 're'})
+  ok    and there the question waits
+- A new user says no to everything
+  ok    the PC asks
+  ok    paired
+  ok    where a file has to be let in first, the question stays
+  ok    no to everything still gets to the end  (['Photos and videos', 'All files', "LinkWand's own notifications", 'Notifications on your PC', 'Camera', 'Stay awake for your PC', 'Ready to use'])
+  ok    the PC knows  ({'background': 'no', 'camera': 'no', 'files': 'no', 'notes': 'no', 'notices': 'no', 'photos': 'no'})
+  ok    and nobody nags
+  ok    copies work all the same
+  ok    Settings show what is off
+  ok    after two times no: the way through the phone's settings
+  ok    LinkWand's own page there
+  ok    allowed there: Settings say so
+  ok    and the PC knows
+- An app that came as a file
+  ok    the PC asks
+  ok    paired
+  ok    asked from the PC  ({'how': 'shown', 'ok': True, 'q': 16, 't': 're'})
+  ok    it says what Android may answer
+  ok    Android's page for LinkWand's access to notifications  (['Device & app notifications', 'Navigate up', 'LinkWand', 'LinkWand', 'Allow notification access', 'Real-time', 'Ongoing communication from apps in use, navigation, phone calls, and more', 'Conversations'])
+        Android says: Restricted setting | For your security, this setting is currently unavailable. | Learn more | OK
+  ok    back in LinkWand the way on is there  (['Test PC asks for this', 'Notifications on your PC', 'So messages and other notifications show up on your PC, and you can answer them there. They go straight to your PC, encrypted, and are never saved. You choose which apps in Settings.', '1', 'Tap Allow and switch LinkWand on.', '2', 'If Android says "Restricted setting" or "App was denied access", close that and come back here.', '3', 'Tap App info below, then the three dots at the top, then Allow restricted settings.', '4', 'Come back and tap Allow once more.', "You can change this any time in LinkWand's Settings."])
+  ok    App info has three dots  (['LinkWand', 'Open', 'Uninstall', 'Force stop', 'Notifications', 'Off', 'Permissions', 'No permissions granted', 'Storage & cache', '2.81 MB used in internal storage', 'Mobile data & Wi‑Fi', 'No data used'])
+        behind them: Allow restricted settings
+  ok    with Allow restricted settings behind them
+  ok    Android's page for LinkWand's access to notifications  (['Device & app notifications', 'Navigate up', 'LinkWand', 'LinkWand', 'Allow notification access', 'Real-time', 'Ongoing communication from apps in use, navigation, phone calls, and more', 'Conversations'])
+  ok    the PC hears it, notices
+  ok    then it's allowed
+- Only some photos
+  ok    the PC asks
+  ok    paired
+  ok    photos first
+  ok    only the picked photo is shared  ({'background': 'no', 'camera': 'no', 'files': 'no', 'notes': 'no', 'notices': 'no', 'photos': 'some'})
+  ok    the PC gets that one, and knows it's not all  ({'by': 'taken', 'items': [{'id': 'i1000000022', 'm': 1798738458000, 'n': 'live.png', 's': 95819, 'v': False}], 'more': False, 'ok': True, 'q': 18, 'some': True, 't': 're', 'total': 1})
+  ok    the setup goes on  (All files)
+  ok    the summary says so
+  ok    asking for more from the PC  ({'how': 'shown', 'ok': True, 'q': 19, 't': 're'})
+  ok    Android asks again
+  ok    now all of them
+  ok    on the PC too
+- An update from the version before
+        Serving... | Performing Incremental Install | Success | Install command complete in 1065 ms | All files should be loaded. Notifying the device.
+  ok    the PC asks
+  ok    paired
+        Serving... | Performing Incremental Install | Success | Install command complete in 735 ms | All files should be loaded. Notifying the device.
+  ok    still paired after the update
+  ok    only what is missing is offered
+  ok    and what was allowed still is  ({'background': 'no', 'camera': 'yes', 'files': 'yes', 'notes': 'yes', 'notices': 'no', 'photos': 'yes'})
+  ok    two questions, the new one first  (Notifications on your PC)
+  ok    and then the other  (Stay awake for your PC)
+  ok    after a no it stays quiet
+  ok    and waits in Settings
+91 passed, 0 failed
+ALL GOOD
