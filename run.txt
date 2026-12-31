@@ -1,0 +1,72 @@
+- A new user says yes to everything
+  ok    a new phone is told what to do
+  ok    the camera is asked for when the code is to be read
+  ok    and then it looks for the code
+  ok    the PC asks
+  ok    paired
+  ok    the PC hears it, photos  (0.0 s)
+  ok    Android's list of who may read notifications
+  ok    the PC hears it, notices
+  ok    Android's own question about the background
+  ok    one question at a time, and none for what is allowed already  (['Photos and videos', 'Notifications on your PC', 'Stay awake for your PC', 'All set'])
+  ok    the PC knows it all  ({'background': 'yes', 'camera': 'yes', 'notes': 'yes', 'notices': 'yes', 'photos': 'yes'})
+  ok    back on the first page, with nothing missing
+  ok    the PC sees the photos  (3)
+  ok    and the folders
+- What the PC shows is live
+  ok    the battery's level is on the PC, app open  (0.03 s with telling the phone)
+  ok    the battery's level is on the PC, app open  (0.05 s with telling the phone)
+  ok    unplugged  (0.02 s)
+  ok    plugged in  (0.03 s)
+  ok    the battery's level is on the PC, app closed  (0.06 s with telling the phone)
+  ok    the battery's level is on the PC, screen off  (0.02 s with telling the phone)
+  ok    the battery's level is on the PC, deep sleep, with the background allowed  (0.02 s with telling the phone)
+  ok    a new name  (0.07 s)
+  ok    a new photo is announced while the PC looks  (1.5 s)
+  ok    and is the first in the list
+  ok    a new file in the open folder is announced  (0.7 s)
+  ok    and is in the folder
+  ok    Copies to the PC off on the PC, off on the phone
+  ok    Copies from it off on the PC, off on the phone
+  ok    paused shows on the phone
+  ok    and that it's over
+- Taken back later
+        closed by Android, back by itself: True, 6 s
+  ok    taken back in the phone's settings: the PC knows  ({'background': 'yes', 'camera': 'yes', 'notes': 'yes', 'notices': 'yes', 'photos': 'no'})
+  ok    and sees no photo
+  ok    the first page says what is off now
+- Asked from the PC
+  ok    asked while the app is closed: a notification  ({'how': 'notice', 'ok': True, 'q': 9, 't': 're'})
+  ok    it says who asks
+  ok    a tap brings the question
+  ok    allowed, and the PC hears it
+  ok    it says so
+  ok    back on the first page
+  ok    asked again: nothing to do  ({'how': 'done', 'ok': True, 'q': 10, 't': 're'})
+  ok    asked for nonsense: no  ({'err': '{"err":"The phone doesn\'t know that yet"}'})
+- A new user says no to everything
+  ok    the PC asks
+  ok    paired
+  ok    no to everything still gets to the end  (['Photos and videos', 'Notifications on your PC', 'Camera', 'Stay awake for your PC', 'Ready to use'])
+  ok    the PC knows  ({'background': 'no', 'camera': 'no', 'notes': 'yes', 'notices': 'no', 'photos': 'no'})
+  ok    and nobody nags
+  ok    copies work all the same
+  ok    Settings show what is off
+  ok    after two times no: the way through the phone's settings
+  ok    LinkWand's own page there
+  ok    allowed there: Settings say so
+  ok    and the PC knows
+- An update from the version before
+        Serving... | Performing Incremental Install | Unknown command: install-incremental | Performing Streamed Install | Success
+  ok    the PC asks
+  ok    paired
+        Serving... | Performing Incremental Install | Unknown command: install-incremental | Performing Streamed Install | Success
+  ok    still paired after the update
+  ok    only what is missing is offered
+  ok    and what was allowed still is  ({'background': 'no', 'camera': 'yes', 'notes': 'yes', 'notices': 'no', 'photos': 'yes'})
+  ok    two questions, the new one first  (Notifications on your PC)
+  ok    and then the other  (Stay awake for your PC)
+  ok    after a no it stays quiet
+  ok    and waits in Settings
+61 passed, 0 failed
+ALL GOOD
