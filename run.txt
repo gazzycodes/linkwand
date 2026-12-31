@@ -1,0 +1,119 @@
+Android 12 (31)
+- Pairing
+  ok    a new phone is told what to do
+  ok    it asks before pairing
+  ok    the PC asks too
+  ok    connected
+  ok    the setup begins
+  ok    the phone says so
+  ok    the first tips go away with one tap
+- Webcam
+  ok    the phone says who wants a camera
+  ok    and its camera is off
+  ok    the word goes away when nobody wants it
+  ok    the page says what to do
+        this test phone's camera clock was off for 302 s
+  ok    the picture reaches the PC  (null)
+  ok    it says who can see you
+  ok    the preview outlines what others see
+  ok    Android shows that the camera is live
+  ok    as a service of the camera kind
+  ok    pictures keep coming  (5.969167709350586 a second, this app used 6380 ms of processor in 10 s, {"delay":181.19325256347656,"looks":0,"megabits":0.15713578462600708,"rate":5.969167709350586})
+  ok    programs get them  (7.6 a second)
+        the phone says: {"can_torch":false,"delay":249,"focuses":false,"front":false,"h":960,"hot":false,"least":1,"lens":"0","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1}
+  ok    Desk cuts to the desk
+  ok    Away shows the card
+  ok    Face is back
+  ok    a look picked here is on the PC
+  ok    and the finished picture is shown here
+  ok    a smaller picture when lighter  ({"can_torch":false,"delay":517,"focuses":false,"front":false,"h":960,"hot":false,"least":1,"lens":"0","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1})
+  ok    and it goes on
+  ok    the other camera films too  ({"can_torch":true,"delay":372,"focuses":true,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1024,"zoom":1})
+  ok    the camera itself says that its light is held  (holds)
+  ok    it stays so
+  ok    also after another app was in front  (holds, 3.910484552383423)
+  ok    and one more tap lets it go  (lets)
+  ok    a pulled zoom slider is followed all the way  (1.2699999809265137 1.5399999618530273 1.809999942779541 2.1100001335144043 2.380000114440918 2.6500000953674316 2.9200000762939453 3.190000057220459)
+  ok    and stays where the finger left it  ({"at":3.190000057220459,"least":1,"most":4,"person":true})
+  ok    the front camera itself still shows everything  ({"can_torch":true,"delay":470,"focuses":true,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1024,"zoom":1})
+  ok    the slider here follows the one on the PC  (0.0)
+  ok    Desk says what it is for
+  ok    one tap has the back camera look at the desk  ({"can_torch":false,"delay":191,"focuses":false,"front":false,"h":960,"hot":false,"least":1,"lens":"0","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1})
+  ok    and one more the front one at the face  ({"can_torch":true,"delay":401,"focuses":true,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1024,"zoom":1})
+  ok    sideways it still films  ({"delay":534.2835693359375,"looks":0,"megabits":0.9413676261901855,"rate":3.448233127593994})
+  ok    the microphone is off by itself
+  ok    a tap here switches it on  ({"busy":0,"dry":2,"jumps":0,"microphone":"CABLE Output (Test Virtual Cable)","moments":0,"on":true,"outlets":[{"cable":false,"id":"speakers","name":"Speakers (Test)"},{"cable":true,"id":"cable","name":"CABLE Input (Test Virtual Cable)"}],"problem":null,"to":"cable"})
+  ok    the page can't be missed
+  ok    Android says so too
+  ok    the PC plays it  (4.547646522521973 s in 4 s)
+  ok    it goes on under other apps
+  ok    Mute closes it, not only the sound
+  ok    on again without a question
+  ok    the PC can mute it
+  ok    and it stays off
+  ok    with the screen off nothing listens
+  ok    back at the phone both go on, and it says so
+  ok    one tap stops both
+  ok    the next time it starts without the microphone
+  ok    the screen rests
+  ok    and it goes on filming  (3.689671039581299 a second, 2.925388813018799 before, 1990 ms of processor in 8 s)
+  ok    a touch wakes it
+  ok    while nobody looks it rests
+        resting it used 5410 ms of processor in 8 s
+  ok    and wakes when someone does  (1089 ms)
+  ok    it goes on under other apps  ({"delay":243.0880584716797,"looks":0,"megabits":0.3414244055747986,"rate":5.573487281799316})
+  ok    dark at once, round 1
+  ok    and on again, round 1
+  ok    dark at once, round 2
+  ok    and on again, round 2
+  ok    with the screen off the camera is off  (mWakefulness=Asleep; mLastSleepTime=790467 (1042 ms ago); mLastSleepReason=sleep_button)
+  ok    the PC shows the away card
+  ok    back at the phone it goes on
+  ok    after lost Wi-Fi it goes on by itself
+  ok    Stop on the PC ends it here too
+  ok    and says so
+  ok    nothing on the PC starts it again
+  ok    a tap here does
+  ok    Stop in the notification ends it  (button true, camera off true, PC knows true)
+  ok    and the notification goes
+  ok    Stop in the notification ends it, round 1  (button true, camera off true, PC knows true)
+  ok    and the notification goes, round 1
+  ok    Stop in the notification ends it, round 2  (button true, camera off true, PC knows true)
+  ok    and the notification goes, round 2
+  ok    Stop in the notification ends it, round 3  (button true, camera off true, PC knows true)
+  ok    and the notification goes, round 3
+  ok    the page shows its button and waits
+  ok    Go live in the notification goes live  (null)
+  ok    and stops again
+81 passed, 0 failed
+ALL GOOD
+INSTRUMENTATION_CODE: -1
+- Tilting
+Starting: Intent { act=open.webcam.live cmp=com.urujlabs.linkwand/.ui.Inside (has extras) }
+  ok    live again after a new start
+  ok    on its side it shows the face
+  ok    on its side it films 16:9
+  ok    tipped over, the picture cuts to the desk
+        after 621 ms
+  ok    half way back it stays
+  ok    back up, the face
+  ok    switched off, tilting does nothing
+  ok    upright it films 4:3
+  ok    and the picture goes on
+  ok    on its other side it films 16:9
+  ok    and the picture goes on
+        left: 1280x720
+        head: 1280x960
+        right: 1280x720
+        upright2: 1280x960
+  ok    stopped
+    mResumedActivity: ActivityRecord{436fad8 u0 com.urujlabs.linkwand/.ui.Inside t14}
+  ok    back from the list of apps, the camera stays off
+- What the phone sent
+-rw-r--r-- 1 runner runner 28086134 Dec 31 17:36 /tmp/pc/recorded.h264
+codec_name=h264
+profile=Constrained Baseline
+width=1280
+height=960
+color_range=tv
+color_space=bt709

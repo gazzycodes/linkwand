@@ -1,0 +1,600 @@
+12-31 17:32:36.257  5846  5863 I E2E     :   ok    the microphone is off by itself
+12-31 17:32:38.499   546  1683 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.google.android.permissioncontroller cmp=com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10145
+12-31 17:32:38.573   546   886 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (94796)
+12-31 17:32:38.789   546   592 I ActivityTaskManager: Displayed com.google.android.permissioncontroller/com.android.permissioncontroller.permission.ui.GrantPermissionsActivity: +279ms
+12-31 17:32:43.930   836   836 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.MICROPHONE uid=10145 selectedLocations=0 package=com.urujlabs.linkwand presentedButtons=44 clickedButton=4 sessionId=-43190209336199858 targetSdk=35
+12-31 17:32:43.935   836   836 V GrantPermissionsViewModel: Permission grant result requestId=-43190209336199858 callingUid=10145 callingPackage=com.urujlabs.linkwand permission=android.permission.RECORD_AUDIO isImplicit=false result=4
+12-31 17:32:45.038   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:32:45.039   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:32:45.057   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:32:45.092   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:32:45.106   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:32:45.126   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:32:46.014   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:32:46.014   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:32:46.024   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:32:46.679  5846  5863 I E2E     :   ok    a tap here switches it on  ({"busy":0,"dry":2,"jumps":0,"microphone":"CABLE Output (Test Virtual Cable)","moments":0,"on":true,"outlets":[{"cable":false,"id":"speakers","name":"Speakers (Test)"},{"cable":true,"id":"cable","name":"CABLE Input (Test Virtual Cable)"}],"problem":null,"to":"cable"})
+12-31 17:32:55.213  5846  5863 I E2E     :   ok    the page can't be missed
+12-31 17:32:59.554  5846  5863 I E2E     :   ok    Android says so too
+12-31 17:33:04.609  5846  5863 I E2E     :   ok    the PC plays it  (4.547646522521973 s in 4 s)
+12-31 17:33:04.681   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:33:06.681  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:33:08.254  5846  5863 I E2E     :   ok    it goes on under other apps
+12-31 17:33:08.258   546   977 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 17:33:08.606  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:33:08.606  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:33:08.612   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:33:08.621   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:33:08.725   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:19.820  5846 13090 I linkwand: microphone closed
+12-31 17:33:19.908   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:19.909   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:20.002   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:20.133   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:20.154   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:20.260   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:20.678  5846  5863 I E2E     :   ok    Mute closes it, not only the sound
+12-31 17:33:23.455   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:23.455   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:23.465   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:23.465   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:23.465   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:23.471   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:24.205   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:24.230   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:24.288   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:24.761  5846  5863 I E2E     :   ok    on again without a question
+12-31 17:33:24.919  5846 13650 I linkwand: microphone closed
+12-31 17:33:24.931   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:24.931   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:24.951   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:25.027   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:25.033   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:25.067   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:28.050  5846  5863 I E2E     :   ok    the PC can mute it
+12-31 17:33:31.149  5846  5863 I E2E     :   ok    and it stays off
+12-31 17:33:33.978   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:33.979   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:33.993   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:34.127   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:34.140   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:34.209   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:34.849   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:34.849   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:34.860   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:35.380  5846  5871 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:33:35.416   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:35.417   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:35.447   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:35.531  5846  5863 I E2E     :   ok    with the screen off nothing listens
+12-31 17:33:35.534  5846 13819 I linkwand: microphone closed
+12-31 17:33:35.574  5846  5871 I linkwand: camera 0 closed in 110 ms
+12-31 17:33:35.963   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:35.964   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:35.968   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:36.256  5846  5846 I linkwand: webcam PAUSED to STARTING 
+12-31 17:33:36.267   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.267   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.270   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:36.325   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.325   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.350  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:33:36.357   476   476 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:33:36.357   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:36.357   476   476 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:33:36.375  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:33:36.418  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:33:36.424   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.424   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.426   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:36.509   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.510   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:36.515   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:36.995  5846  5871 I linkwand: video chip begins
+12-31 17:33:43.231  5846  5863 I E2E     :   ok    back at the phone both go on, and it says so
+12-31 17:33:43.286   476   476 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:33:57.141  5846  5846 I linkwand: webcam LIVE to OFF 
+12-31 17:33:57.340  5846 13914 I linkwand: microphone closed
+12-31 17:33:57.452  5846  5871 I linkwand: camera 0 closed in 190 ms
+12-31 17:33:57.468  5846  5863 I E2E     :   ok    one tap stops both
+12-31 17:33:57.505   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:58.143  5846  5846 I linkwand: webcam OFF to STARTING 
+12-31 17:33:58.186   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:58.186   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:58.186   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:58.188   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:58.188   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:58.188   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:33:58.195  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:33:58.206   476  1514 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:33:58.208   476  1514 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:33:58.282  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:33:58.384  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:33:58.688  5846  5871 I linkwand: video chip begins
+12-31 17:33:58.710   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:58.710   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:33:58.714   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:00.192  5846  5863 I E2E     :   ok    the next time it starts without the microphone
+12-31 17:34:07.056   476   476 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:34:11.798  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:34:13.762  5846  5863 I E2E     :   ok    the screen rests
+12-31 17:34:23.328  5846  5863 I E2E     :   ok    and it goes on filming  (3.689671039581299 a second, 2.925388813018799 before, 1990 ms of processor in 8 s)
+12-31 17:34:23.755  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:34:25.669  5846  5863 I E2E     :   ok    a touch wakes it
+12-31 17:34:28.641  5846  5871 I linkwand: webcam LIVE to RESTING 
+12-31 17:34:28.687   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:28.687   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:28.690   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:29.866  5846  5863 I E2E     :   ok    while nobody looks it rests
+12-31 17:34:37.870  5846  5863 I E2E     :         resting it used 5410 ms of processor in 8 s
+12-31 17:34:37.985  5846  5871 I linkwand: webcam RESTING to LIVE 
+12-31 17:34:38.018   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:38.018   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:38.021   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:38.961  5846  5863 I E2E     :   ok    and wakes when someone does  (1089 ms)
+12-31 17:34:39.043   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:34:39.367   546   596 W system_server: Long monitor contention with owner Binder:546_1F (2136) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1071) waiters=3 in void com.android.server.wm.InputMonitor$UpdateInputWindows.run() for 129ms
+12-31 17:34:41.064  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:34:43.609  5846  5863 I E2E     :   ok    it goes on under other apps  ({"delay":243.0880584716797,"looks":0,"megabits":0.3414244055747986,"rate":5.573487281799316})
+12-31 17:34:43.625   546  2109 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 17:34:43.755   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:34:43.768   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:34:43.832   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:43.979  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:34:43.980  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:34:44.578  5846  5871 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:34:44.675   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:44.677   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:44.733   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:45.155  5846  5871 I linkwand: camera 0 closed in 427 ms
+12-31 17:34:45.224  5846  5863 I E2E     :   ok    dark at once, round 1
+12-31 17:34:45.853  5846  5846 I linkwand: webcam PAUSED to STARTING 
+12-31 17:34:45.858   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:45.858   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:45.861   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:45.883   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:45.883   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:45.885   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:45.913  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:34:45.938   476   985 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:34:45.939   476   985 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:34:45.956  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:34:45.984  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:34:45.990   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:45.990   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:45.992   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:46.428  5846  5871 I linkwand: video chip begins
+12-31 17:34:47.092  5846  5863 I E2E     :   ok    and on again, round 1
+12-31 17:34:47.859  5846  5871 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:34:48.106   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:48.106   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:48.132   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:48.324  5846  5871 I linkwand: camera 0 closed in 278 ms
+12-31 17:34:48.420  5846  5863 I E2E     :   ok    dark at once, round 2
+12-31 17:34:49.070  5846  5846 I linkwand: webcam PAUSED to STARTING 
+12-31 17:34:49.083   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:49.084   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:49.087   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:49.095   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:49.095   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:49.102   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:49.104  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:34:49.109   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:34:49.109   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:34:49.157  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:34:49.189  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:34:49.197   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:49.197   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:49.200   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:49.873  5846  5871 I linkwand: video chip begins
+12-31 17:34:50.830  5846  5863 I E2E     :   ok    and on again, round 2
+12-31 17:34:51.080  5846  5871 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:34:51.250   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:51.250   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:51.258   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:51.697  5846  5871 I linkwand: camera 0 closed in 469 ms
+12-31 17:34:52.054   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:34:52.058   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:34:52.059   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:34:52.129  5846  5863 I E2E     :   ok    with the screen off the camera is off  (mWakefulness=Asleep; mLastSleepTime=790467 (1042 ms ago); mLastSleepReason=sleep_button)
+12-31 17:34:52.401   546   618 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP_SLEEPING
+12-31 17:34:52.652  5846  5863 I E2E     :   ok    the PC shows the away card
+12-31 17:34:52.664   546   618 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP
+12-31 17:34:52.788   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:34:52.788   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:34:52.798   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:53.786  5846  5846 I linkwand: webcam PAUSED to STARTING 
+12-31 17:34:53.792   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:53.793   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:53.797   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:53.816  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:34:53.829   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:53.831   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:53.841   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:53.887   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:34:53.887   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:34:53.930  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:34:53.980  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:34:54.092   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:54.094   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:54.107   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:54.644  5846  5871 I linkwand: video chip begins
+12-31 17:34:55.560  5846  5863 I E2E     :   ok    back at the phone it goes on
+12-31 17:34:56.015  5846  5871 I linkwand: webcam LIVE to WAITING 
+12-31 17:34:56.418   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:56.418   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:34:56.437   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:34:56.440   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:34:56.440   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:34:56.440   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:34:56.646   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:34:56.646   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:34:56.808   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:02.597   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:02.597   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:02.725  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:02.740   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:02.867  5846  5871 I linkwand: webcam WAITING to LIVE 
+12-31 17:35:02.921   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:35:02.922   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:35:02.927   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:02.928   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:02.961   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:35:02.973  5846  5863 I E2E     :   ok    after lost Wi-Fi it goes on by itself
+12-31 17:35:02.990   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:03.065  5846  5871 I linkwand: webcam LIVE to OFF Stopped on the PC
+12-31 17:35:03.491  5846  5871 I linkwand: camera 0 closed in 112 ms
+12-31 17:35:03.511   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:03.734  5846  5863 I E2E     :   ok    Stop on the PC ends it here too
+12-31 17:35:03.763  5846  5863 I E2E     :   ok    and says so
+12-31 17:35:04.346   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:35:09.876  5846  5863 I E2E     :   ok    nothing on the PC starts it again
+12-31 17:35:09.877   546  1683 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 17:35:09.906   476   985 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:09.906   476   985 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:10.009   476   985 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:10.063   476   985 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:10.096   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:10.096   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:10.103   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:10.174  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:35:11.739  5846  5846 I linkwand: webcam OFF to STARTING 
+12-31 17:35:11.845   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:11.846   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:11.850   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:11.852   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:11.852   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:11.853   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:11.907  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:35:12.042  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:12.042  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:12.154  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:35:12.449   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:12.450   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:12.588   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:12.673  5846  5871 I linkwand: video chip begins
+12-31 17:35:13.720   476   985 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:13.861  5846  5863 I E2E     :   ok    a tap here does
+12-31 17:35:13.955   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:35:14.066  5846  5846 I linkwand: webcam LIVE to OFF 
+12-31 17:35:14.082   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:14.082   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:14.108   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:14.233   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:14.624  5846  5871 I linkwand: camera 0 closed in 499 ms
+12-31 17:35:15.262  5846  5863 I E2E     :   ok    Stop in the notification ends it  (button true, camera off true, PC knows true)
+12-31 17:35:15.340  5846  5863 I E2E     :   ok    and the notification goes
+12-31 17:35:15.344   546  2111 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 17:35:15.357   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:15.360   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:15.409   476  1514 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:15.409   476  1514 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:15.521   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:15.525   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:15.595  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:35:15.695   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:15.699   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:15.703   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:17.496  5846  5846 I linkwand: webcam OFF to STARTING 
+12-31 17:35:17.562   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:17.566   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:17.567   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:17.572   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:17.573   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:17.575   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:17.652  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:35:17.787  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:17.787  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:17.875  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:35:17.938   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:17.940   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:17.944   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:18.425  5846  5871 I linkwand: video chip begins
+12-31 17:35:18.599   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:35:18.661   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:18.663  5846  5846 I linkwand: webcam LIVE to OFF 
+12-31 17:35:18.678   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:18.717   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:18.824   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:19.438  5846  5871 I linkwand: camera 0 closed in 382 ms
+12-31 17:35:20.119  5846  5863 I E2E     :   ok    Stop in the notification ends it, round 1  (button true, camera off true, PC knows true)
+12-31 17:35:20.128  5846  5863 I E2E     :   ok    and the notification goes, round 1
+12-31 17:35:20.133   546   887 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 17:35:20.134   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:20.134   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:20.232   476   476 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:20.238   476   476 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:20.328   476   476 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:20.395   476   476 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:20.417   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:20.417   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:20.431   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:20.483  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:35:22.129  5846  5846 I linkwand: webcam OFF to STARTING 
+12-31 17:35:22.174   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:22.175   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:22.175   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:22.224  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:35:22.278   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:22.278   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:22.285   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:22.346  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:22.347  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:22.410  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:35:22.676   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:22.677   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:22.714   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:23.201  5846  5871 I linkwand: video chip begins
+12-31 17:35:23.287   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:35:23.318   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:23.318   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:23.320  5846  5846 I linkwand: webcam LIVE to OFF 
+12-31 17:35:23.652   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:23.728   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:24.322  5846  5871 I linkwand: camera 0 closed in 448 ms
+12-31 17:35:24.566   476   476 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:24.566   476   476 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:25.016  5846  5863 I E2E     :   ok    Stop in the notification ends it, round 2  (button true, camera off true, PC knows true)
+12-31 17:35:25.025  5846  5863 I E2E     :   ok    and the notification goes, round 2
+12-31 17:35:25.026   546  2132 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 17:35:25.059   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:25.060   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:25.147   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:25.227   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:25.228   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:25.255   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:25.256   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:25.406  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:35:26.998  5846  5846 I linkwand: webcam OFF to STARTING 
+12-31 17:35:27.085  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:35:27.099   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:27.099   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:27.107   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:27.119   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:27.122   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:27.124   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:27.244  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:27.244  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:27.339  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:35:27.467   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:27.467   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:27.508   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:27.737  5846  5871 I linkwand: video chip begins
+12-31 17:35:27.884   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:35:28.059  5846  5846 I linkwand: webcam LIVE to OFF 
+12-31 17:35:28.066   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:28.067   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:28.068   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:28.152   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:28.466  5846  5871 I linkwand: camera 0 closed in 254 ms
+12-31 17:35:28.532   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:28.533   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:29.161  5846  5863 I E2E     :   ok    Stop in the notification ends it, round 3  (button true, camera off true, PC knows true)
+12-31 17:35:29.172  5846  5863 I E2E     :   ok    and the notification goes, round 3
+12-31 17:35:29.693   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:35:30.502   546  2133 I ActivityTaskManager: START u0 {act=open.webcam.live flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 2000
+12-31 17:35:30.521   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:30.521   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:30.651   476   653 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:30.651   476   653 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:30.694  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:35:30.805   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:30.808   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:30.811   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:38.188   476   476 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:38.195  5846  5863 I E2E     :   ok    the page shows its button and waits
+12-31 17:35:38.210   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:35:39.337   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|12|null|10145
+12-31 17:35:39.390   830   830 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|com.urujlabs.linkwand|12|null|10145
+12-31 17:35:39.397   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:39.468  5846  5871 I linkwand: camera 0 closed in 167 ms
+12-31 17:35:43.797   546   942 I ActivityTaskManager: START u0 {act=open.webcam.live flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.Inside (has extras)} from uid 10145
+12-31 17:35:43.836   476   476 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:43.836   476   476 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:43.856  5846  5846 I linkwand: webcam OFF to STARTING 
+12-31 17:35:44.003  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:35:44.051  5846  5871 I linkwand: camera 0 draws on 1
+12-31 17:35:44.088  5846  5871 I linkwand: webcam STARTING to LIVE 
+12-31 17:35:44.370   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:44.370   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:44.372   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:44.373   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:44.375   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:44.376   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:44.395   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:44.397   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:44.397   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:44.398  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:35:44.759  5846  5871 I linkwand: video chip begins
+12-31 17:35:45.572   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:45.579   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:45.579   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:45.608   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:46.402  5846  5863 I E2E     :   ok    Go live in the notification goes live  (null)
+12-31 17:35:46.567  5846  5871 I linkwand: webcam LIVE to OFF Stopped on the PC
+12-31 17:35:47.075  5846  5871 I linkwand: camera 0 closed in 389 ms
+12-31 17:35:47.168   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:47.457  5846  5863 I E2E     :   ok    and stops again
+12-31 17:35:47.959  5846  5863 I E2E     : 81 passed, 0 failed
+12-31 17:35:47.960  5846  5863 I E2E     : ALL GOOD
+12-31 17:35:47.962   546  2131 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10145 user=0: finished inst
+12-31 17:35:47.963   546  2131 I ActivityManager: Killing 5846:com.urujlabs.linkwand/u0a145 (adj 0): stop com.urujlabs.linkwand due to finished inst
+12-31 17:35:47.964  5830  5830 I AndroidRuntime: VM exiting with result code 0.
+12-31 17:35:47.965   546  2131 W ActivityTaskManager: Force removing ActivityRecord{20a636a u0 com.urujlabs.linkwand/.ui.MainActivity t13 f}}: app died, no saved state
+12-31 17:35:47.966   546  2131 W InputManager-JNI: Input channel object 'b71046c com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity (client)' was disposed without first being removed with the input manager!
+12-31 17:35:47.968   546  2131 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=13 attached=false
+12-31 17:35:47.969   546  2131 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=13 attached=false
+12-31 17:35:48.006   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:48.027   546   647 V ActivityManager: Got obituary of 5846:com.urujlabs.linkwand
+12-31 17:35:48.034   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:48.034   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:35:48.105   546  2131 I ActivityTaskManager: START u0 {act=open.webcam.live flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.Inside (has extras)} from uid 0
+12-31 17:35:48.106   546  2131 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=14 attached=false
+12-31 17:35:48.113   830   888 D StartingSurfaceDrawer: addSplashScreen com.urujlabs.linkwand theme=7f050000 task=14 suggestType=1
+12-31 17:35:48.170   546   604 I ActivityManager: Start proc 16144:com.urujlabs.linkwand/u0a145 for pre-top-activity {com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:35:48.226 16144 16144 V GraphicsEnvironment: ANGLE Developer option for 'com.urujlabs.linkwand' set to: 'default'
+12-31 17:35:48.425 16144 16144 I linkwand: webcam OFF to STARTING 
+12-31 17:35:48.486 16144 16172 I linkwand: webcam STARTING to WAITING 
+12-31 17:35:48.747   546   595 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.92 fontWeightAdjustment=0}
+12-31 17:35:48.754   546   595 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.92 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 17:35:48.755   546   595 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.92 fontWeightAdjustment=0}
+12-31 17:35:48.926   546  2132 I WindowManager: finishDrawing of orientation change: Window{f291c6d u0 Splash Screen com.urujlabs.linkwand} 149ms
+12-31 17:35:49.106 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x720, SOONEST
+12-31 17:35:49.112   476   476 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:35:49.112   476   476 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 16144, UID 10145)
+12-31 17:35:49.163 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:35:49.218   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:49.229   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:49.238   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:49.261   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:49.261   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:49.262   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:49.262   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:49.263   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:49.263   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:50.032 16144 16172 I linkwand: video chip begins
+12-31 17:35:50.447   546  2131 I WindowManager: finishDrawing of orientation change: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside} 1637ms
+12-31 17:35:50.461   546   596 I WindowManager: Screen frozen for +2s8ms due to Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:35:50.572   546   592 I ActivityTaskManager: Displayed com.urujlabs.linkwand/.ui.Inside: +2s342ms
+12-31 17:35:50.933   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:50.933   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:51.008   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:51.573   546  2132 W InputManager-JNI: Input channel object 'f291c6d Splash Screen com.urujlabs.linkwand (client)' was disposed without first being removed with the input manager!
+12-31 17:35:54.446   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:35:54.446   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:35:54.446   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:35:54.447   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:54.453   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:35:54.471   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:55.034 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:35:55.089 16144 16172 I linkwand: webcam WAITING to LIVE 
+12-31 17:35:55.130   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:55.131   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|11|null|10145
+12-31 17:35:55.139   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:35:55.411 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:08.338   546   595 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.122 fontWeightAdjustment=0}
+12-31 17:36:08.376   546   595 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.122 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 17:36:08.384   546   595 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.122 fontWeightAdjustment=0}
+12-31 17:36:08.672 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:36:08.689 16144 16172 I linkwand: camera 0 draws on 1
+12-31 17:36:08.689 16144 16172 W linkwand: camera 0 failed at picture 198, reason 0
+12-31 17:36:08.690 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:08.734   546  2111 I WindowManager: finishDrawing of orientation change: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside} 336ms
+12-31 17:36:08.792   546   596 I WindowManager: Screen frozen for +675ms due to Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:36:09.266 16144 16172 I linkwand: video chip begins
+12-31 17:36:13.123 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x720, SOONEST
+12-31 17:36:13.222 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:13.223 16144 16172 W linkwand: camera 0 failed at picture 233, reason 0
+12-31 17:36:13.334   546   595 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.152 fontWeightAdjustment=0}
+12-31 17:36:13.337   546   595 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.152 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 17:36:13.338   546   595 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.152 fontWeightAdjustment=0}
+12-31 17:36:13.524 16144 16172 I linkwand: camera 0 draws on 1
+12-31 17:36:13.524 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:13.533   546  2131 I WindowManager: finishDrawing of orientation change: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside} 176ms
+12-31 17:36:13.546   546   596 I WindowManager: Screen frozen for +359ms due to Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:36:13.714 16144 16172 I linkwand: video chip begins
+12-31 17:36:16.103 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:36:16.173 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:16.174 16144 16172 W linkwand: camera 0 failed at picture 258, reason 0
+12-31 17:36:16.389 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:16.526   546   595 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.182 fontWeightAdjustment=0}
+12-31 17:36:16.530   546   595 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.182 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 17:36:16.531   546   595 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.182 fontWeightAdjustment=0}
+12-31 17:36:16.790 16144 16172 I linkwand: video chip begins
+12-31 17:36:16.794 16144 16172 I linkwand: camera 0 draws on 1
+12-31 17:36:16.795 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:16.795 16144 16172 W linkwand: camera 0 failed at picture 261, reason 0
+12-31 17:36:16.898   546   590 I WindowManager: finishDrawing of orientation change: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside} 344ms
+12-31 17:36:16.907   546   596 I WindowManager: Screen frozen for +595ms due to Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:36:18.330 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x720, SOONEST
+12-31 17:36:18.341 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:18.344 16144 16172 W linkwand: camera 0 failed at picture 270, reason 0
+12-31 17:36:18.440   546   595 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.212 fontWeightAdjustment=0}
+12-31 17:36:18.443   546   595 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.212 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 17:36:18.444   546   595 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.212 fontWeightAdjustment=0}
+12-31 17:36:18.644 16144 16172 I linkwand: camera 0 draws on 1
+12-31 17:36:18.644 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:18.691   546   887 I WindowManager: finishDrawing of orientation change: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside} 231ms
+12-31 17:36:18.719   546   596 I WindowManager: Screen frozen for +340ms due to Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:36:18.737 16144 16172 I linkwand: video chip begins
+12-31 17:36:23.560 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:36:23.612 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:23.613 16144 16172 W linkwand: camera 0 failed at picture 325, reason 0
+12-31 17:36:23.834 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:24.030 16144 16172 I linkwand: video chip begins
+12-31 17:36:28.894   546   595 I ActivityTaskManager: Config changes=20000000 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.242 fontWeightAdjustment=0}
+12-31 17:36:28.895   546   595 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.242 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 17:36:28.896   546   595 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.242 fontWeightAdjustment=0}
+12-31 17:36:28.986 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x720, SOONEST
+12-31 17:36:29.041   546  2073 I WindowManager: finishDrawing of orientation change: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside} 135ms
+12-31 17:36:29.063   546   596 I WindowManager: Screen frozen for +483ms due to Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:36:29.096 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:29.097 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:29.098 16144 16172 W linkwand: camera 0 failed at picture 369, reason 0
+12-31 17:36:29.778 16144 16172 I linkwand: video chip begins
+12-31 17:36:33.795 16144 16172 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:36:33.843 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:33.852 16144 16172 W linkwand: camera 0 failed at picture 420, reason 0
+12-31 17:36:33.918   546   595 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.272 fontWeightAdjustment=0}
+12-31 17:36:33.919   546   595 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mMaxBounds=Rect(0, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.272 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 17:36:33.919   546   595 V ActivityTaskManager: Sending to IME proc com.google.android.inputmethod.latin new config {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.272 fontWeightAdjustment=0}
+12-31 17:36:34.175   546  2131 I WindowManager: finishDrawing of orientation change: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside} 250ms
+12-31 17:36:34.180 16144 16172 I linkwand: camera 0 draws on 1
+12-31 17:36:34.180 16144 16172 I linkwand: camera 0 draws on 2
+12-31 17:36:34.228   546   596 I WindowManager: Screen frozen for +381ms due to Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:36:34.339 16144 16172 I linkwand: video chip begins
+12-31 17:36:38.585 16144 16172 I linkwand: webcam LIVE to OFF Stopped on the PC
+12-31 17:36:38.666   546   593 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 17:36:39.048 16144 16172 I linkwand: camera 0 closed in 330 ms
+12-31 17:36:40.078   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:36:40.700   476   653 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 16144, UID 10145)
+12-31 17:36:40.700   546   977 I WindowManager: WIN DEATH: Window{3077e2d u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:36:40.700   546   977 W InputManager-JNI: Input channel object '3077e2d com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside (client)' was disposed without first being removed with the input manager!
+12-31 17:36:40.701   546  2073 I ActivityManager: Process com.urujlabs.linkwand (pid 16144) has died: fg +50 FGS 
+12-31 17:36:40.702   546  2073 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.LinkService in 1000ms for start-requested
+12-31 17:36:40.703   546   602 W UsageStatsService: Unexpected activity event reported! (com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity event : 23 instanceId : 32240202)
+12-31 17:36:40.706   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:36:41.707   546   604 I ActivityManager: Start proc 17221:com.urujlabs.linkwand/u0a145 for service {com.urujlabs.linkwand/com.urujlabs.linkwand.app.LinkService}
+12-31 17:36:41.719   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:41.719   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:41.719   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:36:41.721 17221 17221 V GraphicsEnvironment: ANGLE Developer option for 'com.urujlabs.linkwand' set to: 'default'
+12-31 17:36:41.747   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:41.765   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:41.765   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:41.769   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:36:47.093   830   888 D StartingSurfaceDrawer: addSplashScreen com.urujlabs.linkwand theme=7f050000 task=14 suggestType=1
+12-31 17:36:47.310   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:47.310   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:47.319   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:36:47.366   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:36:47.371   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:36:47.371   830   830 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:36:47.389   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:47.392   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:47.395   830   830 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:47.396   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:36:47.396   830   830 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 17:36:47.398   830   892 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 17:36:49.294   546   592 I ActivityTaskManager: Displayed com.urujlabs.linkwand/.ui.Inside: +2s195ms
+12-31 17:36:49.879   546  2073 W InputManager-JNI: Input channel object 'aef4c54 Splash Screen com.urujlabs.linkwand (client)' was disposed without first being removed with the input manager!

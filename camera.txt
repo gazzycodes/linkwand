@@ -1,0 +1,1500 @@
+12-31 17:22:49.434  5846  5867 I Gralloc4: mapper 4.x is not supported
+12-31 17:22:49.453  5846  5867 W Gralloc4: allocator 4.x is not supported
+12-31 17:22:51.440  5830  5844 I Gralloc4: mapper 4.x is not supported
+12-31 17:22:51.740  5453  5553 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.760  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:51.778  5453  5558 W ConfiguratorPhenotypeUt: Package com.android.media.swcodec name not found! Using module version. [CONTEXT service_id=204 ]
+12-31 17:22:52.920  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.944  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.981  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:52.986  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.070  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.077  5453  5559 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.121  5453  5559 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.137  5453  5914 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.187  5453  5914 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.197  5453  5914 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.229  5453  5914 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.295  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.326  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.352  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.413  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.527  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.642  5453  5914 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.687  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.694  5453  5559 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.706  5453  5914 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.736  5453  5914 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.774  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.798  5453  5558 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.814  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.825  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:53.916  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:54.017  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:54.021  5453  5557 W ConfiguratorPhenotypeUt: Package com.android.media.swcodec name not found! Using module version. [CONTEXT service_id=204 ]
+12-31 17:22:55.881  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.412  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.778  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.792  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.834  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.864  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.869  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.881  5453  5957 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:56.956  5453  5957 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.057  5453  5957 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.108  5453  5957 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.286  5453  5957 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.292  5453  5957 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.436  5453  5957 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.452  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.477  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.517  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.523  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.552  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.600  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.690  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.739  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.778  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.811  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.900  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:57.947  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:58.214  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:58.275  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:58.640  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:58.767  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:58.867  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:58.940  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.141  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.245  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.397  5453  5965 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.480  5453  5965 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.513  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.537  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.551  5453  6069 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.681  5453  6069 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.808  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.847  5453  5965 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:22:59.931  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.043  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.088  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.108  5453  5965 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.113  5453  5965 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.142  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.180  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.205  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.220  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.324  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.337  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.389  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.414  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.428  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.470  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.557  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.575  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.588  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.629  5453  5961 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.663  5453  5961 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.674  5453  5961 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.682  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.701  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.724  5453  6069 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.764  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.818  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.840  5453  6069 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.880  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.885  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.890  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.895  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.902  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.937  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.955  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.967  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:00.981  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.001  5453  6069 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.010  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.058  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.065  5453  5961 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.078   476   985 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:01.078   476   985 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:01.078   476   985 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:01.081   476   985 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:01.174  5453  5956 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.233  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.333  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.354  5453  5961 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.360  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.415  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.439  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.458  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.469  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.481  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.505  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.523  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.530  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.536  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.558  5453  6102 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.586  5453  6102 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.602  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.635  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.642  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.655  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.690  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.713  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.744  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.766  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.784  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.857  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.870  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.902  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.932  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.954  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.975  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.980  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:01.993  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.016  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.023  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.034  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.052  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.072  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.091  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.191  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.206  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.226  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.345  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.418  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.432  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.442  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:02.448  5453  6071 W ConfiguratorPhenotypeUt: Package com.android.media.swcodec name not found! Using module version. [CONTEXT service_id=204 ]
+12-31 17:23:05.022  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.089  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.123  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.245  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.289  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.498  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.531  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.551  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.564  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.576  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.590  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.609  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.622  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.625   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:05.625   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:05.626   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:05.626   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:05.669  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.691  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.703  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.720  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.738  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.751  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.757  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.769  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.776  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.788  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.809  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.823  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.833  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.843  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.856  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.862  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.875  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.881  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.893  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.903  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.915  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.922  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.929  5453  5958 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.965  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.975  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.981  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:05.996  5453  6068 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.041  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.056  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.082  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.097  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.139  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.152  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.204  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.231  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.248  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.266  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.281  5453  5956 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.295  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.315  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.331  5453  5956 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.334   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:06.334   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:06.334   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:06.334   476   653 W ServiceManager: Permission failure: android.permission.SYSTEM_CAMERA from uid=10100 pid=5563
+12-31 17:23:06.377  5453  5956 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.389  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.407  5453  5956 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.425  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.439  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.448  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.466  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.487  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.509  5453  5962 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.516  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.561  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.579  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.603  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.613  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.622  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.630  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.640  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.658  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.673  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.714  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.779  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.802  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.815  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.831  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.839  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.847  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.854  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.862  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.870  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.878  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.886  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.893  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.902  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.909  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.916  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.922  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.928  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.935  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.942  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.948  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.956  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.963  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.971  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.978  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.985  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.992  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:06.999  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.005  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.012  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.019  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.028  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.036  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.043  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.050  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.056  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.061  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.070  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.077  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.088  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.101  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.114  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.131  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.139  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.256  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.303  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.315  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.346  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.401  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.417  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.427  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.436  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.448  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.458  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.475  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.494  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.506  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.537  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.564  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.589  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.814  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.854  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:07.920  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.038  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.085  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.133   546   749 I Gralloc4: mapper 4.x is not supported
+12-31 17:23:08.180  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.474  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.504  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.515  5453  5912 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.527  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.643  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.666  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.684  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.690  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.708  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.828  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.869  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.897  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:08.968  5453  6101 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.025  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.063  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.066  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.142  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.163  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.200  5453  6099 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.221  5453  6071 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.235  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.264  5846  5863 I E2E     :   ok    the phone says who wants a camera
+12-31 17:23:09.302  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.375  5846  5863 I E2E     :   ok    and its camera is off
+12-31 17:23:09.412  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.485  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.550  5453  5557 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.628  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.702  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.727  5453  6098 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.737  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.757  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.796  5453  6097 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.814  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.826  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.840  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.845  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.864  5453  6070 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.874  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:09.900  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.015  5453  5961 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.104  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.106  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.119  5453  6100 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.144  5453  5959 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.181  5453  5552 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.191  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.405  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.412  5453  5961 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:10.501  5453  5960 I ExperimentPackageManage: Package com.android.media.swcodec name not found! Using module version.
+12-31 17:23:12.997  5846  5846 I CameraManagerGlobal: Connecting to camera service
+12-31 17:23:12.998   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA_OPEN_CLOSE_LISTENER from uid=10145 pid=5846
+12-31 17:23:12.999   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:12.999   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:13.000   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:13.000   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:13.001   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:13.001   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:13.001   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:13.002   476  1514 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10145 pid=5846
+12-31 17:23:15.781   836   836 I Gralloc4: mapper 4.x is not supported
+12-31 17:23:15.807   836   836 W Gralloc4: allocator 4.x is not supported
+12-31 17:23:18.259   836   836 V GrantPermissionsViewModel: Logged buttons presented and clicked permissionGroupName=android.permission-group.CAMERA uid=10145 selectedLocations=0 package=com.urujlabs.linkwand presentedButtons=44 clickedButton=4 sessionId=-955146784158953196 targetSdk=35
+12-31 17:23:18.261   836   836 V GrantPermissionsViewModel: Permission grant result requestId=-955146784158953196 callingUid=10145 callingPackage=com.urujlabs.linkwand permission=android.permission.CAMERA isImplicit=false result=4
+12-31 17:23:18.526  5846  5871 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:23:18.541  5846  6241 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:23:18.542  5846  6241 I Codec2Client: Available Codec2 services: "default" "software"
+12-31 17:23:18.544  5846  6241 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:23:18.548   490   535 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:23:18.548   490   535 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:23:18.548   490   535 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:23:18.548   490   535 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:23:18.551  5846  6241 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:23:18.561  5846  6241 D CCodecConfig: read media type: video/avc
+12-31 17:23:18.562  5846  6241 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:23:18.562  5846  6241 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-31 17:23:18.562  5846  6241 D CCodecConfig: c2 config diff is Dict {
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:23:18.562  5846  6241 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:23:18.562  5846  6241 D CCodecConfig: }
+12-31 17:23:18.583  5846  6240 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:23:18.708  5846  5871 D CodecSeeding: Seed: codec c2.android.avc.encoder, mediatype video/avc, overrideable 1
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-bpp,0)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-bpp-1080p,1.90)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-bpp-720p,2.25)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-bpp-540p,2.65)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-bpp-480p,3.00)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-bpp-320x240,0)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-qpmax,-1)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-qpmax-1080p,45)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-qpmax-720p,43)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-qpmax-540p,42)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-target-qpmax-480p,38)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-bitrate-phaseout,1.75)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setTuningValue(vq-boost-missing-qp,0.20)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setFeatureValue(intra-refresh,0)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setFeatureValue(qp-bounds,0)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setFeatureValue(_vq_eligible.device,1)
+12-31 17:23:18.708  5846  5871 D CodecProperties: setFeatureValue(_quality.target,1)
+12-31 17:23:18.708  5846  5871 D CodecSeeding: Seed: codec c2.android.avc.encoder, mediatype video/avc, overrideable 0
+12-31 17:23:18.708  5846  5871 D MediaCodec: shapeMediaFormat: deltas(1): AMessage(what = 0x00000000) = {
+12-31 17:23:18.708  5846  5871 D MediaCodec:     int32_t android._encoding-quality-level = 0
+12-31 17:23:18.708  5846  5871 D MediaCodec:   }
+12-31 17:23:18.709  5846  6241 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:23:18.710  5846  6241 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:23:18.710  5846  6241 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:23:18.710  5846  6241 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:23:18.710  5846  6241 D CCodecConfig: no c2 equivalents for flags
+12-31 17:23:18.710  5846  6241 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:23:18.711  5846  6241 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 9000000
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:23:18.711  5846  6241 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:23:18.711  5846  6241 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:23:18.711  5846  6241 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t color-range = 2
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t height = 960
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:18.711  5846  6241 D CCodec  :   string mime = "video/raw"
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t width = 1280
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:23:18.711  5846  6241 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:23:18.711  5846  6241 D CCodec  : }
+12-31 17:23:18.711  5846  6241 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:23:18.711  5846  6241 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t color-range = 2
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t height = 960
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t level = 4096
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:23:18.711  5846  6241 D CCodec  :   string mime = "video/avc"
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t profile = 65536
+12-31 17:23:18.711  5846  6241 D CCodec  :   int32_t width = 1280
+12-31 17:23:18.711  5846  6241 D CCodec  : }
+12-31 17:23:18.711  5846  6241 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:23:18.712  5846  6241 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:23:18.712  5846  6241 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t color-range = 2
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t height = 960
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:18.712  5846  6241 D CCodec  :   string mime = "video/raw"
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t width = 1280
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:23:18.712  5846  6241 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:23:18.712  5846  6241 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:23:18.712  5846  6241 D CCodec  : }
+12-31 17:23:18.719  5846  6241 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:23:18.719  5846  6241 D CCodec  : ISConfig not changed
+12-31 17:23:18.719  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:23:18.719  5846  5871 D MediaCodec: keep callback message for reclaim
+12-31 17:23:18.720  5846  6241 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:23:18.720  5846  6241 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:23:18.720  5846  6241 D CCodecBufferChannel: [c2.android.avc.encoder#935] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:23:18.724  5846  6241 I CCodecBufferChannel: [c2.android.avc.encoder#935] Created output block pool with allocatorID 16 => poolID 26 - OK
+12-31 17:23:18.725  5846  6241 D CCodecBufferChannel: [c2.android.avc.encoder#935] Configured output block pool ids 26 => OK
+12-31 17:23:18.810   476   985 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 17:23:18.833   476   985 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5846, UID 10145)
+12-31 17:23:18.833   476   985 I CameraDeviceClient: CameraDeviceClient 0: Opened
+12-31 17:23:18.845   355   355 W Gralloc4: allocator 4.x is not supported
+12-31 17:23:18.876   355   355 W libc    : Access denied finding property "ro.camera.req.fmq.size"
+12-31 17:23:18.876   355   355 W libc    : Access denied finding property "ro.camera.res.fmq.size"
+12-31 17:23:18.891   546  2130 V CameraService_proxy: The activity is N or above and claims to support resizeable-activity. Crop-rotate-scale is disabled.
+12-31 17:23:18.848   355   355 W provider@2.4-se: type=1400 audit(0.0:61): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=123 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-31 17:23:18.872   355   355 W provider@2.4-se: type=1400 audit(0.0:62): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=123 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-31 17:23:19.030   476   985 W cameraserver: createSurfaceFromGbp: Camera 0 with consumer usage flag: 256: Forcing asynchronous mode forstream
+12-31 17:23:19.030   476   985 W cameraserver: createSurfaceFromGbp: Camera 0: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-31 17:23:19.063   476   985 D Camera3-Device: Set real time priority for request queue thread (tid 6251)
+12-31 17:23:19.064  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:23:19.145  5846  6240 W MediaCodec: mapFormat: no mediaType information
+12-31 17:23:19.145  5846  6240 D CCodec  : ISConfig not changed
+12-31 17:23:19.146  5846  6240 D CCodecConfig: c2 config diff is   c2::u32 coding.request-sync-frame.value = 1
+12-31 17:23:19.146   476  6251 I Gralloc4: mapper 4.x is not supported
+12-31 17:23:19.960   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -305775405 is not increasing. Prev timestamp 0
+12-31 17:23:19.961   476   532 E Camera3-Stream: returnBuffer: Stream 1: timestamp -305775405 is not increasing. Prev timestamp 0
+12-31 17:23:19.965  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:23:20.237  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:20.501  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:20.692  5846  6129 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:20.773  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:20.982  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:20.995  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.262  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.265   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -304275409 is not increasing. Prev timestamp -304275409
+12-31 17:23:21.265   476   532 E Camera3-Stream: returnBuffer: Stream 1: timestamp -304275409 is not increasing. Prev timestamp -304275409
+12-31 17:23:21.370  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.379  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.418   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -304108746 is not increasing. Prev timestamp -304108746
+12-31 17:23:21.418   476   532 E Camera3-Stream: returnBuffer: Stream 1: timestamp -304108746 is not increasing. Prev timestamp -304108746
+12-31 17:23:21.475  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.529   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -304008745 is not increasing. Prev timestamp -304008745
+12-31 17:23:21.529   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -304008745 is not increasing. Prev timestamp -304008745
+12-31 17:23:21.561  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.592   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -303905786 is not increasing. Prev timestamp -303905786
+12-31 17:23:21.598   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -303905786 is not increasing. Prev timestamp -303905786
+12-31 17:23:21.655  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.701   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -303842077 is not increasing. Prev timestamp -303842077
+12-31 17:23:21.704   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -303842077 is not increasing. Prev timestamp -303842077
+12-31 17:23:21.725  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.760  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.823   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -303708737 is not increasing. Prev timestamp -303708737
+12-31 17:23:21.824   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -303708737 is not increasing. Prev timestamp -303708737
+12-31 17:23:21.827  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:21.872   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -303675413 is not increasing. Prev timestamp -303675413
+12-31 17:23:21.872   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -303675413 is not increasing. Prev timestamp -303675413
+12-31 17:23:21.924  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.001  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.051  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.083  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.103   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -303408604 is not increasing. Prev timestamp -303408604
+12-31 17:23:22.103   476   532 E Camera3-Stream: returnBuffer: Stream 1: timestamp -303408604 is not increasing. Prev timestamp -303408604
+12-31 17:23:22.189  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.217  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.250  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.313  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.375   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -303169782 is not increasing. Prev timestamp -303169782
+12-31 17:23:22.375   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -303169782 is not increasing. Prev timestamp -303169782
+12-31 17:23:22.444  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.452  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.469   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -303042079 is not increasing. Prev timestamp -303042079
+12-31 17:23:22.469   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -303042079 is not increasing. Prev timestamp -303042079
+12-31 17:23:22.548  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.623  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.656  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.711  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.771  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.846   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -302708736 is not increasing. Prev timestamp -302708736
+12-31 17:23:22.846   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -302708736 is not increasing. Prev timestamp -302708736
+12-31 17:23:22.854  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:22.927   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -302608748 is not increasing. Prev timestamp -302608748
+12-31 17:23:22.929   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -302608748 is not increasing. Prev timestamp -302608748
+12-31 17:23:23.045  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.051   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -302508761 is not increasing. Prev timestamp -302508761
+12-31 17:23:23.051   476   532 E Camera3-Stream: returnBuffer: Stream 1: timestamp -302508761 is not increasing. Prev timestamp -302508761
+12-31 17:23:23.085  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.189  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.196  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.282  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.324  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.359  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.440  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.531   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -302042079 is not increasing. Prev timestamp -302042079
+12-31 17:23:23.549   476   532 E Camera3-Stream: returnBuffer: Stream 1: timestamp -302042079 is not increasing. Prev timestamp -302042079
+12-31 17:23:23.561  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.647  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.722  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.786   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -301774782 is not increasing. Prev timestamp -301774782
+12-31 17:23:23.786   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -301774782 is not increasing. Prev timestamp -301774782
+12-31 17:23:23.801  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.825   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -301707778 is not increasing. Prev timestamp -301707778
+12-31 17:23:23.825   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -301707778 is not increasing. Prev timestamp -301707778
+12-31 17:23:23.900  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:23.965  5846  5871 D MediaCodecList: codecHandlesFormat: no format, so no extra checks
+12-31 17:23:23.999  5846  5859 E BufferQueueProducer: [GraphicBufferSource](id:16d600000005,api:4,p:476,c:5846) queueBuffer: BufferQueue has been abandoned
+12-31 17:23:23.999   476   529 E Camera3-OutputStream: returnBufferCheckedLocked: Stream 1: Error queueing buffer to native window: No such device (-19)
+12-31 17:23:23.999  5846  6402 D CCodec  : allocate(c2.android.avc.encoder)
+12-31 17:23:23.999  5846  6402 I CCodec  : setting up 'default' as default (vendor) store
+12-31 17:23:24.002  5846  5865 E BufferQueueProducer: [GraphicBufferSource](id:16d600000005,api:4,p:476,c:5846) dequeueBuffer: BufferQueue has been abandoned
+12-31 17:23:24.002   476  6251 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-31 17:23:24.004   490   987 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:23:24.004   490   987 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:23:24.004   490   987 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--004) for field values of struct #Param::CoreIndex(F-12004)
+12-31 17:23:24.004   490   987 I mediaswcodec: missing struct descriptor #Param::CoreIndex(--1812) for field values of struct #Param::CoreIndex(F-11812)
+12-31 17:23:24.009  5846  6402 I CCodec  : Created component [c2.android.avc.encoder]
+12-31 17:23:24.010  5846  6402 D CCodecConfig: read media type: video/avc
+12-31 17:23:24.021  5846  6402 D CCodecConfig: ignoring local param raw.color (0xc2001809) as it is already supported
+12-31 17:23:24.023  5846  6402 I CCodecConfig: query failed after returning 12 values (BAD_INDEX)
+12-31 17:23:24.023  5846  6402 D CCodecConfig: c2 config diff is Dict {
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coded.bitrate.value = 64000
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::float coded.frame-rate.value = 1
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coded.pl.level = 20492
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coded.pl.profile = 20481
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.range = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coding.intra-refresh.mode = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::float coding.intra-refresh.period = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 coding.request-sync-frame.value = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 1000000
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 input.delay.value = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   string input.media-type.value = "video/raw"
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   string output.media-type.value = "video/avc"
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 raw.color.matrix = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 raw.color.primaries = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 raw.color.range = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 raw.color.transfer = 0
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 raw.size.height = 16
+12-31 17:23:24.023  5846  6402 D CCodecConfig:   c2::u32 raw.size.width = 16
+12-31 17:23:24.023  5846  6402 D CCodecConfig: }
+12-31 17:23:24.025  5846  6401 I MediaCodec: MediaCodec will operate in async mode
+12-31 17:23:24.027  5846  5871 D MediaCodec: shapeMediaFormat: deltas(1): AMessage(what = 0x00000000) = {
+12-31 17:23:24.027  5846  5871 D MediaCodec:     int32_t android._encoding-quality-level = 0
+12-31 17:23:24.027  5846  5871 D MediaCodec:   }
+12-31 17:23:24.028  5846  6402 D CCodec  : [c2.android.avc.encoder] buffers are bound to CCodec for this session
+12-31 17:23:24.028  5846  6402 D CCodecConfig: no c2 equivalents for color-format
+12-31 17:23:24.028  5846  6402 D CCodecConfig: no c2 equivalents for color-standard
+12-31 17:23:24.028  5846  6402 D CCodecConfig: no c2 equivalents for max-bframes
+12-31 17:23:24.028  5846  6402 D CCodecConfig: no c2 equivalents for flags
+12-31 17:23:24.028  5846  6402 D CCodecConfig: no c2 equivalents for encoder
+12-31 17:23:24.028  5846  6402 D CCodecConfig: c2 config diff is   c2::u32 coded.bitrate.value = 9000000
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::float coded.frame-rate.value = 30
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.matrix = 1
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.primaries = 1
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.range = 2
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 coded.vui.color.transfer = 3
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::i64 coding.sync-frame-interval.value = 10000000
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 raw.color.matrix = 1
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 raw.color.primaries = 1
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 raw.color.range = 2
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 raw.color.transfer = 3
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 raw.size.height = 960
+12-31 17:23:24.028  5846  6402 D CCodecConfig:   c2::u32 raw.size.width = 1280
+12-31 17:23:24.029  5846  6402 D CCodec  : setup formats input: AMessage(what = 0x00000000) = {
+12-31 17:23:24.029  5846  6402 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t color-range = 2
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t height = 960
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:24.029  5846  6402 D CCodec  :   string mime = "video/raw"
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t width = 1280
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:23:24.029  5846  6402 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:23:24.029  5846  6402 D CCodec  : }
+12-31 17:23:24.029  5846  6402 D CCodec  : setup formats output: AMessage(what = 0x00000000) = {
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t bitrate = 9000000
+12-31 17:23:24.029  5846  6402 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t color-range = 2
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t height = 960
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t level = 4096
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t max-bitrate = 9000000
+12-31 17:23:24.029  5846  6402 D CCodec  :   string mime = "video/avc"
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t profile = 65536
+12-31 17:23:24.029  5846  6402 D CCodec  :   int32_t width = 1280
+12-31 17:23:24.029  5846  6402 D CCodec  : }
+12-31 17:23:24.029  5846  6402 I CCodecConfig: query failed after returning 13 values (BAD_INDEX)
+12-31 17:23:24.030  5846  6402 D CCodec  : input format unchanged to AMessage(what = 0x00000000) = {
+12-31 17:23:24.030  5846  6402 D CCodec  :   Rect crop(0, 0, 1279, 959)
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t color-standard = 1
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t color-range = 2
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t color-transfer = 3
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t frame-rate = 30
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t height = 960
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t intra-refresh-period = 0
+12-31 17:23:24.030  5846  6402 D CCodec  :   string mime = "video/raw"
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t width = 1280
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t android._dataspace = 260
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t using-sw-read-often = 1
+12-31 17:23:24.030  5846  6402 D CCodec  :   int64_t android._C2MemoryUsage = 1
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t color-format = 2130708361
+12-31 17:23:24.030  5846  6402 D CCodec  :   int32_t android._color-format = 2130708361
+12-31 17:23:24.030  5846  6402 D CCodec  : }
+12-31 17:23:24.030  5846  6402 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-31 17:23:24.030  5846  6402 D CCodec  : ISConfig not changed
+12-31 17:23:24.031  5846  5871 I linkwand: video chip c2.android.avc.encoder, 1280x960, SOONEST
+12-31 17:23:24.031  5846  5871 D MediaCodec: keep callback message for reclaim
+12-31 17:23:24.035  5846  6402 W Codec2Client: query -- param skipped: index = 1342179345.
+12-31 17:23:24.035  5846  6402 W Codec2Client: query -- param skipped: index = 2415921170.
+12-31 17:23:24.035  5846  6402 D CCodecBufferChannel: [c2.android.avc.encoder#377] Using basic input block pool with poolID 1 => got 1 - OK (0)
+12-31 17:23:24.036  5846  6402 I CCodecBufferChannel: [c2.android.avc.encoder#377] Created output block pool with allocatorID 16 => poolID 27 - OK
+12-31 17:23:24.036  5846  6402 D CCodecBufferChannel: [c2.android.avc.encoder#377] Configured output block pool ids 27 => OK
+12-31 17:23:24.092   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -301475423 is not increasing. Prev timestamp 0
+12-31 17:23:24.092  5846  5865 E BufferQueueProducer: [GraphicBufferSource](id:16d600000005,api:4,p:476,c:5846) queueBuffer: BufferQueue has been abandoned
+12-31 17:23:24.097   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -301475423 is not increasing. Prev timestamp -301475423
+12-31 17:23:24.098   476   529 E Camera3-Stream: returnBuffer: Stream 1: timestamp -301475423 is not increasing. Prev timestamp -301475423
+12-31 17:23:24.098  5846  5859 E BufferQueueProducer: [GraphicBufferSource](id:16d600000005,api:4,p:476,c:5846) cancelBuffer: BufferQueue has been abandoned
+12-31 17:23:24.099   476  1514 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (65) samples:
+12-31 17:23:24.099   476  1514 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-31 17:23:24.099   476  1514 I CameraLatencyHistogram:      90.77   3.08   0.00   0.00   1.54   0.00   1.54   0.00   0.00   3.08 (%)
+12-31 17:23:24.099   476  1514 I CameraLatencyHistogram: Stream 1 latency histogram for wait on max_buffers (8) samples:
+12-31 17:23:24.099   476  1514 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-31 17:23:24.099   476  1514 I CameraLatencyHistogram:      100.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-31 17:23:24.105   476  1514 D Camera3-Device: Set real time priority for request queue thread (tid 6251)
+12-31 17:23:24.105  5846  5871 I linkwand: camera 0 draws on 2
+12-31 17:23:24.106  5846  5871 W linkwand: camera 0 failed at picture 64, reason 0
+12-31 17:23:24.275   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -301275435 is not increasing. Prev timestamp 0
+12-31 17:23:24.356  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.459  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.484  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.581  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.614  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.657  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.701   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -300808779 is not increasing. Prev timestamp -300808779
+12-31 17:23:24.704   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -300808779 is not increasing. Prev timestamp -300808779
+12-31 17:23:24.775  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.800  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.876  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:24.929   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -300608780 is not increasing. Prev timestamp -300608780
+12-31 17:23:24.929   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -300608780 is not increasing. Prev timestamp -300608780
+12-31 17:23:24.955  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.009   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -300542108 is not increasing. Prev timestamp -300542108
+12-31 17:23:25.018   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -300542108 is not increasing. Prev timestamp -300542108
+12-31 17:23:25.037  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.066   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -300442113 is not increasing. Prev timestamp -300442113
+12-31 17:23:25.068   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -300442113 is not increasing. Prev timestamp -300442113
+12-31 17:23:25.124  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.199  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.228  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.269   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -300275439 is not increasing. Prev timestamp -300275439
+12-31 17:23:25.270   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -300275439 is not increasing. Prev timestamp -300275439
+12-31 17:23:25.309  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.357  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.385   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -300142110 is not increasing. Prev timestamp -300142110
+12-31 17:23:25.396   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -300142110 is not increasing. Prev timestamp -300142110
+12-31 17:23:25.460  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.515   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -300042110 is not increasing. Prev timestamp -300042110
+12-31 17:23:25.515   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -300042110 is not increasing. Prev timestamp -300042110
+12-31 17:23:25.520  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.559   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -299942115 is not increasing. Prev timestamp -299942115
+12-31 17:23:25.560   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -299942115 is not increasing. Prev timestamp -299942115
+12-31 17:23:25.642  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.669  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.704  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.759   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -299775447 is not increasing. Prev timestamp -299775447
+12-31 17:23:25.759   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -299775447 is not increasing. Prev timestamp -299775447
+12-31 17:23:25.784  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.858  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.937  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:25.994  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.024  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.056  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.099  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.189  5846  5859 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.224  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.323  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.412   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -299142123 is not increasing. Prev timestamp -299142123
+12-31 17:23:26.413   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -299142123 is not increasing. Prev timestamp -299142123
+12-31 17:23:26.418  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.449  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.533  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.566   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -298942126 is not increasing. Prev timestamp -298942126
+12-31 17:23:26.570   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -298942126 is not increasing. Prev timestamp -298942126
+12-31 17:23:26.642  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.689  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.728  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.765  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.871  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.876  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:26.911   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -298608787 is not increasing. Prev timestamp -298608787
+12-31 17:23:26.911   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -298608787 is not increasing. Prev timestamp -298608787
+12-31 17:23:26.988  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.024  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.072  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.097  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.144   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -298408781 is not increasing. Prev timestamp -298408781
+12-31 17:23:27.144   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -298408781 is not increasing. Prev timestamp -298408781
+12-31 17:23:27.161  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.200   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -298342132 is not increasing. Prev timestamp -298342132
+12-31 17:23:27.200   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -298342132 is not increasing. Prev timestamp -298342132
+12-31 17:23:27.283  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.310  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.378  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.413  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.467  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.506  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.587  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.630  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.649  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.707   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -297842139 is not increasing. Prev timestamp -297842139
+12-31 17:23:27.707   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -297842139 is not increasing. Prev timestamp -297842139
+12-31 17:23:27.769  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.776  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.851  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.895   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -297608790 is not increasing. Prev timestamp -297608790
+12-31 17:23:27.895   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -297608790 is not increasing. Prev timestamp -297608790
+12-31 17:23:27.918  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:27.983   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -297571369 is not increasing. Prev timestamp -297571369
+12-31 17:23:27.984   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -297571369 is not increasing. Prev timestamp -297571369
+12-31 17:23:27.987  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.032   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -297506775 is not increasing. Prev timestamp -297506775
+12-31 17:23:28.032   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -297506775 is not increasing. Prev timestamp -297506775
+12-31 17:23:28.110  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.147  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.194  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.218  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.291  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.302  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.377  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.480   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -297075478 is not increasing. Prev timestamp -297075478
+12-31 17:23:28.480   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -297075478 is not increasing. Prev timestamp -297075478
+12-31 17:23:28.492  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.588  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.642  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.662  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.777  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.780  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.882  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:28.935   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296608801 is not increasing. Prev timestamp -296608801
+12-31 17:23:28.935   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296608801 is not increasing. Prev timestamp -296608801
+12-31 17:23:28.948  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.012   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296542150 is not increasing. Prev timestamp -296542150
+12-31 17:23:29.012   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296542150 is not increasing. Prev timestamp -296542150
+12-31 17:23:29.019  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.055   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296475485 is not increasing. Prev timestamp -296475485
+12-31 17:23:29.058   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296475485 is not increasing. Prev timestamp -296475485
+12-31 17:23:29.119  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.170   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296375476 is not increasing. Prev timestamp -296375476
+12-31 17:23:29.170   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296375476 is not increasing. Prev timestamp -296375476
+12-31 17:23:29.207  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.229   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296308818 is not increasing. Prev timestamp -296308818
+12-31 17:23:29.230   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296308818 is not increasing. Prev timestamp -296308818
+12-31 17:23:29.275   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296308818 is not increasing. Prev timestamp -296308818
+12-31 17:23:29.275   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296308818 is not increasing. Prev timestamp -296308818
+12-31 17:23:29.321  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.383   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296175488 is not increasing. Prev timestamp -296175488
+12-31 17:23:29.383   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296175488 is not increasing. Prev timestamp -296175488
+12-31 17:23:29.389  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.420   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296108823 is not increasing. Prev timestamp -296108823
+12-31 17:23:29.421   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296108823 is not increasing. Prev timestamp -296108823
+12-31 17:23:29.501  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.560   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -296008818 is not increasing. Prev timestamp -296008818
+12-31 17:23:29.560   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -296008818 is not increasing. Prev timestamp -296008818
+12-31 17:23:29.579  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.593  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.681  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.688  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:29.722   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.724   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.759   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.760   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.791   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.791   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.825   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.826   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.858   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.859   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.890   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.891   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.933   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.934   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295775493 is not increasing. Prev timestamp -295775493
+12-31 17:23:29.955  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.003  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.050  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.096  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.141  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.228  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.270   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295275499 is not increasing. Prev timestamp -295275499
+12-31 17:23:30.270   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295275499 is not increasing. Prev timestamp -295275499
+12-31 17:23:30.302  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.390  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.440   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -295108798 is not increasing. Prev timestamp -295108798
+12-31 17:23:30.441   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -295108798 is not increasing. Prev timestamp -295108798
+12-31 17:23:30.484  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.559  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.597   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294942164 is not increasing. Prev timestamp -294942164
+12-31 17:23:30.597   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294942164 is not increasing. Prev timestamp -294942164
+12-31 17:23:30.642   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294942164 is not increasing. Prev timestamp -294942164
+12-31 17:23:30.643   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294942164 is not increasing. Prev timestamp -294942164
+12-31 17:23:30.655  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.704   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294841769 is not increasing. Prev timestamp -294841769
+12-31 17:23:30.704   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294841769 is not increasing. Prev timestamp -294841769
+12-31 17:23:30.738  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.767  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.809   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294708831 is not increasing. Prev timestamp -294708831
+12-31 17:23:30.814   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294708831 is not increasing. Prev timestamp -294708831
+12-31 17:23:30.839  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.878  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.909  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:30.980  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.033  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.037  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.135  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.147   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294375059 is not increasing. Prev timestamp -294375059
+12-31 17:23:31.147   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294375059 is not increasing. Prev timestamp -294375059
+12-31 17:23:31.212  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.261   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294242173 is not increasing. Prev timestamp -294242173
+12-31 17:23:31.261   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294242173 is not increasing. Prev timestamp -294242173
+12-31 17:23:31.309  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.345   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294175509 is not increasing. Prev timestamp -294175509
+12-31 17:23:31.345   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294175509 is not increasing. Prev timestamp -294175509
+12-31 17:23:31.410  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.464   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294042156 is not increasing. Prev timestamp -294042156
+12-31 17:23:31.464   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294042156 is not increasing. Prev timestamp -294042156
+12-31 17:23:31.480  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.536   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -294008844 is not increasing. Prev timestamp -294008844
+12-31 17:23:31.538   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -294008844 is not increasing. Prev timestamp -294008844
+12-31 17:23:31.552  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.606   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293942176 is not increasing. Prev timestamp -293942176
+12-31 17:23:31.606   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293942176 is not increasing. Prev timestamp -293942176
+12-31 17:23:31.647  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.657  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.696   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293808843 is not increasing. Prev timestamp -293808843
+12-31 17:23:31.696   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293808843 is not increasing. Prev timestamp -293808843
+12-31 17:23:31.723  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.774   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293775516 is not increasing. Prev timestamp -293775516
+12-31 17:23:31.775   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293775516 is not increasing. Prev timestamp -293775516
+12-31 17:23:31.813  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.857  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.889  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:31.930  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.023  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.046   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293442178 is not increasing. Prev timestamp -293442178
+12-31 17:23:32.046   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293442178 is not increasing. Prev timestamp -293442178
+12-31 17:23:32.118  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.160  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.179  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.239   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293308850 is not increasing. Prev timestamp -293308850
+12-31 17:23:32.239   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293308850 is not increasing. Prev timestamp -293308850
+12-31 17:23:32.273  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.288   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293242181 is not increasing. Prev timestamp -293242181
+12-31 17:23:32.288   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293242181 is not increasing. Prev timestamp -293242181
+12-31 17:23:32.353  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.401   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293140914 is not increasing. Prev timestamp -293140914
+12-31 17:23:32.402   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293140914 is not increasing. Prev timestamp -293140914
+12-31 17:23:32.419  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.473   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293075513 is not increasing. Prev timestamp -293075513
+12-31 17:23:32.485   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293075513 is not increasing. Prev timestamp -293075513
+12-31 17:23:32.499  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.591   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -293008851 is not increasing. Prev timestamp -293008851
+12-31 17:23:32.591   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -293008851 is not increasing. Prev timestamp -293008851
+12-31 17:23:32.620  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.679   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -292875509 is not increasing. Prev timestamp -292875509
+12-31 17:23:32.680   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -292875509 is not increasing. Prev timestamp -292875509
+12-31 17:23:32.690  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.741   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -292808855 is not increasing. Prev timestamp -292808855
+12-31 17:23:32.742   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -292808855 is not increasing. Prev timestamp -292808855
+12-31 17:23:32.755  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.813  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.833  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.919  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.955  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:32.978  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.056  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.109   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -292440788 is not increasing. Prev timestamp -292440788
+12-31 17:23:33.109   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -292440788 is not increasing. Prev timestamp -292440788
+12-31 17:23:33.138  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.210  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.267   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -292275470 is not increasing. Prev timestamp -292275470
+12-31 17:23:33.269   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -292275470 is not increasing. Prev timestamp -292275470
+12-31 17:23:33.287  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.335   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -292208705 is not increasing. Prev timestamp -292208705
+12-31 17:23:33.335   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -292208705 is not increasing. Prev timestamp -292208705
+12-31 17:23:33.356  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.431  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.466   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -292075528 is not increasing. Prev timestamp -292075528
+12-31 17:23:33.468   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -292075528 is not increasing. Prev timestamp -292075528
+12-31 17:23:33.494  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.549   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -292008867 is not increasing. Prev timestamp -292008867
+12-31 17:23:33.549   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -292008867 is not increasing. Prev timestamp -292008867
+12-31 17:23:33.618  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.644   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -291908863 is not increasing. Prev timestamp -291908863
+12-31 17:23:33.644   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -291908863 is not increasing. Prev timestamp -291908863
+12-31 17:23:33.666  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.749  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.777  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.823  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.876  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.901  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.950  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:33.992   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -291542200 is not increasing. Prev timestamp -291542200
+12-31 17:23:33.993   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -291542200 is not increasing. Prev timestamp -291542200
+12-31 17:23:34.017  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.102   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -291475537 is not increasing. Prev timestamp -291475537
+12-31 17:23:34.102   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -291475537 is not increasing. Prev timestamp -291475537
+12-31 17:23:34.123  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.185  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.238  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.288  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.375  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.392  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.460  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.507   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -291008872 is not increasing. Prev timestamp -291008872
+12-31 17:23:34.507   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -291008872 is not increasing. Prev timestamp -291008872
+12-31 17:23:34.572  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.583  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.618  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.695  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.736  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.754   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -290742211 is not increasing. Prev timestamp -290742211
+12-31 17:23:34.754   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -290742211 is not increasing. Prev timestamp -290742211
+12-31 17:23:34.822  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.873   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -290675543 is not increasing. Prev timestamp -290675543
+12-31 17:23:34.873   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -290675543 is not increasing. Prev timestamp -290675543
+12-31 17:23:34.940  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.946  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:34.963  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.037  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.074   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -290442208 is not increasing. Prev timestamp -290442208
+12-31 17:23:35.074   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -290442208 is not increasing. Prev timestamp -290442208
+12-31 17:23:35.158  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.181  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.218  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.285  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.314  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.382  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.418  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.496  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.530  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.617  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.682  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.716  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.797  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.807  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.866   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -289675552 is not increasing. Prev timestamp -289675552
+12-31 17:23:35.866   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -289675552 is not increasing. Prev timestamp -289675552
+12-31 17:23:35.948  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:35.992  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.029  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.072  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.109  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.179  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.267   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -289308540 is not increasing. Prev timestamp -289308540
+12-31 17:23:36.268   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -289308540 is not increasing. Prev timestamp -289308540
+12-31 17:23:36.281  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.359  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.450  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.498  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.505  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.560   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -288975564 is not increasing. Prev timestamp -288975564
+12-31 17:23:36.560   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -288975564 is not increasing. Prev timestamp -288975564
+12-31 17:23:36.614  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.652  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.707  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.713  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.755   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -288771924 is not increasing. Prev timestamp -288771924
+12-31 17:23:36.755   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -288771924 is not increasing. Prev timestamp -288771924
+12-31 17:23:36.808  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.868   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -288675563 is not increasing. Prev timestamp -288675563
+12-31 17:23:36.868   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -288675563 is not increasing. Prev timestamp -288675563
+12-31 17:23:36.880  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.934   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -288608891 is not increasing. Prev timestamp -288608891
+12-31 17:23:36.934   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -288608891 is not increasing. Prev timestamp -288608891
+12-31 17:23:36.958  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:36.989   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -288542230 is not increasing. Prev timestamp -288542230
+12-31 17:23:36.990   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -288542230 is not increasing. Prev timestamp -288542230
+12-31 17:23:37.035  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.052  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.118  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.177   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -288375567 is not increasing. Prev timestamp -288375567
+12-31 17:23:37.177   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -288375567 is not increasing. Prev timestamp -288375567
+12-31 17:23:37.200  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.252   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -288308901 is not increasing. Prev timestamp -288308901
+12-31 17:23:37.252   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -288308901 is not increasing. Prev timestamp -288308901
+12-31 17:23:37.295  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.376  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.407  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.451  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.537  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.580  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.652  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.700   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287842235 is not increasing. Prev timestamp -287842235
+12-31 17:23:37.700   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287842235 is not increasing. Prev timestamp -287842235
+12-31 17:23:37.721  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.776   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287775569 is not increasing. Prev timestamp -287775569
+12-31 17:23:37.776   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287775569 is not increasing. Prev timestamp -287775569
+12-31 17:23:37.785  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.827   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287708908 is not increasing. Prev timestamp -287708908
+12-31 17:23:37.830   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287708908 is not increasing. Prev timestamp -287708908
+12-31 17:23:37.875   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287708908 is not increasing. Prev timestamp -287708908
+12-31 17:23:37.875   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287708908 is not increasing. Prev timestamp -287708908
+12-31 17:23:37.889  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:37.943   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287608900 is not increasing. Prev timestamp -287608900
+12-31 17:23:37.943   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287608900 is not increasing. Prev timestamp -287608900
+12-31 17:23:37.954  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.007  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.029   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287475195 is not increasing. Prev timestamp -287475195
+12-31 17:23:38.029   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287475195 is not increasing. Prev timestamp -287475195
+12-31 17:23:38.071   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287475195 is not increasing. Prev timestamp -287475195
+12-31 17:23:38.071   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287475195 is not increasing. Prev timestamp -287475195
+12-31 17:23:38.113  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.128  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.205  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.247  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.271  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.305  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.376  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.469  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.482  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.527   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -287008903 is not increasing. Prev timestamp -287008903
+12-31 17:23:38.527   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -287008903 is not increasing. Prev timestamp -287008903
+12-31 17:23:38.613  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.687  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.744   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -286808917 is not increasing. Prev timestamp -286808917
+12-31 17:23:38.745   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -286808917 is not increasing. Prev timestamp -286808917
+12-31 17:23:38.751  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.785   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -286742196 is not increasing. Prev timestamp -286742196
+12-31 17:23:38.791   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -286742196 is not increasing. Prev timestamp -286742196
+12-31 17:23:38.852  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.900   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -286642251 is not increasing. Prev timestamp -286642251
+12-31 17:23:38.900   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -286642251 is not increasing. Prev timestamp -286642251
+12-31 17:23:38.920  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:38.978   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -286575584 is not increasing. Prev timestamp -286575584
+12-31 17:23:38.978   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -286575584 is not increasing. Prev timestamp -286575584
+12-31 17:23:38.991  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.042   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -286508822 is not increasing. Prev timestamp -286508822
+12-31 17:23:39.042   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -286508822 is not increasing. Prev timestamp -286508822
+12-31 17:23:39.103  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.150  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.185  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.202  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.285  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.322  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.364   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -286142250 is not increasing. Prev timestamp -286142250
+12-31 17:23:39.365   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -286142250 is not increasing. Prev timestamp -286142250
+12-31 17:23:39.388  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.456  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.495   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -286042253 is not increasing. Prev timestamp -286042253
+12-31 17:23:39.495   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -286042253 is not increasing. Prev timestamp -286042253
+12-31 17:23:39.569  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.602   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -285942252 is not increasing. Prev timestamp -285942252
+12-31 17:23:39.602   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -285942252 is not increasing. Prev timestamp -285942252
+12-31 17:23:39.674  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.702  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.749  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.818  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.865  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.880  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:39.955  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.012   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -285542259 is not increasing. Prev timestamp -285542259
+12-31 17:23:40.012   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -285542259 is not increasing. Prev timestamp -285542259
+12-31 17:23:40.044  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.055   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -285475588 is not increasing. Prev timestamp -285475588
+12-31 17:23:40.055   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -285475588 is not increasing. Prev timestamp -285475588
+12-31 17:23:40.122  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.169  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.211   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -285308925 is not increasing. Prev timestamp -285308925
+12-31 17:23:40.211   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -285308925 is not increasing. Prev timestamp -285308925
+12-31 17:23:40.235  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.284   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -285271291 is not increasing. Prev timestamp -285271291
+12-31 17:23:40.284   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -285271291 is not increasing. Prev timestamp -285271291
+12-31 17:23:40.301  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.365  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.455  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.473  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.520  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.616  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.647  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.693   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -284841793 is not increasing. Prev timestamp -284841793
+12-31 17:23:40.694   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -284841793 is not increasing. Prev timestamp -284841793
+12-31 17:23:40.772  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.819   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -284675064 is not increasing. Prev timestamp -284675064
+12-31 17:23:40.819   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -284675064 is not increasing. Prev timestamp -284675064
+12-31 17:23:40.856  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.888  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:40.940   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -284574790 is not increasing. Prev timestamp -284574790
+12-31 17:23:40.941   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -284574790 is not increasing. Prev timestamp -284574790
+12-31 17:23:40.988  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.021  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.053   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -284442255 is not increasing. Prev timestamp -284442255
+12-31 17:23:41.053   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -284442255 is not increasing. Prev timestamp -284442255
+12-31 17:23:41.139  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.178  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.243  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.287  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.323  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.399  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.484   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -284108935 is not increasing. Prev timestamp -284108935
+12-31 17:23:41.485   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -284108935 is not increasing. Prev timestamp -284108935
+12-31 17:23:41.519  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.618  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.627  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.662  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.766  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.818  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.822  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.860   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -283642280 is not increasing. Prev timestamp -283642280
+12-31 17:23:41.860   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -283642280 is not increasing. Prev timestamp -283642280
+12-31 17:23:41.938  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:41.967  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.067  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.076  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.105   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -283405719 is not increasing. Prev timestamp -283405719
+12-31 17:23:42.105   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -283405719 is not increasing. Prev timestamp -283405719
+12-31 17:23:42.192  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.220   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -283269780 is not increasing. Prev timestamp -283269780
+12-31 17:23:42.221   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -283269780 is not increasing. Prev timestamp -283269780
+12-31 17:23:42.308  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.326  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.458  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.484  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.495  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.571  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.614   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -282908948 is not increasing. Prev timestamp -282908948
+12-31 17:23:42.614   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -282908948 is not increasing. Prev timestamp -282908948
+12-31 17:23:42.652  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.719  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.752  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.877  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.967  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.974  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:42.984  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.158  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.177  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.211   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -282275624 is not increasing. Prev timestamp -282275624
+12-31 17:23:43.211   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -282275624 is not increasing. Prev timestamp -282275624
+12-31 17:23:43.336  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.357  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.387   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -282142294 is not increasing. Prev timestamp -282142294
+12-31 17:23:43.387   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -282142294 is not increasing. Prev timestamp -282142294
+12-31 17:23:43.487  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.522   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -281975620 is not increasing. Prev timestamp -281975620
+12-31 17:23:43.523   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -281975620 is not increasing. Prev timestamp -281975620
+12-31 17:23:43.580   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -281975620 is not increasing. Prev timestamp -281975620
+12-31 17:23:43.581   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -281975620 is not increasing. Prev timestamp -281975620
+12-31 17:23:43.607  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.675  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.682  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.723   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -281775624 is not increasing. Prev timestamp -281775624
+12-31 17:23:43.723   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -281775624 is not increasing. Prev timestamp -281775624
+12-31 17:23:43.803  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.842   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -281702790 is not increasing. Prev timestamp -281702790
+12-31 17:23:43.843   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -281702790 is not increasing. Prev timestamp -281702790
+12-31 17:23:43.867  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.956  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:43.973  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.003   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -281508949 is not increasing. Prev timestamp -281508949
+12-31 17:23:44.005   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -281508949 is not increasing. Prev timestamp -281508949
+12-31 17:23:44.070  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.119   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -281408960 is not increasing. Prev timestamp -281408960
+12-31 17:23:44.120   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -281408960 is not increasing. Prev timestamp -281408960
+12-31 17:23:44.167  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.210  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.291  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.343   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -281208968 is not increasing. Prev timestamp -281208968
+12-31 17:23:44.354   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -281208968 is not increasing. Prev timestamp -281208968
+12-31 17:23:44.420  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.458  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.501  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.535  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.636  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.704  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.766  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.806   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -280742303 is not increasing. Prev timestamp -280742303
+12-31 17:23:44.806   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -280742303 is not increasing. Prev timestamp -280742303
+12-31 17:23:44.858  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:44.885   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -280675635 is not increasing. Prev timestamp -280675635
+12-31 17:23:44.885   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -280675635 is not increasing. Prev timestamp -280675635
+12-31 17:23:44.952  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.002   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -280542308 is not increasing. Prev timestamp -280542308
+12-31 17:23:45.007   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -280542308 is not increasing. Prev timestamp -280542308
+12-31 17:23:45.024  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.069   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -280475642 is not increasing. Prev timestamp -280475642
+12-31 17:23:45.069   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -280475642 is not increasing. Prev timestamp -280475642
+12-31 17:23:45.143  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.171  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.231  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.252  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.304   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -280240227 is not increasing. Prev timestamp -280240227
+12-31 17:23:45.304   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -280240227 is not increasing. Prev timestamp -280240227
+12-31 17:23:45.401  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.443  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.521  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.580   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279942312 is not increasing. Prev timestamp -279942312
+12-31 17:23:45.580   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279942312 is not increasing. Prev timestamp -279942312
+12-31 17:23:45.588  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.633   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279875652 is not increasing. Prev timestamp -279875652
+12-31 17:23:45.633   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279875652 is not increasing. Prev timestamp -279875652
+12-31 17:23:45.707  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.736  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.761  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.807   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279708981 is not increasing. Prev timestamp -279708981
+12-31 17:23:45.807   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279708981 is not increasing. Prev timestamp -279708981
+12-31 17:23:45.882  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:45.972  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.024   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279542322 is not increasing. Prev timestamp -279542322
+12-31 17:23:46.026   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279542322 is not increasing. Prev timestamp -279542322
+12-31 17:23:46.089  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.112   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279375661 is not increasing. Prev timestamp -279375661
+12-31 17:23:46.113   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279375661 is not increasing. Prev timestamp -279375661
+12-31 17:23:46.171  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.229   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279308990 is not increasing. Prev timestamp -279308990
+12-31 17:23:46.230   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279308990 is not increasing. Prev timestamp -279308990
+12-31 17:23:46.245  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.308   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279242327 is not increasing. Prev timestamp -279242327
+12-31 17:23:46.308   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279242327 is not increasing. Prev timestamp -279242327
+12-31 17:23:46.317  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.405   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279175592 is not increasing. Prev timestamp -279175592
+12-31 17:23:46.405   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279175592 is not increasing. Prev timestamp -279175592
+12-31 17:23:46.411  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.491  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.537   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -279008989 is not increasing. Prev timestamp -279008989
+12-31 17:23:46.537   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -279008989 is not increasing. Prev timestamp -279008989
+12-31 17:23:46.590  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.684   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -278908985 is not increasing. Prev timestamp -278908985
+12-31 17:23:46.685   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -278908985 is not increasing. Prev timestamp -278908985
+12-31 17:23:46.700  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.724  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.821  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.853  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.871  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.961  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:46.976  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.001   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -278506903 is not increasing. Prev timestamp -278506903
+12-31 17:23:47.001   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -278506903 is not increasing. Prev timestamp -278506903
+12-31 17:23:47.076  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.127   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -278408905 is not increasing. Prev timestamp -278408905
+12-31 17:23:47.127   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -278408905 is not increasing. Prev timestamp -278408905
+12-31 17:23:47.152  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.205   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -278342336 is not increasing. Prev timestamp -278342336
+12-31 17:23:47.206   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -278342336 is not increasing. Prev timestamp -278342336
+12-31 17:23:47.223  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.265   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -278275459 is not increasing. Prev timestamp -278275459
+12-31 17:23:47.279   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -278275459 is not increasing. Prev timestamp -278275459
+12-31 17:23:47.330  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.381   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -278140780 is not increasing. Prev timestamp -278140780
+12-31 17:23:47.382   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -278140780 is not increasing. Prev timestamp -278140780
+12-31 17:23:47.452  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.477   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -278008995 is not increasing. Prev timestamp -278008995
+12-31 17:23:47.477   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -278008995 is not increasing. Prev timestamp -278008995
+12-31 17:23:47.548  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.597   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277942337 is not increasing. Prev timestamp -277942337
+12-31 17:23:47.598   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277942337 is not increasing. Prev timestamp -277942337
+12-31 17:23:47.618  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.668   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277870093 is not increasing. Prev timestamp -277870093
+12-31 17:23:47.669   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277870093 is not increasing. Prev timestamp -277870093
+12-31 17:23:47.707  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.721   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277808948 is not increasing. Prev timestamp -277808948
+12-31 17:23:47.721   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277808948 is not increasing. Prev timestamp -277808948
+12-31 17:23:47.788  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.846   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277709009 is not increasing. Prev timestamp -277709009
+12-31 17:23:47.847   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277709009 is not increasing. Prev timestamp -277709009
+12-31 17:23:47.856  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:47.895   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277642338 is not increasing. Prev timestamp -277642338
+12-31 17:23:47.895   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277642338 is not increasing. Prev timestamp -277642338
+12-31 17:23:47.969  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.012   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277509004 is not increasing. Prev timestamp -277509004
+12-31 17:23:48.016   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277509004 is not increasing. Prev timestamp -277509004
+12-31 17:23:48.074  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.147  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.153  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.197  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.279  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.332   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277209008 is not increasing. Prev timestamp -277209008
+12-31 17:23:48.332   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277209008 is not increasing. Prev timestamp -277209008
+12-31 17:23:48.344  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.406   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -277142338 is not increasing. Prev timestamp -277142338
+12-31 17:23:48.406   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -277142338 is not increasing. Prev timestamp -277142338
+12-31 17:23:48.444  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.537  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.588  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.673  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.704  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.777  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.783  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.855  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:48.938  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.027  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.032   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -276509007 is not increasing. Prev timestamp -276509007
+12-31 17:23:49.032   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -276509007 is not increasing. Prev timestamp -276509007
+12-31 17:23:49.082  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.150  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.181   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -276342353 is not increasing. Prev timestamp -276342353
+12-31 17:23:49.182   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -276342353 is not increasing. Prev timestamp -276342353
+12-31 17:23:49.251  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.316   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -276242342 is not increasing. Prev timestamp -276242342
+12-31 17:23:49.316   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -276242342 is not increasing. Prev timestamp -276242342
+12-31 17:23:49.357  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.368  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.431   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -276108619 is not increasing. Prev timestamp -276108619
+12-31 17:23:49.431   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -276108619 is not increasing. Prev timestamp -276108619
+12-31 17:23:49.445  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.513   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -276041313 is not increasing. Prev timestamp -276041313
+12-31 17:23:49.514   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -276041313 is not increasing. Prev timestamp -276041313
+12-31 17:23:49.520  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.564   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -275942348 is not increasing. Prev timestamp -275942348
+12-31 17:23:49.567   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -275942348 is not increasing. Prev timestamp -275942348
+12-31 17:23:49.622  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.671   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -275874668 is not increasing. Prev timestamp -275874668
+12-31 17:23:49.672   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -275874668 is not increasing. Prev timestamp -275874668
+12-31 17:23:49.697  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.744   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -275809027 is not increasing. Prev timestamp -275809027
+12-31 17:23:49.744   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -275809027 is not increasing. Prev timestamp -275809027
+12-31 17:23:49.775  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.824  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.856  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:49.905   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -275609021 is not increasing. Prev timestamp -275609021
+12-31 17:23:49.906   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -275609021 is not increasing. Prev timestamp -275609021
+12-31 17:23:49.948  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.020  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.100   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -275475691 is not increasing. Prev timestamp -275475691
+12-31 17:23:50.102   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -275475691 is not increasing. Prev timestamp -275475691
+12-31 17:23:50.123  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.207  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.254  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.312  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.386  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.390  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.416   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -275108588 is not increasing. Prev timestamp -275108588
+12-31 17:23:50.416   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -275108588 is not increasing. Prev timestamp -275108588
+12-31 17:23:50.488  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.578  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.615  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.634  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.660  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.741  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.784  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.810  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.858  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:50.915  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.004  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.047  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.082  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.164  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.199   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -274342373 is not increasing. Prev timestamp -274342373
+12-31 17:23:51.200   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -274342373 is not increasing. Prev timestamp -274342373
+12-31 17:23:51.271  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.303  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.347  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.378  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.461  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.507   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -274042375 is not increasing. Prev timestamp -274042375
+12-31 17:23:51.507   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -274042375 is not increasing. Prev timestamp -274042375
+12-31 17:23:51.549  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.617  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.697   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -273872789 is not increasing. Prev timestamp -273872789
+12-31 17:23:51.697   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -273872789 is not increasing. Prev timestamp -273872789
+12-31 17:23:51.701  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.739  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.807  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.877  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.921  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.957  5846  5861 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:51.989  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.085  5846  5860 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.121  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.196  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.248   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -273272741 is not increasing. Prev timestamp -273272741
+12-31 17:23:52.250   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -273272741 is not increasing. Prev timestamp -273272741
+12-31 17:23:52.340  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.344  5846  5865 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.390   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -273142387 is not increasing. Prev timestamp -273142387
+12-31 17:23:52.390   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -273142387 is not increasing. Prev timestamp -273142387
+12-31 17:23:52.478  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.495   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -273009053 is not increasing. Prev timestamp -273009053
+12-31 17:23:52.503   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -273009053 is not increasing. Prev timestamp -273009053
+12-31 17:23:52.579  5846  6263 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.632   476   532 E Camera3-Stream: returnBuffer: Stream 2: timestamp -272875696 is not increasing. Prev timestamp -272875696
+12-31 17:23:52.633   476   532 E Camera3-Stream: returnBuffer: Stream 0: timestamp -272875696 is not increasing. Prev timestamp -272875696
+12-31 17:23:52.650  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.712   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -272842385 is not increasing. Prev timestamp -272842385
+12-31 17:23:52.713   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -272842385 is not increasing. Prev timestamp -272842385
+12-31 17:23:52.723  5846  6009 W GraphicBufferSource: Dropping frame that's going backward in time
+12-31 17:23:52.756   476   529 E Camera3-Stream: returnBuffer: Stream 2: timestamp -272775657 is not increasing. Prev timestamp -272775657
+12-31 17:23:52.756   476   529 E Camera3-Stream: returnBuffer: Stream 0: timestamp -272775657 is not increasing. Prev timestamp -272775657
