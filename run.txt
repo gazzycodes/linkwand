@@ -1,0 +1,88 @@
+- A new user says yes to everything
+  ok    a new phone is told what to do
+  ok    the camera is asked for when the code is to be read
+  ok    and then it looks for the code
+  ok    the PC asks
+  ok    paired
+  ok    the PC hears it, photos  (0.0 s)
+  ok    Android's page for all files
+  ok    the PC hears it  (0.0 s, before going back)
+  ok    the PC hears it, notes  (0.0 s)
+  ok    Android's own question about the background
+  ok    one question at a time, and none for what is allowed already  (['Photos and videos', 'All files', 'Notifications', 'Stay awake for your PC', 'All set'])
+  ok    the PC knows it all  ({'background': 'yes', 'camera': 'yes', 'files': 'yes', 'notes': 'yes', 'photos': 'yes'})
+  ok    back on the first page, with nothing missing
+  ok    the PC sees the photos  (3)
+  ok    and the folders
+- What the PC shows is live
+  ok    the battery's level is on the PC, app open  (0.10 s with telling the phone)
+  ok    the battery's level is on the PC, app open  (0.10 s with telling the phone)
+  ok    unplugged  (0.07 s)
+  ok    plugged in  (0.13 s)
+  ok    the battery's level is on the PC, app closed  (0.60 s with telling the phone)
+  ok    the battery's level is on the PC, screen off  (0.53 s with telling the phone)
+  ok    the battery's level is on the PC, deep sleep, with the background allowed  (0.53 s with telling the phone)
+  ok    a new name  (0.16 s)
+  ok    a new photo is announced while the PC looks  (1.3 s)
+  ok    and is the first in the list
+  ok    a new file in the open folder is announced  (0.7 s)
+  ok    and is in the folder
+  ok    Copies to the PC off on the PC, off on the phone
+  ok    Copies from it off on the PC, off on the phone
+  ok    paused shows on the phone
+  ok    and that it's over
+- Taken back later
+        closed by Android, back by itself: True, 6 s
+  ok    taken back in the phone's settings: the PC knows  ({'background': 'yes', 'camera': 'yes', 'files': 'no', 'notes': 'yes', 'photos': 'no'})
+  ok    and sees no photo
+  ok    the first page says what is off now
+- Asked from the PC
+  ok    asked while the app is closed: a notification  ({'how': 'notice', 'ok': True, 'q': 9, 't': 're'})
+  ok    it says who asks
+  ok    a tap brings the question
+  ok    allowed, and the PC hears it
+  ok    it says so
+  ok    back on the first page
+  ok    asked again: nothing to do  ({'how': 'done', 'ok': True, 'q': 10, 't': 're'})
+  ok    asked for nonsense: no  ({'err': '{"err":"The phone doesn\'t know that yet"}'})
+  ok    asked while the app is open: the question comes up  ({'how': 'shown', 'ok': True, 'q': 12, 't': 're'})
+  ok    said no: still off
+  ok    without notifications the PC says: open the app  ({'how': 'open', 'ok': True, 'q': 13, 't': 're'})
+  ok    and there the question waits
+- A new user says no to everything
+  ok    the PC asks
+  ok    paired
+  ok    no to everything still gets to the end  (['Photos and videos', 'All files', 'Notifications', 'Camera', 'Stay awake for your PC', 'Ready to use'])
+  ok    the PC knows  ({'background': 'no', 'camera': 'no', 'files': 'no', 'notes': 'no', 'photos': 'no'})
+  ok    and nobody nags
+  ok    copies work all the same
+  ok    Settings show what is off
+  ok    after two times no: the way through the phone's settings
+  ok    LinkWand's own page there
+  ok    allowed there: Settings say so
+  ok    and the PC knows
+- Only some photos
+  ok    the PC asks
+  ok    paired
+  ok    photos first
+  ok    only the picked photo is shared  ({'background': 'no', 'camera': 'no', 'files': 'no', 'notes': 'no', 'photos': 'some'})
+  ok    the PC gets that one, and knows it's not all  ({'by': 'taken', 'items': [{'id': 'i1000000022', 'm': 1798675935000, 'n': 'live.png', 's': 94748, 'v': False}], 'more': False, 'ok': True, 'q': 16, 'some': True, 't': 're', 'total': 1})
+  ok    the setup goes on  (All files)
+  ok    the summary says so
+  ok    asking for more from the PC  ({'how': 'shown', 'ok': True, 'q': 17, 't': 're'})
+  ok    Android asks again
+  ok    now all of them
+  ok    on the PC too
+- An update from the version before
+        Serving... | Performing Incremental Install | Success | Install command complete in 970 ms | All files should be loaded. Notifying the device.
+  ok    the PC asks
+  ok    paired
+        Serving... | Performing Incremental Install | Success | Install command complete in 534 ms | All files should be loaded. Notifying the device.
+  ok    still paired after the update
+  ok    only what is missing is offered
+  ok    and what was allowed still is  ({'background': 'no', 'camera': 'yes', 'files': 'yes', 'notes': 'yes', 'photos': 'yes'})
+  ok    one question
+  ok    after a no it stays quiet
+  ok    and waits in Settings
+76 passed, 0 failed
+ALL GOOD
