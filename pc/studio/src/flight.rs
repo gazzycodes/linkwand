@@ -125,6 +125,7 @@ fn firework(i: usize, dice: &mut Dice, mine: &[[f32; 4]; 2]) -> Piece {
 
 /// Good enough for confetti.
 struct Dice(u64);
+
 impl Dice {
     fn roll(&mut self) -> f32 {
         self.0 ^= self.0 << 13;

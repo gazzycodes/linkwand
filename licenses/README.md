@@ -1,6 +1,6 @@
 # What this app builds on
 
-All of these are free to use in open and in closed programs, as long as they are named. Full texts are in each project.
+All of these may be used in a closed program that is sold, as long as their copyright lines and licence texts come along. None asks for LinkWand's own code. Full texts are in each project.
 
 ## Phone app
 
@@ -18,6 +18,7 @@ All of these are free to use in open and in closed programs, as long as they are
 - asn1-rs 0.7.2: MIT OR Apache-2.0
 - asn1-rs-derive 0.6.0: MIT OR Apache-2.0
 - asn1-rs-impl 0.2.0: MIT/Apache-2.0
+- ash 0.38.0+1.3.281: MIT OR Apache-2.0
 - base64 0.22.1: MIT OR Apache-2.0
 - base64 0.23.1: MIT OR Apache-2.0
 - bit-set 0.11.1: Apache-2.0 OR MIT
@@ -48,8 +49,6 @@ All of these are free to use in open and in closed programs, as long as they are
 - flate2 1.2.0: MIT OR Apache-2.0
 - foldhash 0.2.0: Zlib
 - form_urlencoded 1.2.3: MIT OR Apache-2.0
-- futures-core 0.3.34: MIT OR Apache-2.0
-- futures-sink 0.3.34: MIT OR Apache-2.0
 - getrandom 0.2.17: MIT OR Apache-2.0
 - gif 0.14.2: MIT OR Apache-2.0
 - gpu-allocator 0.28.0: MIT OR Apache-2.0
@@ -135,6 +134,7 @@ All of these are free to use in open and in closed programs, as long as they are
 - sirocco 0.4.3: MIT OR Apache-2.0
 - smallvec 1.16.7: MIT OR Apache-2.0
 - socket2 0.6.7: MIT OR Apache-2.0
+- spirv 0.4.0+sdk-1.4.341.0: Apache-2.0
 - stable_deref_trait 1.2.1: MIT OR Apache-2.0
 - static_assertions 1.1.0: MIT OR Apache-2.0
 - subtle 2.6.1: BSD-3-Clause
@@ -152,7 +152,6 @@ All of these are free to use in open and in closed programs, as long as they are
 - tokio 1.55.1: MIT
 - tokio-macros 2.7.2: MIT
 - tokio-rustls 0.26.6: MIT OR Apache-2.0
-- tokio-util 0.7.20: MIT
 - tray-icon 0.29.0: MIT OR Apache-2.0
 - unicode-ident 1.0.27: (MIT OR Apache-2.0) AND Unicode-3.0
 - unicode-segmentation 1.14.0: MIT OR Apache-2.0

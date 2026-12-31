@@ -1,7 +1,7 @@
 package com.urujlabs.linkwand.core
 
 /**
- * Icon outlines on a 24 by 24 sheet, from Lucide (ISC licence, see licenses/lucide.txt). Made by tools/data/icons.py.
+ * Icon outlines on a 24 by 24 sheet, from Lucide (ISC licence, see licenses/lucide.txt). Made by tools/icons.py.
  */
 object IconData {
     val PATHS: Map<String, String> =

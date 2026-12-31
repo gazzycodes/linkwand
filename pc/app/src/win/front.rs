@@ -7,7 +7,7 @@ use std::sync::{
     Mutex, OnceLock,
 };
 use tokio::sync::mpsc::UnboundedSender;
-use windows::core::{Interface, PCWSTR, PWSTR};
+use windows::core::{PCWSTR, PWSTR};
 use windows::Win32::{
     Foundation::*,
     Media::Audio::{eConsole, eRender, Endpoints::IAudioEndpointVolume, IMMDeviceEnumerator, MMDeviceEnumerator},
@@ -154,6 +154,7 @@ fn playing() -> Value {
 
 /// Looks only while the phone's screen is on and showing the app; the rest of the time this sleeps.
 static SOON: OnceLock<Mutex<std::sync::mpsc::Sender<()>>> = OnceLock::new();
+
 /// Something changed: the phone hears it now, not at the next look.
 pub fn again() {
     if let Some(t) = SOON.get() {
@@ -207,9 +208,4 @@ pub fn watch(tx: UnboundedSender<Event>) {
             }
         }
     });
-}
-
-#[allow(unused)]
-fn _keep(x: IAudioEndpointVolume) {
-    let _ = x.as_raw();
 }
