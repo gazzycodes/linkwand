@@ -1,0 +1,24 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231081518
+Username: runnervm6bgbx\runneradmin
+RunAs User: runnervm6bgbx\runneradmin
+Configuration Name: 
+Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command . 'D:\a\_temp\8bf93511-ce87-477d-a11e-5d64c155439c.ps1'
+Process ID: 6700
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+  not tried here: nobody can sign in over Remote Desktop on this machine
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231081750
+**********************

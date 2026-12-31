@@ -1,0 +1,78 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231081153
+Username: runnervm6bgbx\runneradmin
+RunAs User: runnervm6bgbx\runneradmin
+Configuration Name: 
+Machine: runnervm6bgbx (Microsoft Windows NT 10.0.26200.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command . 'D:\a\_temp\28e83bc3-31f4-446d-bdb2-8f50f65b55b1.ps1'
+Process ID: 8
+PSVersion: 5.1.26100.10248
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.10248
+BuildVersion: 10.0.26100.10248
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.26200.0, Microsoft Windows 11 Enterprise, ARM64, 4 processors
+graphics: Microsoft Hyper-V Video
+  ok    the app starts, with a webcam in it  ()
+  ok    the camera part is inside the program  (older False, newer False, can True)
+  ok    one button adds it to the lists of programs  ()
+- The Webcam page
+  ok    it draws  (Microsoft Basic Render Driver, after 3.1 s)
+  not looked at: the large picture can be seen in the window, because something of Windows covers this screen
+  not looked at: and so can a small one, because something of Windows covers this screen
+  not looked at: and this check notices when it is hidden, because something of Windows covers this screen
+  ok    without a problem  ()
+- A phone that films, and calls that look
+  ok    its picture reaches the app  ()
+  not looked at: the camera can be seen in the window, because something of Windows covers this screen
+  not looked at: and it moves, because something of Windows covers this screen
+  not looked at: and so can the looks, because something of Windows covers this screen
+  not tried: pulling the slider with the pointer, because something of Windows covers this screen
+        with the page open: {"delay":337.78460693359375,"looks":0.38049396872520447,"megabits":0.19680345058441162,"rate":3.0439486503601074}
+  (this machine has no graphics card, so fewer pictures are expected)
+  ok    call-Edge: 1920x1080, 9.6 new pictures a second, 136 ms from phone to call, 95 of 100 within 169 ms
+        the app used 141% of one processor; {"delay":36.70134735107422,"looks":0.38049396872520447,"megabits":0.23366878926753998,"rate":20.58393096923828}
+  ok    call-Chrome: 1920x1080, 8.1 new pictures a second, 138 ms from phone to call, 95 of 100 within 310 ms
+        the app used 118% of one processor; {"delay":115.88404846191406,"looks":0.38049396872520447,"megabits":0.4104474186897278,"rate":9.339727401733398}
+  ok    call-Firefox: 1920x1080, 8.4 new pictures a second, 156 ms from phone to call, 95 of 100 within 204 ms
+        the app used 131% of one processor; {"delay":130.0165252685547,"looks":0.38049396872520447,"megabits":0.4745522141456604,"rate":8.444657325744629}
+  ok    the app says which program looks  (Microsoft Edge)
+  ok    call-seen: 1920x1080, on the screen for a picture
+  ok    the away card has its words  (D:\a\_temp\studio\studio\away.png)
+  ok    away-Edge: the words on the away card reach the call the right way round (fit 0.96, backwards 0.49)
+  ok    away-Firefox: the words on the away card reach the call the right way round (fit 0.97, backwards 0.49)
+  ok    nobody looks any more, so the phone may rest  ()
+
+  ok    paired
+  after 10 s: 277 ms there and back, 0 fresh starts
+  after 20 s: 5 ms there and back, 0 fresh starts
+  after 30 s: 160 ms there and back, 0 fresh starts
+  after 40 s: 5 ms there and back, 0 fresh starts
+  after 50 s: 141 ms there and back, 0 fresh starts
+  after 60 s: 6 ms there and back, 0 fresh starts
+  after 70 s: 192 ms there and back, 0 fresh starts
+  after 80 s: 198 ms there and back, 1 fresh starts
+  after 90 s: 993 ms there and back, 5 fresh starts
+  after 100 s: 5 ms there and back, 9 fresh starts
+  after 110 s: 125 ms there and back, 9 fresh starts
+  after 120 s: 5 ms there and back, 10 fresh starts
+  after 130 s: 5 ms there and back, 10 fresh starts
+  after 140 s: 5 ms there and back, 10 fresh starts
+  after 150 s: 5 ms there and back, 10 fresh starts
+  ok    the line held
+2 passed, 0 failed
+  ok    the phone has left  ()
+- Waiting costs nothing
+  ok    with nobody looking  (0.10% of one processor, 46 MB, looking: )
+  ok    and it can be taken off the lists again  ()
+  ok    still running after all that  ()
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231081517
+**********************
