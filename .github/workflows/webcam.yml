@@ -3,6 +3,7 @@
 name: webcam
 on:
   push: { branches: [webcam, "webcam-*"] }
+  workflow_dispatch:
 permissions: { contents: write }
 concurrency: { group: "webcam-${{ github.ref }}", cancel-in-progress: true }
 jobs:
