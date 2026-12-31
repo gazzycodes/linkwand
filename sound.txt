@@ -1,0 +1,36 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231161232
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command . 'D:\a\_temp\8efa9d95-bbcc-4cf5-8f79-2fe1e6e03511.ps1'
+Process ID: 7892
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+  ok    the app runs where there is sound  ()
+  ok    it finds the outputs  (Remote Audio, cable: False)
+  ok    loudspeakers are never chosen by themselves  ()
+  ok    a phone is live  ()
+  ok    without a cable the microphone stays off, and the window says why  (This PC has no virtual cable yet)
+  ok    it is off  ()
+  ok    with an output chosen it comes on  ()
+  ok    the tone comes out of Windows as it was sung  ({"gaps":0,"loud":0.3662106692790985,"rough":0.042161375284194946,"seconds":2.009291648864746,"waves":503.66009521484375})
+  ok    without clicks or gaps  ({"gaps":0,"loud":0.3662106692790985,"rough":0.042161375284194946,"seconds":2.009291648864746,"waves":503.66009521484375})
+  ok    muted it is silent  ({"gaps":0,"loud":0.0,"rough":0.0,"seconds":0.0,"waves":0.0})
+  ok    the first phone has left  ()
+  ok    a phone speaks  ()
+  ok    what it says comes out word for word  ({"alike":{"bad":[],"half":0.9981656074523926,"least":0.9882790446281433,"pieces":54,"worst":[0.9858989119529724,0.05808546766638756,1.75]},"gaps":308,"loud":0.960972011089325,"rough":0.16634926199913025,"seconds":5.999291896820068,"waves":1195.64111328125}, jumps: 5, dry: 0, quiet moments used: 10, output ran out: 0)
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231161453
+**********************

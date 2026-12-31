@@ -1,0 +1,80 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231160908
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command . 'D:\a\_temp\f3ec9f17-610e-4b6e-96fb-3ace0f612a84.ps1'
+Process ID: 1636
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.26100.0, Microsoft Windows Server 2025 Datacenter, AMD64, 4 processors
+graphics: Microsoft Hyper-V Video
+  ok    the app starts, with a webcam in it  ()
+  ok    the camera part is inside the program  (older False, newer False, can True)
+  ok    one button adds it to the lists of programs  ()
+- The Webcam page
+  ok    it draws  (Microsoft Basic Render Driver, after 1.9 s)
+  ok    the large picture can be seen in the window  (119 colours)
+  ok    and so can a small one  (81 colours)
+  ok    and this check notices when it is hidden  (1 colours)
+  ok    without a problem  ()
+- A phone that films, and calls that look
+  ok    its picture reaches the app  ()
+  ok    the camera can be seen in the window  (139 colours)
+  ok    and it moves  (61% changed)
+  ok    and so can the looks  (85 colours)
+  ok    the phone kept talking meanwhile  (101, 131, 161)
+  ok    a held slider follows the pointer all the way  (1.1 1.21 1.31 1.41 1.51 1.61 1.72 1.78 1.89 1.99 2.09 2.19 2.3 2.4 2.5 2.6 2.71 2.81 2.91 3.01 3.11 3.22 3.28 3.39)
+  ok    let go, it stays there, and the app knows  (3.39, 3.390000104904175)
+        with the page open: {"delay":175.31442260742188,"looks":0.5866726040840149,"megabits":0.187460795044899,"rate":5.966614246368408}
+  (this machine has no graphics card, so fewer pictures are expected)
+  ok    call-Edge: 1920x1080, 10.5 new pictures a second, 99 ms from phone to call, 95 of 100 within 116 ms
+        the app used 114% of one processor; {"delay":4.944624900817871,"looks":0.5866726040840149,"megabits":0.4851282238960266,"rate":31.376022338867188}
+  ok    call-Chrome: 1920x1080, 9.4 new pictures a second, 98 ms from phone to call, 95 of 100 within 194 ms
+        the app used 94% of one processor; {"delay":179.6638946533203,"looks":0.5866726040840149,"megabits":0.2857544720172882,"rate":5.949747085571289}
+  ok    call-Firefox: 1920x1080, 9.9 new pictures a second, 95 ms from phone to call, 95 of 100 within 150 ms
+        the app used 101% of one processor; {"delay":108.65460968017578,"looks":0.5866726040840149,"megabits":0.23170903325080872,"rate":10.262519836425781}
+  ok    the app says which program looks  (Microsoft Edge)
+  ok    call-seen: 1920x1080, on the screen for a picture
+  ok    the away card has its words  (D:\a\_temp\studio\studio\away.png)
+  ok    away-Edge: the words on the away card reach the call the right way round (fit 0.96, backwards 0.49)
+  ok    away-Firefox: the words on the away card reach the call the right way round (fit 0.97, backwards 0.49)
+  ok    nobody looks any more, so the phone may rest  ()
+
+  ok    paired
+  after 10 s: 379 ms there and back, 1 fresh starts
+  after 20 s: 138 ms there and back, 1 fresh starts
+  after 30 s: 3 ms there and back, 1 fresh starts
+  after 40 s: 142 ms there and back, 1 fresh starts
+  after 50 s: 3 ms there and back, 1 fresh starts
+  after 60 s: 138 ms there and back, 1 fresh starts
+  after 70 s: 3 ms there and back, 1 fresh starts
+  after 80 s: 156 ms there and back, 1 fresh starts
+  after 90 s: 561 ms there and back, 2 fresh starts
+  after 100 s: 699 ms there and back, 9 fresh starts
+  after 110 s: 99 ms there and back, 12 fresh starts
+  after 120 s: 106 ms there and back, 12 fresh starts
+  after 130 s: 3 ms there and back, 14 fresh starts
+  after 140 s: 3 ms there and back, 14 fresh starts
+  after 150 s: 3 ms there and back, 14 fresh starts
+  ok    the line held
+2 passed, 0 failed
+  ok    the phone has left  ()
+- Waiting costs nothing
+  ok    with nobody looking  (0.31% of one processor, 48 MB, looking: )
+  ok    and it can be taken off the lists again  ()
+  ok    still running after all that  ()
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231161232
+**********************

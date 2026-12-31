@@ -1,0 +1,141 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231161458
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command . 'D:\a\_temp\4b2e3eea-2900-4641-9c10-857b30a590d8.ps1'
+Process ID: 3440
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.26100.0, Microsoft Windows Server 2025 Datacenter, x64
+can: true, in place: false
+camera access here: Allow  HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam
+camera access here: Allow  HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam
+camera access here:   HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged
+
+Name                Status StartType
+----                ------ ---------
+camsvc             Running Automatic
+FrameServer        Stopped    Manual
+FrameServerMonitor Running    Manual
+- The older way, for this person only
+
+
+DirectShow: LinkWand Webcam
+  ok    it is in the list  ()
+  ok    and in the list of 32 bit programs  ()
+without LinkWand running:
+using 1920x1080, 64 bit program
+150 pictures in 5.0 s, 29.9 a second
+150 with a readable time; age: middle 2 ms, 95 of 100 under 3 ms
+  ok    a 64 bit program sees the pictures  ()
+using 1920x1080, 32 bit program
+151 pictures in 5.0 s, 30.1 a second
+151 with a readable time; age: middle 2 ms, 95 of 100 under 3 ms
+  ok    a 32 bit program sees the pictures  ()
+  ok    Edge-older lists: LinkWand Webcam
+  ok    Edge-older, LinkWand Webcam, asked 1280x720: 1280x720, 30.3 new pictures a second, 7 ms old
+  ok    Edge-older, LinkWand Webcam, asked 1920x1080: 1920x1080, 30.3 new pictures a second, 8 ms old
+  ok    Edge-older, LinkWand Webcam, asked 640x480: 640x480, 30.3 new pictures a second, 3 ms old
+  ok    Firefox-older lists: LinkWand Webcam
+  ok    Firefox-older, LinkWand Webcam, asked 1280x720: 1280x720, 30.3 new pictures a second, 8 ms old
+  ok    Firefox-older, LinkWand Webcam, asked 1920x1080: 1920x1080, 30.3 new pictures a second, 6 ms old
+  ok    Firefox-older, LinkWand Webcam, asked 640x480: 640x480, 30.3 new pictures a second, 4 ms old
+  ok    Chrome-older lists: LinkWand Webcam
+  ok    Chrome-older, LinkWand Webcam, asked 1280x720: 1280x720, 30 new pictures a second, 7 ms old
+  ok    Chrome-older, LinkWand Webcam, asked 1920x1080: 1920x1080, 30.3 new pictures a second, 8 ms old
+  ok    Chrome-older, LinkWand Webcam, asked 640x480: 640x480, 30.3 new pictures a second, 4 ms old
+1.2 s: [Look { process: 10908, service: false, size: (1920, 1080) }]
+6.2 s: []
+7.4 s: [Look { process: 11392, service: false, size: (1920, 1080) }]
+12.5 s: []
+14.7 s: [Look { process: 9560, service: false, size: (1280, 720) }]
+18.9 s: [Look { process: 9560, service: false, size: (1920, 1080) }]
+23.2 s: [Look { process: 9560, service: false, size: (640, 480) }]
+27.5 s: []
+30.2 s: [Look { process: 8028, service: false, size: (1280, 720) }]
+34.5 s: []
+34.5 s: [Look { process: 8028, service: false, size: (1920, 1080) }]
+38.8 s: [Look { process: 8028, service: false, size: (640, 480) }]
+46.0 s: []
+46.1 s: [Look { process: 3552, service: false, size: (1280, 720) }]
+50.4 s: [Look { process: 3552, service: false, size: (1920, 1080) }]
+54.7 s: [Look { process: 3552, service: false, size: (640, 480) }]
+58.9 s: []
+- The way of Windows 11
+
+can: true, in place: true
+  ok    Windows takes the camera  ()
+DirectShow: LinkWand Webcam (Windows Virtual Camera)
+DirectShow: LinkWand Webcam
+Media Foundation: LinkWand Webcam (Windows Virtual Camera)
+  ok    it is in the list  ()
+opening LinkWand Webcam (Windows Virtual Camera)
+20 formats, using 1920x1080
+90 pictures in 3.0 s, 30.2 a second
+90 with a readable time; age: middle 1 ms, 95 of 100 under 2 ms
+  ok    a program sees the pictures  ()
+
+
+  ok    older programs see this one too  (DirectShow: LinkWand Webcam (Windows Virtual Camera); Media Foundation: LinkWand Webcam (Windows Virtual Camera))
+using 1920x1080, 32 bit program
+147 pictures in 5.0 s, 29.4 a second
+147 with a readable time; age: middle 3 ms, 95 of 100 under 4 ms
+  ok    and its pictures, in 32 bits  ()
+  ok    Edge-new lists: LinkWand Webcam (Windows Virtual Camera)
+  ok    Edge-new, LinkWand Webcam (Windows Virtual Camera), asked 1280x720: 1280x720, 30.3 new pictures a second, 8 ms old
+  ok    Edge-new, LinkWand Webcam (Windows Virtual Camera), asked 1920x1080: 1920x1080, 30 new pictures a second, 8 ms old
+  ok    Edge-new, LinkWand Webcam (Windows Virtual Camera), asked 640x480: 640x480, 30.3 new pictures a second, 4 ms old
+  ok    Firefox-new lists: LinkWand Webcam (Windows Virtual Camera)
+  ok    Firefox-new, LinkWand Webcam (Windows Virtual Camera), asked 1280x720: 1280x720, 30.3 new pictures a second, 8 ms old
+  ok    Firefox-new, LinkWand Webcam (Windows Virtual Camera), asked 1920x1080: 1920x1080, 30.3 new pictures a second, 6 ms old
+  ok    Firefox-new, LinkWand Webcam (Windows Virtual Camera), asked 640x480: 640x480, 30.3 new pictures a second, 4 ms old
+  ok    Chrome-new lists: LinkWand Webcam (Windows Virtual Camera)
+  ok    Chrome-new, LinkWand Webcam (Windows Virtual Camera), asked 1280x720: 1280x720, 30.3 new pictures a second, 7 ms old
+  ok    Chrome-new, LinkWand Webcam (Windows Virtual Camera), asked 1920x1080: 1920x1080, 30.3 new pictures a second, 8 ms old
+  ok    Chrome-new, LinkWand Webcam (Windows Virtual Camera), asked 640x480: 640x480, 30.3 new pictures a second, 5 ms old
+  the Camera app isn't here
+1.1 s: [Look { process: 11616, service: true, size: (1920, 1080) }]
+4.1 s: []
+6.5 s: [Look { process: 11616, service: true, size: (1920, 1080) }]
+11.6 s: []
+14.1 s: [Look { process: 11616, service: true, size: (640, 480) }]
+14.2 s: []
+14.3 s: [Look { process: 11616, service: true, size: (1280, 720) }]
+18.6 s: []
+18.6 s: [Look { process: 11616, service: true, size: (1920, 1080) }]
+22.9 s: []
+23.0 s: [Look { process: 11616, service: true, size: (640, 480) }]
+27.3 s: []
+32.1 s: [Look { process: 11616, service: true, size: (1280, 720) }]
+36.4 s: []
+36.5 s: [Look { process: 11616, service: true, size: (1920, 1080) }]
+40.7 s: []
+40.8 s: [Look { process: 11616, service: true, size: (640, 480) }]
+45.1 s: []
+47.5 s: [Look { process: 11616, service: true, size: (640, 480) }]
+47.6 s: []
+47.7 s: [Look { process: 11616, service: true, size: (1280, 720) }]
+52.0 s: []
+52.1 s: [Look { process: 11616, service: true, size: (1920, 1080) }]
+56.4 s: []
+56.4 s: [Look { process: 11616, service: true, size: (640, 480) }]
+60.7 s: []
+
+  ok    taken out again, nothing is left  ()
+
+can: true, in place: false
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231161719
+**********************
