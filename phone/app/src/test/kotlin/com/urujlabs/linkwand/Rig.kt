@@ -121,6 +121,23 @@ object Rig {
         yes("the PC asks", until { state().optJSONObject("pairing")?.isNull("asking") == false })
         ui("answer", "yes" to true)
         yes("connected", until { s.link.now != null })
+        usual()
+    }
+
+    /**
+     * What the PC shows and has, whichever test was here before: a browser in front, music, and a file that is large.
+     */
+    private fun usual() {
+        fake("front", "app" to obj("app" to "Browser", "exe" to "chrome.exe", "title" to "Example"))
+        fake(
+            "media",
+            "media" to
+                obj("title" to "Night drive", "artist" to "Some band", "playing" to true, "vol" to 40, "mute" to false),
+        )
+        val documents = java.io.File(state().getString("usual")).resolveSibling("Documents")
+        for ((n, k) in listOf("Report.pdf" to 180_000_000L, "Another.txt" to 5L)) java.io
+            .RandomAccessFile(documents.resolve(n), "rw")
+            .use { it.setLength(k) }
     }
 
     /** Whether another app is on this phone. */
