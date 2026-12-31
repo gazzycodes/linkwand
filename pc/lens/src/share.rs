@@ -60,6 +60,7 @@ pub fn clock() -> u64 {
 }
 
 struct Shut(HANDLE);
+
 unsafe impl Send for Shut {}
 unsafe impl Sync for Shut {}
 impl Drop for Shut {

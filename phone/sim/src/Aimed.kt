@@ -793,6 +793,14 @@ class Aimed(
                                 "ago</small></div>$more</div></div>"
                         } +
                         "</div>",
+                "zero" to
+                    "<title>Zero list</title><body>" +
+                        (1..700).joinToString("") { "<span>word </span>" } +
+                        "<ul style='position:absolute;left:20px;top:20px;background:#fff'>" +
+                        (601..608).joinToString("") {
+                            "<li style='height:0;overflow:visible;margin-top:40px'><b style='float:left'>${title(it)}</b></li>"
+                        } +
+                        "</ul>",
                 // As long as the first page of a big site after some scrolling: listing its pieces takes a browser
                 // long.
                 "full" to
@@ -938,8 +946,10 @@ class Aimed(
             val bad = ArrayList<String>()
             var seen = 0
             val tried0 = tried
-            near(500, 400, 110)
+            println("    $q first: ${ask("near", "m" to 0, "x" to 500, "y" to 400, "r" to 110).let { "${it.optInt("ms")} ms, ${list(it.getJSONArray("spots")).size} found, ${it.optString("how").takeLast(160)}" }}")
             Thread.sleep(700)
+            for (px in listOf(200, 500, 800)) for (py in listOf(200, 400, 600))
+                println("    $q hidden: ${fake("hidden", "x" to px, "y" to py)}")
             // Windows asks whether this browser may stay on the taskbar, right over the page.
             find(0, "No, thanks")
                 .firstOrNull { it.getInt("h") > 0 }
@@ -1068,6 +1078,7 @@ class Aimed(
         for (y in listOf("", "?y=350", "?y=1500")) page("watch$y", 101..124, 150) { t ->
             listOf(t.getInt("x") - 176, t.getInt("y") - 1, 168, 94)
         }
+        page("zero", 1..0) { listOf(0, 0, 0, 0) }
         page("shorts", 21..24) { t -> listOf(t.getInt("x"), t.getInt("y") - 382, 210, 374) }
         page("search", 31..34) { t -> listOf(t.getInt("x"), t.getInt("y") + t.getInt("h") + 9, 120, 84) }
         page("shop", 41..44) { t -> listOf(t.getInt("x"), t.getInt("y") - 230, 220, 220) }
@@ -1247,6 +1258,7 @@ class Aimed(
                 n1.first.none { "javascript" in it.optString("url") },
             "${n1.second} ${n1.first}",
         )
+        for (k in 1..8) println("    hidden: ${fake("hidden", "x" to x + 570, "y" to y + 30 + k * 26)}")
         val many = (1..8).map { near(x + 570, y + 30 + it * 26, 110) }
         check(
             "$app: in a long list of links most of the near ones",
