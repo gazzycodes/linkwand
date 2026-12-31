@@ -109,12 +109,12 @@ jobs:
         with: { name: webcam-pc, path: out, retention-days: 3 }
       - name: The page
         run: |
-          node tools/scripts-together.mjs || exit 1
+          node tools/scripts-together.mjs && gradle -q -p phone/sim installDist || exit 1
           mkdir -p shots /tmp/w && (out/fake_studio /tmp/w 47185 > shots/pc.txt 2>&1 &) && sleep 1
-          node tools/webcam/window.mjs $(which google-chrome) http://127.0.0.1:47185 shots | tee shots/window.txt; exit ${PIPESTATUS[0]}
+          node tools/webcam/window.mjs $(which google-chrome) http://127.0.0.1:47185 shots phone/sim/build/install/sim/bin/sim | tee shots/window.txt; exit ${PIPESTATUS[0]}
       - name: The chain
         if: always()
-        run: gradle -q -p phone/sim installDist && STUDIO=$PWD/out/fake_studio phone/sim/webcam.sh | tee shots/chain.txt; exit ${PIPESTATUS[0]}
+        run: STUDIO=$PWD/out/fake_studio phone/sim/webcam.sh | tee shots/chain.txt; exit ${PIPESTATUS[0]}
       - name: The parts
         if: ${{ always() && !contains(github.event.head_commit.message, '[only') }}
         env: { CARGO_PROFILE_RELEASE_LTO: "off", CARGO_PROFILE_RELEASE_CODEGEN_UNITS: "16" }

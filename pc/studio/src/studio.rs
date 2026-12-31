@@ -46,6 +46,9 @@ pub struct Studio {
     missed: u32,
     /// Somebody is choosing a look, so the person is needed even when the current look leaves the room alone.
     pub choosing: bool,
+    /// How much closer the person is wanted, 1 for not at all, and whether it's open if there is one.
+    pub near: f32,
+    pub wonders: bool,
     pub took: Took,
     slow: bool,
     smaller: Smaller,
@@ -136,6 +139,8 @@ impl Studio {
             every: 1,
             missed: 0,
             choosing: false,
+            near: 1.0,
+            wonders: false,
             took: Took::default(),
         };
         studio.set(settings);
@@ -393,6 +398,7 @@ impl Studio {
             canvas: size.0 as f32 / size.1 as f32,
             follow: framing.follow && !desk,
             close: if desk { self.settings.desk.close } else { framing.close },
+            near: if desk { 1.0 } else { self.near.max(1.0) },
             shift: if desk { [0.0; 2] } else { [framing.x, framing.y] },
             desk,
         };
@@ -414,9 +420,9 @@ impl Studio {
         let (w, h) = frame.upright();
         let framing = &self.settings.framing;
         let face = self.scene == Scene::Face;
-        let often = face && (framing.follow || look.lamp > 0.01) || self.choosing;
+        let often = face && (framing.follow || self.wonders || look.lamp > 0.01) || self.choosing;
         // Where the whole picture fits exactly, there is nothing to place.
-        let some = face && (framing.close > 0.0 || w * 9 != h * 16);
+        let some = face && (framing.close > 0.0 || self.near > 1.0 || w * 9 != h * 16);
         let every = match (often, some) {
             // Nobody is there, or it's hard to tell. After a while it only looks up now and then.
             _ if self.face.sure < 0.6 && (often || some) => {
@@ -442,6 +448,11 @@ impl Studio {
     /// The middle of what is shown, and half its width and height. It may reach beyond the picture.
     pub fn aims(&self) -> [f32; 4] {
         self.view
+    }
+
+    /// Whether somebody is in the picture, as of the last time it was looked for.
+    pub fn sees_somebody(&self) -> bool {
+        self.scene == Scene::Face && self.face.sure > 0.6
     }
 
     /// What of the upright picture can be seen, from 0 to 1: left, top, width, height.

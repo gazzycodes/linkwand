@@ -2,12 +2,14 @@
 //!
 //! One thread draws. It sleeps for as long as there is nothing to do, and after a while without work it gives the
 //! graphics card back. A second one waits for programs that open or close the camera.
+use crate::about::checked;
 use crate::book::Book;
 use crate::chooser::Chooser;
 use crate::ends::{Eyes, Picture, Show, Speakers, Watcher};
 use crate::scene::{Allowed, Director};
 use crate::mic::best;
 use crate::sound::Sound;
+use crate::zoom::Zoom;
 use anyhow::Result;
 use serde_json::{json, Value};
 use linkwand_core::cam::{Back, Cam, Head};
@@ -112,6 +114,9 @@ pub(crate) struct Inner {
     numbers: Numbers,
     problem: Option<String>,
     card: String,
+    zoom: Zoom,
+    /// Somebody is in the picture.
+    seen: bool,
     /// No usable graphics card, so the processor draws. That is only quick enough for the smaller picture.
     slow: bool,
 }
@@ -204,6 +209,27 @@ impl Inner {
         let may = self.may();
         self.director.choose(scene, may);
         self.news = true
+    }
+
+    /// Zooms to this, by the lens or here.
+    pub(crate) fn zoom(&mut self, to: f32) -> bool {
+        if self.live.is_none() {
+            return false;
+        }
+        let desk = self.scene() == Scene::Desk;
+        self.zoom.ask(to, desk, self.seen);
+        self.settle_zoom();
+        self.news = true;
+        true
+    }
+
+    /// Tells the phone's lens what to do, when that is something new.
+    fn settle_zoom(&mut self) {
+        let desk = self.scene() == Scene::Desk;
+        let Some(live) = &self.live else { return };
+        if let Some(to) = self.zoom.for_lens(desk) {
+            (live.back)(json!({"t": "do", "zoom": to}), vec![])
+        }
     }
 
     pub(crate) fn changed(&mut self) {
@@ -440,6 +466,7 @@ impl Room {
             "lines": if i.slow { 720 } else { i.book.studio.lines },
             "tilt": i.book.tilt,
             "cover": i.book.cover,
+            "zoom": i.zoom.state(i.scene() == Scene::Desk),
             "mic": self.sound().for_phone(&i.book.mic),
         })
     }
@@ -458,6 +485,7 @@ impl Inner {
 impl Cam for Room {
     fn start(&self, phone: &str, format: &Value, back: Back) -> Result<(u64, Value)> {
         self.stop("Another phone took over");
+        let format = checked(format);
         Ok(self.change(|i| {
             i.runs += 1;
             let live = Live {
@@ -472,6 +500,8 @@ impl Cam for Room {
                 outline: None,
             };
             i.live = Some(live);
+            i.zoom.starts(phone, &format);
+            i.seen = false;
             // Another phone's microphone isn't this one's.
             self.sound().off();
             i.director = Director::default();
@@ -512,8 +542,10 @@ impl Cam for Room {
             let Some(live) = i.live.as_mut().filter(|l| l.run == run) else { return };
             match v["t"].as_str().unwrap_or("") {
                 "about" => {
-                    let lens = v["lens"] != live.about["lens"];
-                    live.about = v.clone();
+                    let about = checked(v);
+                    let lens = about["lens"] != live.about["lens"];
+                    i.zoom.told(&live.phone, &about);
+                    live.about = about;
                     i.news = true;
                     if lens {
                         i.jobs.push(Job::Forget)
@@ -531,6 +563,9 @@ impl Cam for Room {
                     if let Some(s) = scene() {
                         i.choose(s)
                     }
+                }
+                "zoom" => {
+                    i.zoom(v["to"].as_f64().unwrap_or(1.0) as f32);
                 }
                 "react" => i.jobs.push(Job::React(v["kind"].as_str().unwrap_or("").into())),
                 "look" => {
@@ -609,6 +644,7 @@ impl Cam for Room {
             "problem": i.problem,
             "card": i.card,
             "slow": i.slow,
+            "zoom": i.zoom.state(i.scene() == Scene::Desk),
             "mic": self.sound().state(&i.book.mic),
             "show": show,
         })
@@ -807,18 +843,20 @@ impl Drawing {
 
     fn draw(&mut self, new: bool, work: &Work) -> Result<()> {
         let dark = new && self.picture.is_dark();
-        let (scene, flows, watched, page, peeks, choosing) = {
+        let (scene, flows, watched, page, peeks, choosing, near, wonders) = {
             let mut i = self.room.lock();
             if new {
                 let before = i.scene();
                 i.director.saw(dark, Instant::now());
                 i.news |= i.scene() != before
             }
+            i.settle_zoom();
             let peeks = i.live.as_ref().is_some_and(|l| l.peeks);
             // Standing across the desk and leaning over it, the phone sees everything upside down.
             let over = i.scene() == Scene::Desk && i.director.looks_down();
             self.over = if over { i.book.studio.desk.turn } else { 0 };
-            (i.scene(), i.flows(), !i.watching.is_empty(), i.page_is_open(), peeks, i.sheet.is_open())
+            let near = i.zoom.near(i.scene() == Scene::Desk);
+            (i.scene(), i.flows(), !i.watching.is_empty(), i.page_is_open(), peeks, i.sheet.is_open(), near, i.zoom.wonders())
         };
         if watched || page || peeks {
             let stand_in = !flows && !watched && scene != Scene::Away;
@@ -831,6 +869,8 @@ impl Drawing {
             let studio = self.studio(work)?;
             studio.go(if stand_in { Scene::Face } else { scene });
             studio.choosing = choosing;
+            studio.near = if stand_in { 1.0 } else { near };
+            studio.wonders = wonders;
             let frame = picture.frame(turn);
             let source = match &figure {
                 Some(f) if stand_in => Source::Drawn(f),
@@ -838,8 +878,17 @@ impl Drawing {
                 _ => Source::Nothing,
             };
             let drawn = studio.picture(source, &mut out);
+            let seen = flows && studio.sees_somebody();
             (self.picture, self.figure, self.out) = (picture, figure, out);
             drawn?;
+            {
+                let mut i = self.room.lock();
+                i.seen = seen;
+                if seen && i.zoom.sees() {
+                    i.settle_zoom();
+                    i.news = true
+                }
+            }
             if watched {
                 self.room.parts.show.show(&self.out)
             }

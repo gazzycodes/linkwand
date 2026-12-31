@@ -63,13 +63,36 @@ foreach ($k in 'back', 'style', 'phone') { $null = Lab @{ t = 'js'; js = "docume
 Say (!(Pc @{ do = 'cam:state' }).problem) 'without a problem' (Pc @{ do = 'cam:state' }).problem
 
 "- A phone that films, and calls that look"
-$sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47180',"$env:RUNNER_TEMP\phone",'stream','tools/webcam/figure.h264','130','shots/sent.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/phone.txt
+$sim = Start-Process out/sim/bin/sim.bat 'http://127.0.0.1:47180',"$env:RUNNER_TEMP\phone",'stream','tools/webcam/figure.h264','150','shots/sent.txt' -PassThru -NoNewWindow -RedirectStandardOutput shots/phone.txt
 Say (Until 30 { (Pc @{ do = 'cam:state' }).flows }) 'its picture reaches the app' (Pc @{ do = 'cam:state' }).problem
 # The window went to its first page when the phone was paired.
 Js "go('cam')"; Start-Sleep 1; Js "document.querySelector('[data-kind=looks]').click()"; Start-Sleep 5; Picture 'page-live'
 $one = Marked '#screen' 'live-1'; $n = [Eye]::Colours($one); Seen $one ($n -gt 20) 'the camera can be seen in the window' "$n colours"
 Start-Sleep -Milliseconds 900; Picture 'live-2'; $n = [Eye]::Changed($one, "$PWD\shots\live-2.png"); Seen $one ($n -gt 1) 'and it moves' "$([math]::Round($n))% changed"
 $f = Marked '#group .shot' 'live-3'; $n = [Eye]::Colours($f); Seen $f ($n -gt 20) 'and so can the looks' "$n colours"
+
+# The slider that zooms, with the real pointer: pressed, held and pulled while the phone says something new every second.
+function Read-Page($js) { Lab @{ t = 'read'; js = $js } }
+function Place($x, $y) { $null = Lab @{ t = 'place'; x = [int]$x; y = [int]$y }; $null = Lab @{ t = 'raw'; is = @('move', 0, 0) } }
+Js "window.at = null; addEventListener('pointermove', (e) => { at = [e.clientX, e.clientY, devicePixelRatio]; }); document.querySelector('[data-kind=phone]').click()"; Start-Sleep 2
+Js "{ const z = window.pulled = document.querySelector('#zoom'); z.scrollIntoView({ block: 'center' }); }"; Start-Sleep -Milliseconds 500
+$screen = @(Lab @{ t = 'monitors' } | ForEach-Object { $_ } | ForEach-Object { $_ })[0..3]; $spot = $null
+foreach ($p in @(0.5, 0.5), @(0.5, 0.35), @(0.4, 0.6), @(0.6, 0.6)) { $x = [int]($screen[0] + $screen[2] * $p[0]); $y = [int]($screen[1] + $screen[3] * $p[1]); Place ($x - 5) $y; Start-Sleep -Milliseconds 150; Place $x $y; Start-Sleep -Milliseconds 400; $spot = Read-Page 'at'; if ($spot) { break } }
+if ($env:PROCESSOR_ARCHITECTURE -eq 'ARM64' -and ![Eye]::Finds($one)) { '  not tried: pulling the slider with the pointer, because something of Windows covers this screen' }
+elseif (!$spot) { Say $false 'the pointer reaches the page' "screen $screen, at $x $y" }
+else {
+  $r = Read-Page '(() => { const r = pulled.getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()'
+  function Along($part) { ($x + ($r[0] + 8 + ($r[2] - 16) * $part - $spot[0]) * $spot[2]), ($y + ($r[1] + $r[3] / 2 - $spot[1]) * $spot[2]) }
+  $seen = @(); $heard = @{}; $a = Along 0; Place $a[0] $a[1]; $null = Lab @{ t = 'raw'; is = @('button', 0, 1) }
+  foreach ($step in 1..24) { $a = Along ($step / 24 * 0.8); Place $a[0] $a[1]; Start-Sleep -Milliseconds 200; $n = Read-Page "[document.querySelector('#zoom') === pulled, +pulled.value, Cam.state.about?.delay]"; $seen += if ($n[0]) { $n[1] } else { 'gone' }; $heard["$($n[2])"] = 1 }
+  Picture 'zoom-held'; $null = Lab @{ t = 'raw'; is = @('button', 0, 0) }; Start-Sleep -Milliseconds 1500
+  $steady = $seen -notcontains 'gone'; if ($steady) { for ($k = 1; $k -lt $seen.Count; $k++) { if ($seen[$k] -lt $seen[$k - 1]) { $steady = $false } } }
+  Say ($heard.Count -gt 2) 'the phone kept talking meanwhile' "$($heard.Keys -join ', ')"
+  Say ($steady -and $seen[-1] -gt $seen[0] + 1.5) 'a held slider follows the pointer all the way' ($seen -join ' ')
+  $after = Read-Page "+document.querySelector('#zoom').value"; $known = (Pc @{ do = 'cam:state' }).zoom.at
+  Say ($steady -and [math]::Abs($after - $seen[-1]) -lt 0.05 -and [math]::Abs($known - $after) -lt 0.05) 'let go, it stays there, and the app knows' "$after, $known"
+}
+$null = Pc @{ do = 'cam:phone'; v = @{ zoom = 1 } }; Js "document.querySelector('[data-kind=looks]').click()"; Start-Sleep 2
 $with = (Pc @{ do = 'cam:state' }).numbers; "        with the page open: $($with | ConvertTo-Json -Compress)"
 $slow = (Pc @{ do = 'cam:state' }).slow; if ($slow) { $env:LEAST = '4'; "  (this machine has no graphics card, so fewer pictures are expected)" }
 $null = Lab @{ t = 'js'; js = "go('home')" }; Start-Sleep 1
