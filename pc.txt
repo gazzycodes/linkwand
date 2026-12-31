@@ -1,0 +1,12 @@
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] pairing 127.0.0.1:47111: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] Android SDK built for x86_64: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] Android SDK built for x86_64: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] 127.0.0.1:47111: tls handshake eof
+[pc] pairing 127.0.0.1:47111: tls handshake eof
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] Android SDK built for x86_64: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
