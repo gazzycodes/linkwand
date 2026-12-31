@@ -32,9 +32,11 @@ is_new() { [ "$(new_ones "$1")" = 1 ]; }
 # The PC calls one place. Here it's led to the port that this app listens on, which it opens once it has read the code.
 # With two of them on a phone the second takes another one.
 lead() {
-  local port
-  port=$(adb shell cat /proc/net/tcp /proc/net/tcp6 | tr -d '\r' |
-    awk -v u="$(user_of "$1")" '$4 == "0A" && $8 == u { split($2, a, ":"); print a[2] }' | head -1)
+  local port user
+  # Asked first: inside the line below, adb would swallow the list that awk is waiting for.
+  user=$(user_of "$1" </dev/null)
+  port=$(adb shell cat /proc/net/tcp /proc/net/tcp6 </dev/null | tr -d '\r' |
+    awk -v u="$user" '$4 == "0A" && $8 == u { split($2, a, ":"); print a[2] }' | head -1)
   [ -n "$port" ] || return 1
   adb forward tcp:47111 tcp:$((16#$port)) >/dev/null
   echo "        $1 listens on $((16#$port))"
@@ -56,7 +58,7 @@ pair() {
   sleep 3
   adb forward --remove-all
   until_true 8 tap "Scan the code on your PC" || echo "        no button to scan with"
-  for i in $(seq 40); do
+  for i in $(seq 60); do
     [ $led = 1 ] || { lead "$app" && led=1; }
     [ -n "$(state '.pairing.asking.name // empty')" ] && break
     # For a moment the emulator can still show the picture from before. Then the app says that the code is no longer
@@ -65,11 +67,21 @@ pair() {
       echo "        it was shown the old code and said so; trying again"
       tap "Try again"
     fi
+    # Nothing read for this long: the emulator's camera sometimes stands still. A person would open it anew.
+    if [ $led = 0 ] && [ $((i % 30)) = 0 ]; then
+      echo "        no code read yet; opening the camera anew"
+      shot "pair-waiting-$codes-$i"
+      adb shell input keyevent 4
+      sleep 2
+      tap "Scan the code on your PC"
+    fi
     sleep 1
   done
   ask '{"do":"answer","yes":true}' >/dev/null
   until_true 30 is_new "$before" && return 0
   echo "        the PC knows $(known), before that $before"
+  echo "        $app is user $(user_of "$app"), and these listen:"
+  adb shell cat /proc/net/tcp /proc/net/tcp6 | tr -d '\r' | awk '$4 == "0A" { print "        " $2, $8 }'
   return 1
 }
 

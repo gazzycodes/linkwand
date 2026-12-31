@@ -5,8 +5,6 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.Person
 import android.app.RemoteInput
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.res.Resources
@@ -31,47 +29,6 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
-
-/**
- * Where Android hands over what lands in the shade. Bound only while a PC wants it, so away from the PC it costs
- * nothing at all.
- */
-class Ears : NotificationListenerService() {
-    companion object {
-        @Volatile
-        var now: Ears? = null
-            private set
-
-        fun name(c: Context) = ComponentName(c, Ears::class.java)
-    }
-
-    private val s
-        get() = LinkWand.of(this)
-
-    override fun onListenerConnected() {
-        now = this
-        s.notices.look()
-        s.news()
-    }
-
-    override fun onListenerDisconnected() {
-        if (now === this) now = null
-        s.news()
-    }
-
-    override fun onDestroy() {
-        if (now === this) now = null
-        super.onDestroy()
-    }
-
-    override fun onNotificationPosted(n: StatusBarNotification?, r: RankingMap?) {
-        if (n != null) s.notices.posted(n, r)
-    }
-
-    override fun onNotificationRemoved(n: StatusBarNotification?) {
-        if (n != null) s.notices.gone(n.key)
-    }
-}
 
 /**
  * What the owner decided about one app. [off]: nothing of it leaves the phone. [bare]: the PC hears that something
@@ -398,28 +355,8 @@ class Notices(private val s: LinkWand) {
         }
 
     private fun look(n: StatusBarNotification, map: NotificationListenerService.RankingMap?): JSONObject? {
-        val x = n.notification
-        val e = x.extras
-        val f = x.flags
-        if (n.packageName == c.packageName || n.packageName == LinkWand.BEFORE_ID) return null
-        // What goes on for a while, like music, a call, a download or a running app, belongs to the phone. So does what
-        // an app asks to keep there.
-        if (
-            n.isOngoing ||
-                f and
-                    (Notification.FLAG_FOREGROUND_SERVICE or
-                        Notification.FLAG_ONGOING_EVENT or
-                        Notification.FLAG_LOCAL_ONLY) != 0
-        )
-            return null
-        if (
-            x.category == Notification.CATEGORY_TRANSPORT ||
-                x.category == Notification.CATEGORY_CALL ||
-                e.getInt(Notification.EXTRA_PROGRESS_MAX) > 0 ||
-                e.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)
-        )
-            return null
-        if (f and Notification.FLAG_GROUP_SUMMARY != 0) {
+        if (stays(n)) return null
+        if (n.notification.flags and Notification.FLAG_GROUP_SUMMARY != 0) {
             if (n.groupKey in kids.values) return null
             heads[n.key] = n.groupKey
         }
@@ -428,102 +365,112 @@ class Notices(private val s: LinkWand) {
         if (rule.off) return null
         val r = NotificationListenerService.Ranking()
         val known = map?.getRanking(n.key, r) == true
-        if (
-            known &&
-                (r.importance == NotificationManager.IMPORTANCE_MIN ||
-                    r.importance == NotificationManager.IMPORTANCE_NONE ||
-                    r.isSuspended)
-        )
-            return null
+        if (known && (r.importance in UNSEEN || r.isSuspended)) return null
         val silent = known && r.importance < NotificationManager.IMPORTANCE_DEFAULT
         if (silent && !s.store.on("notices.silent")) return null
-
-        @Suppress("DEPRECATION")
-        val info =
-            try {
-                e.getParcelable<ApplicationInfo>("android.appInfo")?.takeIf {
-                    it.packageName == n.packageName /* What Android covers up carries Android's own. */
-                }
-            } catch (_: Exception) {
-                null
-            }
+        val said = words(n.notification.extras)
+        if (said.title.isEmpty() && said.text.isEmpty()) return null
         val j =
             obj(
                 "id" to n.key,
                 "app" to app,
-                "name" to label(app, info),
-                "ago" to
-                    (System.currentTimeMillis() -
-                            (if (
-                                x.`when` in 1..System.currentTimeMillis() &&
-                                    System.currentTimeMillis() - x.`when` < 7 * 86_400_000L
-                            )
-                                x.`when`
-                            else n.postTime))
-                        .coerceAtLeast(0),
+                "name" to label(app, info(n)),
+                "ago" to (System.currentTimeMillis() - time(n)).coerceAtLeast(0),
                 "clear" to n.isClearable,
                 "busy" to busy(),
                 "loud" to (!silent && !rule.calm && !(known && !r.matchesInterruptionFilter())),
             )
-        var title =
-            clean(e.getCharSequence(Notification.EXTRA_TITLE_BIG) ?: e.getCharSequence(Notification.EXTRA_TITLE), 200)
-        var text =
-            clean(
-                e.getCharSequence(Notification.EXTRA_BIG_TEXT)?.takeIf { it.isNotBlank() }
-                    ?: e.getCharSequence(Notification.EXTRA_TEXT),
-                4000,
-            )
-        val lines = JSONArray()
-        val talk = messages(e)
-        var mine = false
-        if (talk.isNotEmpty()) {
-            val group = clean(e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE), 200)
-            if (group.isNotEmpty()) title = group
-            for (m in talk.takeLast(6)) lines.put(obj("who" to m.who, "text" to m.text, "me" to m.me))
-            talk.last().let {
-                mine = it.me
-                if (it.text.isNotEmpty()) text = it.text
-                if (title.isEmpty()) title = it.who
-            }
-        } else
-            e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.let { l ->
-                for (q in l.takeLast(6)) clean(q, 300)
-                    .takeIf { it.isNotEmpty() }
-                    ?.let { lines.put(obj("who" to "", "text" to it, "me" to false)) }
-                if (text.isEmpty() && lines.length() > 0)
-                    text = lines.getJSONObject(lines.length() - 1).getString("text")
-            }
-        if (title.isEmpty() && text.isEmpty()) return null
         // Newer Androids keep sign-in codes and the like from every app that isn't their own.
-        if (covered != null && (text == covered || title == covered || talk.any { it.text == covered }))
-            return j.put("title", title.takeIf { it != covered } ?: "").put("text", "").put("hidden", "android")
-        val code = Codes.find("$title\n$text")
+        val hid = covered
+        if (hid != null && (said.text == hid || said.title == hid || said.talk.any { it.text == hid }))
+            return j.put("title", said.title.takeIf { it != hid } ?: "").put("text", "").put("hidden", "android")
+        val code = Codes.find("${said.title}\n${said.text}")
         if (rule.bare || code != null && !s.store.on("notices.codes"))
             return j.put("title", "").put("text", "").put("hidden", if (rule.bare) "owner" else "code")
-        j.put("title", title)
-            .put("text", text)
-            .put("lines", lines)
-            .put("sub", clean(e.getCharSequence(Notification.EXTRA_SUB_TEXT), 100))
-            .put("mine", mine)
         if (code != null) j.put("code", code)
+        return j.put("title", said.title)
+            .put("text", said.text)
+            .put("lines", said.lines)
+            .put("sub", clean(n.notification.extras.getCharSequence(Notification.EXTRA_SUB_TEXT), 100))
+            .put("mine", said.talk.lastOrNull()?.me == true)
+            .also { more(it, n.notification, said.talk) }
+    }
+
+    /**
+     * What goes on for a while, like music, a call, a download or a running app, belongs to the phone. So does what an
+     * app asks to keep there, and what LinkWand says itself.
+     */
+    private fun stays(n: StatusBarNotification): Boolean {
+        val x = n.notification
+        return n.packageName == c.packageName ||
+            n.packageName == LinkWand.BEFORE_ID ||
+            n.isOngoing ||
+            x.flags and STAY != 0 ||
+            x.category == Notification.CATEGORY_TRANSPORT ||
+            x.category == Notification.CATEGORY_CALL ||
+            x.extras.getInt(Notification.EXTRA_PROGRESS_MAX) > 0 ||
+            x.extras.getBoolean(Notification.EXTRA_PROGRESS_INDETERMINATE)
+    }
+
+    /** When it happened, as far as the app says something sensible. */
+    private fun time(n: StatusBarNotification): Long {
+        val now = System.currentTimeMillis()
+        val said = n.notification.`when`
+        return if (said in 1..now && now - said < 7 * 86_400_000L) said else n.postTime
+    }
+
+    /** What Android covers up carries Android's own. */
+    @Suppress("DEPRECATION")
+    private fun info(n: StatusBarNotification) =
+        try {
+            n.notification.extras.getParcelable<ApplicationInfo>("android.appInfo")?.takeIf {
+                it.packageName == n.packageName
+            }
+        } catch (_: Exception) {
+            null
+        }
+
+    private class Words(val title: String, val text: String, val lines: JSONArray, val talk: List<Said>)
+
+    /** The title and the text, from wherever this kind of notification keeps them. */
+    private fun words(e: Bundle): Words {
+        fun first(vararg keys: String) = keys.firstNotNullOfOrNull { k ->
+            e.getCharSequence(k)?.takeIf { it.isNotBlank() }
+        }
+        var title =
+            clean(e.getCharSequence(Notification.EXTRA_TITLE_BIG) ?: e.getCharSequence(Notification.EXTRA_TITLE), 200)
+        var text = clean(first(Notification.EXTRA_BIG_TEXT, Notification.EXTRA_TEXT), 4000)
+        val lines = JSONArray()
+        val talk = messages(e)
+        if (talk.isNotEmpty()) {
+            val last = talk.last()
+            title =
+                clean(e.getCharSequence(Notification.EXTRA_CONVERSATION_TITLE), 200).ifEmpty {
+                    title.ifEmpty { last.who }
+                }
+            text = last.text.ifEmpty { text }
+            for (m in talk.takeLast(6)) lines.put(obj("who" to m.who, "text" to m.text, "me" to m.me))
+        } else {
+            val l =
+                e.getCharSequenceArray(Notification.EXTRA_TEXT_LINES)?.takeLast(6)?.map { clean(it, 300) } ?: listOf()
+            val full = l.filter { it.isNotEmpty() }
+            for (q in full) lines.put(obj("who" to "", "text" to q, "me" to false))
+            text = text.ifEmpty { full.lastOrNull() ?: "" }
+        }
+        return Words(title, text, lines, talk)
+    }
+
+    /** Whether it has pictures, and what can be done with it. */
+    private fun more(j: JSONObject, x: Notification, talk: List<Said>) {
         j.put("face", x.getLargeIcon() != null || talk.any { it.face != null })
-            .put("pic", picture(e) != null || talk.lastOrNull()?.pic != null)
+        j.put("pic", picture(x.extras) != null || talk.lastOrNull()?.pic != null)
         answer(x)?.let { (_, a, i) ->
-            j.put(
-                "reply",
-                obj(
-                    "label" to clean(a.title, 30),
-                    "quick" to
-                        JSONArray(
-                            i.choices?.map { q -> clean(q, 60) }?.filter { q -> q.isNotEmpty() }?.take(3)
-                                ?: emptyList<String>()
-                        ),
-                ),
-            )
+            val quick = i.choices.orEmpty().map { clean(it, 60) }.filter { it.isNotEmpty() }.take(3)
+            j.put("reply", obj("label" to clean(a.title, 30), "quick" to JSONArray(quick)))
         }
         val acts = JSONArray()
         buttons(x).take(3).forEach { (k, a) -> acts.put(obj("k" to k, "n" to clean(a.title, 40))) }
-        return j.put("acts", acts)
+        j.put("acts", acts)
     }
 
     private class Said(val who: String, val text: String, val me: Boolean, val face: Icon?, val pic: Uri?)
@@ -779,5 +726,8 @@ class Notices(private val s: LinkWand) {
         const val MOST = 60
         const val REST = 120_000L
         const val GONE = "It's no longer on the phone"
+        const val STAY =
+            Notification.FLAG_FOREGROUND_SERVICE or Notification.FLAG_ONGOING_EVENT or Notification.FLAG_LOCAL_ONLY
+        val UNSEEN = setOf(NotificationManager.IMPORTANCE_MIN, NotificationManager.IMPORTANCE_NONE)
     }
 }

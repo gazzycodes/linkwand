@@ -24,6 +24,8 @@ class PairPage(a: MainActivity, private var offer: Offer? = null) : Page(a) {
         a.label("Open LinkWand on the PC to see it", 15f, 0xD9FFFFFF.toInt()).apply { gravity = Gravity.CENTER }
     private val again = Btn(a, "Try again", "refresh-cw", Kind.MAIN) { restart() }
     private val finder = Finder(a)
+    private val began = System.currentTimeMillis()
+
     override val dark
         get() = true
 
@@ -56,7 +58,13 @@ class PairPage(a: MainActivity, private var offer: Offer? = null) : Page(a) {
     override fun show() {
         a.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_NOSENSOR
         s.listenHard(true)
-        if (offer != null) found(offer!!) else restart()
+        val o = offer
+        when {
+            // Another page got there first, or this one missed the news. It can't leave before it is fully there.
+            paired() != null -> view.post { if (a.now === this) paired()?.let { done(it) } }
+            o != null -> found(o)
+            else -> restart()
+        }
     }
 
     override fun hide() {
@@ -182,18 +190,26 @@ class PairPage(a: MainActivity, private var offer: Offer? = null) : Page(a) {
 
     override fun on(e: Event) {
         when (e) {
-            is Event.Paired -> {
-                view.removeCallbacks(slow)
-                s.start()
-                a.toast("Paired with ${e.pc.name}")
-                if (s.allow.open().isEmpty()) a.back() else a.replace(SetupPage(a))
-            }
+            is Event.Paired -> done(e.pc)
             is Event.PairFailed -> {
                 view.removeCallbacks(slow)
                 say(e.why, true)
             }
-            else -> {}
+            else -> paired()?.let { done(it) }
         }
+    }
+
+    /** The PC whose code this page read, once it is paired. */
+    private fun paired(): Pc? {
+        val id = Id.hex(offer?.print ?: return null)
+        return s.pcs().firstOrNull { it.id == id && it.since >= began }
+    }
+
+    private fun done(pc: Pc) {
+        view.removeCallbacks(slow)
+        s.start()
+        a.toast("Paired with ${pc.name}")
+        if (s.allow.open().isEmpty()) a.back() else a.replace(SetupPage(a))
     }
 }
 

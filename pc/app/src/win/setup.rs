@@ -4,7 +4,7 @@ use super::shell;
 use anyhow::{bail, Context, Result};
 use std::path::{Path, PathBuf};
 use windows::core::{w, HSTRING, PCWSTR};
-use windows::Win32::{Foundation::*, System::Registry::*};
+use windows::Win32::System::Registry::*;
 
 const RUN: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Run");
 const GONE: PCWSTR = w!("Software\\Microsoft\\Windows\\CurrentVersion\\Uninstall\\LinkWand");
@@ -157,6 +157,3 @@ pub fn uninstall() {
             .spawn();
     }
 }
-
-#[allow(unused)]
-fn _e(_: WIN32_ERROR) {}
