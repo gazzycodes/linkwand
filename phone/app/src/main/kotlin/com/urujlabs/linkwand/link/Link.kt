@@ -15,237 +15,10 @@ import java.util.concurrent.Executors
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicLong
-import javax.net.ssl.KeyManager
 import javax.net.ssl.SSLContext
 import javax.net.ssl.SSLSocket
 import javax.net.ssl.X509TrustManager
 import org.json.JSONObject
-
-/** A PC this phone is paired with. */
-data class Pc(val id: String, val name: String, val find: String, val since: Long = 0, val share: Share = Share()) {
-    fun json() = obj("id" to id, "name" to name, "find" to find, "since" to since, "share" to share.json())
-
-    companion object {
-        fun of(j: JSONObject) =
-            Pc(
-                j.getString("id"),
-                j.optString("name"),
-                j.getString("find"),
-                j.optLong("since"),
-                Share.of(j.optJSONObject("share")) ?: Share(),
-            )
-    }
-}
-
-/** What the link needs from the phone it runs on. */
-interface Host {
-    val name: String
-    val model: String
-    val keys: Array<KeyManager>
-
-    /** This phone's own certificate. */
-    val cert: ByteArray
-
-    fun pcs(): List<Pc>
-
-    fun save(pcs: List<Pc>)
-
-    fun sink(op: JSONObject): Sink
-
-    /** Turns what the PC asked for into things to send. */
-    fun items(op: JSONObject): Load
-
-    /** Answers a question from the PC. */
-    fun answer(q: JSONObject): Frame.Msg
-
-    /** The same, for questions where it matters which PC asks. */
-    fun answer(q: JSONObject, pc: String): Frame.Msg = answer(q)
-
-    fun event(e: Event)
-}
-
-sealed class Event {
-    /** Something about the link changed: who is connected, what is moving. */
-    object Changed : Event()
-
-    class Clip(val from: Session, val msg: Frame.Msg) : Event()
-
-    class Front(val from: Session, val app: JSONObject) : Event()
-
-    class Media(val from: Session, val media: JSONObject) : Event()
-
-    class Arrived(val move: Move) : Event()
-
-    class Ring(val on: Boolean) : Event()
-
-    /** A program on the PC wants the webcam. Empty when it no longer does. */
-    class WantsCam(val who: String?) : Event()
-
-    class Paired(val pc: Pc) : Event()
-
-    class PairFailed(val why: String) : Event()
-
-    class Unpaired(val pc: Pc) : Event()
-
-    /** Someone at the PC wants to use something this phone hasn't allowed. */
-    class Please(val what: String) : Event()
-}
-
-class Move(val id: String, val out: Boolean, val pc: String, val title: String) {
-    val p = Progress()
-    @Volatile var state = "wait"
-    @Volatile var err = ""
-    @Volatile var got: List<String> = emptyList()
-    val at = System.currentTimeMillis()
-    val memo = Memo()
-    @Volatile var hint: JSONObject? = null
-    /** Does the same once more, for what this phone started. */
-    @Volatile var redo: (() -> Unit)? = null
-    val again
-        get() = (state == "failed" || state == "stopped") && redo != null
-
-    private var t0 = System.nanoTime()
-    private var d0 = 0L
-    private var r = 0.0
-
-    @Synchronized
-    fun rate(): Long {
-        val t = System.nanoTime()
-        val dt = (t - t0) / 1e9
-        if (dt > 0.4) {
-            val v = (p.done - d0).coerceAtLeast(0) / dt
-            r = if (r == 0.0) v else r * 0.6 + v * 0.4
-            t0 = t
-            d0 = p.done
-        }
-        return r.toLong()
-    }
-}
-
-/** The main line to one PC. */
-class Session(
-    val pc: Pc,
-    private val link: Link,
-    internal val pipe: Pipe,
-    private val socket: Socket,
-    hello: JSONObject,
-) {
-    @Volatile var settings: JSONObject = hello.optJSONObject("settings") ?: JSONObject()
-    val name: String = hello.optString("name").ifEmpty { pc.name }
-    val since = System.currentTimeMillis()
-    @Volatile var alive = true
-    /** What this PC was told last about the phone itself, so only changes are sent. */
-    val said = ConcurrentHashMap<String, String>()
-    @Volatile internal var heard = System.nanoTime()
-    /** The same by the wall clock, which goes on while the phone sleeps. */
-    @Volatile internal var heardAt = System.currentTimeMillis()
-    private val out = LinkedBlockingQueue<Frame>()
-
-    /** Round trip of the last ping, for the little signal in the app. */
-    @Volatile var ping = -1L
-    private var sent = 0L
-
-    val paused
-        get() = settings.optBoolean("paused")
-
-    /** An older PC app knows only one switch for copies from the phone, and no button that goes past it. */
-    val shares
-        get() = settings.has("share")
-
-    fun allows(k: String) = settings.optBoolean(k, true) && !paused
-
-    /** The PC's folder for what it gets, in words, like "Downloads, From phone". */
-    fun place(photos: Boolean) = settings.optString(if (photos) "album" else "into").ifEmpty { "Downloads, From phone" }
-
-    fun send(f: Frame) {
-        if (alive) {
-            out.offer(f)
-            if (f is Frame.Input) {
-                val t = System.nanoTime()
-                if (t - heard > LONG && t - sent > LONG / 3) ping()
-            }
-        }
-    }
-
-    /**
-     * A PC asks a silent phone whether it's there, but one that steers without a pause is never silent. So after a
-     * minute without a word from the PC the phone asks, or it would take the line for dead.
-     */
-    private val LONG = 60_000_000_000L
-
-    fun send(t: String, vararg kv: Pair<String, Any?>) = send(Frame.msg(t, *kv))
-
-    /** Sends it only when it differs from the last time. */
-    fun news(t: String, j: JSONObject) {
-        val v = j.toString()
-        if (said.put(t, v) != v) send(Frame.Msg(j.put("t", t)))
-    }
-
-    fun ping() {
-        sent = System.nanoTime()
-        send("ping")
-    }
-
-    fun close() {
-        alive = false
-        try {
-            socket.close()
-        } catch (_: Exception) {}
-    }
-
-    internal fun run() {
-        val w =
-            Thread(
-                    {
-                        try {
-                            while (alive) pipe.write(out.take())
-                        } catch (_: Exception) {
-                            close()
-                        }
-                    },
-                    "link out",
-                )
-                .apply {
-                    isDaemon = true
-                    start()
-                }
-        try {
-            while (alive) when (val f = pipe.read()) {
-                is Frame.Msg -> {
-                    heard = System.nanoTime()
-                    heardAt = System.currentTimeMillis()
-                    hear(f)
-                }
-                else -> throw IOException("unexpected")
-            }
-        } finally {
-            close()
-            w.interrupt()
-        }
-    }
-
-    private fun hear(f: Frame.Msg) {
-        when (f.t) {
-            "ping" -> send("pong")
-            "pong" -> ping = (System.nanoTime() - sent) / 1_000_000
-            "settings" -> {
-                settings = f.json.optJSONObject("settings") ?: settings
-                link.told(pc.id, settings)
-                link.host.event(Event.Changed)
-            }
-            "clip" -> link.host.event(Event.Clip(this, f))
-            "front" -> link.host.event(Event.Front(this, f.json))
-            "media" -> link.host.event(Event.Media(this, f.json))
-            "cam" -> link.host.event(Event.WantsCam(if (f.json.isNull("want")) null else f.json.optString("want")))
-            "ring" -> link.host.event(Event.Ring(f.json.optBoolean("on")))
-            "bye" -> {
-                link.dropped(pc)
-                close()
-            }
-            "re" -> link.answered(f)
-        }
-    }
-}
 
 /**
  * The phone's end. It waits for its PC to call: a small question on UDP finds the phone, then the PC opens a TLS line.
@@ -378,9 +151,9 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
                 val p = DatagramPacket(b, b.size)
                 u.receive(p)
                 val key =
-                    (listOfNotNull(offer?.findKey) +
-                            host.pcs().filter { session(it.id) == null || true }.map { Id.unb64(it.find) })
-                        .firstOrNull { Find.nonce(it, b, p.length) != null } ?: continue
+                    (listOfNotNull(offer?.findKey) + host.pcs().map { Id.unb64(it.find) }).firstOrNull {
+                        Find.nonce(it, b, p.length) != null
+                    } ?: continue
                 val n = Find.nonce(key, b, p.length)!!
                 // The same question twice within a moment comes over two networks; one answer is enough, and old ones
                 // aren't answered.
@@ -837,7 +610,10 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
         }
         val pc = Pc(who, r.optString("name").ifEmpty { o.name }, Id.b64(find), System.currentTimeMillis())
         change { l -> l.filter { it.id != who } + pc }
-        p.write(Frame.Msg(obj("ok" to true)))
+        // Only a courtesy: the PC has said yes, so the two are paired even if the line is gone by now.
+        try {
+            p.write(Frame.Msg(obj("ok" to true)))
+        } catch (_: IOException) {}
         host.event(Event.Paired(pc))
         host.event(Event.Changed)
     }

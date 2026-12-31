@@ -13,8 +13,10 @@ back() {
   local t=$SECONDS
   if until_true "${2:-45}" on; then ok "$1" "$((SECONDS - t)) s"; else fail "$1"; fi
 }
+# Just after a start Android can be too busy to read the screen out, so it's asked up to three times.
+reads() { page | grep -q "$1"; }
 sees() {
-  page | grep -q "$2"
+  until_true 3 reads "$2"
   say $? "$1"
   shot "$3"
 }

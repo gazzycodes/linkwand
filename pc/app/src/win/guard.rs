@@ -236,6 +236,7 @@ pub fn look() {
 
 // ---- a small lock beside the pointer ----
 static SHOWN: AtomicBool = AtomicBool::new(false);
+
 fn lock(n: i32) -> Vec<u8> {
     let mut v = vec![0u8; (n * n * 4) as usize];
     let u = n as f32 / 32.0;
