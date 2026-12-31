@@ -76,6 +76,7 @@ pub enum For {
 
 /// A picture of one's own behind the person.
 pub struct Own(Picture);
+
 /// The words on top.
 pub struct Overlay(Picture);
 

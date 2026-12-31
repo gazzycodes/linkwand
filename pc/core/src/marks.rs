@@ -1,4 +1,4 @@
-//! The markers the phone's camera looks for. The phone has the same list in `Aim.kt`.
+//! The markers the phone's camera looks for. The phone has the same list in `core/Marks.kt`.
 //! A marker is 8 by 8 squares: a light ring, a dark ring, and 4 by 4 squares that say which one it is.
 pub const CODES: [u16; 32] = [
     0xDE8C, 0xA520, 0x2EE1, 0x23A7, 0x669D, 0x083D, 0x1506, 0xD3F9, 0xC73B, 0x630E, 0xAED4, 0x5457, 0xF3B6, 0xD122,

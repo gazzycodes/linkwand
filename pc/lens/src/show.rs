@@ -295,6 +295,7 @@ impl Start {
 
 /// These objects may be used from any thread.
 struct Passed<T>(T);
+
 unsafe impl<T> Send for Passed<T> {}
 
 impl Pin {
