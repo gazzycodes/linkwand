@@ -25,7 +25,7 @@ async fn one(c: TcpStream, e: Arc<Engine>, tx: UnboundedSender<Event>, page: fn(
             let r = match v["t"].as_str().unwrap_or("") {
                 // A copied picture that nothing makes smaller, like a photo with a lot of grain.
                 "grain" => { let n = v["size"].as_u64().unwrap_or(64) as u32; let mut x = 9u32; let p = image::RgbImage::from_fn(n, n, |_, _| { let mut b = [0u8; 3]; for c in &mut b { x ^= x << 13; x ^= x >> 17; x ^= x << 5; *c = x as u8 } image::Rgb(b) }); let mut o = std::io::Cursor::new(vec![]); p.write_to(&mut o, image::ImageFormat::Png)?; let l = o.get_ref().len(); let _ = tx.send(Event::Clip(Clip::Image(o.into_inner()))); json!(l) }
-                "text" => { let _ = tx.send(Event::Clip(Clip::Text(v["text"].as_str().unwrap_or("").into()))); Value::Null } "files" => { let _ = tx.send(Event::Clip(Clip::Files(paths()))); Value::Null } "send" => { let _ = tx.send(Event::Send(paths())); Value::Null } "front" => { let _ = tx.send(Event::Front(v["app"].clone())); Value::Null } "media" => { let _ = tx.send(Event::Media(v["media"].clone())); Value::Null } "stop" => { let _ = tx.send(Event::StopKey); Value::Null } "woke" => { let _ = tx.send(Event::Woke); Value::Null } _ => { let v = v.clone(); tokio::task::spawn_blocking(move || probe(v)).await? } };
+                "text" => { let _ = tx.send(Event::Clip(Clip::Text(v["text"].as_str().unwrap_or("").into()))); Value::Null } "files" => { let _ = tx.send(Event::Clip(Clip::Files(paths()))); Value::Null } "send" => { let _ = tx.send(Event::Send(paths())); Value::Null } "front" => { let _ = tx.send(Event::Front(v["app"].clone())); Value::Null } "media" => { let _ = tx.send(Event::Media(v["media"].clone())); Value::Null } "stop" => { let _ = tx.send(Event::StopKey); Value::Null } "woke" => { let _ = tx.send(Event::Woke); Value::Null } "notice" => { let _ = tx.send(Event::Notice(v["notice"].clone())); Value::Null } _ => { let v = v.clone(); tokio::task::spawn_blocking(move || probe(v)).await? } };
             (200, "application/json", r.to_string().into_bytes())
         }
         "/events" => {
@@ -56,6 +56,10 @@ impl Desk for Fake {
     fn steering(&self, on: bool) { self.note_(json!({"steering": on})) }
     fn landed(&self, p: &[PathBuf], _: &Value) { self.note_(json!({"landed": p.len()})) }
     fn note(&self, k: &str, w: &str) { self.note_(json!({"note": k, "who": w})) }
+    fn pop(&self, p: &crate::notices::Pop) { self.note_(json!({"pop": p.n, "title": p.title, "text": p.text, "app": p.app, "reply": p.reply, "quick": p.quick, "acts": p.acts, "code": p.code, "face": p.face.len(), "round": p.round, "pic": p.pic.len(), "sound": p.sound})) }
+    fn unpop(&self, n: Option<u64>) { self.note_(json!({"unpop": n})) }
+    fn locked(&self) -> bool { self.home.join("locked").exists() }
+    fn set_code(&self, t: &str) -> Result<()> { self.note_(json!({"code": t})); Ok(()) }
     fn act(&self, v: &Value) -> Result<Value> { self.note_(json!({"act": v["what"]})); Ok(json!({})) }
     fn aim(&self, on: bool) -> Result<Value> { self.note_(json!({"aim": on})); Ok(json!({"monitors": [{"n": 0, "w": 1920, "h": 1080, "scale": 1.0, "marks": crate::marks::place(0, 1920, 1080).iter().map(|m| json!({"id": m.id, "x": m.x + m.unit, "y": m.y + m.unit, "s": m.unit * 6})).collect::<Vec<_>>()}], "windows": self.windows()?})) }
     fn windows(&self) -> Result<Value> { Ok(json!([{"id": 1, "m": 0, "x": 100, "y": 80, "w": 900, "h": 700, "title": "Report.pdf - Reader", "app": "Reader"}, {"id": 2, "m": 0, "x": 1040, "y": 60, "w": 800, "h": 900, "title": "Example Domain", "app": "Browser"}])) }

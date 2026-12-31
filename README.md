@@ -28,6 +28,8 @@ Both have to be on the same network. New versions install over the old ones. If 
 
 - **Webcam:** the phone is the PC's camera in any program that has a camera list, such as a video call, a recorder or a browser. Blur, backgrounds, light, frames, your name and reactions are drawn on the PC. Tip the phone and the picture cuts from your face to your desk; hand over the lens and others see your away card. Each of these has a plain button too: Face, Desk and Away. Up to 1080 lines and 30 pictures a second, without a watermark.
 
+- **The phone's notifications on the PC:** they pop up as Windows' own and wait on a page of their own. Answer a message right there, press the app's buttons, copy a sign-in code with one click, and clear a notification on both devices at once. Every app can be on, off, without its words, or without a pop-up. Do not disturb counts on both sides, and nothing pops up while the PC is locked.
+
 - **You decide what is allowed:** after pairing the phone asks for each thing once, with its reason and a way to skip it. What is off shows in Settings and where it is needed, and the PC can bring the question up on the phone, where only you can answer it.
 - **Always up to date:** battery, name, photos and folders change on the PC as they change on the phone.
 - **A guide in both apps**, in plain words.
@@ -46,6 +48,13 @@ Both have to be on the same network. New versions install over the old ones. If 
 - **The picture takes the same link** as everything else: encrypted, to the paired PC, on your own network. When nobody looks, the camera rests.
 - **Which programs can use it:** LinkWand adds itself to the camera list that most programs read, for you alone and without an administrator. On Windows 11 a button reaches the rest, like the Camera app; for that Windows asks an administrator once. On Windows 10 the Camera app and some programs from the Microsoft Store can't show it.
 - **The microphone is off until it's tapped on the phone.** A call can always keep the PC's own one. The phone's sound takes the same link and is played into a virtual audio cable, which the call then uses as its microphone. Windows needs such a driver for that. LinkWand has none and installs none, and says so when there is none. Mute really closes the microphone, and the PC can mute it but never switch it on.
+
+## Notifications, and what keeps them private
+
+- **The phone decides what leaves it.** Apps you switched off, calls, music and what only shows progress never go to the PC. Android asks you once whether LinkWand may see notifications at all. For an app installed from a file, Android 13 and newer want one more step first, and the app shows which.
+- **Never saved.** What they say goes over the encrypted link and is kept in memory only. It's gone when you clear it, pause the phone, switch it off or close LinkWand.
+- **Sign-in codes:** since Android 15 the phone hides many of them from other apps. The PC then only says that something came.
+- **While no PC wants them, LinkWand doesn't listen,** so away from the PC it costs no battery.
 
 What Windows keeps for itself: the lock screen, "allow this app to make changes", and programs that run as administrator, like Task Manager, can't be steered from the phone. The pointer moves across them with a small lock beside it, and the phone says which program it is.
 

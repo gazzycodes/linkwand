@@ -24,6 +24,7 @@ window.__ev = (v) => {
   if (v.t === 'changed') refresh();
   else if (v.t === 'moves') { if (S) { S.moves = v.moves; nav(); if (page === 'moves' || page === 'home') drawMoves(); pulse(); } }
   else if (v.t === 'cam') { camNews(v.cam); }
+  else if (v.t === 'notices') { if (S) { S.notices = v.count; nav(); noticesNews(); } }
   else if (v.t === 'landed') { burst(); }
   else if (v.t === 'ringing') { if (sub.ring !== v.on) { sub.ring = v.on; if (page === 'home') paint(); } }
   else if (v.t === 'fresh') fresh(v);
@@ -43,15 +44,15 @@ addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('#sheet').hidd
 // ---- frame ----
 // The logo, in the brand's own green on every look. The phone in it takes the colour of the words.
 const MARK = '<svg viewBox="0 0 512 512" aria-hidden="true"><defs><linearGradient id="lw" gradientUnits="userSpaceOnUse" x1="61" y1="451" x2="451" y2="82"><stop offset="0" stop-color="var(--lw1)"/><stop offset="1" stop-color="var(--lw2)"/></linearGradient></defs><path fill="url(#lw)" d="M419.11,66.07A17.17,17.17 0 0 1 436.27,83.24L436.27,239.9A17.17,17.17 0 0 1 419.11,257.07L350.43,257.07L350.43,302.14L419.11,302.14A62.24,62.24 0 0 0 481.34,239.9L481.34,83.24A62.24,62.24 0 0 0 419.11,21L92.89,21A62.24,62.24 0 0 0 30.66,83.24L30.66,239.9A62.24,62.24 0 0 0 92.89,302.14L283.9,302.14L283.9,257.07L92.89,257.07A17.17,17.17 0 0 1 75.73,239.9L75.73,83.24A17.17,17.17 0 0 1 92.89,66.07ZM148.69,452.37A19.32,19.32 0 0 0 148.69,491L363.31,491A19.32,19.32 0 0 0 363.31,452.37Z"/><path fill="var(--text)" fill-rule="evenodd" d="M297.85,390.13A6.44,6.44 0 0 1 291.41,396.57L220.38,396.57A6.44,6.44 0 0 1 214.15,390.13L214.15,316.09L175.52,316.09L175.52,390.13A45.07,45.07 0 0 0 220.59,435.2L291.41,435.2A45.07,45.07 0 0 0 336.48,390.13L336.48,224.88A45.07,45.07 0 0 0 291.41,179.81L220.59,179.81A45.07,45.07 0 0 0 175.52,224.88L175.52,243.12L214.15,243.12L214.15,224.67A6.44,6.44 0 0 1 220.59,218.44L291.62,218.45A6.44,6.44 0 0 1 297.85,224.88Z"/></svg>';
-const PAGES = [['home', 'house', 'Home'], ['cam', 'video', 'Webcam'], ['phone', 'images', 'Browse phone'], ['moves', 'download', 'Transfers'], ['copies', 'clipboard', 'Copies'], ['settings', 'settings', 'Settings'], ['guide', 'circle-help', 'Guide']];
+const PAGES = [['home', 'house', 'Home'], ['cam', 'video', 'Webcam'], ['phone', 'images', 'Browse phone'], ['notices', 'bell', 'Notifications'], ['moves', 'download', 'Transfers'], ['copies', 'clipboard', 'Copies'], ['settings', 'settings', 'Settings'], ['guide', 'circle-help', 'Guide']];
 function nav() {
   const live = S.moves.filter((m) => m.state === 'go' || m.state === 'wait').length;
-  const h = `<div class="me"><i>${MARK}</i><b>LinkWand</b></div>` + PAGES.map(([k, i, n]) => `${k === 'settings' ? '<div class="gap"></div>' : ''}<button data-go="${k}" title="${n}" ${page === k ? 'aria-current="page"' : ''}>${I(i)}<span>${n}</span>${k === 'moves' && live ? `<b class="n">${live}</b>` : ''}</button>`).join('');
+  const h = `<div class="me"><i>${MARK}</i><b>LinkWand</b></div>` + PAGES.map(([k, i, n]) => `${k === 'settings' ? '<div class="gap"></div>' : ''}<button data-go="${k}" title="${n}" ${page === k ? 'aria-current="page"' : ''}>${I(i)}<span>${n}</span>${k === 'moves' && live ? `<b class="n">${live}</b>` : k === 'notices' && S.notices?.new ? `<b class="n">${S.notices.new > 99 ? '99+' : S.notices.new}</b>` : ''}</button>`).join('');
   const n = $('#nav'); if (n.dataset.h !== h && !isHeld(n)) { n.innerHTML = h; n.dataset.h = h; }
 }
 $('#top').onclick = (e) => { const b = e.target.closest('[data-way]'); if (!b) return; const k = b.dataset.way, v = !S.settings[k]; b.setAttribute('aria-checked', v); S.settings[k] = v; if (v) burst(k === 'clip_out', 8); run(call('set', { key: k, value: v })); };
 $('#nav').onclick = (e) => { const b = e.target.closest('[data-go]'); if (b) go(b.dataset.go); };
-function go(p) { page = p; $('#page').scrollTop = 0; $('#page').dataset.p = ''; paint(); }
+function go(p) { if (page === 'notices' && p !== page) noticesLook(false); page = p; $('#page').scrollTop = 0; $('#page').dataset.p = ''; paint(); }
 
 /** The clipboard's two switches. The phone has the same two. */
 const WAYS = [['clip_out', 'arrow-up-right', 'To phone', 'Copies here go to the phone'], ['clip_in', 'arrow-down-left', 'From phone', 'Copies on the phone come here']];
@@ -66,7 +67,7 @@ function head() {
 
 function paint() {
   if (!S) return; nav(); head(); asking(); const m = $('#page'); m.classList.toggle('wide', page === 'phone' || page === 'cam');
-  ({ home, cam: camPage, phone: browse, moves, copies, settings, guide })[page](m); dock();
+  ({ home, cam: camPage, phone: browse, notices: noticesPage, moves, copies, settings, guide })[page](m); dock();
 }
 /** What the pointer holds, from pressing until letting go, wherever that is. Drawing it anew would take it away from under the hand: a slider lets go, and a click goes nowhere. */
 let pressed = null, late = false;
@@ -108,13 +109,14 @@ function home(m) {
   if (!S.phones.length || sub.pair) { sub.was = S.phones.length; return pairing(m, !S.phones.length); }
   const p = phone(); const recent = S.moves.length;
   const h = `<div class="col"><div class="card hero"><canvas id="link" aria-hidden="true"></canvas><div class="in"><button class="b go" id="send">${I('send')}Send files</button><button class="b" id="photos" ${p.on ? '' : 'disabled'}>${I('images')}Phone photos</button><button class="b" id="ring" ${p.on ? '' : 'disabled'}>${I('bell-ring')}${sub.ring ? 'Stop ringing' : 'Ring my phone'}</button></div></div>
+  <div class="news-at">${newsRow()}</div>
   <p class="tip">${I('hand')}<span>Drop files or whole folders anywhere on this window to send them.</span></p>
   <form class="card row" id="note"><input class="field" id="text" placeholder="Type or paste something to put on the phone's clipboard" aria-label="Text for the phone" autocomplete="off"><button class="b" ${p.on ? '' : 'disabled'}>${I('clipboard-copy')}Copy to phone</button></form>
   <div><div class="head"><h2 style="flex:1">Lately</h2>${recent > 4 ? '<button class="b" id="all">See all</button>' : ''}</div><div class="list" id="moves"></div></div>${S.phones.length > 1 ? `<p class="dim small">${S.phones.length} phones are paired. See Settings.</p>` : ''}</div>`;
   if (put(m, 'home', h, () => {
     $('#send').onclick = pick; $('#photos').onclick = () => go('phone'); $('#ring').onclick = () => { sub.ring = !sub.ring; run(call('find_phone', { on: sub.ring })); paint(); };
     $('#note').onsubmit = (e) => { e.preventDefault(); const t = $('#text').value; if (!t) return; $('#text').value = ''; run(call('text', { text: t }).then(() => { toast("It's on your phone's clipboard"); burst(true); })); };
-    $('#all') && ($('#all').onclick = () => go('moves'));
+    $('#all') && ($('#all').onclick = () => go('moves')); $('.news-at').onclick = () => go('notices');
   })) { drawn = null; scene(); }
   drawMoves(4); if (drawn !== stand()) scene();
 }
@@ -212,7 +214,7 @@ async function please(what, b) {
 document.addEventListener('click', (e) => { const b = e.target.closest('[data-please]'); if (b) please(b.dataset.please, b); });
 const askFor = (what, t = 'Ask on the phone') => `<button class="b go" data-please="${what}">${I('smartphone')}${t}</button>`;
 const answer = (what) => `<p class="dim small" data-how="${what}" aria-live="polite">${sub.asked?.what === what ? sub.asked.how : ''}</p>`;
-const ALLOWS = [['photos', 'images', 'Photos and videos'], ['files', 'folder', 'All files'], ['notes', 'bell-ring', 'Notifications'], ['camera', 'scan-line', 'Camera, for Point to grab'], ['background', 'battery-charging', 'Stay awake for this PC']];
+const ALLOWS = [['photos', 'images', 'Photos and videos'], ['files', 'folder', 'All files'], ['notices', 'message-square', 'Its notifications here'], ['notes', 'bell-ring', "LinkWand's own notifications"], ['camera', 'scan-line', 'Camera, for Point to grab'], ['background', 'battery-charging', 'Stay awake for this PC']];
 const may = (p) => { const m = p?.may; return m && Object.keys(m).length ? m : null; };
 
 // ---- looking around the phone ----
@@ -337,12 +339,14 @@ function settings(m) {
   <h2 class="sec">Phones</h2><div class="list">${S.phones.map((p) => `<div class="it"><span class="ic">${I('smartphone')}</span><div class="t"><div>${esc(p.name)}</div><small>${p.on ? 'Connected' : 'Not here right now'}</small></div><button class="b bad" data-unpair="${p.id}">Unpair</button></div>`).join('')}<div class="it"><div class="t dim">${S.phones.length ? 'Pair another phone with this PC' : 'No phone is paired'}</div><button class="b" id="addp">${I('qr-code')}Show code</button></div></div>
   ${may(phone()) ? `<h2 class="sec">What ${esc(phone().name)} allows</h2><div class="list">${ALLOWS.filter(([k]) => may(phone())[k]).map(([k, i, n]) => { const v = may(phone())[k]; return `<div class="it"><span class="ic">${I(i)}</span><div class="t"><div>${n}</div><small>${v === 'yes' ? 'Allowed' : v === 'some' ? 'Only the photos picked there' : 'Off'}</small></div>${v === 'yes' ? '' : `<button class="b" data-please="${k}">Ask on the phone</button>`}</div>`; }).join('')}</div>` : ''}
   <h2 class="sec">What the phone may do</h2><div class="list">${sw('control', 'Mouse and keyboard', 'Also volume, lock and sleep')}${sw('browse', 'See files on this PC')}${sw('change', 'Make folders, rename, and move to the Recycle Bin')}${sw('grab', 'Point to grab', 'Aim the phone at the screen and take what is there')}${sw('shots', 'See pictures of the screen')}${sw('links', 'Open web pages here')}${sw('webcam', 'Be the webcam', 'Only a tap on the phone turns its camera on')}${sw('stop_key', 'Stop shortcut', '<kbd>Ctrl</kbd> <kbd>Alt</kbd> <kbd>.</kbd> pauses the phone at once, and lets it in again')}</div>
+  <h2 class="sec" id="set-notices">Notifications from the phone</h2><div class="list">${noticesSet(sw)}</div>
   <h2 class="sec">Clipboard</h2><div class="list">${sw('clip_out', 'Copies here go to the phone')}${sw('clip_in', 'Copies on the phone come here')}${sw('clip_pictures', 'Pictures too')}</div>
   <h2 class="sec">Files</h2><div class="list">${spot('inbox', 'Save files in', S.inbox)}${spot('photos', 'Save photos and videos in', S.album)}${sw('hidden', 'Show hidden files on the phone')}</div>
-  <h2 class="sec">Look</h2><div class="card col"><div class="themes">${THEMES.map(([k, n, g, b]) => `<button class="th" aria-pressed="${s.theme === k}" data-theme-to="${k}"><i style="background:linear-gradient(135deg,${g}) padding-box,${b};background:radial-gradient(circle at 70% 35%,${g.split(',')[0]},${g.split(',')[1]} 38%,${b} 80%)"></i>${n}</button>`).join('')}</div><div class="row"><span class="sp">Movement</span><div class="tabs" role="group">${[['full', 'Full'], ['off', 'Still']].map(([k, n]) => `<button aria-pressed="${s.motion === k}" data-motion-to="${k}">${n}</button>`).join('')}</div></div></div><div class="list" style="margin-top:12px">${sw('glow', 'Light on the desktop', 'A short glow at the pointer when something arrives')}${sw('notes', 'Windows notifications')}</div>
+  <h2 class="sec">Look</h2><div class="card col"><div class="themes">${THEMES.map(([k, n, g, b]) => `<button class="th" aria-pressed="${s.theme === k}" data-theme-to="${k}"><i style="background:linear-gradient(135deg,${g}) padding-box,${b};background:radial-gradient(circle at 70% 35%,${g.split(',')[0]},${g.split(',')[1]} 38%,${b} 80%)"></i>${n}</button>`).join('')}</div><div class="row"><span class="sp">Movement</span><div class="tabs" role="group">${[['full', 'Full'], ['off', 'Still']].map(([k, n]) => `<button aria-pressed="${s.motion === k}" data-motion-to="${k}">${n}</button>`).join('')}</div></div></div><div class="list" style="margin-top:12px">${sw('glow', 'Light on the desktop', 'A short glow at the pointer when something arrives')}${sw('notes', 'Tell me through Windows', 'When files arrive, or a phone wants to pair')}</div>
   <h2 class="sec">This PC</h2><div class="list">${sw('start', 'Start with Windows', 'It waits quietly beside the clock')}<div class="set wrap"><div class="t">Address of the phone<small>Only if the two don't find each other, for example 192.168.1.20:47111. The phone shows it under Settings.</small></div><input class="field" id="addr" style="flex:1 1 130px;min-width:0;max-width:220px" value="${esc(S.addrs.join(', '))}" aria-label="Address of the phone"><button class="b" id="addrs">Save</button></div><div class="set"><div class="t">LinkWand ${esc(S.version)}<small>By URUJ Labs. Icons by Lucide.</small></div></div></div></div>`, () => {
     m.onclick = (e) => { const t = e.target.closest('button'); if (!t || page !== 'settings') return; const d = t.dataset; if (d.k) { const v = t.getAttribute('aria-checked') !== 'true'; t.setAttribute('aria-checked', v); run(call('set', { key: d.k, value: v })); } if (d.themeTo) run(call('set', { key: 'theme', value: d.themeTo })); if (d.usual) run(call('set', { key: d.usual, value: null })); if (d.where) (async () => { if (!native) return toast('Only in the app'); const p = await call('app:folder'); if (p) run(call('set', { key: d.where, value: p })); })(); if (d.motionTo) run(call('set', { key: 'motion', value: d.motionTo }));
       if (d.unpair) { const p = S.phones.find((x) => x.id === d.unpair); sheet(`<div class="col"><h1>Unpair ${esc(p.name)}?</h1><p class="dim">It loses access to this PC at once. To use it again, scan a new code.</p><div class="row"><button class="b bad" id="un">Unpair</button><button class="b" data-x>Keep it</button></div></div>`, (s, c) => { $('#un').onclick = () => { c(); run(call('unpair', { id: p.id })); }; }); } };
+    $('#quietapps').onclick = noticesQuiet;
     $('#addp').onclick = () => { sub.pair = true; run(call('pair', { on: true })); go('home'); };
     $('#addrs').onclick = () => { const l = $('#addr').value.split(/[,\s]+/).filter(Boolean).map((x) => x.includes(':') ? x : x + ':47111'); run(call('addrs', { list: l }).then((n) => toast(n < l.length ? "That doesn't look like an address" : l.length ? 'Saved, trying it now' : 'Cleared', n < l.length))); };
   });
@@ -351,7 +355,7 @@ function settings(m) {
 const TIPS = [
   ['Start', [
     ['qr-code', 'Pair a phone', 'Install LinkWand on the phone, tap Scan the code and point it at the code here. Then say yes on this screen. Both have to be on the same Wi-Fi.'],
-    ['shield-check', 'What the phone allows', 'Photos, files, notifications, the camera and running in the background are asked on the phone, one at a time. If something is off, press Ask on the phone here. The question comes up there, and the page here fills by itself once it is allowed.'],
+    ['shield-check', 'What the phone allows', 'Photos, files, its notifications, the camera and running in the background are asked on the phone, one at a time. If something is off, press Ask on the phone here. The question comes up there, and the page here fills by itself once it is allowed.'],
     ['battery-charging', 'If the link drops after a while', 'Some phones close apps to save battery. In LinkWand on the phone, open Settings and allow Stay awake for your PC. Its guide has the extra steps for each brand.']]],
   ['Clipboard', [
     ['clipboard', 'One clipboard', 'Copy here, paste there. From the phone it takes one tap: the button in Quick Settings, or Send to PC in the menu over selected text.'],
@@ -366,6 +370,7 @@ const TIPS = [
     ['folder', 'Where things are saved', 'Without a choice everything lands in Downloads, in the folder From phone. In Settings you can choose a folder for files and another one for photos and videos, and go back with one click. Save to… asks for a folder just this once. If a chosen folder is gone, things go to the usual place and Transfers says so.'],
     ['check', 'Choose several', 'Click files, or the ring on a photo. Hold <kbd>Shift</kbd> for everything in between, <kbd>Ctrl</kbd> <kbd>A</kbd> takes all and <kbd>Esc</kbd> none. A bar at the bottom shows how many and how large, with Save to this PC. Saving clears the choice, and Transfers has Try again if one fails.'],
     ['download', 'Transfers', 'Everything that moves, with Open and Show in folder. If the link breaks, it goes on where it stopped. What failed or was stopped has Try again. ']]],
+  NOTICE_TIPS,
   ['Control and grab', [
     ['mouse-pointer-2', 'Trackpad', 'Lay the phone flat and slide. Tap to click, two fingers to scroll or right click, three fingers for windows and desktops. Type opens the phone\'s keyboard.'],
     ['hand', 'Lean back', 'Hold the round pad, turn the phone, and the pointer follows. Media and volume are under your thumb.'],

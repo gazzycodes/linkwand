@@ -67,11 +67,14 @@ class SetupPage(a: MainActivity, val only: Need? = null) : Page(a) {
         if (n == Need.PHOTOS && Build.VERSION.SDK_INT >= 34) box.addView(a.label("Choose Allow all to see everything. With only some photos, the PC shows just those.", 14f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
         if (n == Need.FILES) box.addView(a.label("On the next page, switch it on for LinkWand and come back.", 14f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(10)))
         if (n == Need.BRAND && brand != null) box.addView(a.steps(brand.steps).apply { background = shape(look.card, a.dp(18).toFloat(), look.line, a.dp(1)); pad(16, 16) }, lp(MATCH_PARENT, t = a.dp(18)))
+        // How to get past Android's own guard for apps that came as a file. Shown before it's needed, because its message doesn't say.
+        if (n == Need.NOTICES) box.addView(if (s.allow.shielded) a.steps(listOf("Tap Allow and switch LinkWand on.", "If Android says \"Restricted setting\" or \"App was denied access\", close that and come back here.", "Tap App info below, then the three dots at the top, then Allow restricted settings.", "Come back and tap Allow once more.")).apply { background = shape(look.card, a.dp(18).toFloat(), look.line, a.dp(1)); pad(16, 16) } else a.label("On the next page, switch it on for LinkWand and come back.", 14f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(if (s.allow.shielded) 18 else 10)))
         val own = brand?.page(a) != null
         if (n == Need.BRAND) {
             button(Btn(a, "Open settings", "external-link", if (own) Kind.MAIN else Kind.PLAIN, 56) { if (!a.visit(s.allow.pages(n)) { paint() }) a.toast("This phone has no page for that") })
             button(Btn(a, "I've done it", "check", if (own) Kind.PLAIN else Kind.MAIN, 52) { s.store.set("brand.done", true); next(false) })
-        } else button(Btn(a, "Allow", "check", Kind.MAIN, 56) { a.allow(n) { asked(n) } })
+        } else button(Btn(a, "Allow", "check", Kind.MAIN, 56) { a.allow(n) { if (n == Need.NOTICES && s.allow.shielded && s.allow.state(n) == Is.OFF) paint() else asked(n) } })
+        if (n == Need.NOTICES && s.allow.shielded) button(Btn(a, "App info", "external-link", tall = 52) { a.visit(listOf(s.allow.own)) { paint() } })
         button(Btn(a, "Not now", tall = 52) { next(true) })
         box.addView(a.label("You can change this any time in LinkWand's Settings.", 13f, look.dim).apply { gravity = Gravity.CENTER }, lp(MATCH_PARENT, t = a.dp(14)))
     }

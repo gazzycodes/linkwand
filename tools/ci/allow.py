@@ -87,21 +87,38 @@ def pair():
         sh(f"am start -a android.intent.action.VIEW -d '{link}' {PKG}")
         if sees("Pair", s=8): break
     tap("Pair"); check("the PC asks", until(lambda: pc("state")["pairing"]["asking"], 25)); pc("answer", yes=True); return check("paired", until(lambda: phone().get("on"), 25))
-def ask_name(): l = texts(); return next((t for t in ("All set", "Ready to use", "Photos and videos", "All files", "Notifications", "Camera", "Stay awake for your PC", "One more step on this phone") if t in l), l[:6])
+def ask_name(): l = texts(); return next((t for t in ("All set", "Ready to use", "Photos and videos", "All files", "LinkWand's own notifications", "Notifications on your PC", "Camera", "Stay awake for your PC", "One more step on this phone") if t in l), l[:6])
+
+def listen_in(restricted=False):
+    """Android's page for notification access: LinkWand's own from 11 on, before that a list of apps."""
+    t = "Allow notification access"
+    if api < 30: check("Android's list of who may read notifications", sees("LinkWand", s=15)); shot("2-listen"); tap("LinkWand")
+    else: check("Android's page for LinkWand's access to notifications", sees(t, s=15), texts()[:8]); shot("2-listen"); tap(t)
+    if restricted: return
+    shot("2-listen-sure"); tap("Allow", "#button1"); check("the PC hears it, notices", until(lambda: may("notices") == "yes", 12, .03)); sh("input keyevent 4"); time.sleep(1)
+    if not isinstance(ask_name(), str): sh("input keyevent 4")
+
+def restricted():
+    """Apps that came as a file have to be let in first, from Android 13 on. The way our words describe it, step by step."""
+    fresh(); pair(); sh(f"appops set {PKG} ACCESS_RESTRICTED_SETTINGS deny"); r = ask(t="please", what="notices"); check("asked from the PC", r.get("how") == "shown" and has("asks for this"), r); check("it says what Android may answer", has("Restricted setting")); tap("Allow"); listen_in(True); time.sleep(1.5); shot("11-restricted"); print("        Android says: " + " | ".join(texts())[:300], flush=True)
+    said = until(lambda: any(w in t for t in texts() for w in ("Restricted setting", "denied access")), 4); tap("OK", "Close", "#button1", s=4) if said else None; sh("input keyevent 4"); time.sleep(1); back = has("App info", 6); check("back in LinkWand the way on is there", back, texts()[:12]); tap("App info"); time.sleep(1.5); shot("11-app-info"); more = find("More options"); check("App info has three dots", bool(more), texts()[:12])
+    if more: hit(more); shot("11-dots"); print("        behind them: " + " | ".join(texts())[:300], flush=True); check("with Allow restricted settings behind them", sees("Allow restricted settings", s=5)); tap("Allow restricted settings"); time.sleep(1.5)
+    sh("input keyevent 4"); time.sleep(1); sees("Allow", s=6) or sh("input keyevent 4"); tap("Allow"); listen_in(); check("then it's allowed", may("notices") == "yes")
 
 def yes_to_all():
     fresh(); start(); check("a new phone is told what to do", sees("Scan the code on your PC")); tap("Scan the code on your PC"); check("the camera is asked for when the code is to be read", sees(*YES)); shot("1-camera"); tap(*YES); check("and then it looks for the code", has("Point at the code")); sh("input keyevent 4")
     pair(); asked = []
-    for _ in range(7):
+    for _ in range(8):
         n = ask_name(); asked.append(n if isinstance(n, str) else str(n)); shot(f"2-{len(asked)}")
         if n in ("All set", "Ready to use") or not isinstance(n, str): break
         tap("Allow")
         if n == "All files":
             check("Android's page for all files", sees("Allow access to manage all files", s=15)); shot("2-files"); tap("Allow access to manage all files"); t = time.time(); check("the PC hears it", until(lambda: may("files") == "yes", 20, .03), f"{time.time() - t:.1f} s, before going back"); sh("input keyevent 4")
+        elif n == "Notifications on your PC": listen_in()
         elif n == "Stay awake for your PC": check("Android's own question about the background", sees("#button1")); shot("2-battery"); tap("#button1")
         else: tap(*YES); t = time.time(); k = "photos" if n.startswith("Photos") else "notes"; check(f"the PC hears it, {k}", until(lambda: may(k) == "yes", 10, .03), f"{time.time() - t:.1f} s")
         time.sleep(1)
-    want = ["Photos and videos"] + (["All files"] if api >= 30 else []) + (["Notifications"] if api >= 33 else []) + ["Stay awake for your PC", "All set"]
+    want = ["Photos and videos"] + (["All files"] if api >= 30 else []) + (["LinkWand's own notifications"] if api >= 33 else []) + ["Notifications on your PC"] + ["Stay awake for your PC", "All set"]
     check("one question at a time, and none for what is allowed already", asked == want, asked); shot("3-end"); check("the PC knows it all", may("background") == "yes" and may("camera") == "yes", phone().get("may")); tap("Done"); check("back on the first page, with nothing missing", has("Connected") and not has("still off", 1)); shot("4-home")
     p = ask(t="photos", count=50); check("the PC sees the photos", len(p.get("items", [])) > 0 and not p.get("some"), len(p.get("items", []))); p = ask(t="places"); check("and the folders", len(p.get("places", [])) > 0)
 
@@ -143,11 +160,14 @@ def from_the_pc():
 
 def no_to_all():
     fresh(); pair(); asked = []
-    for _ in range(7):
+    for _ in range(8):
         n = ask_name(); asked.append(str(n))
         if n in ("All set", "Ready to use") or not isinstance(n, str): break
         tap("Allow")
         if n == "All files": sees("Allow access to manage all files", s=15); sh("input keyevent 4")
+        elif n == "Notifications on your PC":
+            time.sleep(2); sh("input keyevent 4"); time.sleep(1.5)
+            if ask_name() == n: check("where a file has to be let in first, the question stays", has("App info")); tap("Not now")
         elif n == "Stay awake for your PC": tap("#button2")
         else: tap(*NO)
         time.sleep(1)
@@ -175,10 +195,11 @@ def update():
     # Up to 0.26 it asked for this one at the start, since 0.41 in the setup, which this test doesn't walk through on the old version.
     if api >= 33: sh(f"pm grant {PKG} android.permission.POST_NOTIFICATIONS")
     if api >= 30: sh(f"appops set {PKG} MANAGE_EXTERNAL_STORAGE allow")
-    start(); shot("10-old"); put("-r", new); check("still paired after the update", until(lambda: phone().get("on"), 60)); start(); check("only what is missing is offered", has("One thing is still off") and has("Stay awake for your PC", 2)); shot("10-new"); check("and what was allowed still is", may("photos") == "yes" and may("files") in ("yes", None) and may("camera") == "yes", phone().get("may")); tap("Set up"); check("one question", ask_name() == "Stay awake for your PC"); tap("Not now"); tap("Done"); check("after a no it stays quiet", not has("still off", 2)); tap("Settings"); check("and waits in Settings", has("Android may cut the link")); shot("10-settings")
+    start(); shot("10-old"); put("-r", new); check("still paired after the update", until(lambda: phone().get("on"), 60)); start(); check("only what is missing is offered", has("2 things are still off") and has("tay awake for your PC", 2) and has("otifications on your PC", 2)); shot("10-new"); check("and what was allowed still is", may("photos") == "yes" and may("files") in ("yes", None) and may("camera") == "yes", phone().get("may")); tap("Set up"); check("two questions, the new one first", ask_name() == "Notifications on your PC", ask_name()); tap("Not now"); check("and then the other", until(lambda: ask_name() == "Stay awake for your PC", 5), ask_name()); tap("Not now"); tap("Done"); check("after a no it stays quiet", not has("still off", 2)); tap("Settings"); check("and waits in Settings", has("Android may cut the link")); shot("10-settings")
 
 sh("settings put secure show_first_crash_dialog 0; svc power stayon true")
 step("A new user says yes to everything", yes_to_all); step("What the PC shows is live", live); step("Taken back later", taken_back); step("Asked from the PC", from_the_pc); step("A new user says no to everything", no_to_all)
+if api >= 33: step("An app that came as a file", restricted)
 if api >= 34: step("Only some photos", some_photos)
 if len(sys.argv) > 4: step("An update from the version before", update)
 print(f"{good} passed, {bad} failed" + ("" if bad else "\nALL GOOD"), flush=True); sys.exit(1 if bad else 0)

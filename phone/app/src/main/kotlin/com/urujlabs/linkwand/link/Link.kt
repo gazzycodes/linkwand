@@ -42,6 +42,8 @@ interface Host {
     fun items(op: JSONObject): Load
     /** Answers a question from the PC. */
     fun answer(q: JSONObject): Frame.Msg
+    /** The same, for questions where it matters which PC asks. */
+    fun answer(q: JSONObject, pc: String): Frame.Msg = answer(q)
     fun event(e: Event)
 }
 
@@ -226,7 +228,7 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
                 try { me.run() } finally { sessions.remove(pc.id, me); synchronized(sides) { sides.remove(pc.id) }; host.event(Event.Changed) }
             }
             "open" -> { val id = h.optLong("id"); val q = openers[id]?.takeIf { it.first == pc.id && openers.remove(id, it) }?.second ?: throw IOException("nobody waits for this"); val gate = Object(); val held = Held(s, gate); q.put(pipe to held); held.hold() }
-            "side" -> { s.soTimeout = 0; while (running && s.isConnected) { val f = pipe.read() as? Frame.Msg ?: break; pool.execute { val r = try { host.answer(f.json).also { it.json.put("ok", true) } } catch (e: Exception) { Frame.Msg(obj("ok" to false, "err" to (e.message ?: "That didn't work"))) }; r.json.put("t", "re").put("q", f.json.optLong("q")); try { pipe.write(r) } catch (_: Exception) { } } } }
+            "side" -> { s.soTimeout = 0; while (running && s.isConnected) { val f = pipe.read() as? Frame.Msg ?: break; pool.execute { val r = try { host.answer(f.json, pc.id).also { it.json.put("ok", true) } } catch (e: Exception) { Frame.Msg(obj("ok" to false, "err" to (e.message ?: "That didn't work"))) }; r.json.put("t", "re").put("q", f.json.optLong("q")); try { pipe.write(r) } catch (_: Exception) { } } } }
             "put" -> { val m = moves.firstOrNull { it.id == h.optString("batch") } ?: Move(h.optString("batch"), false, pc.id, h.optString("title")).also { add(it) }
                 if (m.p.stop || m.state == "failed") { pipe.write(Frame.Msg(obj("err" to if (m.p.stop) "Stopped on the phone" else m.err))); drain(pipe, s); return }
                 settle(m, pipe, s) { h.remove("tree"); m.got = Batch.receive(pipe, host.sink(h), m.p, m.memo, m.id) } }

@@ -50,7 +50,7 @@ class MainActivity : Activity() {
     private fun arrive(i: Intent, again: Boolean = false) {
         val own = i.component?.className == INSIDE; if (again && (own || i.data != null)) return
         val u = i.data; if (i.action == Intent.ACTION_VIEW && u?.scheme == "linkwand") { val o = Offer.parse(u.toString()); i.data = null; if (o == null) toast("That code is broken. Scan the one on your PC.") else ask("Pair with ${o.name.ifEmpty { "this PC" }}?", "It will be able to see the photos and files you allow, and share its clipboard with you. Only go on if this is your own PC and its screen shows the code.", "Pair") { open(PairPage(this, o)) }; return }
-        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "webcam" -> go(WebcamPage(this)); "webcam.live" -> go(WebcamPage(this, own)); "offer" -> { if (own) takeOffer(); go(MovesPage(this)) } else -> i.getStringExtra("page")?.takeIf { own }?.removePrefix("allow:")?.let { Need.of(it) }?.let { if (s.allow.state(it) != Is.ON) wanted(it) } }; i.removeExtra("page")
+        when (i.getStringExtra("page")) { "control" -> go(ControlPage(this, "pad")); "aim" -> go(ControlPage(this, "aim")); "moves" -> go(MovesPage(this)); "notices" -> go(NoticesPage(this)); "webcam" -> go(WebcamPage(this)); "webcam.live" -> go(WebcamPage(this, own)); "offer" -> { if (own) takeOffer(); go(MovesPage(this)) } else -> i.getStringExtra("page")?.takeIf { own }?.removePrefix("allow:")?.let { Need.of(it) }?.let { if (s.allow.state(it) != Is.ON) wanted(it) } }; i.removeExtra("page")
     }
     companion object {
         private const val INSIDE = "com.urujlabs.linkwand.ui.Inside"

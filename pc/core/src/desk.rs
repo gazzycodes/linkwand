@@ -23,6 +23,8 @@ pub enum Event {
     StopKey,
     /// Back from sleep, or the network changed.
     Woke,
+    /// Somebody clicked or answered a notification of the phone's: `{n, do, text, k}`.
+    Notice(Value),
     /// The webcam has something to say to the window.
     CamWindow(Value),
     /// The webcam has something to say to the phones, live or not.
@@ -65,4 +67,12 @@ pub trait Desk: Send + Sync + 'static {
     fn landed(&self, _: &[PathBuf], _: &Value) {}
     /// Phone came, phone left, someone wants to pair.
     fn note(&self, _: &str, _: &str) {}
+    /// Shows one of the phone's notifications for a moment. One with the same number takes its place.
+    fn pop(&self, _: &crate::notices::Pop) {}
+    /// Takes it away again, or all of them.
+    fn unpop(&self, _: Option<u64>) {}
+    /// Nobody sits here, or at least nobody who may read anything.
+    fn locked(&self) -> bool { false }
+    /// Copies something that belongs in no history.
+    fn set_code(&self, t: &str) -> Result<()> { self.set_clip(&Clip::Text(t.into())) }
 }

@@ -19,3 +19,4 @@ pub mod lab;
 pub mod pair;
 pub mod tls;
 pub mod marks;
+pub mod notices;

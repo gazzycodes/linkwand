@@ -50,7 +50,7 @@ fn read() -> Option<Clip> {
 
 /// For tests: which kinds of content are there, and what was made of them.
 #[cfg(feature = "lab")]
-pub fn describe() -> String { let mut v = vec![]; if let Ok(_o) = Open::new(None) { let mut f = 0; loop { f = unsafe { EnumClipboardFormats(f) }; if f == 0 { break } v.push(format!("{f}:{}", bytes(f).map(|b| format!("{} {:02x?}", b.len(), &b[..b.len().min(40)])).unwrap_or_default())) } } format!("{v:?} -> {}", match read() { Some(Clip::Image(b)) => format!("image {}", b.len()), Some(c) => format!("{c:?}"), None => "nothing".into() }) }
+pub fn describe() -> String { let mut v = vec![]; if let Ok(_o) = Open::new(None) { let mut f = 0; loop { f = unsafe { EnumClipboardFormats(f) }; if f == 0 { break } let mut n = [0u16; 80]; let l = unsafe { GetClipboardFormatNameW(f, &mut n) }.max(0) as usize; v.push(format!("{f} {}:{}", String::from_utf16_lossy(&n[..l]), bytes(f).map(|b| format!("{} {:02x?}", b.len(), &b[..b.len().min(40)])).unwrap_or_default())) } } format!("{v:?} -> {}", match read() { Some(Clip::Image(b)) => format!("image {}", b.len()), Some(c) => format!("{c:?}"), None => "nothing".into() }) }
 
 /// A Windows bitmap without its file header, as PNG.
 pub fn from_dib(b: &[u8]) -> Result<Vec<u8>> {
@@ -69,10 +69,14 @@ fn plain_dib(b: &[u8]) -> Result<Vec<u8>> {
     let mut o = std::io::Cursor::new(vec![]); img.write_to(&mut o, image::ImageFormat::Png)?; Ok(o.into_inner())
 }
 
-pub fn write(c: &Clip) -> Result<()> {
+pub fn write(c: &Clip) -> Result<()> { fill(c, false) }
+/// A sign-in code: to paste once, and not for Windows' clipboard history or its cloud.
+pub fn write_once(t: &str) -> Result<()> { fill(&Clip::Text(t.into()), true) }
+fn fill(c: &Clip, once: bool) -> Result<()> {
     let hwnd = HWND(WND.load(std::sync::atomic::Ordering::Relaxed) as _);
     // Prepared before opening, so the clipboard is held only for a moment.
     let mut parts: Vec<(u32, Vec<u8>)> = vec![(format(w!("LinkWandFromPhone")), vec![1])];
+    if once { for f in [w!("ExcludeClipboardContentFromMonitorProcessing"), w!("CanIncludeInClipboardHistory"), w!("CanUploadToCloudClipboard")] { parts.push((format(f), vec![0; 4])) } }
     match c {
         Clip::Text(t) => parts.push((CF_UNICODETEXT.0 as u32, t.replace("\r\n", "\n").replace('\n', "\r\n").encode_utf16().chain([0]).flat_map(|u| u.to_le_bytes()).collect())),
         Clip::Image(b) => {
