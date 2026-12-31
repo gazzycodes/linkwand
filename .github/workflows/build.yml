@@ -115,7 +115,7 @@ jobs:
     needs: app
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[34]') }}", part: "${{ fromJSON(inputs.pair && '[\"pair\"]' || inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"allow\"]' || '[\"use\",\"allow\"]') }}" } }
+    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[34]') }}", part: "${{ fromJSON(inputs.pair && '[\"pair\"]' || inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"use\"]' || '[\"use\",\"allow\"]') }}" } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
