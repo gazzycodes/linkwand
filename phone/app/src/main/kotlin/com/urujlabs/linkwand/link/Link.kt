@@ -83,6 +83,8 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
     /** What this PC was told last about the phone itself, so only changes are sent. */
     val said = ConcurrentHashMap<String, String>()
     @Volatile internal var heard = System.nanoTime()
+    /** The same by the wall clock, which goes on while the phone sleeps. */
+    @Volatile internal var heardAt = System.currentTimeMillis()
     private val out = LinkedBlockingQueue<Frame>()
     /** Round trip of the last ping, for the little signal in the app. */
     @Volatile var ping = -1L
@@ -108,7 +110,7 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
         val w = Thread({ try { while (alive) pipe.write(out.take()) } catch (_: Exception) { close() } }, "link out").apply { isDaemon = true; start() }
         try {
             while (alive) when (val f = pipe.read()) {
-                is Frame.Msg -> { heard = System.nanoTime(); hear(f) }
+                is Frame.Msg -> { heard = System.nanoTime(); heardAt = System.currentTimeMillis(); hear(f) }
                 else -> throw IOException("unexpected")
             }
         } finally { close(); w.interrupt() }

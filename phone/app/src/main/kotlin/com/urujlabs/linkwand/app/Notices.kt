@@ -60,7 +60,7 @@ class Notices(private val s: LinkWand) {
     /** What each connected PC was told, by key: only what is new or different goes out again. */
     private class Told(val line: Session) { val what = HashMap<String, String>(); /** The apps it has heard of. It can ask about no others. */ val apps = HashSet<String>() }
     private val told = HashMap<String, Told>()
-    /** When a PC was last there. What came since then is news to it. */
+    /** When a PC was last heard. A dead line can go unnoticed for minutes, and what came in that time is news to it too. What it already has, it doesn't show twice. */
     private val left = HashMap<String, Long>()
     /** Children of groups, by key. A group's own line is worth sending only while it has none. */
     private val kids = HashMap<String, String>()
@@ -94,7 +94,7 @@ class Notices(private val s: LinkWand) {
     fun look() { later { tend() } }
     private fun tend() {
         val open = on && allowed; val want = if (open) s.link.connected.filter(::wants) else emptyList()
-        for ((id, t) in told.toList()) if (want.none { it === t.line }) { told.remove(id); if (!t.line.alive) left[id] = System.currentTimeMillis() else { left.remove(id); if (t.line.settings.has("notices")) t.line.send("notice-all", "ids" to JSONArray()) } }
+        for ((id, t) in told.toList()) if (want.none { it === t.line }) { told.remove(id); if (!t.line.alive) left[id] = t.line.heardAt else { left.remove(id); if (t.line.settings.has("notices")) t.line.send("notice-all", "ids" to JSONArray()) } }
         if (want.isEmpty()) { late.clear(); if (Ears.now != null && ending == null) ending = later(if (open && s.link.connected.isEmpty()) REST else 1500) { ending = null; if (told.isEmpty()) Ears.now?.requestUnbind() }; return }
         ending?.cancel(false); ending = null
         val e = Ears.now ?: run { val t = System.currentTimeMillis(); if (t - asked > 4000) { asked = t; NotificationListenerService.requestRebind(Ears.name(c)); later(4500) { if (Ears.now == null) tend() } }; return }
