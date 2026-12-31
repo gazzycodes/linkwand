@@ -29,6 +29,7 @@ pub enum End {
 static BUSY: AtomicBool = AtomicBool::new(false);
 /// What the card says right now, for tests.
 static SAYS: Mutex<String> = Mutex::new(String::new());
+
 #[cfg(feature = "lab")]
 pub fn says() -> String {
     SAYS.lock().unwrap().clone()
@@ -174,17 +175,7 @@ fn words(t: &str, px: i32, bold: bool, most: i32) -> (i32, i32, Vec<u8>) {
         let k = DT_SINGLELINE | DT_NOPREFIX | DT_END_ELLIPSIS;
         DrawTextW(dc, &mut u, &mut r, k | DT_CALCRECT);
         let (w, h) = (r.right.clamp(1, most), r.bottom.max(1));
-        let bi = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER {
-                biSize: 40,
-                biWidth: w,
-                biHeight: -h,
-                biPlanes: 1,
-                biBitCount: 32,
-                ..Default::default()
-            },
-            ..Default::default()
-        };
+        let bi = shot::plain(w, h);
         let mut p = std::ptr::null_mut();
         let mut v = vec![0u8; (w * h) as usize];
         if let Ok(b) = CreateDIBSection(Some(s), &bi, DIB_RGB_COLORS, &mut p, None, 0) {
