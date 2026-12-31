@@ -1,0 +1,75 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231002310
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/webcam/studio.ps1
+Process ID: 4060
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.26100.0, Microsoft Windows Server 2025 Datacenter, AMD64, 4 processors
+graphics: Microsoft Hyper-V Video
+  ok    the app starts, with a webcam in it  ()
+  ok    the camera part is inside the program  (older False, newer False, can True)
+  ok    one button adds it to the lists of programs  ()
+- The Webcam page
+  ok    it draws  (Microsoft Basic Render Driver, after 1.4 s)
+  ok    the large picture can be seen in the window  (119 colours)
+  ok    and so can a small one  (81 colours)
+  ok    and this check notices when it is hidden  (1 colours)
+  ok    without a problem  ()
+- A phone that films, and calls that look
+  ok    its picture reaches the app  ()
+  ok    the camera can be seen in the window  (139 colours)
+  ok    and it moves  (68% changed)
+  ok    and so can the looks  (79 colours)
+        with the page open: {"delay":185.26437377929688,"looks":0.33798763155937195,"megabits":0.43235650658607483,"rate":5.67814302444458}
+  (this machine has no graphics card, so fewer pictures are expected)
+  ok    call-Edge: 1920x1080, 18.6 new pictures a second, 55 ms from phone to call, 95 of 100 within 92 ms
+        the app used 219% of one processor; {"delay":62.74259567260742,"looks":0.33798763155937195,"megabits":0.22383397817611694,"rate":19.625608444213867}
+  ok    call-Chrome: 1920x1080, 18.8 new pictures a second, 57 ms from phone to call, 95 of 100 within 88 ms
+        the app used 214% of one processor; {"delay":46.838871002197266,"looks":0.33798763155937195,"megabits":0.2547997236251831,"rate":17.24987030029297}
+  ok    call-Firefox: 1920x1080, 19.5 new pictures a second, 45 ms from phone to call, 95 of 100 within 65 ms
+        the app used 192% of one processor; {"delay":66.2075424194336,"looks":0.33798763155937195,"megabits":0.2020495980978012,"rate":18.33515739440918}
+  ok    the app says which program looks  (Microsoft Edge)
+  ok    call-seen: 1920x1080, on the screen for a picture
+  ok    the away card has its words  (D:\a\_temp\studio\studio\away.png)
+  ok    away-Edge: the words on the away card reach the call the right way round (fit 0.96, backwards 0.49)
+  ok    away-Firefox: the words on the away card reach the call the right way round (fit 0.97, backwards 0.49)
+  ok    nobody looks any more, so the phone may rest  ()
+
+  ok    paired
+  after 10 s: 270 ms there and back, 1 fresh starts
+  after 20 s: 67 ms there and back, 1 fresh starts
+  after 30 s: 132 ms there and back, 1 fresh starts
+  after 40 s: 18 ms there and back, 1 fresh starts
+  after 50 s: 69 ms there and back, 1 fresh starts
+  after 60 s: 1007 ms there and back, 3 fresh starts
+  after 70 s: 984 ms there and back, 8 fresh starts
+  after 80 s: 132 ms there and back, 11 fresh starts
+  after 90 s: 892 ms there and back, 12 fresh starts
+  after 100 s: 5 ms there and back, 13 fresh starts
+  after 110 s: 5 ms there and back, 13 fresh starts
+  after 120 s: 5 ms there and back, 13 fresh starts
+  after 130 s: 5 ms there and back, 13 fresh starts
+  ok    the line held
+2 passed, 0 failed
+  ok    the phone has left  ()
+- Waiting costs nothing
+  ok    with nobody looking  (0.42% of one processor, 40 MB, looking: )
+  ok    and it can be taken off the lists again  ()
+  ok    still running after all that  ()
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231002611
+**********************
