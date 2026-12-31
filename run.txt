@@ -1,0 +1,115 @@
+Android 15 (35)
+- Pairing
+  ok    a new phone is told what to do
+  ok    it asks before pairing
+  ok    the PC asks too
+  ok    connected
+  ok    the setup begins
+  ok    the phone says so
+  ok    the first tips go away with one tap
+- Webcam
+  ok    the phone says who wants a camera
+  ok    and its camera is off
+  ok    the word goes away when nobody wants it
+  ok    the page says what to do
+  ok    the picture reaches the PC  (null)
+  ok    it says who can see you
+  ok    the preview outlines what others see
+  ok    Android shows that the camera is live
+        asked for: android.widget.FrameLayout, true
+        gone with the screen reader's way
+  ok    its notification is in the shade
+  ok    swiped away
+  ok    and back by itself, because the camera goes on
+  ok    as a service of the camera kind
+  ok    pictures keep coming  (6.010459899902344 a second, this app used 3200 ms of processor in 10 s, {"delay":205.59544372558594,"looks":0,"megabits":0.16198016703128815,"rate":6.010459899902344})
+  ok    programs get them  (5.3 a second)
+        the phone says: {"can_torch":false,"delay":262,"front":false,"h":960,"hot":false,"least":1,"lens":"10","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":1,"t":"about","torch":false,"w":1280,"zoom":1}
+  ok    Desk cuts to the desk
+  ok    Away shows the card
+  ok    Face is back
+  ok    a look picked here is on the PC
+  ok    and the finished picture is shown here
+  ok    a smaller picture when lighter  ({"can_torch":false,"delay":536,"front":false,"h":960,"hot":false,"least":1,"lens":"10","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":1,"t":"about","torch":false,"w":1280,"zoom":1})
+  ok    and it goes on
+  ok    the other camera films too  ({"can_torch":true,"delay":501,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"t":"about","torch":false,"w":1024,"zoom":1})
+  ok    Desk says what it is for
+  ok    one tap has the back camera look at the desk  ({"can_torch":false,"delay":312,"front":false,"h":960,"hot":false,"least":1,"lens":"10","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":1,"t":"about","torch":false,"w":1280,"zoom":1})
+  ok    and one more the front one at the face  ({"can_torch":true,"delay":544,"front":true,"h":768,"hot":false,"least":1,"lens":"1","lenses":[{"id":"10","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"t":"about","torch":false,"w":1024,"zoom":1})
+  ok    sideways it still films  ({"delay":458.6709289550781,"looks":0,"megabits":0.26598218083381653,"rate":2.9692139625549316})
+  ok    the microphone is off by itself
+  ok    a tap here switches it on  ({"busy":0,"dry":3,"jumps":0,"microphone":"CABLE Output (Test Virtual Cable)","moments":0,"on":true,"outlets":[{"cable":false,"id":"speakers","name":"Speakers (Test)"},{"cable":true,"id":"cable","name":"CABLE Input (Test Virtual Cable)"}],"problem":null,"to":"cable"})
+  ok    the page can't be missed
+  ok    Android says so too
+  ok    the PC plays it  (4.507894515991211 s in 4 s)
+  ok    it goes on under other apps
+  ok    Mute closes it, not only the sound
+  ok    on again without a question
+  ok    the PC can mute it
+  ok    and it stays off
+  ok    with the screen off nothing listens
+  ok    back at the phone both go on, and it says so
+  ok    one tap stops both
+  ok    the next time it starts without the microphone
+  ok    the screen rests
+  ok    and it goes on filming  (3.3698019981384277 a second, 2.888272523880005 before, 1430 ms of processor in 8 s)
+  ok    a touch wakes it
+  ok    while nobody looks it rests
+        resting it used 5230 ms of processor in 8 s
+  ok    and wakes when someone does  (1681 ms)
+  ok    it goes on under other apps  ({"delay":474.221923828125,"looks":0,"megabits":0.1538628190755844,"rate":2.7199621200561523})
+  ok    dark at once, round 1
+  ok    and on again, round 1
+  ok    dark at once, round 2
+  ok    and on again, round 2
+  ok    with the screen off the camera is off  (mWakefulness=Dozing; mLastSleepTime=501937 (1066 ms ago); mLastSleepReason=sleep_button)
+  ok    the PC shows the away card
+  ok    back at the phone it goes on
+  ok    after lost Wi-Fi it goes on by itself
+  ok    Stop on the PC ends it here too
+  ok    and says so
+  ok    nothing on the PC starts it again
+  ok    a tap here does
+  ok    Stop in the notification ends it  (button true, camera off true, PC knows true)
+  ok    and the notification goes
+  ok    Stop in the notification ends it, round 1  (button true, camera off true, PC knows true)
+  ok    and the notification goes, round 1
+  ok    Stop in the notification ends it, round 2  (button true, camera off true, PC knows true)
+  ok    and the notification goes, round 2
+  ok    Stop in the notification ends it, round 3  (button true, camera off true, PC knows true)
+  ok    and the notification goes, round 3
+  ok    the page shows its button and waits
+  ok    Go live in the notification goes live  (null)
+  ok    and stops again
+76 passed, 0 failed
+ALL GOOD
+INSTRUMENTATION_CODE: -1
+- Tilting
+Starting: Intent { act=open.webcam.live cmp=com.urujlabs.linkwand/.ui.Inside (has extras) }
+  ok    live again after a new start
+  ok    on its side it shows the face
+  ok    on its side it films 16:9
+  ok    tipped over, the picture cuts to the desk
+        after 619 ms
+  ok    half way back it stays
+  ok    back up, the face
+  ok    switched off, tilting does nothing
+  ok    upright it films 4:3
+  ok    and the picture goes on
+  ok    on its other side it films 16:9
+  ok    and the picture goes on
+        left: 1280x720
+        head: 1280x960
+        right: 1280x720
+        upright2: 1280x960
+  ok    stopped
+    topResumedActivity=ActivityRecord{2f30cf4 u0 com.urujlabs.linkwand/.ui.Inside t9}
+  ok    back from the list of apps, the camera stays off
+- What the phone sent
+-rw-r--r-- 1 runner runner 14916202 Dec 31 00:01 /tmp/pc/recorded.h264
+codec_name=h264
+profile=Constrained Baseline
+width=1280
+height=960
+color_range=pc
+color_space=smpte170m
