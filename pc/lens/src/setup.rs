@@ -32,6 +32,7 @@ impl Bits {
 }
 
 struct Key(HKEY);
+
 impl Drop for Key {
     fn drop(&mut self) {
         unsafe {
