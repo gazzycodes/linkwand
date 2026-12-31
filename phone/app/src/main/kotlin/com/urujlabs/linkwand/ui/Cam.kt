@@ -99,7 +99,10 @@ class Cam(
         }
     }
 
+    fun why() = "want $want opening $opening dev ${dev != null} ses ${ses != null} no $turnNo last ${SystemClock.uptimeMillis() - last} on ${isAvailable} shown $isShown hw $isHardwareAccelerated ${width}x$height hand ${hand.looper.thread.stackTrace.take(9)}"
+
     private fun stop() {
+        android.util.Log.w("linkwandcam", "stop dev=${dev != null}")
         turnNo++
         opening = false
         req = null
@@ -115,9 +118,11 @@ class Cam(
         ses = null
         dev = null
         reader = null
+        android.util.Log.w("linkwandcam", "stopped")
     }
 
     override fun onSurfaceTextureAvailable(s: SurfaceTexture, w: Int, he: Int) {
+        android.util.Log.w("linkwandcam", "available $s")
         fit()
         h.post { start() }
     }
@@ -126,6 +131,7 @@ class Cam(
 
     // The camera lets go of it first. It starts by itself on the next one, unless it was closed on purpose.
     override fun onSurfaceTextureDestroyed(s: SurfaceTexture): Boolean {
+        android.util.Log.w("linkwandcam", "destroyed $s")
         h.post {
             stop()
             s.release()
@@ -138,6 +144,7 @@ class Cam(
     @SuppressLint("MissingPermission")
     private fun start() {
         val on = surfaceTexture
+        android.util.Log.w("linkwandcam", "start want=$want dev=${dev != null} opening=$opening on=$on")
         if (!want || dev != null || opening || on == null) return
         val no = ++turnNo
         opening = true
@@ -200,6 +207,7 @@ class Cam(
                         }
                         opening = false
                         dev = d
+                        android.util.Log.w("linkwandcam", "opened")
                         session(d, c, on, late)
                     }
 

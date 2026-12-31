@@ -34,6 +34,7 @@ use windows::Win32::{
 
 /// Told to the window: phone came, someone wants to pair, and so on.
 pub type Tell = Box<dyn Fn(&str, &str) + Send + Sync>;
+
 pub struct Windows {
     pub tell: Tell,
     pub glow: Mutex<bool>,
@@ -222,7 +223,11 @@ impl Desk for Windows {
     }
 
     fn pop(&self, p: &linkwand_core::notices::Pop) {
-        let _ = pops::pop(p);
+        let _r = pops::pop(p);
+        #[cfg(feature = "lab")]
+        if let Err(e) = _r {
+            pops::CLOSED.lock().unwrap().push(json!({"n": p.n, "failed": format!("{e:#}")}))
+        }
     }
 
     fn unpop(&self, n: Option<u64>) {

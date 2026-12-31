@@ -9,6 +9,21 @@ use windows::Win32::{
     UI::{HiDpi::*, WindowsAndMessaging::*},
 };
 
+/// The plainest picture Windows knows: four bytes for each pixel (blue, green, red, alpha), the top line first.
+pub fn plain(w: i32, h: i32) -> BITMAPINFO {
+    BITMAPINFO {
+        bmiHeader: BITMAPINFOHEADER {
+            biSize: 40,
+            biWidth: w,
+            biHeight: -h,
+            biPlanes: 1,
+            biBitCount: 32,
+            ..Default::default()
+        },
+        ..Default::default()
+    }
+}
+
 #[derive(Clone, Copy, Debug, PartialEq)]
 pub struct Area {
     pub x: i32,
@@ -156,17 +171,7 @@ impl Canvas {
     }
 
     fn rgb(&self) -> Result<image::RgbImage> {
-        let mut i = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER {
-                biSize: 40,
-                biWidth: self.w,
-                biHeight: -self.h,
-                biPlanes: 1,
-                biBitCount: 32,
-                ..Default::default()
-            },
-            ..Default::default()
-        };
+        let mut i = plain(self.w, self.h);
         let mut b = vec![0u8; (self.w * self.h * 4) as usize];
         if unsafe { GetDIBits(self.dc, self.bmp, 0, self.h as u32, Some(b.as_mut_ptr() as _), &mut i, DIB_RGB_COLORS) }
             == 0
@@ -202,17 +207,7 @@ pub fn glance(a: Area) -> Result<Vec<u8>> {
         ReleaseDC(None, s);
         r?;
     }
-    let mut i = BITMAPINFO {
-        bmiHeader: BITMAPINFOHEADER {
-            biSize: 40,
-            biWidth: a.w,
-            biHeight: -a.h,
-            biPlanes: 1,
-            biBitCount: 32,
-            ..Default::default()
-        },
-        ..Default::default()
-    };
+    let mut i = plain(a.w, a.h);
     let mut b = vec![0u8; (a.w * a.h * 4) as usize];
     if unsafe { GetDIBits(c.dc, c.bmp, 0, a.h as u32, Some(b.as_mut_ptr() as _), &mut i, DIB_RGB_COLORS) } == 0 {
         bail!("no picture possible")
