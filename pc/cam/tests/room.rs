@@ -1,10 +1,10 @@
 //! The whole room with a phone, programs and a window made of tests. The drawing is real, so it needs a graphics card
 //! or a stand-in for one.
-use serde_json::{json, Value};
 use linkwand_cam::{Eyes, Parts, Picture, Room, Show, Watcher};
 use linkwand_core::cam::{Cam, Head};
 use linkwand_studio::figure::Figure;
 use linkwand_studio::out::Out;
+use serde_json::{json, Value};
 use std::path::Path;
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -39,9 +39,11 @@ impl Show for Stage {
         s.0 += 1;
         s.1.clone_from(picture)
     }
+
     fn watchers(&self) -> Vec<Watcher> {
         self.looking.lock().unwrap().clone()
     }
+
     fn wait(&self, most: Duration) {
         drop(self.bell.wait_timeout(self.looking.lock().unwrap(), most.min(Duration::from_millis(50))))
     }
@@ -77,7 +79,8 @@ fn set() -> Set {
 impl Set {
     fn live(&mut self) {
         let heard = self.phone.clone();
-        let (run, first) = self.room.start("Test phone", &json!({}), Box::new(move |v, _| heard.lock().unwrap().push(v))).unwrap();
+        let (run, first) =
+            self.room.start("Test phone", &json!({}), Box::new(move |v, _| heard.lock().unwrap().push(v))).unwrap();
         assert_eq!(first["t"], "live");
         self.run = run
     }
@@ -146,7 +149,9 @@ fn a_microphone_needs_somewhere_to_go() {
     let mic = &s.room.state()["mic"];
     assert_eq!((&mic["on"], &mic["outlets"]), (&json!(false), &json!([])));
     assert!(mic["problem"].as_str().unwrap().contains("virtual cable"), "{mic}");
-    soon("the phone hears why", || s.told("now").iter().any(|v| v["mic"]["why"].is_string() && v["mic"]["on"] == false));
+    soon("the phone hears why", || {
+        s.told("now").iter().any(|v| v["mic"]["why"].is_string() && v["mic"]["on"] == false)
+    });
 }
 
 #[test]

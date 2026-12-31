@@ -138,7 +138,12 @@ impl Drawn {
             picture: picture(device, width, height, COLOUR),
             light: picture(device, width, height, ONE),
             tint: picture(device, width / 2, height / 2, TWO),
-            back: device.create_buffer(&wgpu::BufferDescriptor { label: Some("back"), size, usage, mapped_at_creation: false }),
+            back: device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some("back"),
+                size,
+                usage,
+                mapped_at_creation: false,
+            }),
         }
     }
 
@@ -220,7 +225,8 @@ impl Gpu {
         let info = adapter.get_info();
         let limits = wgpu::Limits::downlevel_defaults().using_resolution(adapter.limits());
         let device = wgpu::DeviceDescriptor { required_limits: limits, ..Default::default() };
-        let (device, queue) = pollster::block_on(adapter.request_device(&device)).context("the graphics card said no")?;
+        let (device, queue) =
+            pollster::block_on(adapter.request_device(&device)).context("the graphics card said no")?;
         // A picture that goes wrong is a picture less, never a reason for the program to end.
         device.on_uncaptured_error(std::sync::Arc::new(|e| eprintln!("graphics card: {e}")));
         let layout = layout(&device);
@@ -231,7 +237,12 @@ impl Gpu {
         let uniform = wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST;
         let buffer = |label, size: usize| {
             let size = size as u64;
-            device.create_buffer(&wgpu::BufferDescriptor { label: Some(label), size, usage: uniform, mapped_at_creation: false })
+            device.create_buffer(&wgpu::BufferDescriptor {
+                label: Some(label),
+                size,
+                usage: uniform,
+                mapped_at_creation: false,
+            })
         };
         let told = buffer("told", size_of::<Told>());
         let flying = buffer("flying", size_of::<Flying>() * MOST_FLYING);
@@ -246,7 +257,10 @@ impl Gpu {
             ..Default::default()
         });
         let empty = picture(&device, 1, 1, COLOUR);
-        let passes = Passes::new(&device, Layouts { all: layout.clone(), flying: flying_layout, card: info.device_type != wgpu::DeviceType::Cpu });
+        let passes = Passes::new(
+            &device,
+            Layouts { all: layout.clone(), flying: flying_layout, card: info.device_type != wgpu::DeviceType::Cpu },
+        );
         Ok(Gpu {
             name: info.name,
             pretend: info.device_type == wgpu::DeviceType::Cpu,
@@ -380,7 +394,11 @@ impl Gpu {
             wgpu::BindGroupEntry { binding: 1, resource: wgpu::BindingResource::Sampler(&self.sampler) },
         ];
         entries.extend((0..6).map(|i| wgpu::BindGroupEntry { binding: 2 + i as u32, resource: view(i) }));
-        self.device.create_bind_group(&wgpu::BindGroupDescriptor { label: None, layout: &self.layout, entries: &entries })
+        self.device.create_bind_group(&wgpu::BindGroupDescriptor {
+            label: None,
+            layout: &self.layout,
+            entries: &entries,
+        })
     }
 
     fn pass(&self, to: &mut wgpu::CommandEncoder, name: &str, from: &[&Picture], onto: &Picture) {
@@ -492,7 +510,8 @@ impl Gpu {
             self.pass(work, "matte", &[seen, mask, tiny], &u.matte)
         }
         let matte = if mask.is_some() && plan.cut { &u.matte } else { empty };
-        let blurred = plan.behind == Behind::Blur && mask.is_some() && plan.cut || plan.behind == Behind::Room && plan.sides;
+        let blurred =
+            plan.behind == Behind::Blur && mask.is_some() && plan.cut || plan.behind == Behind::Room && plan.sides;
         if !blurred {
             return (seen, matte, empty);
         }
@@ -548,7 +567,8 @@ impl Gpu {
         };
         let done = drawn.context("nothing was drawn").and_then(|d| self.bring(d, out).map(|_| d.measures()));
         if done.is_err() {
-            // Its way back may be stuck half way, and using it once more would be an error. The next picture gets a new one.
+            // Its way back may be stuck half way, and using it once more would be an error. The next picture gets a new
+            // one.
             match from {
                 For::Out => self.canvases[0] = None,
                 For::Choosing => self.sheet = None,
@@ -564,7 +584,11 @@ impl Gpu {
         let (width, height) = c.measures();
         let stride = padded(width);
         let copy = |work: &mut wgpu::CommandEncoder, from: &Picture, offset: u32| {
-            let layout = wgpu::TexelCopyBufferLayout { offset: offset as u64, bytes_per_row: Some(stride), rows_per_image: None };
+            let layout = wgpu::TexelCopyBufferLayout {
+                offset: offset as u64,
+                bytes_per_row: Some(stride),
+                rows_per_image: None,
+            };
             let to = wgpu::TexelCopyBufferInfo { buffer: &c.back, layout };
             work.copy_texture_to_buffer(from.texture.as_image_copy(), to, from.texture.size());
         };
@@ -591,7 +615,11 @@ impl Gpu {
     }
 }
 
-fn begin<'a>(work: &'a mut wgpu::CommandEncoder, onto: &Picture, load: wgpu::LoadOp<wgpu::Color>) -> wgpu::RenderPass<'a> {
+fn begin<'a>(
+    work: &'a mut wgpu::CommandEncoder,
+    onto: &Picture,
+    load: wgpu::LoadOp<wgpu::Color>,
+) -> wgpu::RenderPass<'a> {
     let ops = wgpu::Operations { load, store: wgpu::StoreOp::Store };
     let target = wgpu::RenderPassColorAttachment { view: &onto.view, depth_slice: None, resolve_target: None, ops };
     work.begin_render_pass(&wgpu::RenderPassDescriptor { color_attachments: &[Some(target)], ..Default::default() })
@@ -619,12 +647,17 @@ fn picture(device: &wgpu::Device, width: u32, height: u32, format: wgpu::Texture
 }
 
 fn numbers(binding: u32) -> wgpu::BindGroupLayoutEntry {
-    let ty = wgpu::BindingType::Buffer { ty: wgpu::BufferBindingType::Uniform, has_dynamic_offset: false, min_binding_size: None };
+    let ty = wgpu::BindingType::Buffer {
+        ty: wgpu::BufferBindingType::Uniform,
+        has_dynamic_offset: false,
+        min_binding_size: None,
+    };
     wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::VERTEX_FRAGMENT, ty, count: None }
 }
 
 fn layout(device: &wgpu::Device) -> wgpu::BindGroupLayout {
-    let fragment = |binding, ty| wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::FRAGMENT, ty, count: None };
+    let fragment =
+        |binding, ty| wgpu::BindGroupLayoutEntry { binding, visibility: wgpu::ShaderStages::FRAGMENT, ty, count: None };
     let texture = wgpu::BindingType::Texture {
         sample_type: wgpu::TextureSampleType::Float { filterable: true },
         view_dimension: wgpu::TextureViewDimension::D2,

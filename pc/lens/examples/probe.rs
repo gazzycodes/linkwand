@@ -146,11 +146,13 @@ mod windows_only {
                 }
             };
             let graph: IGraphBuilder = CoCreateInstance(&CLSID_FilterGraph, None, CLSCTX_INPROC_SERVER)?;
-            let build: ICaptureGraphBuilder2 = CoCreateInstance(&CLSID_CaptureGraphBuilder2, None, CLSCTX_INPROC_SERVER)?;
+            let build: ICaptureGraphBuilder2 =
+                CoCreateInstance(&CLSID_CaptureGraphBuilder2, None, CLSCTX_INPROC_SERVER)?;
             let grabber: IBaseFilter = CoCreateInstance(&SAMPLE_GRABBER, None, CLSCTX_INPROC_SERVER)?;
             let end: IBaseFilter = CoCreateInstance(&NULL_RENDERER, None, CLSCTX_INPROC_SERVER)?;
             let hand: ISampleGrabber = grabber.cast()?;
-            let wish = AM_MEDIA_TYPE { majortype: MFMediaType_Video, subtype: MFVideoFormat_NV12, ..Default::default() };
+            let wish =
+                AM_MEDIA_TYPE { majortype: MFMediaType_Video, subtype: MFVideoFormat_NV12, ..Default::default() };
             hand.SetMediaType(&wish).ok()?;
             hand.SetBufferSamples(true.into()).ok()?;
             graph.AddFilter(&camera, windows::core::w!("camera"))?;

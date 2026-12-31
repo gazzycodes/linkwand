@@ -1,8 +1,8 @@
 //! `looks <picture or "figure"> <folder> [look]`: every ready made look on one picture, and how long each takes.
 //! `looks speed <folder>`: only how long, on the drawn person, in both sizes.
+use linkwand_studio::figure::Figure;
 use linkwand_studio::frame::{Colours, Frame};
 use linkwand_studio::look::{ready_made, Scene, Settings};
-use linkwand_studio::figure::Figure;
 use linkwand_studio::out::Out;
 use linkwand_studio::studio::{Source, Studio};
 use std::path::Path;
@@ -21,7 +21,15 @@ fn main() -> anyhow::Result<()> {
     let picture = image::open(&args[1])?.to_rgb8();
     let (w, h) = (picture.width() as usize / 2 * 2, picture.height() as usize / 2 * 2);
     let (light, tint) = planes(&picture, w, h);
-    let frame = Frame { width: w, height: h, stride: w, light: &light, tint: &tint, turn: 0, colours: Colours { hd: true, full: false } };
+    let frame = Frame {
+        width: w,
+        height: h,
+        stride: w,
+        light: &light,
+        tint: &tint,
+        turn: 0,
+        colours: Colours { hd: true, full: false },
+    };
     let began = std::time::Instant::now();
     let mut studio = Studio::new(folder, Settings::default(), false)?;
     studio.patient();

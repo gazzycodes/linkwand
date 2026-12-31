@@ -24,9 +24,8 @@ struct Media {
 impl Media {
     fn load() -> Result<Media> {
         unsafe {
-            let library = LoadLibraryW(w!("mfplat.dll")).context(
-                "This Windows has no video parts. It's an N edition: add the Media Feature Pack in Windows' optional features.",
-            )?;
+            let library = LoadLibraryW(w!("mfplat.dll"))
+                .context("This Windows has no video parts. It's an N edition: add the Media Feature Pack in Windows' optional features.")?;
             let find = |name: PCSTR| GetProcAddress(library, name).context("a video part is missing");
             let start: Startup = std::mem::transmute(find(s!("MFStartup"))?);
             start(MF_VERSION, MFSTARTUP_LITE).ok()?;
@@ -121,7 +120,8 @@ impl Decoder {
                 self.transform.SetOutputType(0, &kind, 0)?;
                 let size = kind.GetUINT64(&MF_MT_FRAME_SIZE)?;
                 let (width, height) = ((size >> 32) as usize, size as u32 as usize);
-                self.stride = kind.GetUINT32(&MF_MT_DEFAULT_STRIDE).map_or(width, |s| (s as i32).unsigned_abs() as usize);
+                self.stride =
+                    kind.GetUINT32(&MF_MT_DEFAULT_STRIDE).map_or(width, |s| (s as i32).unsigned_abs() as usize);
                 self.rows = height;
                 let info = self.transform.GetOutputStreamInfo(0)?;
                 self.size = (info.cbSize as usize).max(self.stride * self.rows * 3 / 2);
@@ -206,4 +206,3 @@ impl Eyes for WindowsEyes {
         Ok(new)
     }
 }
-

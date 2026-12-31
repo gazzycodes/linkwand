@@ -71,7 +71,12 @@ impl Head {
 }
 
 /// Lives as long as one run of the phone's camera.
-pub async fn serve<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(line: T, cam: Arc<dyn Cam>, phone: &str, op: &Value) -> Result<()> {
+pub async fn serve<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(
+    line: T,
+    cam: Arc<dyn Cam>,
+    phone: &str,
+    op: &Value,
+) -> Result<()> {
     let (mut read, mut write) = tokio::io::split(line);
     let (tx, mut rx) = mpsc::unbounded_channel::<Frame>();
     let back = tx.clone();
@@ -100,7 +105,12 @@ pub async fn serve<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(line: T, 
     end
 }
 
-async fn hear<R: AsyncRead + Unpin>(read: &mut R, cam: &dyn Cam, run: u64, back: &mpsc::UnboundedSender<Frame>) -> Result<()> {
+async fn hear<R: AsyncRead + Unpin>(
+    read: &mut R,
+    cam: &dyn Cam,
+    run: u64,
+    back: &mpsc::UnboundedSender<Frame>,
+) -> Result<()> {
     loop {
         // A live phone says something at least every second, also while nobody looks.
         match timeout(Duration::from_secs(8), frame::read(read)).await {

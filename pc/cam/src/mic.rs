@@ -124,7 +124,9 @@ impl Stream {
             self.first += skip as f64 / PER_MS;
             self.begin_anew()
         }
-        let early = behind < -JUMP || self.loud == 0.0 && behind < 0.0 || self.comes_closer && behind < 0.0 && self.is_quiet_for(out.len());
+        let early = behind < -JUMP
+            || self.loud == 0.0 && behind < 0.0
+            || self.comes_closer && behind < 0.0 && self.is_quiet_for(out.len());
         let pace = 1.0 + (behind / 1000.0 * 0.4).clamp(-0.008, 0.008);
         for v in out {
             let there = !early && self.waiting.len() > 1;
@@ -162,7 +164,15 @@ impl Stream {
 
     /// The microphone is off. The next sound starts anew.
     pub fn stop(&mut self) {
-        *self = Stream { shown: self.shown, pictures: std::mem::take(&mut self.pictures), jumps: self.jumps, dry: self.dry, moments: self.moments, busy: self.busy, ..Stream::default() }
+        *self = Stream {
+            shown: self.shown,
+            pictures: std::mem::take(&mut self.pictures),
+            jumps: self.jumps,
+            dry: self.dry,
+            moments: self.moments,
+            busy: self.busy,
+            ..Stream::default()
+        }
     }
 }
 
@@ -173,7 +183,13 @@ pub fn measure(sound: &[f32]) -> serde_json::Value {
     let gaps = sound.chunks(RATE / 100).filter(|c| c.iter().all(|v| v.abs() < loud * 0.1)).count();
     let waves = sound.windows(2).filter(|w| w[0] < 0.0 && w[1] >= 0.0).count() as f32;
     let seconds = sound.len() as f32 / RATE as f32;
-    serde_json::json!({"loud": loud, "rough": rough, "gaps": gaps, "waves": waves / seconds.max(0.01), "seconds": seconds})
+    serde_json::json!({
+        "loud": loud,
+        "rough": rough,
+        "gaps": gaps,
+        "waves": waves / seconds.max(0.01),
+        "seconds": seconds
+    })
 }
 
 /// How much something is like a recording, piece by piece.
@@ -209,7 +225,9 @@ pub fn alike(heard: &[f32], recording: &[f32]) -> Likeness {
     };
     let sources = [at_pace(0.994), at_pace(1.0), at_pace(1.006)];
     let energy = |all: &[f32]| all.iter().map(|v| v * v).sum::<f32>();
-    let like = |a: &[f32], b: &[f32]| a.iter().zip(b).map(|(a, b)| a * b).sum::<f32>() / (energy(a) * energy(b)).sqrt().max(1e-6);
+    let like = |a: &[f32], b: &[f32]| {
+        a.iter().zip(b).map(|(a, b)| a * b).sum::<f32>() / (energy(a) * energy(b)).sqrt().max(1e-6)
+    };
     let straight = |p: &[f32]| sources.iter().flat_map(|s| s.windows(p.len())).map(|s| like(p, s)).fold(0.0, f32::max);
     // Cut at `at`: the best of all places where the first part fits well, with the second one near to where it belongs.
     let apart = 60 * RATE / 6 / 1000;
@@ -218,7 +236,8 @@ pub fn alike(heard: &[f32], recording: &[f32]) -> Likeness {
         let (of_a, of_b) = (energy(a), energy(b));
         let fits = source.windows(at).enumerate().map(|(i, s)| (i, like(a, s))).filter(|f| f.1 > 0.9);
         let both = |(i, first): (usize, f32)| {
-            let near = &source[(i + at).saturating_sub(apart).min(source.len())..(i + at + apart + b.len()).min(source.len())];
+            let near =
+                &source[(i + at).saturating_sub(apart).min(source.len())..(i + at + apart + b.len()).min(source.len())];
             let second = near.windows(b.len()).map(|s| like(b, s)).fold(0.0, f32::max);
             (first * of_a + second * of_b) / (of_a + of_b)
         };
@@ -357,7 +376,11 @@ mod tests {
             .map(|i| {
                 dice = dice.wrapping_mul(1664525).wrapping_add(1013904223);
                 wave += ((dice >> 16) as f32 / 65536.0 - 0.5 - wave) * 0.05;
-                if i % 4800 < 3600 { wave } else { 0.0 }
+                if i % 4800 < 3600 {
+                    wave
+                } else {
+                    0.0
+                }
             })
             .collect();
         let without = |from: usize| {
@@ -447,7 +470,13 @@ mod tests {
     /// Words with short pauses, over a network that holds everything back for 0.3 seconds every eight seconds.
     #[test]
     fn a_stumbling_network_costs_little() {
-        let word = |i: usize| if i % 24_000 < 19_000 { (i as f64 / 48.0 * std::f64::consts::TAU / 5.0).sin() * 9000.0 } else { 0.0 };
+        let word = |i: usize| {
+            if i % 24_000 < 19_000 {
+                (i as f64 / 48.0 * std::f64::consts::TAU / 5.0).sin() * 9000.0
+            } else {
+                0.0
+            }
+        };
         let (mut s, mut next) = (Stream::default(), 0);
         for tick in 0..6400 {
             let now = tick as f64 * 10.0;

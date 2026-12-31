@@ -1,7 +1,7 @@
-// Opens every page of the PC app's window in many sizes, with long names and full lists, and looks for what a person would stumble
-// over: something cut off, words that don't fit, buttons on top of each other, out of reach or too small. One find fails the build.
-// With WEBCAM=1 a PC side without the webcam counts as a fault too.
-// usage: node window-fit.mjs <browser> <address of the PC side> <folder for pictures>
+// Opens every page of the PC app's window in many sizes, with long names and full lists, and looks for what a person
+// would stumble over: something cut off, words that don't fit, buttons on top of each other, out of reach or too small.
+// One find fails the build. With WEBCAM=1 a PC side without the webcam counts as a fault too. usage: node
+// window-fit.mjs <browser> <address of the PC side> <folder for pictures>
 import { spawn } from 'node:child_process';
 import { mkdtempSync, mkdirSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -9,26 +9,66 @@ import { join } from 'node:path';
 
 const [program, address, folder, only = ''] = process.argv.slice(2);
 mkdirSync(folder, { recursive: true });
-const wait = (ms) => new Promise((r) => setTimeout(r, ms));
-const child = spawn(program, ['--headless=new', '--no-sandbox', '--no-first-run', '--hide-scrollbars=false', `--remote-debugging-port=${process.env.PORT || 9334}`, `--user-data-dir=${mkdtempSync(join(tmpdir(), 'f-'))}`, 'about:blank'], { stdio: 'ignore' });
-let bad = 0, seen = 0;
+const wait = ms => new Promise(r => setTimeout(r, ms));
+const child = spawn(
+  program,
+  [
+    '--headless=new',
+    '--no-sandbox',
+    '--no-first-run',
+    '--hide-scrollbars=false',
+    `--remote-debugging-port=${process.env.PORT || 9334}`,
+    `--user-data-dir=${mkdtempSync(join(tmpdir(), 'f-'))}`,
+    'about:blank',
+  ],
+  { stdio: 'ignore' },
+);
+let bad = 0,
+  seen = 0;
 async function tab() {
-  for (let i = 0; i < 300; i++) { try { return (await (await fetch(`http://127.0.0.1:${process.env.PORT || 9334}/json`)).json()).find((t) => t.type === 'page').webSocketDebuggerUrl; } catch { await wait(150); } }
+  for (let i = 0; i < 300; i++) {
+    try {
+      return (await (await fetch(`http://127.0.0.1:${process.env.PORT || 9334}/json`)).json()).find(
+        t => t.type === 'page',
+      ).webSocketDebuggerUrl;
+    } catch {
+      await wait(150);
+    }
+  }
   throw new Error('the browser did not start');
 }
 const line = new WebSocket(await tab());
-await new Promise((r) => (line.onopen = r));
-const waiting = new Map(), problems = [];
+await new Promise(r => (line.onopen = r));
+const waiting = new Map(),
+  problems = [];
 let number = 0;
 line.onmessage = ({ data }) => {
   const m = JSON.parse(data);
-  if (m.id) { waiting.get(m.id)?.(m.result ?? m.error); waiting.delete(m.id); }
-  if (m.method === 'Runtime.exceptionThrown') problems.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
+  if (m.id) {
+    waiting.get(m.id)?.(m.result ?? m.error);
+    waiting.delete(m.id);
+  }
+  if (m.method === 'Runtime.exceptionThrown')
+    problems.push(m.params.exceptionDetails.exception?.description ?? m.params.exceptionDetails.text);
 };
-const send = (method, params = {}) => new Promise((r) => { waiting.set(++number, r); line.send(JSON.stringify({ id: number, method, params })); });
-const js = async (code) => { const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true }); if (r.exceptionDetails) problems.push(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text); return r.result?.value; };
-const until = async (code, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end; await wait(40)) if (await js(code)) return true; return false; };
-const shot = async (name) => { const { data } = await send('Page.captureScreenshot', { format: 'png' }); writeFileSync(join(folder, `${name}.png`), Buffer.from(data, 'base64')); };
+const send = (method, params = {}) =>
+  new Promise(r => {
+    waiting.set(++number, r);
+    line.send(JSON.stringify({ id: number, method, params }));
+  });
+const js = async code => {
+  const r = await send('Runtime.evaluate', { expression: code, awaitPromise: true, returnByValue: true });
+  if (r.exceptionDetails) problems.push(r.exceptionDetails.exception?.description ?? r.exceptionDetails.text);
+  return r.result?.value;
+};
+const until = async (code, ms = 8000) => {
+  for (const end = Date.now() + ms; Date.now() < end; await wait(40)) if (await js(code)) return true;
+  return false;
+};
+const shot = async name => {
+  const { data } = await send('Page.captureScreenshot', { format: 'png' });
+  writeFileSync(join(folder, `${name}.png`), Buffer.from(data, 'base64'));
+};
 
 /** A phone that is connected, has a long name, many photos, deep folders and transfers in every state. */
 const STANDIN = `(() => {
@@ -55,13 +95,17 @@ const STANDIN = `(() => {
     if (m.do === 'ask') return say((answer[m.q.t] || (() => ({})))(m.q)); if (['set', 'send', 'fetch', 'find_phone', 'text'].includes(m.do)) return say({}); return real(u, o); };
 })()`;
 
-/** What is cut off, too small, or lies on something else. Names from outside, like files and phones, may end in dots; what the app says itself may not. */
+/**
+ * What is cut off, too small, or lies on something else. Names from outside, like files and phones, may end in dots;
+ * what the app says itself may not.
+ */
 const FAULTS = `(() => {
   const out = [], W = innerWidth, H = innerHeight, css = (e) => getComputedStyle(e), vis = (e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && css(e).visibility !== 'hidden' && !e.closest('[hidden]') && !e.closest('[inert]') && css(e).opacity !== '0'; };
   const name = (e) => (e.innerText || e.getAttribute('aria-label') || e.title || e.placeholder || e.className || e.tagName).trim().replace(/\\s+/g, ' ').slice(0, 44);
   const scope = document.querySelector('#sheet:not([hidden]) .box') || document.body; const box = document.querySelector('#page');
   if (document.documentElement.scrollWidth > W + 1) out.push('the page is wider than the window'); if (box.scrollWidth > box.clientWidth + 1) out.push('the page can be pushed sideways');
-  const part = (e) => { const r = e.getBoundingClientRect(); if (!e.closest('#page')) return r; const q = box.getBoundingClientRect(); return { left: Math.max(r.left, q.left), right: Math.min(r.right, q.right), top: Math.max(r.top, q.top), bottom: Math.min(r.bottom, q.bottom) }; }; // what is scrolled away lies on nothing
+  // what is scrolled away lies on nothing
+  const part = (e) => { const r = e.getBoundingClientRect(); if (!e.closest('#page')) return r; const q = box.getBoundingClientRect(); return { left: Math.max(r.left, q.left), right: Math.min(r.right, q.right), top: Math.max(r.top, q.top), bottom: Math.min(r.bottom, q.bottom) }; };
   const tap = [...scope.querySelectorAll('button,input,select,a[href],[role=switch]')].filter(vis); let n = 0;
   for (const e of tap) { n++; const r = e.getBoundingClientRect(); const nm = name(e);
     if (r.left < -1 || r.right > W + 1) out.push('cut off at the side: ' + nm);
@@ -78,42 +122,264 @@ const FAULTS = `(() => {
   { const b = document.querySelector('#nav .me i'), g = b?.querySelector('svg'); n++; if (!g) out.push('the logo is missing'); else { const r = b.getBoundingClientRect(), q = g.getBoundingClientRect(); if (Math.abs(r.width - q.width) > 1 || Math.abs(r.height - q.height) > 1 || Math.abs(r.left - q.left) > 1 || Math.abs(r.top - q.top) > 1) out.push('the logo is ' + Math.round(q.width) + ' wide in a place of ' + Math.round(r.width)); const m = b.parentElement.getBoundingClientRect(); if (q.left < m.left || q.right > m.right + 1) out.push('the logo sticks out of the menu'); } }
   return { n, out: [...new Set(out)] };
 })()`;
-const SIZES = [['usual', 1060, 740, 1], ['small', 460, 420, 1], ['narrow', 460, 900, 1], ['half', 640, 700, 1], ['between', 780, 620, 1], ['tablet', 930, 700, 1.25], ['wide', 1920, 1000, 1], ['large letters', 530, 370, 2], ['scaled', 853, 480, 2.25]];
+const SIZES = [
+  ['usual', 1060, 740, 1],
+  ['small', 460, 420, 1],
+  ['narrow', 460, 900, 1],
+  ['half', 640, 700, 1],
+  ['between', 780, 620, 1],
+  ['tablet', 930, 700, 1.25],
+  ['wide', 1920, 1000, 1],
+  ['large letters', 530, 370, 2],
+  ['scaled', 853, 480, 2.25],
+];
 try {
-  await send('Runtime.enable'); await send('Page.enable'); await send('Page.addScriptToEvaluateOnNewDocument', { source: STANDIN });
+  await send('Runtime.enable');
+  await send('Page.enable');
+  await send('Page.addScriptToEvaluateOnNewDocument', { source: STANDIN });
   // WIDE=.055 makes every letter take a little more room, as other PCs' fonts do.
-  if (process.env.WIDE) await send('Page.addScriptToEvaluateOnNewDocument', { source: `addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{letter-spacing:${+process.env.WIDE}em!important}'; document.head.append(s); })` });
-  for (const [size, width, height, scale] of SIZES) { if (only && !only.split(',').includes(size)) continue;
-    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false }); await send('Page.navigate', { url: address }); await wait(300); await until(`typeof go === 'function' && !!S && S.phones.length === 1`);
-    const look = async (what, ready) => { await wait(260); if (ready) await until(ready); /* what still moves isn't where it belongs yet */ await until(`!document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)`, 3000); const f = await js(FAULTS); seen += f?.n ?? 0; await shot(`${size.replace(' ', '-')}-${what}`); for (const x of f?.out ?? ['nothing to look at']) { bad++; console.log(`  FAIL  ${size}, ${what}: ${x}`); } };
-    if (size === 'usual' || size === 'narrow') { for (const t of await js(`THEMES.map((t) => t[0])`)) { await js(`window.__set = { theme: '${t}' }; refresh()`); await look('look-' + t, `document.documentElement.dataset.theme === '${t}'`); } await js(`window.__set = null; refresh()`); await wait(150); }
-    await look('home'); for (const p of ['cam', 'phone', 'notices', 'moves', 'copies', 'settings', 'guide']) { await js(`go('${p}')`); await look(p); const more = await js(`(() => { const p = document.querySelector('#page'); if (p.scrollHeight < p.clientHeight + 40) return false; p.scrollTop = p.scrollHeight; return true; })()`); if (more) await look(p + '-end'); }
-    await js(`go('phone'); document.querySelector('#area [data-k] .ck')?.click()`); await look('chosen', `document.querySelector('#dock.on')`); await js(`none(); tab('albums')`); await look('albums'); await js(`document.querySelector('#area .ph')?.click()`); await js(`tab('photos')`); await until(`document.querySelector('#area [data-k]')`); await js(`document.querySelectorAll('#area [data-k]')[1].click()`); await look('photo'); await js(`document.querySelector('#sheet [data-x]')?.click()`); await js(`tab('files')`); await look('places'); await js(`document.querySelector('#area [data-i]')?.click()`); await look('files');
-    await js(`document.querySelectorAll('#area [data-k]')[1]?.click()`); await look('files-chosen'); await js(`none(); window.__ev({ t: 'drag', on: true, x: 400 * devicePixelRatio, y: 300 * devicePixelRatio })`); await look('drop-into', '1'); await js(`window.__ev({ t: 'drag', on: false }); go('home'); window.__ev({ t: 'drag', on: true })`); await look('drop'); await js(`window.__ev({ t: 'drag', on: false }); window.__state = { pairing: { link: 'x', size: 21, dots: '10'.repeat(230), asking: { name: 'A phone with a really long name', model: 'Model' } } }; refresh()`); await look('asking'); await js(`window.__state = { phones: [], pairing: { link: 'x', size: 21, dots: '10'.repeat(230) } }; document.querySelector('#sheet').hidden = true; refresh()`); await look('pairing');
+  if (process.env.WIDE)
+    await send('Page.addScriptToEvaluateOnNewDocument', {
+      source: `addEventListener('DOMContentLoaded', () => { const s = document.createElement('style'); s.textContent = '*{letter-spacing:${+process.env.WIDE}em!important}'; document.head.append(s); })`,
+    });
+  for (const [size, width, height, scale] of SIZES) {
+    if (only && !only.split(',').includes(size)) continue;
+    await send('Emulation.setDeviceMetricsOverride', { width, height, deviceScaleFactor: scale, mobile: false });
+    await send('Page.navigate', { url: address });
+    await wait(300);
+    await until(`typeof go === 'function' && !!S && S.phones.length === 1`);
+    const look = async (what, ready) => {
+      await wait(260);
+      if (ready) await until(ready);
+      /* what still moves isn't where it belongs yet */ await until(
+        `!document.getAnimations().some((a) => a.playState === 'running' && a.effect?.getComputedTiming().iterations !== Infinity)`,
+        3000,
+      );
+      const f = await js(FAULTS);
+      seen += f?.n ?? 0;
+      await shot(`${size.replace(' ', '-')}-${what}`);
+      for (const x of f?.out ?? ['nothing to look at']) {
+        bad++;
+        console.log(`  FAIL  ${size}, ${what}: ${x}`);
+      }
+    };
+    if (size === 'usual' || size === 'narrow') {
+      for (const t of await js(`THEMES.map((t) => t[0])`)) {
+        await js(`window.__set = { theme: '${t}' }; refresh()`);
+        await look('look-' + t, `document.documentElement.dataset.theme === '${t}'`);
+      }
+      await js(`window.__set = null; refresh()`);
+      await wait(150);
+    }
+    await look('home');
+    for (const p of ['cam', 'phone', 'notices', 'moves', 'copies', 'settings', 'guide']) {
+      await js(`go('${p}')`);
+      await look(p);
+      const more = await js(
+        `(() => { const p = document.querySelector('#page'); if (p.scrollHeight < p.clientHeight + 40) return false; p.scrollTop = p.scrollHeight; return true; })()`,
+      );
+      if (more) await look(p + '-end');
+    }
+    await js(`go('phone'); document.querySelector('#area [data-k] .ck')?.click()`);
+    await look('chosen', `document.querySelector('#dock.on')`);
+    await js(`none(); tab('albums')`);
+    await look('albums');
+    await js(`document.querySelector('#area .ph')?.click()`);
+    await js(`tab('photos')`);
+    await until(`document.querySelector('#area [data-k]')`);
+    await js(`document.querySelectorAll('#area [data-k]')[1].click()`);
+    await look('photo');
+    await js(`document.querySelector('#sheet [data-x]')?.click()`);
+    await js(`tab('files')`);
+    await look('places');
+    await js(`document.querySelector('#area [data-i]')?.click()`);
+    await look('files');
+    await js(`document.querySelectorAll('#area [data-k]')[1]?.click()`);
+    await look('files-chosen');
+    await js(`none(); window.__ev({ t: 'drag', on: true, x: 400 * devicePixelRatio, y: 300 * devicePixelRatio })`);
+    await look('drop-into', '1');
+    await js(`window.__ev({ t: 'drag', on: false }); go('home'); window.__ev({ t: 'drag', on: true })`);
+    await look('drop');
+    await js(
+      `window.__ev({ t: 'drag', on: false }); window.__state = { pairing: { link: 'x', size: 21, dots: '10'.repeat(230), asking: { name: 'A phone with a really long name', model: 'Model' } } }; refresh()`,
+    );
+    await look('asking');
+    await js(
+      `window.__state = { phones: [], pairing: { link: 'x', size: 21, dots: '10'.repeat(230) } }; document.querySelector('#sheet').hidden = true; refresh()`,
+    );
+    await look('pairing');
     // The notifications: a card's menu, one that just came, gone ones, and every reason why there are none.
-    await js(`window.__state = null; window.__set = { notices_quiet: [['app.1', 'An app with quite a long name that never ends'], ['app.2', 'Mail'], ['app.3', 'Bank'], ['app.4', 'Shop']] }; refresh()`); await wait(200); await js(`go('notices')`); await until(`document.querySelectorAll('#shelf>*').length === 9`);
-    await js(`document.querySelector('#shelf [data-menu]').click()`); await look('notices-menu'); await js(`document.querySelector('#sheet [data-x]').click(); noticesQuiet()`); await look('notices-quiet'); await js(`document.querySelector('#sheet [data-x]').click()`);
-    const was = await js(`document.querySelectorAll('#shelf>*').length`); await js(`window.__notices.unshift({ ...window.__notices[4], n: 77, new: true, at: Date.now(), text: 'Just came', sent: [] }); window.__ev({ t: 'notices', count: { new: 1, all: 10 } })`); if (!await until(`document.querySelectorAll('#shelf>*').length === 10 && document.querySelector('#shelf>*').dataset.n === '77'`)) { bad++; console.log(`  FAIL  ${size}: a new one didn't come to the top`); } await look('notices-new');
-    if (!await js(`(() => { const i = document.querySelector('#shelf [data-n="1"] input'); return i?.value === 'half an answer'; })()`)) { bad++; console.log(`  FAIL  ${size}: a half written answer got lost`); }
-    await js(`window.__asked = 5; window.__ev({ t: 'notices', count: { new: 0, all: 10 } })`); if (!await until(`document.activeElement?.closest('[data-n]')?.dataset.n === '5' && document.activeElement.tagName === 'INPUT'`)) { bad++; console.log(`  FAIL  ${size}: a click on a pop-up didn't lead to its answer box`); }
-    await js(`document.querySelector('#shelf [data-n="77"] [data-clear]').click()`); if (!await until(`!document.querySelector('#shelf [data-n="77"]')`)) { bad++; console.log(`  FAIL  ${size}: clearing one left it there`); } await js(`document.querySelector('#n-clear').click()`); if (!await until(`!document.querySelector('#shelf').children.length && document.querySelector('#n-none').innerText.includes('All quiet')`)) { bad++; console.log(`  FAIL  ${size}: Clear all left something`); } await look('notices-none');
-    for (const [what, how] of [['old', { notices: null }], ['ask', { may: { notices: 'no' } }], ['phone-off', { notices: false }], ['gone', { on: false }]]) { await js(`window.__state = { phones: [{ ...window.__more.phones[0], ...${JSON.stringify(how)} }], notices: { new: 0, all: 0 } }; refresh()`); await wait(150); await look('notices-' + what); }
-    await js(`window.__state = null; window.__set = { notices: false }; refresh()`); await wait(150); await look('notices-off'); await js(`window.__set = null`);
+    await js(
+      `window.__state = null; window.__set = { notices_quiet: [['app.1', 'An app with quite a long name that never ends'], ['app.2', 'Mail'], ['app.3', 'Bank'], ['app.4', 'Shop']] }; refresh()`,
+    );
+    await wait(200);
+    await js(`go('notices')`);
+    await until(`document.querySelectorAll('#shelf>*').length === 9`);
+    await js(`document.querySelector('#shelf [data-menu]').click()`);
+    await look('notices-menu');
+    await js(`document.querySelector('#sheet [data-x]').click(); noticesQuiet()`);
+    await look('notices-quiet');
+    await js(`document.querySelector('#sheet [data-x]').click()`);
+    const was = await js(`document.querySelectorAll('#shelf>*').length`);
+    await js(
+      `window.__notices.unshift({ ...window.__notices[4], n: 77, new: true, at: Date.now(), text: 'Just came', sent: [] }); window.__ev({ t: 'notices', count: { new: 1, all: 10 } })`,
+    );
+    if (
+      !(await until(
+        `document.querySelectorAll('#shelf>*').length === 10 && document.querySelector('#shelf>*').dataset.n === '77'`,
+      ))
+    ) {
+      bad++;
+      console.log(`  FAIL  ${size}: a new one didn't come to the top`);
+    }
+    await look('notices-new');
+    if (
+      !(await js(
+        `(() => { const i = document.querySelector('#shelf [data-n="1"] input'); return i?.value === 'half an answer'; })()`,
+      ))
+    ) {
+      bad++;
+      console.log(`  FAIL  ${size}: a half written answer got lost`);
+    }
+    await js(`window.__asked = 5; window.__ev({ t: 'notices', count: { new: 0, all: 10 } })`);
+    if (
+      !(await until(
+        `document.activeElement?.closest('[data-n]')?.dataset.n === '5' && document.activeElement.tagName === 'INPUT'`,
+      ))
+    ) {
+      bad++;
+      console.log(`  FAIL  ${size}: a click on a pop-up didn't lead to its answer box`);
+    }
+    await js(`document.querySelector('#shelf [data-n="77"] [data-clear]').click()`);
+    if (!(await until(`!document.querySelector('#shelf [data-n="77"]')`))) {
+      bad++;
+      console.log(`  FAIL  ${size}: clearing one left it there`);
+    }
+    await js(`document.querySelector('#n-clear').click()`);
+    if (
+      !(await until(
+        `!document.querySelector('#shelf').children.length && document.querySelector('#n-none').innerText.includes('All quiet')`,
+      ))
+    ) {
+      bad++;
+      console.log(`  FAIL  ${size}: Clear all left something`);
+    }
+    await look('notices-none');
+    for (const [what, how] of [
+      ['old', { notices: null }],
+      ['ask', { may: { notices: 'no' } }],
+      ['phone-off', { notices: false }],
+      ['gone', { on: false }],
+    ]) {
+      await js(
+        `window.__state = { phones: [{ ...window.__more.phones[0], ...${JSON.stringify(how)} }], notices: { new: 0, all: 0 } }; refresh()`,
+      );
+      await wait(150);
+      await look('notices-' + what);
+    }
+    await js(`window.__state = null; window.__set = { notices: false }; refresh()`);
+    await wait(150);
+    await look('notices-off');
+    await js(`window.__set = null`);
     // The webcam's page: before the first call, with a program waiting, and live with every group of its controls.
-    if (await js(`(async () => { const r = await fetch('/do', { method: 'POST', body: JSON.stringify({ do: 'cam:state' }) }); return r.ok; })()`)) {
-      await js(`window.__state = null; refresh()`); await wait(150);
-      const cam = (more, first) => js(`(async () => { window.__cam = ${JSON.stringify(more)}; window.__first = ${!!first}; if (!window.__news) { window.__news = camNews; window.camNews = (v) => __news({ ...v, ...window.__cam, problem: '', book: { ...v.book, met: !window.__first } }); } Cam.state = null; go('cam'); camNews(await call('cam:state')); })()`), ends = async (name) => { await look(name); if (await js(`(() => { const p = document.querySelector('#page'); if (p.scrollHeight < p.clientHeight + 40) return false; p.scrollTop = p.scrollHeight; return true; })()`)) await look(name + '-end'); };
-      await cam({ show: { built_in: false, older: false }, watching: [] }, true); await ends('cam-first');
-      await cam({ show: { built_in: true, older: true, can_newer: true, newer: false }, watching: [{ name: 'A call program with a long name', w: 1280, h: 720 }], slow: true }); await ends('cam-asked');
-      const lenses = [['0', 'Back'], ['1', 'Front'], ['2', 'Wide back'], ['3', 'Close up']].map(([id, name]) => ({ id, name }));
-      for (const scene of ['face', 'desk', 'away']) { await cam({ live: 'A phone with a really long name', flows: true, scene, chosen: scene === 'away', about: { lens: '1', front: true, lenses, most: 8, least: .6, zoom: 1.4, can_torch: true, torch: false, locked: false, delay: 84 }, card: 'A graphics card with a very long name (TM) 1234', numbers: { looks: 1, rate: 30, megabits: 12.4, delay: 21 }, watching: [{ name: 'A call program with a long name', w: 1280, h: 720 }, { name: 'And one more', w: 640, h: 360 }], show: { built_in: true, older: true, newer: true, renew: true } }); await ends('cam-' + scene); }
-      for (const kind of ['looks', 'back', 'light', 'style', 'frame', 'words', 'phone']) { await js(`document.querySelector('.cam [data-kind="${kind}"]').click(); (() => { const p = document.querySelector('#page'); p.scrollTop += document.querySelector('#group').getBoundingClientRect().top - p.getBoundingClientRect().top - 60; })()`); await ends('cam-' + kind); }
-      for (const [kind, path, value] of [['back', 'backdrop', 'made'], ['back', 'backdrop', 'picture'], ['style', 'air', 'snow']]) { await js(`Cam.kind = '${kind}'; lookOf().${path} = '${value}'; drawGroup(); syncCam(); (() => { const p = document.querySelector('#page'); p.scrollTop += document.querySelector('#group').getBoundingClientRect().top - p.getBoundingClientRect().top - 60; })()`); await ends('cam-' + kind + '-' + value); }
-      await js(`document.querySelector('.cam [data-kind="looks"]').click(); document.querySelector('#savelook').click()`); await look('cam-save'); await js(`document.querySelector('#sheet [data-x]')?.click()`);
-    } else if (process.env.WEBCAM) { bad++; console.log('  FAIL  the webcam page did not open'); }
-    await js(`window.__state = { paused: true }; refresh()`); await look('paused');
+    if (
+      await js(
+        `(async () => { const r = await fetch('/do', { method: 'POST', body: JSON.stringify({ do: 'cam:state' }) }); return r.ok; })()`,
+      )
+    ) {
+      await js(`window.__state = null; refresh()`);
+      await wait(150);
+      const cam = (more, first) =>
+          js(
+            `(async () => { window.__cam = ${JSON.stringify(more)}; window.__first = ${!!first}; if (!window.__news) { window.__news = camNews; window.camNews = (v) => __news({ ...v, ...window.__cam, problem: '', book: { ...v.book, met: !window.__first } }); } Cam.state = null; go('cam'); camNews(await call('cam:state')); })()`,
+          ),
+        ends = async name => {
+          await look(name);
+          if (
+            await js(
+              `(() => { const p = document.querySelector('#page'); if (p.scrollHeight < p.clientHeight + 40) return false; p.scrollTop = p.scrollHeight; return true; })()`,
+            )
+          )
+            await look(name + '-end');
+        };
+      await cam({ show: { built_in: false, older: false }, watching: [] }, true);
+      await ends('cam-first');
+      await cam({
+        show: { built_in: true, older: true, can_newer: true, newer: false },
+        watching: [{ name: 'A call program with a long name', w: 1280, h: 720 }],
+        slow: true,
+      });
+      await ends('cam-asked');
+      const lenses = [
+        ['0', 'Back'],
+        ['1', 'Front'],
+        ['2', 'Wide back'],
+        ['3', 'Close up'],
+      ].map(([id, name]) => ({ id, name }));
+      for (const scene of ['face', 'desk', 'away']) {
+        await cam({
+          live: 'A phone with a really long name',
+          flows: true,
+          scene,
+          chosen: scene === 'away',
+          about: {
+            lens: '1',
+            front: true,
+            lenses,
+            most: 8,
+            least: 0.6,
+            zoom: 1.4,
+            can_torch: true,
+            torch: false,
+            locked: false,
+            delay: 84,
+          },
+          card: 'A graphics card with a very long name (TM) 1234',
+          numbers: { looks: 1, rate: 30, megabits: 12.4, delay: 21 },
+          watching: [
+            { name: 'A call program with a long name', w: 1280, h: 720 },
+            { name: 'And one more', w: 640, h: 360 },
+          ],
+          show: { built_in: true, older: true, newer: true, renew: true },
+        });
+        await ends('cam-' + scene);
+      }
+      for (const kind of ['looks', 'back', 'light', 'style', 'frame', 'words', 'phone']) {
+        await js(
+          `document.querySelector('.cam [data-kind="${kind}"]').click(); (() => { const p = document.querySelector('#page'); p.scrollTop += document.querySelector('#group').getBoundingClientRect().top - p.getBoundingClientRect().top - 60; })()`,
+        );
+        await ends('cam-' + kind);
+      }
+      for (const [kind, path, value] of [
+        ['back', 'backdrop', 'made'],
+        ['back', 'backdrop', 'picture'],
+        ['style', 'air', 'snow'],
+      ]) {
+        await js(
+          `Cam.kind = '${kind}'; lookOf().${path} = '${value}'; drawGroup(); syncCam(); (() => { const p = document.querySelector('#page'); p.scrollTop += document.querySelector('#group').getBoundingClientRect().top - p.getBoundingClientRect().top - 60; })()`,
+        );
+        await ends('cam-' + kind + '-' + value);
+      }
+      await js(
+        `document.querySelector('.cam [data-kind="looks"]').click(); document.querySelector('#savelook').click()`,
+      );
+      await look('cam-save');
+      await js(`document.querySelector('#sheet [data-x]')?.click()`);
+    } else if (process.env.WEBCAM) {
+      bad++;
+      console.log('  FAIL  the webcam page did not open');
+    }
+    await js(`window.__state = { paused: true }; refresh()`);
+    await look('paused');
   }
-  for (const p of new Set(problems)) { bad++; console.log(`  FAIL  the page itself: ${p}`); }
-} catch (e) { bad++; console.log(`  FAIL  ${e.stack}`); }
+  for (const p of new Set(problems)) {
+    bad++;
+    console.log(`  FAIL  the page itself: ${p}`);
+  }
+} catch (e) {
+  bad++;
+  console.log(`  FAIL  ${e.stack}`);
+}
 console.log(`${seen} things looked at, ${bad} problems`);
-child.kill(); process.exit(bad ? 1 : 0);
+child.kill();
+process.exit(bad ? 1 : 0);

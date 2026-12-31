@@ -92,7 +92,8 @@ fn still(folder: &Path) -> anyhow::Result<usize> {
             };
             // Lying on its side the camera shows all there is, so somebody close is large.
             let most = if name.starts_with("wide") { 0.66 } else { 0.52 };
-            let fine = f.size < most && f.y - f.size / 2.0 > 0.02 && f.y + f.size / 2.0 < 0.85 && (f.x - 0.5).abs() < 0.2;
+            let fine =
+                f.size < most && f.y - f.size / 2.0 > 0.02 && f.y + f.size / 2.0 < 0.85 && (f.x - 0.5).abs() < 0.2;
             room.check(fine, format!("{name}, {look}: head at {:.2} {:.2}, {:.2} high", f.x, f.y, f.size));
             failed += room.failed
         }
@@ -127,10 +128,14 @@ fn moves(folder: &Path) -> anyhow::Result<usize> {
             let trail = (late as f32 - 12.0) * EACH;
             let most = path.iter().flatten().map(far).fold(0.0, f32::max);
             // While somebody jumps up, a few pictures may cut into the hair.
-            let cut = path.iter().flatten().filter(|f| f.y - f.size / 2.0 < -0.02 || f.y + f.size / 2.0 > 1.02).count() > 4;
+            let cut =
+                path.iter().flatten().filter(|f| f.y - f.size / 2.0 < -0.02 || f.y + f.size / 2.0 > 1.02).count() > 4;
             let home = (end.x - start.x).hypot(end.y - start.y);
             room.check(right, format!("{held}, {way}: the picture goes the same way"));
-            room.check(trail < 0.6 && !cut, format!("{held}, {way}: there {trail:.2} s after the person, {most:.2} away at most, whole head in view: {}", !cut));
+            room.check(
+                trail < 0.6 && !cut,
+                format!("{held}, {way}: there {trail:.2} s after the person, {most:.2} away at most, whole head in view: {}", !cut),
+            );
             room.check(home < 0.13, format!("{held}, {way}: the head ends {home:.2} from where it was"));
             failed += room.failed
         }
@@ -155,14 +160,22 @@ fn zooms(folder: &Path) -> anyhow::Result<usize> {
                 room.studio.near = 1.0 + i as f32 / 15.0;
                 room.show(s)?;
                 if i % 5 == 0 {
-                    lost += room.head().is_none_or(|f| f.y - f.size / 2.0 < -0.06 || f.y + f.size / 2.0 > 1.06 || !(0.1..0.9).contains(&f.x)) as usize
+                    lost += room.head().is_none_or(|f| {
+                        f.y - f.size / 2.0 < -0.06 || f.y + f.size / 2.0 > 1.06 || !(0.1..0.9).contains(&f.x)
+                    }) as usize
                 }
             }
             room.stay(s, 0.7)?;
             let after = room.head().unwrap_or_default();
             room.save(&folder.join(format!("zoom-{}-{follow}.jpg", name.replace([',', ' '], "-"))))?;
             let closer = after.size / before.size.max(0.01);
-            room.check(lost == 0 && closer > 1.3, format!("zoom, {name}, follow {follow}: the head is {closer:.1} times as large, at {:.2} {:.2}, and cut {lost} times on the way", after.x, after.y));
+            room.check(
+                lost == 0 && closer > 1.3,
+                format!(
+                    "zoom, {name}, follow {follow}: the head is {closer:.1} times as large, at {:.2} {:.2}, and cut {lost} times on the way",
+                    after.x, after.y
+                ),
+            );
             failed += room.failed
         }
     }
@@ -211,7 +224,8 @@ fn edges(folder: &Path) -> anyhow::Result<usize> {
         ("dim, chair", true, (720, 960), Stance { size: 0.24, y: 0.42, dim: true, chair: true, ..Default::default() }),
         ("dim, on its side", true, (960, 540), Stance { size: 0.45, y: 0.45, dim: true, ..Default::default() }),
     ] {
-        let figures: Vec<Figure> = (0..5).map(|moment| Figure::posed(size.0, size.1, Stance { moment, ..stance })).collect();
+        let figures: Vec<Figure> =
+            (0..5).map(|moment| Figure::posed(size.0, size.1, Stance { moment, ..stance })).collect();
         let shape = size.0 as f32 / size.1 as f32;
         let mut look = ready_made().into_iter().find(|n| n.id == "studio").unwrap().look;
         (look.made, look.lamp, look.skin, look.sharp) = ("green".into(), 0.0, 0.0, 0.0);
@@ -222,11 +236,17 @@ fn edges(folder: &Path) -> anyhow::Result<usize> {
         for i in 0..24 {
             room.studio.picture(Source::Camera(&figures[i % figures.len()].frame()), &mut room.out)?;
             let (w, h) = (room.out.width as usize, room.out.height as usize);
-            let is_person: Vec<bool> = room.out.bytes[w * h..].chunks_exact(2).map(|c| c[0].abs_diff(96) as u32 + c[1].abs_diff(55) as u32 > 30).collect();
+            let is_person: Vec<bool> = room.out.bytes[w * h..]
+                .chunks_exact(2)
+                .map(|c| c[0].abs_diff(96) as u32 + c[1].abs_diff(55) as u32 > 30)
+                .collect();
             if i >= 18 {
                 let [cx, cy, across, half] = room.studio.aims();
                 for (at, person) in is_person.iter().enumerate() {
-                    let (x, y) = ((at % (w / 2)) as f32 * 2.0 / w as f32 * 2.0 - 1.0, (at / (w / 2)) as f32 * 2.0 / h as f32 * 2.0 - 1.0);
+                    let (x, y) = (
+                        (at % (w / 2)) as f32 * 2.0 / w as f32 * 2.0 - 1.0,
+                        (at / (w / 2)) as f32 * 2.0 / h as f32 * 2.0 - 1.0,
+                    );
                     let (sx, sy) = (cx + x * across, cy + y * half);
                     let true_one = (0.06..0.94).contains(&sx) && Figure::covers(&stance, sx, sy, shape) > 0.5;
                     wrong += (true_one != *person) as usize;
@@ -239,7 +259,17 @@ fn edges(folder: &Path) -> anyhow::Result<usize> {
         let (wrong, flicker) = (wrong as f32 / edge as f32, flicker as f32 / edge as f32);
         room.save(&folder.join(format!("edge-{}.png", name.replace([',', ' '], "-"))))?;
         // A black chair behind black hair in the dark can't be told apart by anybody.
-        room.check(wrong < if stance.chair { 0.3 } else if dim { 0.09 } else { 0.06 }, format!("{name}: {:.1}% of the person is cut wrong, {:.1}% flickers", wrong * 100.0, flicker * 100.0));
+        room.check(
+            wrong
+                < if stance.chair {
+                    0.3
+                } else if dim {
+                    0.09
+                } else {
+                    0.06
+                },
+            format!("{name}: {:.1}% of the person is cut wrong, {:.1}% flickers", wrong * 100.0, flicker * 100.0),
+        );
 
         // The grain of the wall, once with the room itself in view.
         room.studio.set(Settings { lines: 720, ..Default::default() });
@@ -269,7 +299,13 @@ fn edges(folder: &Path) -> anyhow::Result<usize> {
 fn cost(folder: &Path) -> anyhow::Result<usize> {
     let framing = Framing { follow: true, ..Default::default() };
     for (name, size) in [("on its side", (1920, 1080)), ("upright", (1080, 1440))] {
-        for (who, look, nobody, dim) in [("somebody", "natural", false, false), ("in the dark", "natural", false, true), ("nobody", "natural", true, false), ("with a blur", "soft", false, false), ("with a scene", "aurora", false, false)] {
+        for (who, look, nobody, dim) in [
+            ("somebody", "natural", false, false),
+            ("in the dark", "natural", false, true),
+            ("nobody", "natural", true, false),
+            ("with a blur", "soft", false, false),
+            ("with a scene", "aurora", false, false),
+        ] {
             let mut room = Room::new(folder, size, look, framing.clone())?;
             let figure = Figure::posed(size.0, size.1, Stance { nobody, dim, ..Default::default() });
             for _ in 0..40 {
@@ -282,7 +318,10 @@ fn cost(folder: &Path) -> anyhow::Result<usize> {
                 find += room.studio.took.find / 60.0;
                 draw += room.studio.took.draw / 60.0
             }
-            println!("  {name}, {who}: {:.1} ms, {find:.1} to look and {draw:.1} to draw", began.elapsed().as_secs_f32() * 1000.0 / 60.0)
+            println!(
+                "  {name}, {who}: {:.1} ms, {find:.1} to look and {draw:.1} to draw",
+                began.elapsed().as_secs_f32() * 1000.0 / 60.0
+            )
         }
     }
     Ok(0)
@@ -294,7 +333,14 @@ fn main() -> anyhow::Result<()> {
     std::fs::create_dir_all(folder)?;
     let only = std::env::args().nth(2).unwrap_or_default();
     let mut failed = 0;
-    for (name, part) in [("still", still as fn(&Path) -> anyhow::Result<usize>), ("moves", moves), ("zooms", zooms), ("calm", calm), ("edges", edges), ("cost", cost)] {
+    for (name, part) in [
+        ("still", still as fn(&Path) -> anyhow::Result<usize>),
+        ("moves", moves),
+        ("zooms", zooms),
+        ("calm", calm),
+        ("edges", edges),
+        ("cost", cost),
+    ] {
         if only.is_empty() || only == name {
             println!("{name}");
             failed += part(folder)?

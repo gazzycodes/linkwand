@@ -4,9 +4,9 @@ use crate::figure::Figure;
 use crate::flight::Flight;
 use crate::frame::{Colours, Frame, Smaller};
 use crate::gpu::{Behind, For, Gpu, Plan, Told};
-use crate::person::Mask;
 use crate::look::{colour, number, Backdrop, Look, Scene, Settings, AIR, EDGES, FRAMES, MADE, STYLES};
 use crate::out::Out;
+use crate::person::Mask;
 use crate::person::{Face, Finder};
 use anyhow::Result;
 use std::path::{Path, PathBuf};
@@ -161,8 +161,8 @@ impl Studio {
         &self.gpu.name
     }
 
-    /// True without a usable graphics card. The picture is much smaller then, so that it still moves. Test machines never
-    /// have a card, and the ones that aren't Windows leave the size alone, so that it can be tried.
+    /// True without a usable graphics card. The picture is much smaller then, so that it still moves. Test machines
+    /// never have a card, and the ones that aren't Windows leave the size alone, so that it can be tried.
     pub fn slow(&self) -> bool {
         self.slow
     }
@@ -253,7 +253,13 @@ impl Studio {
         cut |= self.scene == Scene::Face && beyond(view);
         // When only the sides are to be filled, the person hardly matters: once in a while is enough.
         let sides = cut && !look.cuts() && !self.choosing;
-        let every = if !sides { self.every } else if self.slow { 4 } else { 2 };
+        let every = if !sides {
+            self.every
+        } else if self.slow {
+            4
+        } else {
+            2
+        };
         let fresh = drawn.is_some() || self.count % every == 0 || !self.gpu.has_mask();
         if let Some(f) = seen {
             let shown = self.shown();

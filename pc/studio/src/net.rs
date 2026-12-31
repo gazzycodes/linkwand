@@ -18,17 +18,33 @@ impl Shape {
 
 enum Kind {
     /// Weights are ordered by input channel first, then output channel, because that is the order they're used in.
-    Conv { kernel: (usize, usize), stride: usize, weights: Vec<f32>, bias: Vec<f32> },
-    Depthwise { kernel: (usize, usize), stride: usize, weights: Vec<f32>, bias: Vec<f32> },
+    Conv {
+        kernel: (usize, usize),
+        stride: usize,
+        weights: Vec<f32>,
+        bias: Vec<f32>,
+    },
+    Depthwise {
+        kernel: (usize, usize),
+        stride: usize,
+        weights: Vec<f32>,
+        bias: Vec<f32>,
+    },
     /// Doubles both sides, with four new pixels from each old one.
-    UpConv { weights: Vec<f32>, bias: Vec<f32> },
+    UpConv {
+        weights: Vec<f32>,
+        bias: Vec<f32>,
+    },
     Relu,
     HardSwish,
     Logistic,
     Add,
     Mul,
     Mean,
-    Grow { corners: bool, half: bool },
+    Grow {
+        corners: bool,
+        half: bool,
+    },
     /// More channels, and the new ones are empty.
     Deepen,
     /// Half of both sides, keeping the largest of every four.
@@ -295,7 +311,8 @@ fn conv<const F: bool>(
     weights: &[f32],
     bias: &[f32],
 ) {
-    let (top, left) = (before(from.height, to.height, kernel.0, stride), before(from.width, to.width, kernel.1, stride));
+    let (top, left) =
+        (before(from.height, to.height, kernel.0, stride), before(from.width, to.width, kernel.1, stride));
     for y in 0..to.height {
         for x in 0..to.width {
             let pixel = &mut out[(y * to.width + x) * to.depth..][..to.depth];
@@ -373,7 +390,8 @@ fn depthwise<const F: bool>(
     bias: &[f32],
 ) {
     let depth = to.depth;
-    let (top, left) = (before(from.height, to.height, kernel.0, stride), before(from.width, to.width, kernel.1, stride));
+    let (top, left) =
+        (before(from.height, to.height, kernel.0, stride), before(from.width, to.width, kernel.1, stride));
     for y in 0..to.height {
         for x in 0..to.width {
             let pixel = &mut out[(y * to.width + x) * depth..][..depth];
@@ -441,7 +459,8 @@ mod tests {
 
     #[test]
     fn half_floats() {
-        for (bits, value) in [(0x3c00, 1.0), (0xc000, -2.0), (0x3555, 0.333_251_95), (0x0001, 5.960_464_5e-8), (0, 0.0)] {
+        for (bits, value) in [(0x3c00, 1.0), (0xc000, -2.0), (0x3555, 0.333_251_95), (0x0001, 5.960_464_5e-8), (0, 0.0)]
+        {
             assert_eq!(half(bits), value);
         }
     }

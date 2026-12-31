@@ -99,7 +99,7 @@ impl Sound {
             "jumps": stream.jumps,
             "dry": stream.dry,
             "moments": stream.moments,
-            "busy": stream.busy,
+            "busy": stream.busy
         })
     }
 }

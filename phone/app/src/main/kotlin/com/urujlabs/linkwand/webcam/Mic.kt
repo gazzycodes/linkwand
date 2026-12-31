@@ -21,25 +21,39 @@ import kotlin.math.abs
  * The phone's microphone while it is on, in pieces of 20 ms. Muted means closed: Android's own green dot goes out, and
  * nothing is recorded that could be sent.
  *
- * [calm] has the phone take out noise and even out loud and quiet, as in a phone call. Without it the sound is as it is.
+ * [calm] has the phone take out noise and even out loud and quiet, as in a phone call. Without it the sound is as it
+ * is.
  */
 @SuppressLint("MissingPermission")
-class Mic(private val calm: Boolean, private val h: Handler, private val piece: (ByteArray, Long) -> Unit, private val news: (Trouble) -> Unit) {
-    enum class Trouble { NONE, TAKEN, BROKEN }
+class Mic(
+    private val calm: Boolean,
+    private val h: Handler,
+    private val piece: (ByteArray, Long) -> Unit,
+    private val news: (Trouble) -> Unit,
+) {
+    enum class Trouble {
+        NONE,
+        TAKEN,
+        BROKEN,
+    }
 
     /** How loud it is now, from 0 to 1. */
-    @Volatile var level = 0f; private set
+    @Volatile
+    var level = 0f
+        private set
+
     @Volatile private var going = true
     private val record = open()
     private val helpers = if (calm) helpers(record.audioSessionId) else emptyList()
 
     /** Another app can take the microphone away. Android then hands this one silence. */
-    private val watch = object : AudioManager.AudioRecordingCallback() {
-        override fun onRecordingConfigChanged(all: List<AudioRecordingConfiguration>) {
-            val mine = all.firstOrNull { it.clientAudioSessionId == record.audioSessionId } ?: return
-            if (going) news(if (mine.isClientSilenced) Trouble.TAKEN else Trouble.NONE)
+    private val watch =
+        object : AudioManager.AudioRecordingCallback() {
+            override fun onRecordingConfigChanged(all: List<AudioRecordingConfiguration>) {
+                val mine = all.firstOrNull { it.clientAudioSessionId == record.audioSessionId } ?: return
+                if (going) news(if (mine.isClientSilenced) Trouble.TAKEN else Trouble.NONE)
+            }
         }
-    }
 
     init {
         record.registerAudioRecordingCallback({ h.post(it) }, watch)
@@ -48,14 +62,25 @@ class Mic(private val calm: Boolean, private val h: Handler, private val piece: 
             record.release()
             throw IllegalStateException("The microphone isn't free")
         }
-        Thread({ listen() }, "microphone").apply { isDaemon = true; priority = Thread.MAX_PRIORITY; start() }
+        Thread({ listen() }, "microphone").apply {
+            isDaemon = true
+            priority = Thread.MAX_PRIORITY
+            start()
+        }
     }
 
     private fun open(): AudioRecord {
         // The camera's own source picks the microphone on the side of the lens, where the phone knows it.
         val source = if (calm) MediaRecorder.AudioSource.VOICE_COMMUNICATION else MediaRecorder.AudioSource.CAMCORDER
         val least = AudioRecord.getMinBufferSize(RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT)
-        val r = AudioRecord(source, RATE, AudioFormat.CHANNEL_IN_MONO, AudioFormat.ENCODING_PCM_16BIT, maxOf(least, PIECE * 4))
+        val r =
+            AudioRecord(
+                source,
+                RATE,
+                AudioFormat.CHANNEL_IN_MONO,
+                AudioFormat.ENCODING_PCM_16BIT,
+                maxOf(least, PIECE * 4),
+            )
         if (r.state != AudioRecord.STATE_INITIALIZED) {
             r.release()
             throw IllegalStateException("This phone's microphone can't be used")
@@ -63,10 +88,12 @@ class Mic(private val calm: Boolean, private val h: Handler, private val piece: 
         return r
     }
 
-    private fun helpers(session: Int) = listOfNotNull(
-        if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(session) else null,
-        if (AutomaticGainControl.isAvailable()) AutomaticGainControl.create(session) else null,
-    ).onEach { it.enabled = true }
+    private fun helpers(session: Int) =
+        listOfNotNull(
+                if (NoiseSuppressor.isAvailable()) NoiseSuppressor.create(session) else null,
+                if (AutomaticGainControl.isAvailable()) AutomaticGainControl.create(session) else null,
+            )
+            .onEach { it.enabled = true }
 
     private fun listen() {
         var frames = 0L
@@ -83,7 +110,9 @@ class Mic(private val calm: Boolean, private val h: Handler, private val piece: 
         }
         record.unregisterAudioRecordingCallback(watch)
         for (one in helpers) one.release()
-        try { record.stop() } catch (_: IllegalStateException) { }
+        try {
+            record.stop()
+        } catch (_: IllegalStateException) {}
         record.release()
         Log.i("linkwand", "microphone closed")
     }
@@ -107,7 +136,9 @@ class Mic(private val calm: Boolean, private val h: Handler, private val piece: 
     }
 
     /** From here on nothing more is sent. The microphone itself closes within one piece. */
-    fun close() { going = false }
+    fun close() {
+        going = false
+    }
 
     private companion object {
         /** The PC counts on the same in `pc/cam/src/mic.rs`. */

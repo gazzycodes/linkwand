@@ -1,6 +1,6 @@
 //! `cargo run -p linkwand-cam --features lab --example fake_studio -- <folder> <port>`: the whole PC side without
 //! Windows, webcam included. Its window is at `http://127.0.0.1:<port>`.
-use linkwand_cam::lab::{SoftEyes, Memory};
+use linkwand_cam::lab::{Memory, SoftEyes};
 use linkwand_cam::{Eyes, Parts, Room};
 use linkwand_core::cam::Cam;
 use linkwand_core::desk::Event;

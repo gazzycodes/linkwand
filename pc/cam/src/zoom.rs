@@ -1,7 +1,7 @@
 //! One zoom, done by whoever does it better. The phone's lens only comes closer to the middle of its picture, and
-//! somebody who sits beside that is soon out of it, where nothing here can find them again. So with a person in front of
-//! the camera the phone shows everything, and the framing here comes closer to them. A desk, or a thing before the back
-//! camera, gets the lens itself, which shows more detail.
+//! somebody who sits beside that is soon out of it, where nothing here can find them again. So with a person in front
+//! of the camera the phone shows everything, and the framing here comes closer to them. A desk, or a thing before the
+//! back camera, gets the lens itself, which shows more detail.
 use serde_json::{json, Value};
 use std::time::{Duration, Instant};
 
@@ -29,7 +29,17 @@ pub struct Zoom {
 
 impl Default for Zoom {
     fn default() -> Zoom {
-        Zoom { of: Default::default(), face: 1.0, desk: 1.0, front: false, least: 1.0, most: 1.0, person: false, touched: None, lens: 1.0 }
+        Zoom {
+            of: Default::default(),
+            face: 1.0,
+            desk: 1.0,
+            front: false,
+            least: 1.0,
+            most: 1.0,
+            person: false,
+            touched: None,
+            lens: 1.0,
+        }
     }
 }
 
@@ -89,7 +99,11 @@ impl Zoom {
             return 1.0;
         }
         let (face, (_, most)) = (self.face.max(1.0), self.range(desk));
-        if most > CLOSE { face.powf(CLOSE.ln() / most.ln()) } else { face }
+        if most > CLOSE {
+            face.powf(CLOSE.ln() / most.ln())
+        } else {
+            face
+        }
     }
 
     /// What the phone's lens should do, when it does something else now.
@@ -112,7 +126,12 @@ impl Zoom {
     /// What a slider shows.
     pub fn state(&self, desk: bool) -> Value {
         let (least, most) = self.range(desk);
-        json!({"at": if desk { self.desk } else { self.face }, "least": least, "most": most, "person": self.follows(desk)})
+        json!({
+            "at": if desk { self.desk } else { self.face },
+            "least": least,
+            "most": most,
+            "person": self.follows(desk)
+        })
     }
 }
 

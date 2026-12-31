@@ -42,14 +42,37 @@ mod tests {
 
     #[test]
     fn what_a_phone_says_comes_through() {
-        let told = json!({"lens": "1", "front": true, "lenses": [{"id": "0", "name": "Back"}, {"id": "1", "name": "Front, wide"}], "zoom": 1.5, "least": 0.6, "most": 8,
-            "can_torch": false, "torch": false, "locked": true, "focuses": false, "w": 1920, "h": 1080, "delay": 42, "hot": false});
+        let told = json!({
+            "lens": "1",
+            "front": true,
+            "lenses": [{"id": "0", "name": "Back"}, {"id": "1", "name": "Front, wide"}],
+            "zoom": 1.5,
+            "least": 0.6,
+            "most": 8,
+            "can_torch": false,
+            "torch": false,
+            "locked": true,
+            "focuses": false,
+            "w": 1920,
+            "h": 1080,
+            "delay": 42,
+            "hot": false
+        });
         assert_eq!(checked(&told), told);
     }
 
     #[test]
     fn anything_else_is_left_out() {
-        let about = checked(&json!({"t": "about", "lens": 7, "front": "yes", "zoom": "2\"><b>", "delay": {"a": 1}, "torch": 1, "lenses": [{"id": "0", "name": "<i>Back</i>\""}, "x", {"id": 3}], "more": "words"}));
+        let about = checked(&json!({
+            "t": "about",
+            "lens": 7,
+            "front": "yes",
+            "zoom": "2\"><b>",
+            "delay": {"a": 1},
+            "torch": 1,
+            "lenses": [{"id": "0", "name": "<i>Back</i>\""}, "x", {"id": 3}],
+            "more": "words"
+        }));
         assert_eq!(about, json!({"lenses": [{"id": "0", "name": "iBack/i"}]}));
         assert_eq!(checked(&json!({"lenses": "none"})), json!({"lenses": []}));
     }

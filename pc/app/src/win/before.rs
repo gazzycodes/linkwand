@@ -50,7 +50,9 @@ fn quit(data: &Path) -> bool {
     for _ in 0..40 {
         std::thread::sleep(Duration::from_millis(150));
         // Only a look: opening it would count as a caller.
-        if !std::fs::read_dir(r"\\.\pipe\").is_ok_and(|mut l| l.any(|p| p.is_ok_and(|p| pipe.ends_with(&*p.file_name().to_string_lossy())))) {
+        if !std::fs::read_dir(r"\\.\pipe\")
+            .is_ok_and(|mut l| l.any(|p| p.is_ok_and(|p| pipe.ends_with(&*p.file_name().to_string_lossy()))))
+        {
             break;
         }
     }
@@ -85,7 +87,9 @@ pub fn adopt() -> Result<()> {
         // Unreadable or without keys: nothing any phone would know, so this one starts afresh and leaves that alone.
         let Some(mut v) = read(&from.join("sidekick.json")).filter(|v| cert(v).is_some()) else { return Ok(()) };
         // A new LinkWand starts green, Sidekick was blue. Whoever comes from there keeps what they see, picked or not.
-        if (v["settings"].is_object() || v["settings"].is_null()) && v["settings"]["theme"].as_str().is_none_or(str::is_empty) {
+        if (v["settings"].is_object() || v["settings"].is_null())
+            && v["settings"]["theme"].as_str().is_none_or(str::is_empty)
+        {
             v["settings"]["theme"] = "aurora".into();
         }
         std::fs::create_dir_all(&to)?;
@@ -155,9 +159,15 @@ pub fn clear() {
     if exe.exists() {
         return; // Its settings stay as long as it does. The next start tries again.
     }
-    // The page's own browser lives on for some seconds after its window, and the camera's library may still be open in a
-    // program that shows the webcam. What can't go now goes at a later start: the settings file stays until all of it is gone.
-    let left = || ["page", "studio", "camera"].iter().filter(|d| std::fs::remove_dir_all(from.join(d)).is_err() && from.join(d).exists()).count();
+    // The page's own browser lives on for some seconds after its window, and the camera's library may still be open in
+    // a program that shows the webcam. What can't go now goes at a later start: the settings file stays until all of it
+    // is gone.
+    let left = || {
+        ["page", "studio", "camera"]
+            .iter()
+            .filter(|d| std::fs::remove_dir_all(from.join(d)).is_err() && from.join(d).exists())
+            .count()
+    };
     for _ in 0..30 {
         if left() == 0 {
             break;

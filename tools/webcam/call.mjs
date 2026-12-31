@@ -10,7 +10,10 @@ const shown = how === '--shown';
 const card = how === '--words' ? `data:image/png;base64,${readFileSync(words).toString('base64')}` : '';
 const page = `<!doctype html><title>Video call</title><style>body{margin:0;background:#111;height:100vh;display:grid;place-items:center}video{width:100vw;height:100vh;object-fit:contain}canvas{display:none}</style>
 <video id=v autoplay muted playsinline></video><canvas id=c></canvas><script>${SAY}
-/** How well the words fit what the camera gave, as they are and turned around, from -1 to 1. Nothing here flips a picture. */
+/**
+ * How well the words fit what the camera gave, as they are and turned around, from -1 to 1. Nothing here flips a
+ * picture.
+ */
 async function readWords(x, card) {
   const w = 480, h = 270, small = Object.assign(document.createElement('canvas'), { width: w, height: h }).getContext('2d', { willReadFrequently: true });
   const read = (picture, of) => { small.clearRect(0, 0, w, h); small.drawImage(picture, 0, 0, w, h); const d = small.getImageData(0, 0, w, h).data; return Array.from({ length: w * h }, (_, i) => of(d, i * 4)); };
@@ -45,7 +48,11 @@ async function readWords(x, card) {
 })().catch((e) => say({ error: String(e) }));
 </script>`;
 
-const result = await open(program, page, { shown, hold: shown ? 6 : 0, more: shown ? ['--window-size=1120,700', '--window-position=60,60'] : [] });
+const result = await open(program, page, {
+  shown,
+  hold: shown ? 6 : 0,
+  more: shown ? ['--window-size=1120,700', '--window-position=60,60'] : [],
+});
 if (result.error) {
   console.log(`  FAIL  ${name}: ${result.error}`);
   process.exit(1);
@@ -53,17 +60,24 @@ if (result.error) {
 if (card) {
   writeFileSync(`shots/${name}.jpg`, Buffer.from(result.picture.split(',')[1], 'base64'));
   const good = result.right > 0.6 && result.right > result.backwards + 0.2;
-  console.log(`  ${good ? 'ok  ' : 'FAIL'}  ${name}: the words on the away card reach the call the right way round (fit ${result.right.toFixed(2)}, backwards ${result.backwards.toFixed(2)})`);
+  console.log(
+    `  ${good ? 'ok  ' : 'FAIL'}  ${name}: the words on the away card reach the call the right way round (fit ${result.right.toFixed(2)}, backwards ${result.backwards.toFixed(2)})`,
+  );
   process.exit(good ? 0 : 1);
 }
-const sent = readFileSync(times, 'utf8').trim().split('\n').map((l) => l.split(' ').map(Number));
+const sent = readFileSync(times, 'utf8')
+  .trim()
+  .split('\n')
+  .map(l => l.split(' ').map(Number));
 const ages = [];
 for (const [number, at] of result.seen) {
   const from = sent.findLast(([n, t]) => n === number && t <= at);
   if (from && at - from[1] < 2900) ages.push(at - from[1]);
 }
 ages.sort((a, b) => a - b);
-const perSecond = result.seen.length / 8, middle = ages[ages.length >> 1], slow = ages[Math.floor(ages.length * 0.95)];
+const perSecond = result.seen.length / 8,
+  middle = ages[ages.length >> 1],
+  slow = ages[Math.floor(ages.length * 0.95)];
 writeFileSync(`shots/${name}.jpg`, Buffer.from(result.picture.split(',')[1], 'base64'));
 if (shown) {
   // The look it shows covers the numbers, so this call is only for the picture of it.
@@ -73,5 +87,7 @@ if (shown) {
 // Without a graphics card a machine can't draw as fast as the phone films. The caller knows, and says what to expect.
 const least = Number(process.env.LEAST ?? 20);
 const good = perSecond >= least && ages.length > least * 5 && middle < (least < 20 ? 700 : 250);
-console.log(`  ${good ? 'ok  ' : 'FAIL'}  ${name}: ${result.size}, ${perSecond.toFixed(1)} new pictures a second, ${middle} ms from phone to call, 95 of 100 within ${slow} ms`);
+console.log(
+  `  ${good ? 'ok  ' : 'FAIL'}  ${name}: ${result.size}, ${perSecond.toFixed(1)} new pictures a second, ${middle} ms from phone to call, 95 of 100 within ${slow} ms`,
+);
 process.exit(good ? 0 : 1);

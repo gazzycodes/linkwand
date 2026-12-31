@@ -19,7 +19,9 @@ pub enum Frame {
 }
 
 impl Frame {
-    pub fn msg(v: Value) -> Frame { Frame::Msg(v, Vec::new()) }
+    pub fn msg(v: Value) -> Frame {
+        Frame::Msg(v, Vec::new())
+    }
 
     pub fn encode(&self) -> Vec<u8> {
         let (kind, a, b): (u8, Vec<u8>, &[u8]) = match self {
@@ -42,16 +44,25 @@ impl Frame {
     }
 
     pub fn decode(mut body: Vec<u8>) -> Result<Frame> {
-        if body.is_empty() { bail!("empty frame") }
+        if body.is_empty() {
+            bail!("empty frame")
+        }
         match body[0] {
             0 => {
-                if body.len() < 5 { bail!("short message") }
+                if body.len() < 5 {
+                    bail!("short message")
+                }
                 let n = u32::from_be_bytes(body[1..5].try_into()?) as usize;
-                if n > body.len() - 5 { bail!("message longer than its frame") }
+                if n > body.len() - 5 {
+                    bail!("message longer than its frame")
+                }
                 let v = serde_json::from_slice(&body[5..5 + n])?;
                 Ok(Frame::Msg(v, body.split_off(5 + n)))
             }
-            1 => { body.remove(0); Ok(Frame::Input(body)) }
+            1 => {
+                body.remove(0);
+                Ok(Frame::Input(body))
+            }
             2 => Ok(Frame::Chunk(body.split_off(1))),
             k => bail!("unknown frame {k}"),
         }
@@ -60,11 +71,15 @@ impl Frame {
 
 pub async fn read<R: AsyncRead + Unpin>(r: &mut R) -> Result<Frame> {
     let n = r.read_u32().await? as usize;
-    if n == 0 || n > MAX { bail!("bad frame length {n}") }
+    if n == 0 || n > MAX {
+        bail!("bad frame length {n}")
+    }
     // Grow with what really arrives, so a lying length can't make us reserve memory.
     let mut body = Vec::with_capacity(n.min(CHUNK + 1));
     let got = r.take(n as u64).read_to_end(&mut body).await?;
-    if got != n { bail!("link closed inside a frame") }
+    if got != n {
+        bail!("link closed inside a frame")
+    }
     Frame::decode(body)
 }
 
@@ -81,7 +96,12 @@ mod tests {
 
     #[tokio::test]
     async fn round_trip() {
-        for f in [Frame::Msg(json!({"t":"clip","text":"héllo 🌊"}), vec![1, 2, 3]), Frame::Input(vec![9; 40]), Frame::Chunk(vec![7; CHUNK]), Frame::Input(vec![])] {
+        for f in [
+            Frame::Msg(json!({"t":"clip","text":"héllo 🌊"}), vec![1, 2, 3]),
+            Frame::Input(vec![9; 40]),
+            Frame::Chunk(vec![7; CHUNK]),
+            Frame::Input(vec![]),
+        ] {
             let mut a = std::io::Cursor::new(f.encode());
             assert_eq!(read(&mut a).await.unwrap(), f);
         }
@@ -89,7 +109,14 @@ mod tests {
 
     #[tokio::test]
     async fn hostile_frames_are_refused() {
-        for bad in [vec![0, 0, 0, 0], vec![255, 255, 255, 255, 0], vec![0, 0, 0, 2, 9, 1], vec![0, 0, 0, 5, 0, 0, 0, 0, 99], vec![0, 0, 1, 0, 2, 1], vec![0, 0, 0, 6, 0, 0, 0, 0, 1, b'{']] {
+        for bad in [
+            vec![0, 0, 0, 0],
+            vec![255, 255, 255, 255, 0],
+            vec![0, 0, 0, 2, 9, 1],
+            vec![0, 0, 0, 5, 0, 0, 0, 0, 99],
+            vec![0, 0, 1, 0, 2, 1],
+            vec![0, 0, 0, 6, 0, 0, 0, 0, 1, b'{'],
+        ] {
             assert!(read(&mut std::io::Cursor::new(bad)).await.is_err());
         }
     }

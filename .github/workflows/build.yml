@@ -1,15 +1,42 @@
+# Builds both apps and uses them: on Windows with a pretend phone, and on Android with a pretend PC.
+#
+# A push to main or to a branch called try-* runs everything. Some names run less:
+#   try-windows-links*  only the parts on Windows that the commit's message names with "only: ..."
+#   try-android*        only the questions an Android asks, on all versions
+# Started by hand it takes the inputs below. The reports and pictures of each run go to branches called ci-*.
 name: build
 on:
-  push: { branches: [main, "try-*"] }
+  push:
+    branches: [main, "try-*"]
   workflow_dispatch:
-    inputs: { pair: { description: "The commit that holds the signed app, for the test beside the real keyboard and the real Sidekick", default: "" }, only: { description: "Android only, and only the steps with these words in their name", default: "" }, apis: { description: "Android versions, as a list", default: "[29,31,34,35]" }, win: { description: "Which Windows", default: "windows-latest" } }
-permissions: { contents: write }
-concurrency: { group: "build-${{ github.ref }}", cancel-in-progress: true }
+    inputs:
+      pair:
+        description: The commit that holds the signed app, for the test beside the real keyboard and the real Sidekick
+        default: ""
+      only:
+        description: Android only, and only the steps with these words in their name
+        default: ""
+      apis:
+        description: Android versions, as a list
+        default: "[29,31,34,35]"
+      win:
+        description: Which Windows
+        default: windows-latest
+permissions:
+  contents: write
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  # For tools/ci/publish.sh.
+  TOKEN: ${{ github.token }}
 jobs:
   windows:
     if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') }}
     runs-on: ${{ inputs.win || 'windows-latest' }}
     timeout-minutes: 60
+    env:
+      SHORT: ${{ startsWith(github.ref_name, 'try-windows-links') && '1' || '' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -17,59 +44,75 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
       - uses: actions/cache@v4
-        with: { path: "~/.cargo/registry\npc/target", key: "win-${{ hashFiles('pc/Cargo.lock') }}-${{ github.run_number }}", restore-keys: "win-${{ hashFiles('pc/Cargo.lock') }}\nwin-" }
+        with:
+          path: |
+            ~/.cargo/registry
+            pc/target
+          key: win-${{ hashFiles('pc/Cargo.lock') }}-${{ github.run_number }}
+          restore-keys: |
+            win-${{ hashFiles('pc/Cargo.lock') }}
+            win-
       - name: Build what people install, and the same with a door for tests
-        env: { RUSTFLAGS: "-C target-feature=+crt-static", LINKWAND_LENSES: "${{ github.workspace }}/out" }
-        run: |
-          node tools/scripts-together.mjs
-          if ($LASTEXITCODE) { exit 1 }
-          ./tools/webcam/lenses.ps1
-          if ($LASTEXITCODE) { exit 1 }
-          if ($env:GITHUB_REF_NAME -like 'try-windows-links*' -and (git log -1 --format=%B) -notcontains 'only: before') { cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab; if ($LASTEXITCODE) { exit 1 }; copy pc/target/release/linkwand.exe out/lab.exe; exit 0 }
-          cargo build --release --manifest-path pc/Cargo.toml -p linkwand
-          if ($LASTEXITCODE) { exit 1 }
-          copy pc/target/release/linkwand.exe out/LinkWand.exe
-          cargo build --release --manifest-path pc/Cargo.toml -p linkwand --features lab
-          if ($LASTEXITCODE) { exit 1 }
-          copy pc/target/release/linkwand.exe out/lab.exe
-          cargo test --release --manifest-path pc/Cargo.toml --workspace --exclude linkwand-cam --exclude linkwand-studio
-          if ($LASTEXITCODE) { exit 1 }
-          dir out
+        env:
+          RUSTFLAGS: -C target-feature=+crt-static
+          LINKWAND_LENSES: ${{ github.workspace }}/out
+        run: ./tools/ci/build.ps1
       - run: gradle -q -p phone/sim installDist
       - uses: actions/upload-artifact@v4
         with: { name: windows, path: out/LinkWand.exe, retention-days: 7 }
       - name: Use it
         timeout-minutes: 40
-        env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes|Thumbnails' || '' }}" }
+        env:
+          ONLY: ${{ env.SHORT && 'Links and words|Cards and boxes|Thumbnails' || '' }}
         run: powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
       - name: Use the webcam
-        if: ${{ always() && !startsWith(github.ref_name, 'try-windows-links') }}
+        if: ${{ always() && !env.SHORT }}
         timeout-minutes: 12
-        run: Copy-Item -Recurse phone/sim/build/install/sim out/sim; powershell -NoProfile -ExecutionPolicy Bypass -File tools/webcam/studio.ps1
+        run: |
+          Copy-Item -Recurse phone/sim/build/install/sim out/sim
+          powershell -NoProfile -ExecutionPolicy Bypass -File tools/webcam/studio.ps1
       - name: Put the pictures and the report on a branch
         if: always()
         shell: bash
+        env:
+          BRANCH: ${{ github.ref_name == 'try-windows-links' && 'links' || startsWith(github.ref_name,
+            'try-windows-links') && 'links-2' || inputs.win != 'windows-latest' && inputs.win || 'windows' }}
         run: |
-          rm -rf shots/sent.txt; cp out/LinkWand.exe shots/ || true; cd shots && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ github.ref_name == 'try-windows-links' && 'links' || startsWith(github.ref_name, 'try-windows-links') && 'links-2' || inputs.win && inputs.win != 'windows-latest' && inputs.win || 'windows' }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          rm -rf shots/sent.txt
+          cp out/LinkWand.exe shots/ || true
+          tools/ci/publish.sh shots "ci-$BRANCH" Windows
+
+  # The two sides against each other, without Windows and without Android.
   link:
-    if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
+    if: >-
+      ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') &&
+      !startsWith(github.ref_name, 'try-windows-links') }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
+    env:
+      SIM: phone/sim/build/install/sim/bin/sim
+      STANDIN: pc/target/debug/examples/fake_pc
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
       - uses: gradle/actions/setup-gradle@v4
         with: { gradle-version: "8.14.3" }
-      - run: cargo test --manifest-path pc/Cargo.toml -p linkwand-core && cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc && gradle -q -p phone/sim installDist
+      - run: cargo fmt --manifest-path pc/Cargo.toml --all --check
+      - run: cargo test --manifest-path pc/Cargo.toml -p linkwand-core
+      - run: cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc
+      - run: gradle -q -p phone/sim installDist
       - run: phone/sim/run.sh
-      - run: node tools/notices-page.mjs "$(which google-chrome)" pc/target/debug/examples/fake_pc phone/sim/build/install/sim/bin/sim /tmp/notices
-      - run: phone/sim/build/install/sim/bin/sim logic
-      - run: phone/sim/build/install/sim/bin/sim lens 40
-  # Every screen of both apps in many sizes and letter sizes: nothing cut off, nothing out of reach, nothing too small to tap.
+      - run: node tools/notices-page.mjs "$(which google-chrome)" $STANDIN $SIM /tmp/notices
+      - run: $SIM logic
+      - run: $SIM lens 40
+
+  # Every screen of both apps in many sizes and letter sizes: nothing cut off, nothing out of reach, nothing too small
+  # to tap.
   looks:
-    if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') && !startsWith(github.ref_name, 'try-windows-links') }}
+    if: >-
+      ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') &&
+      !startsWith(github.ref_name, 'try-windows-links') }}
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
@@ -80,17 +123,26 @@ jobs:
         with: { gradle-version: "8.14.3" }
       - uses: actions/setup-node@v4
         with: { node-version: 22 }
-      - run: cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc && cargo build --manifest-path pc/Cargo.toml -p linkwand-cam --features lab --example fake_studio && (phone/tools/local/warm.sh | tail -1)
+      - run: cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc
+      - run: cargo build --manifest-path pc/Cargo.toml -p linkwand-cam --features lab --example fake_studio
+      - run: phone/tools/local/warm.sh | tail -1
       - name: The PC app's window
-        run: r=0; for w in "" .055; do WIDE=$w tools/window-fit.sh "$(which google-chrome)" pc/target/debug/examples/fake_studio looks/pc$w || r=1; done; exit $r
+        run: |
+          r=0
+          for wide in "" .055; do
+            WIDE=$wide tools/window-fit.sh "$(which google-chrome)" pc/target/debug/examples/fake_studio looks/pc$wide || r=1
+          done
+          exit $r
       - name: The phone's screens
         if: always()
         run: SECONDS_MAX=1500 phone/tools/local/screens.sh
       - name: Put the pictures on a branch
         if: always()
         run: |
-          mkdir -p looks/phone && cp phone/tools/local/build/shots/*.png looks/phone/ 2>/dev/null; cd looks && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Looks, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-looks && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          mkdir -p looks/phone
+          cp phone/tools/local/build/shots/*.png looks/phone/ || true
+          tools/ci/publish.sh looks ci-looks Looks
+
   app:
     if: ${{ !startsWith(github.ref_name, 'try-windows') }}
     runs-on: ubuntu-latest
@@ -101,32 +153,66 @@ jobs:
         with: { distribution: temurin, java-version: 17 }
       - uses: gradle/actions/setup-gradle@v4
       - uses: actions/cache@v4
-        with: { path: "~/.cargo/registry\npc/target", key: "lin-${{ hashFiles('pc/Cargo.lock') }}-${{ github.run_number }}", restore-keys: "lin-${{ hashFiles('pc/Cargo.lock') }}\nlin-" }
-      - run: cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc & cd phone && ./gradlew --no-daemon :app:assembleRelease :app:assembleReleaseAndroidTest -PbuildNumber=${{ github.run_number }} && wait && mkdir ../out && cp app/build/outputs/apk/release/app-release.apk ../out/app.apk && cp app/build/outputs/apk/androidTest/release/app-release-androidTest.apk ../out/test.apk && cp ../pc/target/debug/examples/fake_pc ../out/ && cp -r ../pc/app/ui ../out/ui && ls -l ../out
-      - name: The published keyboard under both its names, and a hand to knock with in its name
+        with:
+          path: |
+            ~/.cargo/registry
+            pc/target
+          key: lin-${{ hashFiles('pc/Cargo.lock') }}-${{ github.run_number }}
+          restore-keys: |
+            lin-${{ hashFiles('pc/Cargo.lock') }}
+            lin-
+      - run: tools/ci/apk.sh ${{ github.run_number }}
+      - name: The pretend PC, with the window's files
         run: |
-          curl -sfL -o out/keyboard.apk https://github.com/gazzycodes/thumbolt/raw/apk/My-Keyboard.apk; curl -sfL -o out/thumbolt.apk https://github.com/gazzycodes/thumbolt/raw/apk/Thumbolt.apk; b=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); j=$(ls -d $ANDROID_HOME/platforms/android-3[5-9]/android.jar | head -1); mkdir k && javac -d k -cp $j tools/ci/Keyboard.java && $b/d8 --min-api 31 --output out/keyboard.dex.jar k/*.class && mv out/keyboard.dex.jar out/keyboard.dex; mkdir c && javac -d c -cp $j tools/ci/Copy.java && $b/d8 --min-api 29 --output out/copy.dex.jar c/*.class && mv out/copy.dex.jar out/copy.dex; ls -l out; [ -s out/keyboard.apk ] && [ -s out/thumbolt.apk ]
+          cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc
+          cp pc/target/debug/examples/fake_pc out/
+          cp -r pc/app/ui out/ui
+      - name: The published keyboard, and a hand to knock with in its name
+        run: tools/ci/keyboard.sh
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out, retention-days: 7 }
       - name: Put the app on its own branch
         run: |
-          mkdir -p /tmp/o && cp out/app.apk /tmp/o/unsigned.apk && cd /tmp/o && echo "${{ github.sha }} ${{ github.run_number }}" > from.txt
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-apk && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          mkdir -p /tmp/apk
+          cp out/app.apk /tmp/apk/unsigned.apk
+          tools/ci/publish.sh /tmp/apk ci-apk App
+
   phone:
     needs: app
     runs-on: ubuntu-latest
     timeout-minutes: 65
-    strategy: { fail-fast: false, matrix: { api: "${{ fromJSON(inputs.apis || '[29,31,34,35]') }}", part: "${{ fromJSON(inputs.pair && '[\"pair\"]' || inputs.only && '[\"use\"]' || startsWith(github.ref_name, 'try-android') && '[\"allow\"]' || '[\"use\",\"allow\"]') }}" } }
+    strategy:
+      fail-fast: false
+      matrix:
+        api: ${{ fromJSON(inputs.apis || '[29,31,34,35]') }}
+        # use: everything once. allow: the questions Android asks. pair: beside the real keyboard and the real Sidekick.
+        part: ${{ fromJSON(inputs.pair && '["pair"]' || inputs.only && '["use"]' ||
+          startsWith(github.ref_name, 'try-android') && '["allow"]' || '["use","allow"]') }}
+    env:
+      ONLY: ${{ inputs.only }}
+      PART: ${{ matrix.part }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/download-artifact@v4
         with: { name: android, path: out }
-      - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - run: tools/ci/kvm.sh
       - run: tools/ci/pc.sh
-      - if: inputs.pair
-        run: mkdir -p out/pair && cp out/keyboard.apk out/thumbolt.apk out/pair/ && git fetch -q --depth 1 origin ${{ inputs.pair }} 1aa26e7266927cf57597939717ba198811d69e4d ce9e35e7cf9043ffdcc48674561ecb317e1661f4 && git show ce9e35e7cf9043ffdcc48674561ecb317e1661f4:LinkWand.apk > out/pair/LinkWand-before.apk && git show ${{ inputs.pair }}:LinkWand.apk > out/pair/LinkWand.apk && git show 1aa26e7266927cf57597939717ba198811d69e4d:Sidekick.apk > out/pair/Sidekick.apk; ls -l out/pair
+      - name: The apps as people have them
+        if: inputs.pair
+        env:
+          NOW: ${{ inputs.pair }}
+          # LinkWand 0.197, and the last Sidekick.
+          BEFORE: ce9e35e7cf9043ffdcc48674561ecb317e1661f4
+          SIDEKICK: 1aa26e7266927cf57597939717ba198811d69e4d
+        run: |
+          mkdir -p out/pair
+          cp out/thumbolt.apk out/pair/Thumbolt.apk
+          git fetch -q --depth 1 origin $NOW $BEFORE $SIDEKICK
+          git show $NOW:LinkWand.apk >out/pair/LinkWand.apk
+          git show $BEFORE:LinkWand.apk >out/pair/LinkWand-before.apk
+          git show $SIDEKICK:Sidekick.apk >out/pair/Sidekick.apk
+          ls -l out/pair
       - uses: reactivecircus/android-emulator-runner@v2
-        env: { ONLY: "${{ inputs.only }}", PART: "${{ matrix.part }}" }
         with:
           api-level: ${{ matrix.api }}
           target: ${{ matrix.api < 30 && 'default' || 'google_apis' }}
@@ -135,11 +221,14 @@ jobs:
           cores: 4
           ram-size: 4096M
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene -virtualscene-poster wall=/tmp/pc/monitor.png
+          emulator-options: >-
+            -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -no-snapshot -camera-back virtualscene
+            -virtualscene-poster wall=/tmp/pc/monitor.png
           pre-emulator-launch-script: ./tools/ci/poster.sh
           script: ./tools/ci/emulator.sh ${{ matrix.api }}
       - name: Put pictures and report on a branch
         if: always()
         run: |
-          sudo apt-get install -y -q imagemagick >/dev/null 2>&1; mkdir -p ci-out && cd ci-out && for f in $(find . -name '*.png'); do convert "$f" -resize 540x "${f%.png}.jpg" 2>/dev/null && rm "$f"; done
-          git init -q -b w && git add . && git -c user.name=build -c user.email=build@users.noreply.github.com commit -qm "Android ${{ matrix.api }}, ${{ matrix.part }}, build ${{ github.run_number }}" && for k in 1 2 3 4 5; do git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" w:refs/heads/ci-${{ matrix.part == 'allow' && 'allow' || 'android' }}-${{ matrix.api }} && break; [ $k = 5 ] && exit 1; sleep $((k * 7)); done
+          tools/ci/pictures.sh
+          tools/ci/publish.sh ci-out "ci-${{ matrix.part == 'allow' && 'allow' || 'android' }}-${{ matrix.api }}" \
+            "Android ${{ matrix.api }}, ${{ matrix.part }}"

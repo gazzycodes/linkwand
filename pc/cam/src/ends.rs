@@ -74,9 +74,11 @@ impl Speakers for Mute {
     fn list(&self) -> Vec<Outlet> {
         vec![]
     }
+
     fn play(&self, _: &str, _: Arc<Mutex<Stream>>) -> Result<Box<dyn Player>> {
         anyhow::bail!("This PC can't play sound")
     }
+
     fn now(&self) -> f64 {
         0.0
     }
@@ -99,6 +101,7 @@ pub trait Show: Send + Sync + 'static {
     fn state(&self) -> serde_json::Value {
         serde_json::Value::Null
     }
+
     /// Something the window wants done about that.
     fn ask(&self, _: &serde_json::Value) -> Result<serde_json::Value> {
         anyhow::bail!("not here")

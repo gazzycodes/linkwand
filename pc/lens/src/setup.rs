@@ -2,7 +2,7 @@
 use crate::{ids, show, BEFORE, NAME};
 use std::path::Path;
 use windows::core::{s, w, Error, Interface, Result, GUID, HRESULT, HSTRING, PCWSTR};
-use windows::Win32::Foundation::{E_NOTIMPL, ERROR_FILE_NOT_FOUND, WIN32_ERROR};
+use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, E_NOTIMPL, WIN32_ERROR};
 use windows::Win32::Media::MediaFoundation::*;
 use windows::Win32::System::LibraryLoader::{GetProcAddress, LoadLibraryW};
 use windows::Win32::System::Registry::*;
@@ -139,8 +139,7 @@ fn file_of(root: HKEY, id: &GUID, bits: Bits) -> Option<String> {
     let view = if bits == Bits::B64 { RRF_SUBKEY_WOW6464KEY } else { RRF_SUBKEY_WOW6432KEY };
     let flags = RRF_RT_REG_SZ | view;
     let place = Some(text.as_mut_ptr() as *mut _);
-    let found =
-        unsafe { RegGetValueW(root, &path, PCWSTR::null(), flags, None, place, Some(&mut length)) };
+    let found = unsafe { RegGetValueW(root, &path, PCWSTR::null(), flags, None, place, Some(&mut length)) };
     found.ok().ok()?;
     let end = text.iter().position(|u| *u == 0).unwrap_or(text.len());
     Some(String::from_utf16_lossy(&text[..end]))

@@ -50,7 +50,8 @@ impl Frame<'_> {
     /// How dark it is, from 0 by day to 1 where a camera sees little but grain. A look at some of the pixels is enough.
     pub fn darkness(&self) -> f32 {
         let rows = (0..self.height).step_by(self.height.div_ceil(40));
-        let some = rows.flat_map(|y| self.light[y * self.stride..][..self.width].iter().step_by(self.width.div_ceil(60)));
+        let some =
+            rows.flat_map(|y| self.light[y * self.stride..][..self.width].iter().step_by(self.width.div_ceil(60)));
         let (sum, count) = some.fold((0usize, 0usize), |(sum, count), v| (sum + *v as usize, count + 1));
         let mean = sum as f32 / count.max(1) as f32 / 255.0;
         ((0.36 - mean) / 0.16).clamp(0.0, 1.0)
@@ -147,7 +148,15 @@ mod tests {
         }
         let tint = vec![128u8; 64 * 16];
         for (turn, corner) in [(0, (0, 0)), (1, (1, 0)), (2, (1, 1)), (3, (0, 1))] {
-            let f = Frame { width: 64, height: 32, stride: 64, light: &light, tint: &tint, turn, colours: Colours { hd: true, full: true } };
+            let f = Frame {
+                width: 64,
+                height: 32,
+                stride: 64,
+                light: &light,
+                tint: &tint,
+                turn,
+                colours: Colours { hd: true, full: true },
+            };
             let (w, h) = f.upright();
             let mut out = vec![0; w * h / 16 * 4];
             f.shrink(&mut out, w / 4, [0, 0, w / 4, h / 4]);
@@ -162,7 +171,15 @@ mod tests {
     fn a_smaller_picture_keeps_its_place_and_colours() {
         let light: Vec<u8> = (0..1920 * 1080).map(|i| if i % 1920 < 960 { 40 } else { 200 }).collect();
         let tint: Vec<u8> = (0..1920 * 540).map(|i| if i % 2 == 0 { 90 } else { 150 }).collect();
-        let f = Frame { width: 1920, height: 1080, stride: 1920, light: &light, tint: &tint, turn: 1, colours: Colours::default() };
+        let f = Frame {
+            width: 1920,
+            height: 1080,
+            stride: 1920,
+            light: &light,
+            tint: &tint,
+            turn: 1,
+            colours: Colours::default(),
+        };
         let mut small = Smaller::default();
         let s = small.of(&f);
         assert_eq!((s.width, s.height, s.stride, s.turn), (640, 360, 640, 1));

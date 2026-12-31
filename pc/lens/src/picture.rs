@@ -47,7 +47,15 @@ impl Nv12 {
         let (luma, chroma) = out.bytes.split_at_mut(split);
         let stride = width as usize;
         shrink::<1>(self.luma(), w, h, &mut luma[top * stride + left..], stride, inner_w, inner_h);
-        shrink::<2>(self.chroma(), w / 2, h / 2, &mut chroma[top / 2 * stride + left..], stride, inner_w / 2, inner_h / 2);
+        shrink::<2>(
+            self.chroma(),
+            w / 2,
+            h / 2,
+            &mut chroma[top / 2 * stride + left..],
+            stride,
+            inner_w / 2,
+            inner_h / 2,
+        );
         out
     }
 

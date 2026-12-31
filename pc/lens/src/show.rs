@@ -121,9 +121,9 @@ impl Shape {
         }
         let info = (kind.pbFormat as *const VIDEOINFOHEADER).read_unaligned();
         let (width, height) = (info.bmiHeader.biWidth, info.bmiHeader.biHeight.abs());
-        let mut found = shapes().into_iter().find(|s| {
-            s.layout() == kind.subtype && s.width as i32 == width && s.height as i32 == height
-        })?;
+        let mut found = shapes()
+            .into_iter()
+            .find(|s| s.layout() == kind.subtype && s.width as i32 == width && s.height as i32 == height)?;
         if info.AvgTimePerFrame > 0 {
             found.every = info.AvgTimePerFrame.clamp(166_666, 10_000_000)
         }
@@ -283,6 +283,7 @@ struct Start {
     at: i64,
     here: Instant,
 }
+
 unsafe impl Send for Start {}
 
 impl Start {
@@ -327,7 +328,8 @@ impl Pin {
     /// Starts the thread that delivers pictures.
     fn go(&self) -> Result<()> {
         let mut wire = self.wire();
-        let (Some(input), Some(allocator), Some(shape)) = (wire.input.clone(), wire.allocator.clone(), wire.shape) else {
+        let (Some(input), Some(allocator), Some(shape)) = (wire.input.clone(), wire.allocator.clone(), wire.shape)
+        else {
             // Nobody is connected, so there is nothing to do.
             return Ok(());
         };
@@ -535,15 +537,19 @@ impl IPin_Impl for Pin_Impl {
     fn QueryInternalConnections(&self, _: OutRef<IPin>, _: *mut u32) -> Result<()> {
         Err(E_NOTIMPL.into())
     }
+
     fn EndOfStream(&self) -> Result<()> {
         Err(E_UNEXPECTED.into())
     }
+
     fn BeginFlush(&self) -> Result<()> {
         Err(E_UNEXPECTED.into())
     }
+
     fn EndFlush(&self) -> Result<()> {
         Err(E_UNEXPECTED.into())
     }
+
     fn NewSegment(&self, _: i64, _: i64, _: f64) -> Result<()> {
         Ok(())
     }
@@ -714,6 +720,7 @@ impl IEnumPins_Impl for Pins_Impl {
             S_FALSE
         }
     }
+
     fn Skip(&self, count: u32) -> Result<()> {
         let left = 1 - self.at.load(SeqCst);
         self.at.store(1, SeqCst);
@@ -722,10 +729,12 @@ impl IEnumPins_Impl for Pins_Impl {
         }
         Ok(())
     }
+
     fn Reset(&self) -> Result<()> {
         self.at.store(0, SeqCst);
         Ok(())
     }
+
     fn Clone(&self) -> Result<IEnumPins> {
         let at = AtomicUsize::new(self.at.load(SeqCst));
         Ok(Pins { pin: self.pin.clone(), at, _alive: Alive::new() }.into())
@@ -763,6 +772,7 @@ impl IEnumMediaTypes_Impl for Kinds_Impl {
             S_FALSE
         }
     }
+
     fn Skip(&self, count: u32) -> Result<()> {
         let at = self.at.fetch_add(count as usize, SeqCst) + count as usize;
         if at > self.shapes.len() {
@@ -770,10 +780,12 @@ impl IEnumMediaTypes_Impl for Kinds_Impl {
         }
         Ok(())
     }
+
     fn Reset(&self) -> Result<()> {
         self.at.store(0, SeqCst);
         Ok(())
     }
+
     fn Clone(&self) -> Result<IEnumMediaTypes> {
         let at = AtomicUsize::new(self.at.load(SeqCst));
         Ok(Kinds { shapes: self.shapes.clone(), at, _alive: Alive::new() }.into())

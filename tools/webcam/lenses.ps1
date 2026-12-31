@@ -4,7 +4,8 @@ param([switch]$Probes)
 $ErrorActionPreference = 'Stop'
 New-Item -ItemType Directory -Force out | Out-Null
 foreach ($kind in @(@('x86_64', 'x64'), @('i686', 'x86'), @('aarch64', 'arm64'))) {
-  $target = "$($kind[0])-pc-windows-msvc"; $made = "pc/target/$target/release"
+  $target = "$($kind[0])-pc-windows-msvc"
+  $made = "pc/target/$target/release"
   rustup target add $target
   [string[]]$what = if ($Probes) { '--lib', '--examples' } else { '--lib' }
   cargo build --release --manifest-path pc/Cargo.toml -p linkwand-lens @what --target $target

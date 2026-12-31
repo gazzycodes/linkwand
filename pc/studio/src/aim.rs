@@ -207,7 +207,8 @@ fn differs(a: View, b: View) -> bool {
 mod tests {
     use super::*;
 
-    const UPRIGHT: Wish = Wish { shape: 0.75, canvas: 16.0 / 9.0, follow: false, close: 0.0, near: 1.0, shift: [0.0; 2], desk: false };
+    const UPRIGHT: Wish =
+        Wish { shape: 0.75, canvas: 16.0 / 9.0, follow: false, close: 0.0, near: 1.0, shift: [0.0; 2], desk: false };
     const WIDE: Wish = Wish { shape: 16.0 / 9.0, ..UPRIGHT };
 
     fn face(x: f32, y: f32, size: f32) -> Face {
@@ -266,7 +267,10 @@ mod tests {
                     // All the way in, the head is as large as it can be and still whole.
                     let most = lands(settle(&mut Aim::default(), &Wish { near: NEAREST, ..wish }, f, 2.0), f);
                     assert!(most[2] > after[2] && most[2] <= WHOLE + 0.01, "{wish:?} {f:?}: {most:?}");
-                    assert!(most[1] - most[2] / 2.0 > -0.01 && most[1] + most[2] / 2.0 < 1.01, "{wish:?} {f:?}: {most:?}");
+                    assert!(
+                        most[1] - most[2] / 2.0 > -0.01 && most[1] + most[2] / 2.0 < 1.01,
+                        "{wish:?} {f:?}: {most:?}"
+                    );
                 }
             }
         }

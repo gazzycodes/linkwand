@@ -46,6 +46,8 @@ for (const [i, t] of (result.tries ?? []).entries()) {
   const good = !t.error && t.perSecond > 20 && t.readable > 30;
   bad ||= !good;
   if (t.picture) writeFileSync(`shots/${name}-${i}.jpg`, Buffer.from(t.picture.split(',')[1], 'base64'));
-  console.log(`  ${good ? 'ok  ' : 'FAIL'}  ${name}, ${t.label}, asked ${t.wanted}: ${t.error ?? `${t.got}, ${t.perSecond} new pictures a second, ${t.age} ms old`}`);
+  console.log(
+    `  ${good ? 'ok  ' : 'FAIL'}  ${name}, ${t.label}, asked ${t.wanted}: ${t.error ?? `${t.got}, ${t.perSecond} new pictures a second, ${t.age} ms old`}`,
+  );
 }
 setTimeout(() => process.exit(bad ? 1 : 0), 500);

@@ -5,12 +5,12 @@
 //! administrator, because Windows' camera service loads the library itself.
 use super::{front, setup, video::WindowsEyes};
 use anyhow::{bail, Context, Result};
-use serde_json::{json, Value};
 use linkwand_cam::{Out, Parts, Room, Show, Watcher};
 use linkwand_core::desk::Event;
 use linkwand_core::id::sha256;
 use linkwand_lens::setup as lens;
 use linkwand_lens::share::Writer;
+use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex};
 use std::time::Duration;
@@ -250,7 +250,8 @@ fn is_looking(path: &str) -> bool {
         let mut size = 8;
         let place = Some(&mut value as *mut u64 as *mut _);
         let path = HSTRING::from(path);
-        let read = unsafe { RegGetValueW(HKEY_CURRENT_USER, &path, name, RRF_RT_REG_QWORD, None, place, Some(&mut size)) };
+        let read =
+            unsafe { RegGetValueW(HKEY_CURRENT_USER, &path, name, RRF_RT_REG_QWORD, None, place, Some(&mut size)) };
         read.is_ok().then_some(value)
     };
     time(w!("LastUsedTimeStop")) == Some(0) && time(w!("LastUsedTimeStart")).is_some_and(|t| t > 0)
@@ -292,7 +293,7 @@ impl Show for Lens {
             "renew": newer && !is_current(),
             "can_newer": lens::can_source(),
             "built_in": !native().is_empty(),
-            "problem": *self.problem.lock().unwrap(),
+            "problem": *self.problem.lock().unwrap()
         })
     }
 

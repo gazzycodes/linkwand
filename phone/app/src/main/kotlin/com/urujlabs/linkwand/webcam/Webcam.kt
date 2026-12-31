@@ -17,15 +17,13 @@ import android.util.Log
 import android.util.Size
 import android.view.Surface
 import com.urujlabs.linkwand.app.LinkWand
-import com.urujlabs.linkwand.core.Sight
 import com.urujlabs.linkwand.core.Stand
 import com.urujlabs.linkwand.link.CamEars
 import com.urujlabs.linkwand.link.CamLine
 import com.urujlabs.linkwand.link.Frame
 import com.urujlabs.linkwand.link.Refused
-import com.urujlabs.linkwand.link.obj
-import org.json.JSONObject
 import java.util.concurrent.CopyOnWriteArraySet
+import org.json.JSONObject
 
 /**
  * The phone as the PC's camera. It starts only when someone at the phone says so, and from then on keeps going, through
@@ -34,46 +32,82 @@ import java.util.concurrent.CopyOnWriteArraySet
  * Camera, encoder and line all belong to one thread of their own.
  */
 class Webcam(private val s: LinkWand) : CamEars {
-    enum class Phase { OFF, STARTING, LIVE, RESTING, WAITING, PAUSED }
+    enum class Phase {
+        OFF,
+        STARTING,
+        LIVE,
+        RESTING,
+        WAITING,
+        PAUSED,
+    }
 
-    @Volatile var phase = Phase.OFF; private set
+    @Volatile
+    var phase = Phase.OFF
+        private set
 
     /** Why it stopped by itself, or what is wrong right now. */
-    @Volatile var trouble = ""; private set
+    @Volatile
+    var trouble = ""
+        private set
 
     /** What the PC said last: its scene, who is looking, which looks there are. */
-    @Volatile var pc = JSONObject(); private set
+    @Volatile
+    var pc = JSONObject()
+        private set
 
     /** The finished picture as the PC sees it, a small JPEG. */
-    @Volatile var result: ByteArray? = null; private set
-    @Volatile var hot = false; private set
-    val delay get() = line?.delay ?: 0
+    @Volatile
+    var result: ByteArray? = null
+        private set
+
+    @Volatile
+    var hot = false
+        private set
+
+    val delay
+        get() = line?.delay ?: 0
+
     val glasses: List<Glass> by lazy { Glass.all(s.c) }
     val stand = Stand()
 
-    /** Which part of the upright picture others see: its middle, half its width and height. Null while they see none. */
-    @Volatile var outline: FloatArray? = null; private set
+    /**
+     * Which part of the upright picture others see: its middle, half its width and height. Null while they see none.
+     */
+    @Volatile
+    var outline: FloatArray? = null
+        private set
 
     /** Hears each new outline. They come often while somebody moves, too often for the whole page to look again. */
     @Volatile var outlined: (() -> Unit)? = null
 
     /** Someone here wants the microphone on. It is really on once [heard] says so. */
-    @Volatile var listens = false; private set
+    @Volatile
+    var listens = false
+        private set
 
     /** What the microphone lacks, in words for its owner. */
-    @Volatile var micTrouble = ""; private set
+    @Volatile
+    var micTrouble = ""
+        private set
+
     @Volatile private var mic: Mic? = null
 
     /** Android knows that the microphone is wanted, so it may be opened. */
     private var cleared = false
-    @Volatile var heard = false; private set
-    val level get() = mic?.level ?: 0f
+    @Volatile
+    var heard = false
+        private set
+
+    val level
+        get() = mic?.level ?: 0f
 
     /** What the call has to choose on the PC. Null when the PC has nothing that could pass the sound on. */
-    val micName: String? get() = pc.optJSONObject("mic")?.optString("to")?.takeIf { it.isNotEmpty() && it != "null" }
+    val micName: String?
+        get() = pc.optJSONObject("mic")?.optString("to")?.takeIf { it.isNotEmpty() && it != "null" }
 
     /** An older LinkWand on the PC knows nothing of sound. */
-    val micKnown get() = pc.has("mic")
+    val micKnown
+        get() = pc.has("mic")
 
     private val thread = HandlerThread("webcam").apply { start() }
     private val h = Handler(thread.looper)
@@ -96,22 +130,52 @@ class Webcam(private val s: LinkWand) : CamEars {
     private var again = false
     private val ears = CopyOnWriteArraySet<() -> Unit>()
 
-    val on get() = phase != Phase.OFF
+    val on
+        get() = phase != Phase.OFF
 
     /** How far it is zoomed, by the lens or on the PC, and how far it goes. The PC decides who does it. */
-    val zoom: Triple<Float, Float, Float> get() {
-        val z = pc.optJSONObject("zoom").takeIf { line != null } ?: return glass.let { Triple(lens.zoom, it?.least ?: 1f, minOf(it?.most ?: 1f, 5f)) }
-        return Triple(z.optDouble("at", 1.0).toFloat(), z.optDouble("least", 1.0).toFloat(), z.optDouble("most", 1.0).toFloat())
-    }
-    private var zoomTo: Float? = null
-    val torch get() = lens.torch
-    val locked get() = lens.locked
-    val holds get() = lens.holds
-    val glass: Glass? get() = glasses.firstOrNull { it.id == s.store.word("cam.lens") } ?: glasses.firstOrNull { !it.front } ?: glasses.firstOrNull()
+    val zoom: Triple<Float, Float, Float>
+        get() {
+            val z =
+                pc.optJSONObject("zoom").takeIf { line != null }
+                    ?: return glass.let { Triple(lens.zoom, it?.least ?: 1f, minOf(it?.most ?: 1f, 5f)) }
+            return Triple(
+                z.optDouble("at", 1.0).toFloat(),
+                z.optDouble("least", 1.0).toFloat(),
+                z.optDouble("most", 1.0).toFloat(),
+            )
+        }
 
-    fun hear(f: () -> Unit) { ears.add(f) }
-    fun deaf(f: () -> Unit) { ears.remove(f) }
-    private fun news() { main.post { for (f in ears) f(); WebcamService.refresh(s) } }
+    private var zoomTo: Float? = null
+    val torch
+        get() = lens.torch
+
+    val locked
+        get() = lens.locked
+
+    val holds
+        get() = lens.holds
+
+    val glass: Glass?
+        get() =
+            glasses.firstOrNull { it.id == s.store.word("cam.lens") }
+                ?: glasses.firstOrNull { !it.front }
+                ?: glasses.firstOrNull()
+
+    fun hear(f: () -> Unit) {
+        ears.add(f)
+    }
+
+    fun deaf(f: () -> Unit) {
+        ears.remove(f)
+    }
+
+    private fun news() {
+        main.post {
+            for (f in ears) f()
+            WebcamService.refresh(s)
+        }
+    }
 
     /** What the camera's own thread found out. It never undoes what somebody or the dark has ended meanwhile. */
     private fun become(p: Phase) {
@@ -204,26 +268,40 @@ class Webcam(private val s: LinkWand) : CamEars {
         main.post { if (!on) WebcamService.stop(s.c) }
     }
 
-    private fun broke(why: String) { if (on) stop(why) else { trouble = why; news() } }
+    private fun broke(why: String) {
+        if (on) stop(why)
+        else {
+            trouble = why
+            news()
+        }
+    }
 
     /** Whether the screen has come on again since it went off. The camera waits for that, whatever else happens. */
-    @Volatile var lit = true; private set
+    @Volatile
+    var lit = true
+        private set
+
     private var watching = false
 
-    private val light = object : BroadcastReceiver() {
-        override fun onReceive(c: Context, i: Intent) {
-            if (i.action == Intent.ACTION_SCREEN_ON) { lit = true; news() } else darkened()
+    private val light =
+        object : BroadcastReceiver() {
+            override fun onReceive(c: Context, i: Intent) {
+                if (i.action == Intent.ACTION_SCREEN_ON) {
+                    lit = true
+                    news()
+                } else darkened()
+            }
         }
-    }
 
     /** Looks for itself, too: a busy phone can take many seconds to tell its apps that the screen went off. */
-    private val guard = object : Runnable {
-        override fun run() {
-            h.removeCallbacks(this)
-            if (!power.isInteractive && !s.store.on("cam.dark")) return darkened()
-            h.postDelayed(this, 1000)
+    private val guard =
+        object : Runnable {
+            override fun run() {
+                h.removeCallbacks(this)
+                if (!power.isInteractive && !s.store.on("cam.dark")) return darkened()
+                h.postDelayed(this, 1000)
+            }
         }
-    }
 
     private fun watch(on: Boolean) {
         if (watching == on) return
@@ -250,7 +328,8 @@ class Webcam(private val s: LinkWand) : CamEars {
             return
         }
         if (!to.settings.has("webcam")) return stop("Update LinkWand on the PC, then it can use this camera")
-        if (!to.allows("webcam")) return stop(if (to.paused) "The PC has paused this phone" else "The webcam is switched off on the PC")
+        if (!to.allows("webcam"))
+            return stop(if (to.paused) "The PC has paused this phone" else "The webcam is switched off on the PC")
         film()
         Thread {
             try {
@@ -262,7 +341,11 @@ class Webcam(private val s: LinkWand) : CamEars {
             } catch (_: Exception) {
                 h.post { wait("Waiting for your PC", mine) }
             }
-        }.apply { isDaemon = true; start() }
+        }
+            .apply {
+                isDaemon = true
+                start()
+            }
     }
 
     /** Whether this run still goes on. In the dark nothing connects. */
@@ -300,13 +383,14 @@ class Webcam(private val s: LinkWand) : CamEars {
     }
 
     /** Once a second the PC hears that this end is alive, and how it is doing. */
-    private val beat = object : Runnable {
-        override fun run() {
-            line?.say("about", *about())
-            if (now() - fresh > SILENT && !resting && line != null) silent()
-            h.postDelayed(this, 1000)
+    private val beat =
+        object : Runnable {
+            override fun run() {
+                line?.say("about", *about())
+                if (now() - fresh > SILENT && !resting && line != null) silent()
+                h.postDelayed(this, 1000)
+            }
         }
-    }
 
     /** The camera runs and nothing comes out of the video chip. A new one mostly helps. If not, it says so. */
     private fun silent() {
@@ -328,9 +412,18 @@ class Webcam(private val s: LinkWand) : CamEars {
 
     override fun told(m: Frame.Msg) {
         when (m.t) {
-            "now" -> { heard(m.json); news() }
-            "peek" -> { result = m.blob; news() }
-            "outline" -> { outline = m.json.optJSONArray("at")?.let { at -> FloatArray(4) { at.optDouble(it).toFloat() } }; main.post { outlined?.invoke() } }
+            "now" -> {
+                heard(m.json)
+                news()
+            }
+            "peek" -> {
+                result = m.blob
+                news()
+            }
+            "outline" -> {
+                outline = m.json.optJSONArray("at")?.let { at -> FloatArray(4) { at.optDouble(it).toFloat() } }
+                main.post { outlined?.invoke() }
+            }
             "rest" -> h.post { rest(m.json.optBoolean("on")) }
             "do" -> h.post { wish(m.json) }
         }
@@ -363,8 +456,13 @@ class Webcam(private val s: LinkWand) : CamEars {
         news()
     }
 
-    override fun key() { h.post { encoder?.key() } }
-    override fun bits(perSecond: Int) { h.post { encoder?.bits(perSecond) } }
+    override fun key() {
+        h.post { encoder?.key() }
+    }
+
+    override fun bits(perSecond: Int) {
+        h.post { encoder?.bits(perSecond) }
+    }
 
     override fun ended(why: String, final: Boolean) = gone(run, why, final)
 
@@ -390,11 +488,12 @@ class Webcam(private val s: LinkWand) : CamEars {
             if (encoder == null || want != size) {
                 encoder?.close()
                 size = want
-                encoder = try {
-                    Encoder(want, 30, bits(), h, ::picture) { broke("This phone's video chip stopped") }
-                } catch (_: Exception) {
-                    return broke("This phone's video chip isn't free")
-                }
+                encoder =
+                    try {
+                        Encoder(want, 30, bits(), h, ::picture) { broke("This phone's video chip stopped") }
+                    } catch (_: Exception) {
+                        return broke("This phone's video chip isn't free")
+                    }
             }
         } else {
             size = want
@@ -407,7 +506,10 @@ class Webcam(private val s: LinkWand) : CamEars {
         fresh = now()
         if (again) {
             again = false
-            if (trouble.isNotEmpty()) { trouble = ""; news() }
+            if (trouble.isNotEmpty()) {
+                trouble = ""
+                news()
+            }
         }
         if (!resting) line?.picture(bytes, key, g.front, stand.upright(g.sensor, g.front), taken)
     }
@@ -437,28 +539,57 @@ class Webcam(private val s: LinkWand) : CamEars {
 
     fun use(id: String) {
         s.store.set("cam.lens", id)
-        h.post { fresh = now(); film(); encoder?.key(); line?.say("about", *about()) }
+        h.post {
+            fresh = now()
+            film()
+            encoder?.key()
+            line?.say("about", *about())
+        }
         news()
     }
 
     /** A finger on the slider asks for more than anybody can see, so the newest wish goes out a few times a second. */
     fun zoom(z: Float) {
         h.post {
-            if (zoomTo == null) h.postDelayed({
-                val to = zoomTo ?: return@postDelayed
-                zoomTo = null
-                if (pc.has("zoom")) line?.say("zoom", "to" to to) ?: lens.zoom(to) else lens.zoom(to)
-            }, 50)
+            if (zoomTo == null)
+                h.postDelayed(
+                    {
+                        val to = zoomTo ?: return@postDelayed
+                        zoomTo = null
+                        if (pc.has("zoom")) line?.say("zoom", "to" to to) ?: lens.zoom(to) else lens.zoom(to)
+                    },
+                    50,
+                )
             zoomTo = z
         }
     }
-    fun torch(on: Boolean) { h.post { lens.torch(on); news() } }
-    fun lock(on: Boolean) { h.post { lens.lock(on); news() } }
-    fun look(x: Float, y: Float) { h.post { lens.look(x, y); news() } }
+
+    fun torch(on: Boolean) {
+        h.post {
+            lens.torch(on)
+            news()
+        }
+    }
+
+    fun lock(on: Boolean) {
+        h.post {
+            lens.lock(on)
+            news()
+        }
+    }
+
+    fun look(x: Float, y: Float) {
+        h.post {
+            lens.look(x, y)
+            news()
+        }
+    }
 
     // ---- the microphone ----
 
-    /** On, only by a tap here, or off. The PC first says whether it can pass the sound on, and only then it is opened. */
+    /**
+     * On, only by a tap here, or off. The PC first says whether it can pass the sound on, and only then it is opened.
+     */
     fun listen(on: Boolean) {
         if (listens == on) return
         listens = on && this.on
@@ -474,7 +605,9 @@ class Webcam(private val s: LinkWand) : CamEars {
     }
 
     /** The PC never answered. */
-    private val late = Runnable { if (listens && mic == null && line != null) deny("The PC didn't answer. Try once more.") }
+    private val late = Runnable {
+        if (listens && mic == null && line != null) deny("The PC didn't answer. Try once more.")
+    }
 
     private fun agree(m: JSONObject) {
         val why = m.optString("why").takeIf { it.isNotEmpty() && it != "null" }
@@ -492,11 +625,18 @@ class Webcam(private val s: LinkWand) : CamEars {
     }
 
     /** The service has told Android. */
-    internal fun hearNow() { h.post { cleared = true; open() } }
+    internal fun hearNow() {
+        h.post {
+            cleared = true
+            open()
+        }
+    }
 
     private fun open() {
-        // Without a line, what the PC said last is from before. Opened on that word, it would be taken for muted right after.
-        if (!listens || !cleared || line == null || mic != null || pc.optJSONObject("mic")?.optBoolean("on") != true) return
+        // Without a line, what the PC said last is from before. Opened on that word, it would be taken for muted right
+        // after.
+        if (!listens || !cleared || line == null || mic != null || pc.optJSONObject("mic")?.optBoolean("on") != true)
+            return
         h.removeCallbacks(late)
         try {
             mic = Mic(s.store.on("cam.calm"), h, { bytes, taken -> line?.sound(bytes, taken) }) { t -> micNews(t) }
@@ -511,7 +651,8 @@ class Webcam(private val s: LinkWand) : CamEars {
     private fun micNews(t: Mic.Trouble) {
         if (mic == null) return
         if (t == Mic.Trouble.BROKEN) return deny("The microphone stopped. Switch it on again.")
-        micTrouble = if (t == Mic.Trouble.TAKEN) "Another app uses the microphone right now, so others hear nothing" else ""
+        micTrouble =
+            if (t == Mic.Trouble.TAKEN) "Another app uses the microphone right now, so others hear nothing" else ""
         news()
     }
 
@@ -526,18 +667,38 @@ class Webcam(private val s: LinkWand) : CamEars {
     /** The other way to listen, from now on. */
     fun calm(on: Boolean) {
         s.store.set("cam.calm", on)
-        h.post { if (mic != null) { hush(); open() } }
+        h.post {
+            if (mic != null) {
+                hush()
+                open()
+            }
+        }
     }
 
     // ---- wishes for the PC ----
 
-    fun scene(to: String) { line?.say("scene", "to" to to) }
-    fun react(kind: String) { line?.say("react", "kind" to kind) }
-    fun pick(look: String) { line?.say("look", "id" to look) }
-    fun set(key: String, value: Any) { line?.say("set", key to value) }
+    fun scene(to: String) {
+        line?.say("scene", "to" to to)
+    }
+
+    fun react(kind: String) {
+        line?.say("react", "kind" to kind)
+    }
+
+    fun pick(look: String) {
+        line?.say("look", "id" to look)
+    }
+
+    fun set(key: String, value: Any) {
+        line?.say("set", key to value)
+    }
 
     /** Has the PC send its finished picture back, small. */
-    fun peek(on: Boolean) { peeking = on; if (!on) result = null; line?.say("peek", "on" to on) }
+    fun peek(on: Boolean) {
+        peeking = on
+        if (!on) result = null
+        line?.say("peek", "on" to on)
+    }
 
     /** Has the PC say which part of the picture others see. Only while the page is there to draw it. */
     fun outline(on: Boolean) {
@@ -550,23 +711,29 @@ class Webcam(private val s: LinkWand) : CamEars {
     // ---- how it stands, and how warm it gets ----
 
     private val sensors = s.c.getSystemService(SensorManager::class.java)
-    private val gravity = object : SensorEventListener {
-        private var x = 0f
-        private var y = 0f
-        private var z = 9.8f
-        override fun onAccuracyChanged(s: Sensor?, a: Int) {}
-        override fun onSensorChanged(e: SensorEvent) {
-            x += (e.values[0] - x) * 0.4f
-            y += (e.values[1] - y) * 0.4f
-            z += (e.values[2] - z) * 0.4f
-            felt(x, y, z)
+    private val gravity =
+        object : SensorEventListener {
+            private var x = 0f
+            private var y = 0f
+            private var z = 9.8f
+
+            override fun onAccuracyChanged(s: Sensor?, a: Int) {}
+
+            override fun onSensorChanged(e: SensorEvent) {
+                x += (e.values[0] - x) * 0.4f
+                y += (e.values[1] - y) * 0.4f
+                z += (e.values[2] - z) * 0.4f
+                felt(x, y, z)
+            }
         }
-    }
 
     /** Ten times a second is enough to notice a tilt, and next to nothing for the battery. */
     private fun feel(on: Boolean) {
         sensors.unregisterListener(gravity)
-        if (on) sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let { sensors.registerListener(gravity, it, 100_000, h) }
+        if (on)
+            sensors.getDefaultSensor(Sensor.TYPE_ACCELEROMETER)?.let {
+                sensors.registerListener(gravity, it, 100_000, h)
+            }
     }
 
     internal fun felt(x: Float, y: Float, z: Float) {
@@ -585,19 +752,24 @@ class Webcam(private val s: LinkWand) : CamEars {
     private val heat = PowerManager.OnThermalStatusChangedListener { level ->
         h.post {
             val now = level >= PowerManager.THERMAL_STATUS_SEVERE
-            if (now != hot) { hot = now; if (on) film(); news() }
+            if (now != hot) {
+                hot = now
+                if (on) film()
+                news()
+            }
         }
     }
 
     private fun warm(on: Boolean) {
         try {
             if (on) power.addThermalStatusListener(heat) else power.removeThermalStatusListener(heat)
-        } catch (_: Exception) {
-        }
+        } catch (_: Exception) {}
         if (!on) hot = false
     }
 
     private fun now() = SystemClock.elapsedRealtime()
 
-    private companion object { const val SILENT = 4000L }
+    private companion object {
+        const val SILENT = 4000L
+    }
 }

@@ -1,8 +1,8 @@
 //! What the webcam remembers between starts: a file of its own, beside the pictures and words it uses.
 use anyhow::{bail, Context, Result};
+use linkwand_studio::look::{ready_made, Backdrop, Look, Named, Settings, MADE};
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
-use linkwand_studio::look::{ready_made, Backdrop, Look, Named, Settings, MADE};
 use std::path::{Path, PathBuf};
 
 /// Enough for anybody, and it keeps the list and the file small.

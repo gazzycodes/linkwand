@@ -16,7 +16,8 @@ pub fn about(stream: &[u8]) -> Option<About> {
 
 /// The pieces between the start codes `0 0 1`.
 fn units(stream: &[u8]) -> impl Iterator<Item = &[u8]> {
-    let starts: Vec<usize> = stream.windows(3).enumerate().filter(|(_, w)| *w == [0, 0, 1]).map(|(i, _)| i + 3).collect();
+    let starts: Vec<usize> =
+        stream.windows(3).enumerate().filter(|(_, w)| *w == [0, 0, 1]).map(|(i, _)| i + 3).collect();
     let ends: Vec<usize> = starts.iter().skip(1).map(|s| s - 3).chain([stream.len()]).collect();
     starts.into_iter().zip(ends).map(move |(from, to)| &stream[from..to.max(from)])
 }

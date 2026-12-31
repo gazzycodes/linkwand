@@ -4,14 +4,14 @@ use crate::ends::{Eyes, Picture, Player, Show, Speakers, Watcher};
 use crate::mic::{alike, measure, Outlet, Stream, RATE};
 use crate::sps;
 use anyhow::{Context, Result};
+use linkwand_studio::out::Out;
 use openh264::decoder::{Decoder, DecoderConfig, Flush};
 use openh264::formats::YUVSource;
 use openh264::OpenH264API;
 use serde_json::{json, Value};
-use linkwand_studio::out::Out;
+use std::collections::VecDeque;
 use std::io::Write;
 use std::path::PathBuf;
-use std::collections::VecDeque;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::sync::{Arc, Condvar, Mutex};
 use std::time::{Duration, Instant};
@@ -39,7 +39,10 @@ impl Eyes for SoftEyes {
         }
         self.about = sps::about(coded).or(self.about);
         let about = self.about.context("the stream doesn't begin at its beginning")?;
-        let read = self.decoder.decode(coded).inspect_err(|e| eprintln!("{} bytes from the phone can't be read: {e}", coded.len()));
+        let read = self
+            .decoder
+            .decode(coded)
+            .inspect_err(|e| eprintln!("{} bytes from the phone can't be read: {e}", coded.len()));
         let Some(picture) = read? else { return Ok(false) };
         let ((w, h), (light, colour, _)) = (picture.dimensions(), picture.strides());
         (into.width, into.height, into.stride, into.colours) = (w, h, w, about.colours);
@@ -153,7 +156,8 @@ impl Cable {
 
     /// How much the last six seconds are like a plain sound file: 48000 samples a second, one channel.
     fn like(&self, file: &[u8]) -> Value {
-        let recording: Vec<f32> = file[44..].chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect();
+        let recording: Vec<f32> =
+            file[44..].chunks_exact(2).map(|b| i16::from_le_bytes([b[0], b[1]]) as f32 / 32768.0).collect();
         let last = {
             let all = self.heard.lock().unwrap();
             all[all.len().saturating_sub(RATE * 6)..].to_vec()

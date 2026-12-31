@@ -61,7 +61,8 @@ impl Stance {
         }
         // Coarse, because the phone's own smoothing and the compression leave blotches rather than dots.
         let (gx, gy) = ((x * 260.0) as u32, (y * 260.0) as u32);
-        let mut n = gx.wrapping_mul(374_761_393) ^ gy.wrapping_mul(668_265_263) ^ self.moment.wrapping_mul(2_246_822_519);
+        let mut n =
+            gx.wrapping_mul(374_761_393) ^ gy.wrapping_mul(668_265_263) ^ self.moment.wrapping_mul(2_246_822_519);
         n = (n ^ n >> 13).wrapping_mul(1_274_126_177);
         let grain = ((n ^ n >> 16) & 1023) as f32 / 1023.0 * 0.07;
         [c[0] * 0.16 + grain, c[1] * 0.21 + grain, c[2] * 0.42 + grain]
@@ -102,7 +103,8 @@ fn room(x: f32, y: f32) -> Colour {
     c = mix(c, [0.93, 0.9, 0.86], cover((y - 0.36).abs() - 0.007) * cover(pane));
     // Shelf and books.
     c = mix(c, [0.3, 0.2, 0.16], cover(block(x, y, 1.18, 0.58, 1.7, 0.6, 0.002)));
-    let books = [([0.8, 0.35, 0.3], 0.13), ([0.25, 0.45, 0.6], 0.16), ([0.9, 0.75, 0.4], 0.12), ([0.35, 0.55, 0.45], 0.15)];
+    let books =
+        [([0.8, 0.35, 0.3], 0.13), ([0.25, 0.45, 0.6], 0.16), ([0.9, 0.75, 0.4], 0.12), ([0.35, 0.55, 0.45], 0.15)];
     for (i, (tint, tall)) in books.iter().cycle().take(7).enumerate() {
         let left = 1.21 + i as f32 * 0.036;
         c = mix(c, *tint, cover(block(x, y, left, 0.58 - tall, left + 0.03, 0.58, 0.003)));

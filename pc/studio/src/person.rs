@@ -68,7 +68,8 @@ impl Finder {
     pub fn find(&mut self, frame: &Frame, shown: [f32; 4]) -> &Mask {
         let (w, h) = frame.upright();
         let part = part_for(self.mask.part, shown);
-        let pixels = [part[0] * w as f32, part[1] * h as f32, part[2] * w as f32, part[3] * h as f32].map(|v| v.round() as usize);
+        let pixels = [part[0] * w as f32, part[1] * h as f32, part[2] * w as f32, part[3] * h as f32]
+            .map(|v| v.round() as usize);
         let from = [pixels[0].min(w - 1), pixels[1].min(h - 1), pixels[2].clamp(1, w), pixels[3].clamp(1, h)];
         let from = [from[0], from[1], from[2].min(w - from[0]), from[3].min(h - from[1])];
         // One network knows pictures that are clearly wider than high, the other one all the rest.
@@ -146,7 +147,10 @@ fn part_for(now: [f32; 4], shown: [f32; 4]) -> [f32; 4] {
     };
     let ((left, width), (top, height)) = (cut(shown[0], shown[2], ROOM), cut(shown[1], shown[3], ROOM));
     let ((l, w), (t, h)) = (cut(shown[0], shown[2], 0.02), cut(shown[1], shown[3], 0.02));
-    let holds = now[0] <= l + 0.001 && now[1] <= t + 0.001 && now[0] + now[2] >= l + w - 0.001 && now[1] + now[3] >= t + h - 0.001;
+    let holds = now[0] <= l + 0.001
+        && now[1] <= t + 0.001
+        && now[0] + now[2] >= l + w - 0.001
+        && now[1] + now[3] >= t + h - 0.001;
     if holds && now[2] * now[3] < width * height * 1.35 {
         return now;
     }
@@ -230,7 +234,8 @@ mod tests {
                 bytes[y * width + x] = if head || body { 255 } else { 0 };
             }
         }
-        let mask = Mask { width, height, bytes, small: vec![], inside: [0, 0, width, height], part: [0.0, 0.0, 1.0, 1.0] };
+        let mask =
+            Mask { width, height, bytes, small: vec![], inside: [0, 0, width, height], part: [0.0, 0.0, 1.0, 1.0] };
         let f = head(&mask).unwrap();
         assert!((f.x - 160.0 / 256.0).abs() < 0.02 && (f.y - 50.0 / 144.0).abs() < 0.04, "{f:?}");
         assert!(f.size > 0.2 && f.size < 0.36, "{f:?}");
@@ -238,7 +243,14 @@ mod tests {
 
     #[test]
     fn an_empty_room() {
-        let mask = Mask { width: 256, height: 144, bytes: vec![0; 256 * 144], small: vec![], inside: [0, 0, 256, 144], part: [0.0, 0.0, 1.0, 1.0] };
+        let mask = Mask {
+            width: 256,
+            height: 144,
+            bytes: vec![0; 256 * 144],
+            small: vec![],
+            inside: [0, 0, 256, 144],
+            part: [0.0, 0.0, 1.0, 1.0],
+        };
         assert_eq!(head(&mask), None);
     }
 

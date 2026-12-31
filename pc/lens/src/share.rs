@@ -17,8 +17,8 @@ use windows::Win32::System::RemoteDesktop::{ProcessIdToSessionId, WTSGetActiveCo
 use windows::Win32::System::SystemInformation::{GetSystemTimePreciseAsFileTime, GetTickCount64};
 use windows::Win32::System::Threading::*;
 
-/// Changes whenever the layout below does, so an old library never reads a new layout.
-/// It still has the app's first name, so that a camera Windows 11 took in before the renaming goes on working until it is renewed.
+/// Changes whenever the layout below does, so an old library never reads a new layout. It still has the app's first
+/// name, so that a camera Windows 11 took in before the renaming goes on working until it is renewed.
 const BASE: &str = "SidekickLens-1";
 pub const MOST: (u32, u32) = (2560, 1440);
 const SLOTS: usize = 3;
@@ -74,6 +74,7 @@ struct Memory {
     at: *mut u8,
     _handle: Shut,
 }
+
 unsafe impl Send for Memory {}
 unsafe impl Sync for Memory {}
 impl Drop for Memory {
@@ -118,7 +119,9 @@ impl Door {
     fn new(service_may: &str) -> Result<Door> {
         let mut descriptor = PSECURITY_DESCRIPTOR::default();
         let rules = HSTRING::from(format!("D:P(A;;GA;;;{})(A;;GA;;;SY)(A;;{service_may};;;LS)", me()?));
-        unsafe { ConvertStringSecurityDescriptorToSecurityDescriptorW(&rules, SDDL_REVISION_1, &mut descriptor, None)? };
+        unsafe {
+            ConvertStringSecurityDescriptorToSecurityDescriptorW(&rules, SDDL_REVISION_1, &mut descriptor, None)?
+        };
         Ok(Door { descriptor })
     }
 
@@ -197,7 +200,8 @@ impl Writer {
         Ok(Writer { pictures, watchers, bells, knock, number: AtomicU64::new(number) })
     }
 
-    /// Shows a new picture. `fill` gets the place for `width * height * 3 / 2` bytes of NV12. Only one thread may write.
+    /// Shows a new picture. `fill` gets the place for `width * height * 3 / 2` bytes of NV12. Only one thread may
+    /// write.
     pub fn write(&self, width: u32, height: u32, fill: impl FnOnce(&mut [u8])) {
         let bytes = picture::size(width, height);
         assert!(width % 2 == 0 && height % 2 == 0 && bytes <= SLOT - 4096, "a picture that doesn't fit");

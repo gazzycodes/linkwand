@@ -6,7 +6,9 @@ use std::ffi::c_void;
 use std::sync::mpsc::{channel, Sender};
 use std::sync::Mutex;
 use std::time::Duration;
-use windows::core::{implement, s, w, IUnknownImpl, ComObject, IUnknown, Interface, Ref, Result, BOOL, GUID, HRESULT, PCWSTR, PWSTR};
+use windows::core::{
+    implement, s, w, ComObject, IUnknown, IUnknownImpl, Interface, Ref, Result, BOOL, GUID, HRESULT, PCWSTR, PWSTR,
+};
 use windows::Win32::Foundation::{ERROR_SET_NOT_FOUND, E_INVALIDARG, E_NOTIMPL, E_POINTER};
 use windows::Win32::Media::KernelStreaming::{
     IKsControl, IKsControl_Impl, KSCAMERAPROFILE_Legacy, KSIDENTIFIER, PINNAME_VIDEO_CAPTURE,
@@ -65,30 +67,39 @@ impl IMFAttributes_Impl for Activator_Impl {
     fn GetItem(&self, key: *const GUID, value: *mut PROPVARIANT) -> Result<()> {
         unsafe { self.store.GetItem(key, (!value.is_null()).then_some(value)) }
     }
+
     fn GetItemType(&self, key: *const GUID) -> Result<MF_ATTRIBUTE_TYPE> {
         unsafe { self.store.GetItemType(key) }
     }
+
     fn CompareItem(&self, key: *const GUID, value: *const PROPVARIANT) -> Result<BOOL> {
         unsafe { self.store.CompareItem(key, value) }
     }
+
     fn Compare(&self, theirs: Ref<IMFAttributes>, how: MF_ATTRIBUTES_MATCH_TYPE) -> Result<BOOL> {
         unsafe { self.store.Compare(theirs.as_ref(), how) }
     }
+
     fn GetUINT32(&self, key: *const GUID) -> Result<u32> {
         unsafe { self.store.GetUINT32(key) }
     }
+
     fn GetUINT64(&self, key: *const GUID) -> Result<u64> {
         unsafe { self.store.GetUINT64(key) }
     }
+
     fn GetDouble(&self, key: *const GUID) -> Result<f64> {
         unsafe { self.store.GetDouble(key) }
     }
+
     fn GetGUID(&self, key: *const GUID) -> Result<GUID> {
         unsafe { self.store.GetGUID(key) }
     }
+
     fn GetStringLength(&self, key: *const GUID) -> Result<u32> {
         unsafe { self.store.GetStringLength(key) }
     }
+
     fn GetString(&self, key: *const GUID, value: PWSTR, room: u32, length: *mut u32) -> Result<()> {
         if value.is_null() {
             return Err(E_POINTER.into());
@@ -96,12 +107,15 @@ impl IMFAttributes_Impl for Activator_Impl {
         let place = unsafe { std::slice::from_raw_parts_mut(value.0, room as usize) };
         unsafe { self.store.GetString(key, place, (!length.is_null()).then_some(length)) }
     }
+
     fn GetAllocatedString(&self, key: *const GUID, value: *mut PWSTR, length: *mut u32) -> Result<()> {
         unsafe { self.store.GetAllocatedString(key, value, length) }
     }
+
     fn GetBlobSize(&self, key: *const GUID) -> Result<u32> {
         unsafe { self.store.GetBlobSize(key) }
     }
+
     fn GetBlob(&self, key: *const GUID, value: *mut u8, room: u32, length: *mut u32) -> Result<()> {
         if value.is_null() {
             return Err(E_POINTER.into());
@@ -109,58 +123,75 @@ impl IMFAttributes_Impl for Activator_Impl {
         let place = unsafe { std::slice::from_raw_parts_mut(value, room as usize) };
         unsafe { self.store.GetBlob(key, place, (!length.is_null()).then_some(length)) }
     }
+
     fn GetAllocatedBlob(&self, key: *const GUID, value: *mut *mut u8, length: *mut u32) -> Result<()> {
         unsafe { self.store.GetAllocatedBlob(key, value, length) }
     }
+
     fn GetUnknown(&self, key: *const GUID, iid: *const GUID, out: *mut *mut c_void) -> Result<()> {
         let found: IUnknown = unsafe { self.store.GetUnknown(key)? };
         unsafe { found.query(iid, out).ok() }
     }
+
     fn SetItem(&self, key: *const GUID, value: *const PROPVARIANT) -> Result<()> {
         unsafe { self.store.SetItem(key, value) }
     }
+
     fn DeleteItem(&self, key: *const GUID) -> Result<()> {
         unsafe { self.store.DeleteItem(key) }
     }
+
     fn DeleteAllItems(&self) -> Result<()> {
         unsafe { self.store.DeleteAllItems() }
     }
+
     fn SetUINT32(&self, key: *const GUID, value: u32) -> Result<()> {
         unsafe { self.store.SetUINT32(key, value) }
     }
+
     fn SetUINT64(&self, key: *const GUID, value: u64) -> Result<()> {
         unsafe { self.store.SetUINT64(key, value) }
     }
+
     fn SetDouble(&self, key: *const GUID, value: f64) -> Result<()> {
         unsafe { self.store.SetDouble(key, value) }
     }
+
     fn SetGUID(&self, key: *const GUID, value: *const GUID) -> Result<()> {
         unsafe { self.store.SetGUID(key, value) }
     }
+
     fn SetString(&self, key: *const GUID, value: &PCWSTR) -> Result<()> {
         unsafe { self.store.SetString(key, *value) }
     }
+
     fn SetBlob(&self, key: *const GUID, value: *const u8, length: u32) -> Result<()> {
         if value.is_null() {
             return Err(E_POINTER.into());
         }
         unsafe { self.store.SetBlob(key, std::slice::from_raw_parts(value, length as usize)) }
     }
+
     fn SetUnknown(&self, key: *const GUID, value: Ref<IUnknown>) -> Result<()> {
         unsafe { self.store.SetUnknown(key, value.as_ref()) }
     }
+
     fn LockStore(&self) -> Result<()> {
         unsafe { self.store.LockStore() }
     }
+
     fn UnlockStore(&self) -> Result<()> {
         unsafe { self.store.UnlockStore() }
     }
+
     fn GetCount(&self) -> Result<u32> {
         unsafe { self.store.GetCount() }
     }
+
     fn GetItemByIndex(&self, index: u32, key: *mut GUID, value: *mut PROPVARIANT) -> Result<()> {
         unsafe { self.store.GetItemByIndex(index, key, (!value.is_null()).then_some(value)) }
     }
+
     fn CopyAllItems(&self, to: Ref<IMFAttributes>) -> Result<()> {
         unsafe { self.store.CopyAllItems(to.as_ref()) }
     }
@@ -279,13 +310,16 @@ impl IMFMediaEventGenerator_Impl for Source_Impl {
         drop(self.open()?);
         unsafe { self.events.GetEvent(flags.0) }
     }
+
     fn BeginGetEvent(&self, call: Ref<IMFAsyncCallback>, state: Ref<IUnknown>) -> Result<()> {
         let _open = self.open()?;
         unsafe { self.events.BeginGetEvent(call.as_ref(), state.as_ref()) }
     }
+
     fn EndGetEvent(&self, result: Ref<IMFAsyncResult>) -> Result<IMFMediaEvent> {
         unsafe { self.events.EndGetEvent(result.as_ref()) }
     }
+
     fn QueueEvent(&self, kind: u32, extra: *const GUID, status: HRESULT, value: *const PROPVARIANT) -> Result<()> {
         let _open = self.open()?;
         unsafe { self.events.QueueEventParamVar(kind, extra, status, value) }
@@ -354,6 +388,7 @@ impl IMFMediaSourceEx_Impl for Source_Impl {
         let _open = self.open()?;
         Ok(self.store.clone())
     }
+
     fn GetStreamAttributes(&self, id: u32) -> Result<IMFAttributes> {
         let _open = self.open()?;
         if id != 0 {
@@ -361,6 +396,7 @@ impl IMFMediaSourceEx_Impl for Source_Impl {
         }
         Ok(self.stream.store.clone())
     }
+
     fn SetD3DManager(&self, manager: Ref<IUnknown>) -> Result<()> {
         let _open = self.open()?;
         self.stream.inner.lock().unwrap().graphics = manager.cloned();
@@ -377,6 +413,7 @@ impl IMFSampleAllocatorControl_Impl for Source_Impl {
         self.stream.inner.lock().unwrap().allocator = Some(allocator.ok()?.cast()?);
         Ok(())
     }
+
     fn GetAllocatorUsage(&self, id: u32, input: *mut u32, usage: *mut MFSampleAllocatorUsage) -> Result<()> {
         if input.is_null() || usage.is_null() {
             return Err(E_POINTER.into());
@@ -404,9 +441,11 @@ impl IKsControl_Impl for Source_Impl {
     fn KsProperty(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
         Err(ERROR_SET_NOT_FOUND.to_hresult().into())
     }
+
     fn KsMethod(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
         Err(ERROR_SET_NOT_FOUND.to_hresult().into())
     }
+
     fn KsEvent(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
         Err(ERROR_SET_NOT_FOUND.to_hresult().into())
     }
@@ -536,7 +575,9 @@ impl Stream {
             return Ok(());
         }
         end(&mut inner);
-        unsafe { self.events.QueueEventParamVar(MEStreamStopped.0 as u32, &GUID::zeroed(), HRESULT(0), std::ptr::null()) }
+        unsafe {
+            self.events.QueueEventParamVar(MEStreamStopped.0 as u32, &GUID::zeroed(), HRESULT(0), std::ptr::null())
+        }
     }
 
     fn shut(&self) {
@@ -617,13 +658,16 @@ impl IMFMediaEventGenerator_Impl for Stream_Impl {
         drop(self.open()?);
         unsafe { self.events.GetEvent(flags.0) }
     }
+
     fn BeginGetEvent(&self, call: Ref<IMFAsyncCallback>, state: Ref<IUnknown>) -> Result<()> {
         let _open = self.open()?;
         unsafe { self.events.BeginGetEvent(call.as_ref(), state.as_ref()) }
     }
+
     fn EndGetEvent(&self, result: Ref<IMFAsyncResult>) -> Result<IMFMediaEvent> {
         unsafe { self.events.EndGetEvent(result.as_ref()) }
     }
+
     fn QueueEvent(&self, kind: u32, extra: *const GUID, status: HRESULT, value: *const PROPVARIANT) -> Result<()> {
         let _open = self.open()?;
         unsafe { self.events.QueueEventParamVar(kind, extra, status, value) }
@@ -634,10 +678,12 @@ impl IMFMediaStream_Impl for Stream_Impl {
     fn GetMediaSource(&self) -> Result<IMFMediaSource> {
         self.open()?.source.clone().ok_or_else(|| MF_E_INVALIDREQUEST.into())
     }
+
     fn GetStreamDescriptor(&self) -> Result<IMFStreamDescriptor> {
         let _open = self.open()?;
         Ok(self.descriptor.clone())
     }
+
     fn RequestSample(&self, token: Ref<IUnknown>) -> Result<()> {
         let inner = self.open()?;
         let work = inner.work.as_ref().ok_or(MF_E_INVALIDREQUEST)?;
@@ -664,6 +710,7 @@ impl IMFMediaStream2_Impl for Stream_Impl {
             _ => Err(E_INVALIDARG.into()),
         }
     }
+
     fn GetStreamState(&self) -> Result<MF_STREAM_STATE> {
         let running = self.open()?.work.is_some();
         Ok(if running { MF_STREAM_STATE_RUNNING } else { MF_STREAM_STATE_STOPPED })
@@ -674,11 +721,12 @@ impl IKsControl_Impl for Stream_Impl {
     fn KsProperty(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
         Err(ERROR_SET_NOT_FOUND.to_hresult().into())
     }
+
     fn KsMethod(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
         Err(ERROR_SET_NOT_FOUND.to_hresult().into())
     }
+
     fn KsEvent(&self, _: *const KSIDENTIFIER, _: u32, _: *mut c_void, _: u32, _: *mut u32) -> Result<()> {
         Err(ERROR_SET_NOT_FOUND.to_hresult().into())
     }
 }
-

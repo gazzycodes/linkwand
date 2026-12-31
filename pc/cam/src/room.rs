@@ -6,20 +6,20 @@ use crate::about::checked;
 use crate::book::Book;
 use crate::chooser::Chooser;
 use crate::ends::{Eyes, Picture, Show, Speakers, Watcher};
-use crate::scene::{Allowed, Director};
 use crate::mic::best;
+use crate::scene::{Allowed, Director};
 use crate::sound::Sound;
 use crate::zoom::Zoom;
 use anyhow::Result;
-use serde_json::{json, Value};
 use linkwand_core::cam::{Back, Cam, Head};
 use linkwand_studio::figure::Figure;
 use linkwand_studio::look::Scene;
 use linkwand_studio::out::Out;
 use linkwand_studio::studio::{Source, Studio};
+use serde_json::{json, Value};
 use std::collections::VecDeque;
-use std::path::PathBuf;
 use std::panic::{catch_unwind, AssertUnwindSafe};
+use std::path::PathBuf;
 use std::sync::{Arc, Condvar, Mutex, MutexGuard};
 use std::time::{Duration, Instant};
 
@@ -467,7 +467,7 @@ impl Room {
             "tilt": i.book.tilt,
             "cover": i.book.cover,
             "zoom": i.zoom.state(i.scene() == Scene::Desk),
-            "mic": self.sound().for_phone(&i.book.mic),
+            "mic": self.sound().for_phone(&i.book.mic)
         })
     }
 }
@@ -646,7 +646,7 @@ impl Cam for Room {
             "slow": i.slow,
             "zoom": i.zoom.state(i.scene() == Scene::Desk),
             "mic": self.sound().state(&i.book.mic),
-            "show": show,
+            "show": show
         })
     }
 }
@@ -856,7 +856,16 @@ impl Drawing {
             let over = i.scene() == Scene::Desk && i.director.looks_down();
             self.over = if over { i.book.studio.desk.turn } else { 0 };
             let near = i.zoom.near(i.scene() == Scene::Desk);
-            (i.scene(), i.flows(), !i.watching.is_empty(), i.page_is_open(), peeks, i.sheet.is_open(), near, i.zoom.wonders())
+            (
+                i.scene(),
+                i.flows(),
+                !i.watching.is_empty(),
+                i.page_is_open(),
+                peeks,
+                i.sheet.is_open(),
+                near,
+                i.zoom.wonders(),
+            )
         };
         if watched || page || peeks {
             let stand_in = !flows && !watched && scene != Scene::Away;
@@ -1019,8 +1028,8 @@ impl Drawing {
     }
 }
 
-/// A picture as the window reads it: width, height and how many marks as two bytes each, the marks, and then the picture
-/// as it is. Making a JPEG of each would cost more than all the drawing.
+/// A picture as the window reads it: width, height and how many marks as two bytes each, the marks, and then the
+/// picture as it is. Making a JPEG of each would cost more than all the drawing.
 fn raw(out: &Out, marks: &[bool]) -> Vec<u8> {
     let mut all = Vec::with_capacity(6 + marks.len() + out.bytes.len());
     for number in [out.width, out.height, marks.len() as u32] {

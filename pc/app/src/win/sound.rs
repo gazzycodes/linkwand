@@ -112,13 +112,18 @@ fn run(id: &str, stream: &Mutex<Stream>, going: &AtomicBool, began: Instant, tel
             cbSize: 0,
         };
         // Windows changes it into whatever the output wants.
-        let ways = AUDCLNT_STREAMFLAGS_EVENTCALLBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
-        client.Initialize(AUDCLNT_SHAREMODE_SHARED, ways, 300_000, 0, &format, None).context("This output can't be used right now")?;
+        let ways = AUDCLNT_STREAMFLAGS_EVENTCALLBACK
+            | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM
+            | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
+        client
+            .Initialize(AUDCLNT_SHAREMODE_SHARED, ways, 300_000, 0, &format, None)
+            .context("This output can't be used right now")?;
         let bell = Bell(CreateEventW(None, false, false, None)?);
         client.SetEventHandle(bell.0)?;
         let room: IAudioRenderClient = client.GetService()?;
         let size = client.GetBufferSize()?;
-        // Windows lets this thread go first, so that drawing the picture doesn't hold up the sound. It ends with the thread.
+        // Windows lets this thread go first, so that drawing the picture doesn't hold up the sound. It ends with the
+        // thread.
         let _ = AvSetMmThreadCharacteristicsW(w!("Pro Audio"), &mut 0);
         client.Start()?;
         let _ = tell.send(Ok(()));
@@ -139,7 +144,8 @@ fn run(id: &str, stream: &Mutex<Stream>, going: &AtomicBool, began: Instant, tel
             sound.pull(&mut one, now, ahead);
             drop(sound);
             filled = true;
-            let into = std::slice::from_raw_parts_mut(room.GetBuffer(free)? as *mut f32, free as usize * CHANNELS as usize);
+            let into =
+                std::slice::from_raw_parts_mut(room.GetBuffer(free)? as *mut f32, free as usize * CHANNELS as usize);
             for (pair, v) in into.chunks_exact_mut(CHANNELS as usize).zip(&one) {
                 pair.fill(*v)
             }
@@ -157,8 +163,17 @@ pub fn overhear(id: &str, seconds: f32) -> Result<Vec<f32>> {
     unsafe {
         let device = devices()?.GetDevice(&HSTRING::from(id))?;
         let client: IAudioClient = device.Activate(CLSCTX_ALL, None)?;
-        let format = WAVEFORMATEX { wFormatTag: 3, nChannels: 1, nSamplesPerSec: RATE as u32, nAvgBytesPerSec: RATE as u32 * 4, nBlockAlign: 4, wBitsPerSample: 32, cbSize: 0 };
-        let ways = AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
+        let format = WAVEFORMATEX {
+            wFormatTag: 3,
+            nChannels: 1,
+            nSamplesPerSec: RATE as u32,
+            nAvgBytesPerSec: RATE as u32 * 4,
+            nBlockAlign: 4,
+            wBitsPerSample: 32,
+            cbSize: 0,
+        };
+        let ways =
+            AUDCLNT_STREAMFLAGS_LOOPBACK | AUDCLNT_STREAMFLAGS_AUTOCONVERTPCM | AUDCLNT_STREAMFLAGS_SRC_DEFAULT_QUALITY;
         client.Initialize(AUDCLNT_SHAREMODE_SHARED, ways, 5_000_000, 0, &format, None)?;
         let from: IAudioCaptureClient = client.GetService()?;
         client.Start()?;

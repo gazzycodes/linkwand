@@ -8,13 +8,27 @@ The networks come from Google's npm packages @mediapipe/selfie_segmentation 0.1.
 Format, little endian: "SKN1", then the number of steps, then the steps. Tensors are numbered; 0 is the picture.
 A step is: kind, output, input a, input b, then for each kind its numbers. Weights follow as half floats.
 """
+
 import struct
 import sys
 
 import numpy as np
 import tflite
 
-KINDS = dict(conv=1, depthwise=2, relu=3, hard_swish=4, logistic=5, add=6, mul=7, mean=8, grow=9, upconv=10, deepen=11, largest=12)
+KINDS = dict(
+    conv=1,
+    depthwise=2,
+    relu=3,
+    hard_swish=4,
+    logistic=5,
+    add=6,
+    mul=7,
+    mean=8,
+    grow=9,
+    upconv=10,
+    deepen=11,
+    largest=12,
+)
 OPS = {v: k for k, v in vars(tflite.BuiltinOperator).items() if isinstance(v, int)}
 
 
@@ -56,7 +70,14 @@ def main(source, target):
             w = weights[ins[1]]
             assert o.Padding() == tflite.Padding.SAME or w.shape[1:3] == (1, 1)
             assert o.FusedActivationFunction() == 0
-            step("conv", out, ins[0], 0, (w.shape[0], w.shape[3], w.shape[1], w.shape[2], o.StrideH()), (w, weights[ins[2]]))
+            step(
+                "conv",
+                out,
+                ins[0],
+                0,
+                (w.shape[0], w.shape[3], w.shape[1], w.shape[2], o.StrideH()),
+                (w, weights[ins[2]]),
+            )
         elif name == "DEPTHWISE_CONV_2D":
             o = options(op, tflite.DepthwiseConv2DOptions)
             assert o.Padding() == tflite.Padding.SAME and o.FusedActivationFunction() == 0 and o.DepthMultiplier() == 1
@@ -75,7 +96,9 @@ def main(source, target):
             step("mean", out, ins[0])
         elif name == "PAD":
             before, after = graph.Tensors(ins[0]).ShapeAsNumpy(), graph.Tensors(out).ShapeAsNumpy()
-            pads = np.frombuffer(model.Buffers(graph.Tensors(ins[1]).Buffer()).DataAsNumpy().tobytes(), np.int32).reshape(4, 2)
+            pads = np.frombuffer(
+                model.Buffers(graph.Tensors(ins[1]).Buffer()).DataAsNumpy().tobytes(), np.int32
+            ).reshape(4, 2)
             assert not pads[:3].any() and pads[3][0] == 0 and pads[3][1] == after[3] - before[3]
             step("deepen", out, ins[0], 0, (int(after[3]),))
         elif name == "MAX_POOL_2D":
@@ -88,7 +111,9 @@ def main(source, target):
         elif name == "RESIZE_BILINEAR":
             o = options(op, tflite.ResizeBilinearOptions)
             shape = graph.Tensors(out).ShapeAsNumpy()
-            step("grow", out, ins[0], 0, (int(shape[1]), int(shape[2]), int(o.AlignCorners()), int(o.HalfPixelCenters())))
+            step(
+                "grow", out, ins[0], 0, (int(shape[1]), int(shape[2]), int(o.AlignCorners()), int(o.HalfPixelCenters()))
+            )
         elif name == "CUSTOM":
             assert code.CustomCode() == b"Convolution2DTransposeBias"
             padding, down, right = struct.unpack("<3i", op.CustomOptionsAsNumpy().tobytes())

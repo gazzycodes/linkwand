@@ -1,0 +1,3 @@
+# cargo fmt, run in this folder, keeps every file like this.
+max_width = 120
+use_small_heuristics = "Max"

@@ -21,7 +21,15 @@ fn main() -> anyhow::Result<()> {
                 tint[y / 2 * w + x + 1] = (128.0 + (r - l) / 1.5748) as u8;
             }
         }
-        let f = Frame { width: w, height: h, stride: w, light: &light, tint: &tint, turn: 0, colours: Colours { hd: true, full: true } };
+        let f = Frame {
+            width: w,
+            height: h,
+            stride: w,
+            light: &light,
+            tint: &tint,
+            turn: 0,
+            colours: Colours { hd: true, full: true },
+        };
         let first = finder.find(&f, None, None);
         println!("{path} {w}x{h}: {first:?}, then {:?}", finder.find(&f, first, None));
     }
@@ -45,13 +53,17 @@ fn main() -> anyhow::Result<()> {
         let began = std::time::Instant::now();
         let mut first = 0;
         for i in 1..=20 {
-            known = finder.find(&figure.frame(), known, Some(Face { sure: 1.0, size: stance.size * 1.2, ..figure.face }));
+            known =
+                finder.find(&figure.frame(), known, Some(Face { sure: 1.0, size: stance.size * 1.2, ..figure.face }));
             if known.is_some() && first == 0 {
                 first = i
             }
         }
         let each = began.elapsed().as_secs_f32() * 50.0;
-        println!("{name}: {:.2} {:.2} {:.2}, found at picture {first}: {known:.2?}, {each:.1} ms each", stance.x, stance.y, stance.size);
+        println!(
+            "{name}: {:.2} {:.2} {:.2}, found at picture {first}: {known:.2?}, {each:.1} ms each",
+            stance.x, stance.y, stance.size
+        );
     }
     Ok(())
 }

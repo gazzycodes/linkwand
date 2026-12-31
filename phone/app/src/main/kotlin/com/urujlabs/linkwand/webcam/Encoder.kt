@@ -4,7 +4,6 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaCodecList
 import android.media.MediaFormat
-import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.SystemClock
@@ -13,8 +12,18 @@ import android.util.Size
 import android.view.Surface
 import com.urujlabs.linkwand.link.CamLine
 
-/** Compresses what the camera draws on [surface], on the phone's own video chip. [picture] hears when each was taken, too. */
-class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, private val picture: (ByteArray, Boolean, Long) -> Unit, private val broke: () -> Unit) {
+/**
+ * Compresses what the camera draws on [surface], on the phone's own video chip. [picture] hears when each was taken,
+ * too.
+ */
+class Encoder(
+    size: Size,
+    rate: Int,
+    bits: Int,
+    private val handler: Handler,
+    private val picture: (ByteArray, Boolean, Long) -> Unit,
+    private val broke: () -> Unit,
+) {
     val surface: Surface
     private val codec: MediaCodec
     private var words = ByteArray(0)
@@ -27,25 +36,47 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
         codec.start()
     }
 
-    /** Some chips refuse one of the finer wishes, so they are dropped one after the other. The plain ones work everywhere. */
+    /**
+     * Some chips refuse one of the finer wishes, so they are dropped one after the other. The plain ones work
+     * everywhere.
+     */
     private fun first(size: Size, rate: Int, bits: Int): Pair<MediaCodec, Surface> {
-        for (level in Wish.entries.dropLast(1)) try { return ready(size, rate, bits, level) } catch (_: Exception) { }
+        for (level in Wish.entries.dropLast(1)) try {
+            return ready(size, rate, bits, level)
+        } catch (_: Exception) {}
         return ready(size, rate, bits, Wish.PLAIN)
     }
 
     /** What is asked of the chip, the most first. Each one asks for all that comes after it, too. */
-    private enum class Wish { SOONEST, STEADY, COLOURS, PLAIN }
+    private enum class Wish {
+        SOONEST,
+        STEADY,
+        COLOURS,
+        PLAIN,
+    }
 
     /** A codec of its own for each try: one that has said no forgets who listens to it. */
     private fun ready(size: Size, rate: Int, bits: Int, level: Wish): Pair<MediaCodec, Surface> {
         val c = MediaCodec.createEncoderByType(TYPE)
         try {
-            c.setCallback(object : MediaCodec.Callback() {
-                override fun onInputBufferAvailable(c: MediaCodec, i: Int) {}
-                override fun onOutputBufferAvailable(c: MediaCodec, i: Int, info: MediaCodec.BufferInfo) = take(c, i, info)
-                override fun onError(c: MediaCodec, e: MediaCodec.CodecException) { Log.w(TAG, "video chip: $e"); if (alive) broke() }
-                override fun onOutputFormatChanged(c: MediaCodec, f: MediaFormat) { Log.i(TAG, "video chip begins") }
-            }, handler)
+            c.setCallback(
+                object : MediaCodec.Callback() {
+                    override fun onInputBufferAvailable(c: MediaCodec, i: Int) {}
+
+                    override fun onOutputBufferAvailable(c: MediaCodec, i: Int, info: MediaCodec.BufferInfo) =
+                        take(c, i, info)
+
+                    override fun onError(c: MediaCodec, e: MediaCodec.CodecException) {
+                        Log.w(TAG, "video chip: $e")
+                        if (alive) broke()
+                    }
+
+                    override fun onOutputFormatChanged(c: MediaCodec, f: MediaFormat) {
+                        Log.i(TAG, "video chip begins")
+                    }
+                },
+                handler,
+            )
             val s = configure(c, size, rate, bits, level)
             Log.i(TAG, "video chip ${c.name}, $size, $level")
             return c to s
@@ -92,16 +123,18 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
             if (config) {
                 words = ByteArray(info.size).also { b.get(it) }
             } else if (info.size > 0) {
-                // The PC has to know size and colours before the first picture, so they go in front of each that stands for itself.
+                // The PC has to know size and colours before the first picture, so they go in front of each that stands
+                // for itself.
                 val front = if (key && !describes(b, info.size)) words else NONE
                 val all = ByteArray(CamLine.HEAD + front.size + info.size)
                 front.copyInto(all, CamLine.HEAD)
                 b.get(all, CamLine.HEAD + front.size, info.size)
                 picture(all, key, taken(info.presentationTimeUs / 1000))
             }
-        } catch (_: IllegalStateException) {
-        } finally {
-            try { codec.releaseOutputBuffer(i, false) } catch (_: IllegalStateException) { }
+        } catch (_: IllegalStateException) {} finally {
+            try {
+                codec.releaseOutputBuffer(i, false)
+            } catch (_: IllegalStateException) {}
         }
     }
 
@@ -124,12 +157,19 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
     }
 
     fun key() = tell(MediaCodec.PARAMETER_KEY_REQUEST_SYNC_FRAME, 0)
+
     fun bits(perSecond: Int) = tell(MediaCodec.PARAMETER_KEY_VIDEO_BITRATE, perSecond)
-    private fun tell(what: String, value: Int) = try { codec.setParameters(Bundle().apply { putInt(what, value) }) } catch (_: IllegalStateException) { }
+
+    private fun tell(what: String, value: Int) =
+        try {
+            codec.setParameters(Bundle().apply { putInt(what, value) })
+        } catch (_: IllegalStateException) {}
 
     fun close() {
         alive = false
-        try { codec.stop() } catch (_: Exception) { }
+        try {
+            codec.stop()
+        } catch (_: Exception) {}
         codec.release()
         surface.release()
     }
@@ -141,8 +181,13 @@ class Encoder(size: Size, rate: Int, bits: Int, private val handler: Handler, pr
         private val NONE = ByteArray(0)
 
         /** Whether this phone can compress pictures of that size as fast as they come. */
-        fun can(size: Size, rate: Int) = MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { c ->
-            c.isEncoder && TYPE in c.supportedTypes && c.getCapabilitiesForType(TYPE).videoCapabilities.areSizeAndRateSupported(size.width, size.height, rate.toDouble())
-        }
+        fun can(size: Size, rate: Int) =
+            MediaCodecList(MediaCodecList.REGULAR_CODECS).codecInfos.any { c ->
+                c.isEncoder &&
+                    TYPE in c.supportedTypes &&
+                    c.getCapabilitiesForType(TYPE)
+                        .videoCapabilities
+                        .areSizeAndRateSupported(size.width, size.height, rate.toDouble())
+            }
     }
 }

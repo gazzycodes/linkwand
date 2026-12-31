@@ -16,6 +16,7 @@ impl Alive {
         Alive
     }
 }
+
 impl Drop for Alive {
     fn drop(&mut self) {
         ALIVE.fetch_sub(1, SeqCst);

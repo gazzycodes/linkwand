@@ -24,6 +24,6 @@ pub mod sps;
 mod zoom;
 
 pub use ends::{Eyes, Mute, Picture, Player, Show, Speakers, Watcher};
+pub use linkwand_studio::out::Out;
 pub use mic::{Outlet, Stream};
 pub use room::{Parts, Room};
-pub use linkwand_studio::out::Out;
