@@ -1,0 +1,64 @@
+  ok    paired
+someone opens the camera on the PC
+  ok    the phone hears who wants it
+  ok    and its camera is still off
+the phone goes live
+  ok    the PC says hello, with its looks
+  ok    the picture flows
+  ok    programs get new pictures  (8.5 a second on this computer)
+  ok    nothing is late  (179 ms there and back)
+scenes
+  ok    tilting cuts to the desk
+  ok    and the phone hears it
+  ok    the Away button wins
+  ok    and the phone's button too
+  ok    a look picked on the phone
+one zoom, by whoever does it better
+  ok    on the desk the phone's lens zooms  ({"most":8,"at":3,"person":false,"least":1})
+  ok    and shows everything again for a face  (1.0 {"most":8,"at":1,"person":false,"least":1})
+  ok    the back camera finds somebody, so it comes closer to them  (1.0 {"most":8,"at":2,"person":true,"least":1} [0.4987337291240692, 0.45412662625312805, 0.37137293815612793, 0.37137293815612793])
+  ok    another lens begins at the beginning  ({"most":4,"at":1,"person":true,"least":1} [0.5, 0.5, 0.5, 0.5])
+  ok    the phone's own slider asks here too  ({"most":4,"at":2.5,"person":true,"least":1})
+  ok    the front camera shows everything, and the picture comes closer here  (1.0 [0.4836167097091675, 0.43415361642837524, 0.2844430208206177, 0.2844430208206177])
+  ok    all the way in, the whole head is still there  ([0.49250879883766174, 0.3785994052886963, 0.20756489038467407, 0.20756489038467407])
+the phone outlines what others see
+  ok    it hears which part that is
+  ok    a wide picture is seen whole  ([0.5,0.5,0.5,0.5])
+  ok    nothing is sent while it stands still
+  ok    closer makes it smaller
+  ok    and a break takes it away
+the phone as microphone
+  ok    it is off
+  ok    sound that nobody switched on goes nowhere
+  ok    without a cable it stays off and says why
+  ok    with one it comes on, and the phone hears what to choose
+  ok    the tone arrives as it was  ({"loud":0.36621081829071045,"waves":500.5,"seconds":4.903583526611328,"rough":0.02397703379392624,"gaps":0})
+  ok    without clicks or gaps, though some came late  ({"loud":0.36621081829071045,"waves":500.5,"seconds":4.903583526611328,"rough":0.02397703379392624,"gaps":0})
+  ok    and the window sees how loud it is
+  ok    a clap is heard when it's seen  ({"later":30.949002994047987,"tones":[],"claps":4,"each":[32.769523761904566,29.24242261904874,32.25901049999811,29.525055095240532],"apart":1.8205207678565785})
+  ok    the PC can mute it, and the phone is told
+  ok    from then on nothing more is played
+nobody looks
+  ok    the phone may rest
+  ok    and wakes at once
+  ok    with a picture
+stopping
+  ok    pausing the phone on the PC ends it  (Paused on the PC)
+  ok    and it can't start again
+  ok    switched off on the PC
+  ok    live again
+  ok    gone and back in one breath, it stays
+  ok    the phone stops, the PC shows the away card
+the PC vanishes without a word
+  ok    live
+  ok    a short silence changes nothing
+  ok    then the phone knows, and can wait for it  (The PC went quiet)
+  ok    and goes live again once it is back
+
+47 passed, 0 failed
+[pc] peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] Paused on the PC
+[pc] The webcam is switched off on the PC
+2547 bytes from the phone can't be read: OpenH264 encountered an error. Native:2. Decoding State:0. User Message:None. Backtraces enabled.
+[pc] the camera went quiet
+[pc] Test Phone: unexpected end of file

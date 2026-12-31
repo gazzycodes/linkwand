@@ -1,0 +1,53 @@
+  ok    the page opens  (Preview without a camera
+Face
+Shows you
+Desk
+Shows your table
+Away
+Hides you
+
+Ti)
+  ok    the large picture is there to be seen
+  ok    and so is every small one
+  ok    both keep moving  (large 5.3 a second, each small one 0.20)
+  ok    looks: everything fits and has a name
+  ok    the first words go away
+  ok    a tapped look is used
+  ok    every scene shows
+  ok    back: everything fits and has a name
+  ok    light: everything fits and has a name
+  ok    style: everything fits and has a name
+  ok    frame: everything fits and has a name
+  ok    words: everything fits and has a name
+  ok    phone: everything fits and has a name
+  ok    sound: everything fits and has a name
+  ok    with a cable, Microphone says what to choose
+  ok    while it is on, that can't be missed, and Mute is beside it
+  ok    without a cable it says what is missing, and that nothing has to be done
+  ok    sound without a cable: everything fits and has a name
+  ok    a slider reaches the picture
+  ok    a typed name is on the picture
+  ok    typing is not disturbed
+  ok    Desk says what it is for
+  ok    the away card
+  ok    it says how to come back
+  ok    a look of one's own
+  ok    own looks: everything fits and has a name
+  ok    narrow: everything fits and has a name
+  ok    narrow: the picture stays in view while scrolling
+  ok    small: everything fits and has a name
+  ok    small: the picture stays in view while scrolling
+  ok    large: everything fits and has a name
+  ok    low: the last note can be reached, and the picture stays
+  ok    the sound meter waits for a PC that answers slowly  (fine)
+  ok    a phone films
+  ok    a phone that films: everything fits and has a name
+  ok    the phone kept talking meanwhile  (131, 161, 101)
+  ok    a held slider follows the hand all the way  (1.09 1.17 1.26 1.34 1.43 1.51 1.6 1.69 1.77 1.86 1.94 2.03 2.11 2.2 2.29 2.37 2.46 2.54 2.63 2.71 2.8 2.89 2.97 3.06 3.14 3.23 3.31 3.4)
+  ok    let go, it stays there, and the PC knows  (3.4, 3.4000000953674316)
+  ok    a button that is pressed for long still counts
+  ok    the page notices when the phone leaves
+  ok    and what was typed is still there
+  ok    nothing went wrong on the way
+  numbers: {"delay":1148.4107666015625,"looks":0.08057885617017746,"megabits":0.23810282349586487,"rate":0.9412368535995483}, card: llvmpipe (LLVM 22.1.2, 256 bits)
+0 problems

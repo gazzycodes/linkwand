@@ -1,0 +1,15 @@
+[pc] peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] Test Phone: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
+[pc] 127.0.0.1:47121: received fatal alert: CertificateUnknown
