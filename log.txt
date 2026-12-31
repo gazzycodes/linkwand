@@ -1,0 +1,127 @@
+12-31 00:36:19.744   335   335 D AndroidRuntime: >>>>>> START com.android.internal.os.ZygoteInit uid 0 <<<<<<
+12-31 00:36:19.754   335   335 I AndroidRuntime: Using default boot image
+12-31 00:36:19.754   335   335 I AndroidRuntime: Leaving lock profiling enabled
+12-31 00:36:23.658   534   534 I SystemServiceManager: Starting com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:23.834   534   534 I SystemServerTiming: OnBootPhase_100_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:23.834   534   534 D SystemServerTiming: OnBootPhase_100_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:24.845   534   534 I SystemServerTiming: OnBootPhase_200_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:24.845   534   534 D SystemServerTiming: OnBootPhase_200_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:24.906   534   534 I ActivityTaskManager: Loaded persisted task ids for user 0
+12-31 00:36:25.082   534   534 I ActivityTaskManager: Config changes=20005df8 {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port ?uimode ?night -touch qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.2 ?fontWeightAdjustment}
+12-31 00:36:25.089   534   534 I ActivityTaskManager: Config changes=8 {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port ?uimode ?night finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.4 ?fontWeightAdjustment}
+12-31 00:36:25.942   534   534 I SystemServerTiming: OnBootPhase_480_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:25.942   534   534 D SystemServerTiming: OnBootPhase_480_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:25.964   534   534 I SystemServerTiming: OnBootPhase_500_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:25.964   534   534 D SystemServerTiming: OnBootPhase_500_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:25.991   534   534 I ActivityTaskManager: Config changes=200 {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.6 ?fontWeightAdjustment}
+12-31 00:36:26.199   534   534 I SystemServerTiming: OnBootPhase_520_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:26.199   534   534 D SystemServerTiming: OnBootPhase_520_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:26.293   534   560 I SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.urujlabs.linkwand changed
+12-31 00:36:26.293   534   560 D SystemServerInitThreadPool: Started executing Update app-ops uidState in case package com.urujlabs.linkwand changed
+12-31 00:36:26.294   534   560 D SystemServerInitThreadPool: Finished executing Update app-ops uidState in case package com.urujlabs.linkwand changed
+12-31 00:36:26.295   534   560 D SystemServerTimingAsync: InitThreadPoolExec:Update app-ops uidState in case package com.urujlabs.linkwand changed took to complete: 2ms
+12-31 00:36:26.329   534   534 I ActivityTaskManager: Config changes=10000000 {1.0 ?mcc?mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.8 fontWeightAdjustment=0}
+12-31 00:36:26.333   534   534 I SystemServerTiming: OnBootPhase_550_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:26.333   534   534 D SystemServerTiming: OnBootPhase_550_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:26.599   534   534 I SystemServerTiming: OnBootPhase_600_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:26.599   534   534 D SystemServerTiming: OnBootPhase_600_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:26.721   740   740 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 00:36:26.799   534   534 I SystemServerTiming: ssm.onStartUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:26.799   534   534 D SystemServerTiming: ssm.onStartUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:26.845   534   534 V StorageManagerService: Package com.urujlabs.linkwand.test does not have legacy storage
+12-31 00:36:26.845   534   534 V StorageManagerService: Package com.uruj.keyboard does not have legacy storage
+12-31 00:36:26.846   534   534 V StorageManagerService: Package com.urujlabs.linkwand does not have legacy storage
+12-31 00:36:26.972   534   534 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.settings/.FallbackHome (has extras)} from uid 0
+12-31 00:36:27.279   534   556 W system_server: Long monitor contention with owner main (534) at void com.android.server.wm.ActivityTaskManagerService.resumeAppSwitches()(ActivityTaskManagerService.java:3651) waiters=0 in void com.android.server.wm.TaskChangeNotificationController.forAllRemoteListeners(com.android.server.wm.TaskChangeNotificationController$TaskStackConsumer, android.os.Message) for 305ms
+12-31 00:36:32.475   534   557 W system_server: Long monitor contention with owner Binder:534_A (934) at android.content.res.Configuration com.android.server.wm.ActivityTaskManagerService.getGlobalConfigurationForPid(int)(ActivityTaskManagerService.java:1071) waiters=0 in void com.android.server.wm.WindowAnimator.lambda$new$1$WindowAnimator(long) for 4.934s
+12-31 00:36:36.525   534   548 I ActivityTaskManager: Config changes=3 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.10 fontWeightAdjustment=0}
+12-31 00:36:38.810   534   611 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.android.settings/.sim.SimDialogActivity (has extras)} from uid 1000
+12-31 00:36:38.811   534   611 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=8 attached=false
+12-31 00:36:38.821   534   691 W ActivityTaskManager: Tried to set launchTime (0) < mLastActivityLaunchTime (18002)
+12-31 00:36:39.093   720   720 D QSTileHost: Creating tile: custom(com.urujlabs.linkwand/.app.FromPcTile)
+12-31 00:36:39.142   720   720 D QSTileHost: Creating tile: custom(com.urujlabs.linkwand/.app.ToPcTile)
+12-31 00:36:39.144   720   720 D QSTileHost: Creating tile: custom(com.urujlabs.linkwand/.app.ClipTile)
+12-31 00:36:39.538   534   556 I ActivityManagerTiming: OnBootPhase_1000_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:39.538   534   556 D ActivityManagerTiming: OnBootPhase_1000_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:40.091   534   564 I SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:40.091   534   564 D SystemServerTimingAsync: ssm.onUnlockingUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 0ms
+12-31 00:36:40.402   534   553 I ActivityTaskManager: Loading recents for user 0 into memory.
+12-31 00:36:40.871   534   564 I SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle
+12-31 00:36:40.876   534   564 D SystemServerTimingAsync: ssm.onUnlockedUser-0_com.android.server.wm.ActivityTaskManagerService$Lifecycle took to complete: 6ms
+12-31 00:36:41.069   534   691 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.google.android.apps.nexuslauncher/.NexusLauncherActivity (has extras)} from uid 0
+12-31 00:36:42.900   534   892 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.10 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 00:36:42.900   534   892 W ActivityTaskManager: Current config: {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mMaxBounds=Rect(0, 0 - 1080, 2400) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.10 fontWeightAdjustment=0} unchanged for IME proc com.google.android.inputmethod.latin
+12-31 00:36:44.892   534   553 I ActivityTaskManager: Displayed com.google.android.apps.nexuslauncher/.NexusLauncherActivity: +3s798ms
+12-31 00:36:50.280  2857  2874 I AndroidRuntime: VM exiting with result code 0, cleanup skipped.
+12-31 00:36:55.585   534   565 I ActivityManager: Start proc 3900:com.urujlabs.linkwand/u0a145 for broadcast {com.urujlabs.linkwand/com.urujlabs.linkwand.app.Boot}
+12-31 00:36:55.609  3900  3900 V GraphicsEnvironment: ANGLE Developer option for 'com.urujlabs.linkwand' set to: 'default'
+12-31 00:36:55.639   534   792 I ActivityManager: Background started FGS: Allowed [callingPackage: com.urujlabs.linkwand; callingUid: 10145; uidState: RCVR; intent: Intent { cmp=com.urujlabs.linkwand/.app.LinkService }; code:BOOT_COMPLETED; tempAllowListReason:<broadcast:1000:android.intent.action.BOOT_COMPLETED,reason:,reasonCode:BOOT_COMPLETED,duration:20000,callingUid:1000>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null]
+12-31 00:36:55.706   534  2028 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.urujlabs.linkwand/.app.LinkService
+12-31 00:36:55.717   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:55.717   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:55.717   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:36:57.330   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.331   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.347   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:36:57.369   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.371   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.376   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.376   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:36:57.377   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.379   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:36:57.395   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.396   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.403   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:36:57.435   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.436   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:57.442   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:36:57.945   534  1961 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity} from uid 2000
+12-31 00:36:57.946   534  1961 W ActivityTaskManager: Can't find TaskDisplayArea to determine support for multi window. Task id=25 attached=false
+12-31 00:36:57.951   720   814 D StartingSurfaceDrawer: addSplashScreen com.urujlabs.linkwand theme=7f050000 task=25 suggestType=3
+12-31 00:36:58.122   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:58.302   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:58.302   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:58.324   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:36:58.901   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:58.901   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:36:58.904   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:00.527   534   553 I ActivityTaskManager: Displayed com.urujlabs.linkwand/.ui.MainActivity: +2s579ms
+12-31 00:37:00.866   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:00.866   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:00.871   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:01.395   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:01.395   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:01.401   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:01.417   534  2022 W InputManager-JNI: Input channel object 'a06c1b3 Splash Screen com.urujlabs.linkwand (client)' was disposed without first being removed with the input manager!
+12-31 00:37:04.018  4152  4152 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 00:37:04.021  4152  4152 I AndroidRuntime: Using default boot image
+12-31 00:37:04.021  4152  4152 I AndroidRuntime: Leaving lock profiling enabled
+12-31 00:37:04.115  4152  4152 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 00:37:05.127  4152  4152 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c316; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 567 - 1038, 567); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:37:05.127  4152  4152 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6d7; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 583 - 1038, 583); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:37:05.134  4152  4152 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@1864a; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 1756 - 1038, 1756); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:37:05.145  4152  4152 D AndroidRuntime: Shutting down VM
+12-31 00:37:06.248   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.248   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.251   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:06.284   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.284   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.286   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:06.307   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.307   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.319   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.319   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.320   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:06.324   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:06.445   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.465   720   720 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.465   720   720 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:37:06.467   720   913 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:37:08.299  4196  4196 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 00:37:08.301  4196  4196 I AndroidRuntime: Using default boot image
+12-31 00:37:08.301  4196  4196 I AndroidRuntime: Leaving lock profiling enabled
+12-31 00:37:08.371  4196  4196 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 00:37:09.383  4196  4196 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c321; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 567 - 1038, 567); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:37:09.383  4196  4196 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@c6e2; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 583 - 1038, 583); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:37:09.391  4196  4196 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@18655; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 1756 - 1038, 1756); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:37:09.402  4196  4196 D AndroidRuntime: Shutting down VM

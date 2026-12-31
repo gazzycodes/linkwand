@@ -1,0 +1,362 @@
+11544
+ACTIVITY MANAGER SERVICES (dumpsys activity services)
+  User 0 active services:
+  * ServiceRecord{2924f55 u0 com.urujlabs.linkwand/.app.LinkService}
+    intent={cmp=com.urujlabs.linkwand/.app.LinkService}
+    packageName=com.urujlabs.linkwand
+    processName=com.urujlabs.linkwand
+    baseDir=/data/app/~~cop476SEE1XeSUx8lQCKVw==/com.urujlabs.linkwand-SDqzsGBMdmn4eii0lAjqeA==/base.apk
+    dataDir=/data/user/0/com.urujlabs.linkwand
+    app=ProcessRecord{1c89e12 11544:com.urujlabs.linkwand/u0a145}
+    allowWhileInUsePermissionInFgs=true
+    recentCallingPackage=com.urujlabs.linkwand
+    recentCallingUid=10145
+    allowStartForeground=52
+    startForegroundCount=1
+    infoAllowStartForeground=[callingPackage: com.urujlabs.linkwand; callingUid: 10145; uidState: SVC ; intent: Intent { cmp=com.urujlabs.linkwand/.app.LinkService }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null]
+    isForeground=true foregroundId=1 foregroundNoti=Notification(channel=link shortcut=null contentView=null vibrate=null sound=null defaults=0x0 flags=0x6a color=0x00000000 groupKey=link actions=3 vis=SECRET)
+    createTime=-59s151ms startingBgTimeout=--
+    lastActivity=-50s772ms restartTime=-59s150ms createdFromFg=false
+    startRequested=true delayedStop=false stopIfKilled=false callStart=true lastStartId=9
+12-31 00:30:05.034   480 10428 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:05.035   480 10428 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:12.004   480 10428 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:30:12.007   480 10428 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:16.399   480 10428 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:30:16.437   480 10428 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:19.468   480  1493 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:19.480   480  1493 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:21.419   480  1493 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:30:21.424   480  1493 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:26.925   480  2357 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:26.926   480  2357 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:27.430   480  1493 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:30:27.430   480  1493 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:32.592   480  2357 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:30:32.601   480  2357 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:35.167   480  2357 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:37.273   480  2357 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:30:37.274   480  2357 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:41.673   480  2357 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:30:44.939   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|8|null|10145
+12-31 00:30:44.940   824   824 W NotifBindPipeline: Row is not set so pipeline will not run. notif = 0|com.urujlabs.linkwand|8|null|10145
+12-31 00:30:44.941   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|8|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|-1319261236|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1560413144|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|241596351|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|817028227|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|413071783|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1486800928|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|495868349|null|10145
+12-31 00:30:44.950   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:30:45.959   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:00.598  5721  5737 I E2E     :   ok    it is in the shade, beside those of the files  (Back|Overview|Home|12:31|T-Mobile|Wifi signal full.|Phone three bars.|Battery charging, 100 percent.|100%|On|Clip from PC|On|On|Clip to PC|On|Copy to PC|Copy to PC|Test PC|On|Internet|AndroidWifi|Thu, Dec 31|LinkWand|Expand|7|photo.png|From your PC. Tap to open.|big.bin|From your PC. Tap to open.|no)
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:23.460   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.606   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.606   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.609   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.633   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.633   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.635   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.648   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.648   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.653   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.654   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.662   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.663   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.666   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.668   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.671   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.683   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.684   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.687   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.690   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.690   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.693   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:27.694   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.696   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:27.700   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:28.668   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.683   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.684   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.684   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.685   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:28.702   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.703   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.706   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:28.707   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.707   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.709   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:28.709   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.710   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.715   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:28.718   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.718   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:28.722   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:29.171   547  4642 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 00:31:29.224   480  2357 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:31:29.228   480  2357 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:31:29.882   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:29.883   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:29.917   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:30.567   547  1658 E ClipboardService: Denying clipboard access to com.urujlabs.linkwand, application is not in focus nor is it a system service for user 0
+12-31 00:31:45.903   547  2329 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 00:31:45.966   480  1493 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:31:45.966   480  1493 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:31:46.462   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:46.467   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:46.471   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:49.292   480   652 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:31:49.293   480   652 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:31:49.858   547   583 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 00:31:51.404   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.406   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.468   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:51.682   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.683   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.688   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:51.688   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.695   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.697   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.697   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.698   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:51.734   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:51.856   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.883   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.884   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.885   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:51.888   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:57.796   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:57.797   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:57.806   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:57.928   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:57.944   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:57.951   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:58.024   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.024   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.030   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:58.083   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.083   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.089   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:58.144   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.144   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.149   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:58.149   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.150   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.153   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:58.159   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.178   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.179   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.183   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:31:58.188   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:31:58.970   547  1658 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 00:32:09.388  5721  5737 I E2E     :   ok    the first screen is up  (Back|Overview|Home|12:32|Android System notification: Serial console enabled|LinkWand notification: Connected to Test PC|Wifi signal full.|Phone signal full.|Battery charging, 100 percent.|Test PC|Con)
+12-31 00:32:33.405   547  1293 I ActivityTaskManager: START u0 {act=open.control flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 00:33:31.381   547  4642 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10145
+12-31 00:33:31.695   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:33:31.696   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:33:31.705   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:33:55.353  5721  5737 I E2E     :   ok    it stands in the list of apps  ([Gmail, Google, LinkWand, Maps, Messages, Phone, Photos, Settings, TMoble, YouTube, YT Music, Home])
+12-31 00:33:56.098   547  1203 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] flg=0x10200000 cmp=com.urujlabs.linkwand/.ui.MainActivity bnds=[298,945][540,1281]} from uid 10133
+12-31 00:33:56.308   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:33:56.325   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:33:56.336   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:33:58.630   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:33:59.771   547  1203 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10145 user=0: finished inst
+12-31 00:33:59.771   547  1203 I ActivityManager: Killing 5721:com.urujlabs.linkwand/u0a145 (adj 0): stop com.urujlabs.linkwand due to finished inst
+12-31 00:33:59.772   547  1203 W ActivityTaskManager: Force removing ActivityRecord{54bab9c u0 com.urujlabs.linkwand/.ui.MainActivity t13 f}}: app died, no saved state
+12-31 00:33:59.774   547  1203 W InputManager-JNI: Input channel object 'de21782 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity (client)' was disposed without first being removed with the input manager!
+12-31 00:33:59.823   547  4642 V ActivityManager: Got obituary of 5721:com.urujlabs.linkwand
+12-31 00:33:59.840   480   652 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 5721, UID 10145)
+12-31 00:34:00.205   547  1293 I ActivityTaskManager: START u0 {flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity} from uid 2000
+12-31 00:34:00.209   824   882 D StartingSurfaceDrawer: addSplashScreen com.urujlabs.linkwand theme=7f050000 task=23 suggestType=3
+12-31 00:34:00.223   547   599 I ActivityManager: Start proc 11037:com.urujlabs.linkwand/u0a145 for pre-top-activity {com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}
+12-31 00:34:00.281 11037 11037 V GraphicsEnvironment: ANGLE Developer option for 'com.urujlabs.linkwand' set to: 'default'
+12-31 00:34:01.502   547   587 I ActivityTaskManager: Displayed com.urujlabs.linkwand/.ui.MainActivity: +1s294ms
+12-31 00:34:01.922   547  2329 W InputManager-JNI: Input channel object 'b3d040e Splash Screen com.urujlabs.linkwand (client)' was disposed without first being removed with the input manager!
+12-31 00:34:04.362 11066 11066 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d608; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 1155 - 1038, 1155); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; viewIdResName: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]
+12-31 00:34:05.397   480  1493 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) and Camera API version 2
+12-31 00:34:05.398   480  1493 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 11037, UID 10145)
+12-31 00:34:08.081   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.082   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.082   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:08.090   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.132   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.132   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.147   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:08.168   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.168   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.171   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:08.186   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.186   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.193   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.193   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.194   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:08.198   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:08.666   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.666   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.669   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:08.979   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.979   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:08.982   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:09.011   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:09.011   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:09.013   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:09.013   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:09.015   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:09.015   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:09.021   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:09.021   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:09.021   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:09.269   547  1293 I ActivityTaskManager: START u0 {act=open.control flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 2000
+12-31 00:34:36.904   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:36.904   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:36.915   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:37.017   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.018   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.026   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:37.066   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.066   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.073   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:37.105   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.105   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.109   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:37.311   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.331   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.344   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.345   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.346   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:37.357   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:37.362   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.362   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:37.369   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:43.245   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.246   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.248   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:43.280   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.280   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.284   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.284   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:43.284   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.288   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:43.291   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.292   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.292   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.295   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.298   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.298   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:43.298   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:43.301   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:44.340 11037 11107 E DatabaseUtils: 	at com.urujlabs.linkwand.app.Bridge.call(Unknown Source:203)
+12-31 00:34:45.239   547   620 I PackageDexOptimizer: Running dexopt (dexoptNeeded=1) on: /data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw==/base.apk pkg=com.uruj.keyboard isa=x86_64 dexoptFlags=boot_complete,profile_guided,public,enable_hidden_api_checks targetFilter=speed-profile oatDir=/data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw==/oat classLoaderContext=PCL[]{}
+12-31 00:34:45.240   483   565 V installd: DexInv: --- BEGIN '/data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw==/base.apk' ---
+12-31 00:34:45.240   483   565 V installd: Running /apex/com.android.art/bin/dex2oat64 in=base.apk out=/data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw==/oat/x86_64/base.odex
+12-31 00:34:45.250 11388 11388 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=8 --zip-location=base.apk --oat-fd=9 --oat-location=/data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw==/oat/x86_64/base.odex --input-vdex-fd=-1 --output-vdex-fd=10 --swap-fd=11 --classpath-dir=/data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw== --class-loader-context=PCL[]{} --compact-dex-level=none --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m
+12-31 00:34:45.251 11388 11388 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --input-vdex-fd=-1 --output-vdex-fd=10 --classpath-dir=/data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw== --class-loader-context=PCL[]{} --compact-dex-level=none --compiler-filter=speed-profile --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info
+12-31 00:34:45.379   483   565 V installd: DexInv: --- END '/data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw==/base.apk' (success) ---
+12-31 00:34:45.380   547   620 V BackupManagerService: [UserID:0] restoreAtInstall pkg=com.uruj.keyboard token=3 restoreSet=0
+12-31 00:34:45.386  1597  1597 I MediaProvider: Invalidating LocalCallingIdentity cache for package com.uruj.keyboard. Reason: package android.intent.action.PACKAGE_ADDED
+12-31 00:34:45.387  1612  1612 I GsaVoiceInteractionSrv: O received Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 (has extras) }
+12-31 00:34:45.387   547  1328 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 (has extras) } to com.google.android.packageinstaller/com.android.packageinstaller.PackageInstalledReceiver
+12-31 00:34:45.390   809   809 D MediaPlayerList: Name of package changed: com.uruj.keyboard
+12-31 00:34:45.402   547   598 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 (has extras) } to com.google.android.gms/.games.chimera.GamesSystemBroadcastReceiverProxy
+12-31 00:34:45.403   547   598 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 (has extras) } to com.google.android.gms/.gass.chimera.PackageChangeBroadcastReceiver
+12-31 00:34:45.403   547   598 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 (has extras) } to com.google.android.gms/.chimera.GmsIntentOperationService$PersistentTrustedReceiver
+12-31 00:34:45.403   547   598 W BroadcastQueue: Background execution not allowed: receiving Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 (has extras) } to com.google.android.googlequicksearchbox/com.google.android.apps.gsa.googlequicksearchbox.GelStubAppWatcher
+12-31 00:34:45.421  1027  1027 D ImsResolver: maybeAddedImsService, packageName: com.uruj.keyboard
+12-31 00:34:45.463  5433 11403 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-31 00:34:45.465  5433 11403 W GCM     : Unexpected forwarded intent: Intent { act=android.intent.action.PACKAGE_ADDED dat=package:com.uruj.keyboard flg=0x4000010 pkg=com.google.android.gms cmp=com.google.android.gms/.chimera.PersistentIntentOperationService (has extras) }
+12-31 00:34:45.465  5433 11358 I FontLog : Package com.uruj.keyboard has no metadata [CONTEXT service_id=132 ]
+12-31 00:34:45.471   547   617 E VerityUtils: Failed to measure fs-verity, errno 1: /data/app/~~8W8R319IYtqkgKXXL3flIw==/com.uruj.keyboard-BUnqli4rC7GfLXeJh8goRw==/base.apk
+12-31 00:34:45.789   547  4642 I ActivityManager: Background started FGS: Allowed [callingPackage: com.google.android.apps.wellbeing; callingUid: 10097; uidState: BTOP; intent: Intent { cmp=com.google.android.apps.wellbeing/com.google.apps.tiktok.concurrent.InternalForegroundService (has extras) }; code:BACKGROUND_ACTIVITY_PERMISSION; tempAllowListReason:<null>; targetSdkVersion:30; callerTargetSdkVersion:30; startForegroundCount:0; bindFromPackage:null]
+12-31 00:34:46.111   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.111   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.114   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:46.128   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.128   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.130   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:46.130   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.131   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.132   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:46.132   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.133   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:46.134   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:48.235   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.235   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.238   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:48.245   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.246   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.248   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.248   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.257   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:48.257   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:48.260   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.260   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:48.262   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:55.581   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.581   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.584   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:55.596   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.596   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.597   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:55.598   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.598   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.599   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:55.600   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.600   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.601   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:55.614   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.614   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:55.616   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:58.599   547   933 I WindowManager: WIN DEATH: Window{f86c6d4 u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}
+12-31 00:34:58.599   480   652 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 11037, UID 10145)
+12-31 00:34:58.599   547   933 W InputManager-JNI: Input channel object 'f86c6d4 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity (client)' was disposed without first being removed with the input manager!
+12-31 00:34:58.600   547  2319 I ActivityManager: Process com.urujlabs.linkwand (pid 11037) has died: prcp FGS 
+12-31 00:34:58.604   547  2319 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.FromPcTile in 1000ms for connection
+12-31 00:34:58.604   547  2319 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.ClipTile in 11000ms for connection
+12-31 00:34:58.604   547  2319 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.ToPcTile in 21000ms for connection
+12-31 00:34:58.604   547  2319 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.LinkService in 31000ms for start-requested
+12-31 00:34:58.616   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:58.625   547   597 W UsageStatsService: Unexpected activity event reported! (com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity event : 23 instanceId : 237044177)
+12-31 00:34:59.610   547   599 I ActivityManager: Start proc 11544:com.urujlabs.linkwand/u0a145 for service {com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 00:34:59.619   547  2319 W ActivityManager: Stopping service due to app idle: u0a145 -51s555ms com.urujlabs.linkwand/.app.LinkService
+12-31 00:34:59.624 11544 11544 V GraphicsEnvironment: ANGLE Developer option for 'com.urujlabs.linkwand' set to: 'default'
+12-31 00:34:59.631   547  2319 I ActivityManager: Background started FGS: Allowed [callingPackage: com.urujlabs.linkwand; callingUid: 10145; uidState: SVC ; intent: Intent { cmp=com.urujlabs.linkwand/.app.LinkService }; code:ACTIVITY_STARTER; tempAllowListReason:<null>; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null]
+12-31 00:34:59.641   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:59.642   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:59.644   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:59.677   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:59.677   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:59.685   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:34:59.698   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:59.698   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:34:59.706   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:35:07.998   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:07.998   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.000   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:35:08.013   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.013   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.015   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:35:08.015   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.015   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.016   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:35:08.017   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.017   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.018   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:35:08.019   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.019   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.020   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:35:08.029   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.030   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.037   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
+12-31 00:35:08.038   824   824 D InterruptionStateProvider: No bubble up: not allowed to bubble: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.038   824   824 D InterruptionStateProvider: No heads up: unimportant notification: 0|com.urujlabs.linkwand|1|null|10145
+12-31 00:35:08.041   824   887 D PeopleSpaceWidgetMgr: Sbn doesn't contain valid PeopleTileKey: null/0/com.urujlabs.linkwand
