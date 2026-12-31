@@ -28,6 +28,7 @@ const CLASS_NAME: &str = "{E9FFC649-6DFD-4CF8-BF73-2C334F45C965}";
 /// A click is Windows' message about something shown earlier. This makes sure it was shown by this very run.
 static RUN: OnceLock<String> = OnceLock::new();
 static TX: OnceLock<UnboundedSender<Event>> = OnceLock::new();
+
 struct Shown {
     _toast: ToastNotification,
     files: Vec<PathBuf>,
@@ -35,6 +36,7 @@ struct Shown {
     pressed: Option<Instant>,
 }
 static SHOWN: OnceLock<Mutex<HashMap<u64, Shown>>> = OnceLock::new();
+
 fn shown() -> &'static Mutex<HashMap<u64, Shown>> {
     SHOWN.get_or_init(Default::default)
 }
@@ -47,7 +49,8 @@ fn tag(n: u64) -> String {
     format!("{}-{n}", RUN.get().map_or("", |r| r))
 }
 
-fn write(key: &str, name: Option<&str>, v: &str) -> Result<()> {
+/// Writes a line of text into the registry, for this Windows user alone.
+pub fn write(key: &str, name: Option<&str>, v: &str) -> Result<()> {
     unsafe {
         let mut k = HKEY::default();
         RegCreateKeyExW(
@@ -104,6 +107,7 @@ pub fn watch(tx: UnboundedSender<Event>) {
 
 #[implement(IClassFactory)]
 struct Factory;
+
 impl IClassFactory_Impl for Factory_Impl {
     fn CreateInstance(
         &self,
@@ -125,6 +129,7 @@ impl IClassFactory_Impl for Factory_Impl {
 
 #[implement(INotificationActivationCallback)]
 struct Click;
+
 impl INotificationActivationCallback_Impl for Click_Impl {
     fn Activate(
         &self,
@@ -180,7 +185,7 @@ fn pressed(args: &str, typed: Option<String>) {
     }
 }
 
-fn esc(s: &str) -> String {
+pub fn esc(s: &str) -> String {
     let mut o = String::new();
     for c in s.chars() {
         match c {
@@ -331,6 +336,8 @@ fn still(n: u64) -> Option<bool> {
     let l = ToastNotificationManager::History().ok()?.GetHistoryWithId(&HSTRING::from(ID)).ok()?;
     Some(l.into_iter().any(|x| x.Tag().is_ok_and(|x| x == t)))
 }
+
+/// For tests: what closed, and what Windows didn't take.
 #[cfg(feature = "lab")]
 pub static CLOSED: Mutex<Vec<serde_json::Value>> = Mutex::new(vec![]);
 

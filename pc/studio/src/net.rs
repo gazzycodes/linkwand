@@ -68,6 +68,7 @@ pub struct Net {
 }
 
 struct Bytes<'a>(&'a [u8]);
+
 impl Bytes<'_> {
     fn number(&mut self) -> Result<usize> {
         let (two, rest) = self.0.split_first_chunk::<2>().context("the network file is cut off")?;

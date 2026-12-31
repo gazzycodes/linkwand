@@ -56,7 +56,8 @@ pair() {
   sleep 3
   adb forward --remove-all
   until_true 8 tap "Scan the code on your PC" || echo "        no button to scan with"
-  for i in $(seq 40); do
+  # The emulator's camera takes from three seconds to over a minute until the code is read.
+  for i in $(seq 100); do
     [ $led = 1 ] || { lead "$app" && led=1; }
     [ -n "$(state '.pairing.asking.name // empty')" ] && break
     # For a moment the emulator can still show the picture from before. Then the app says that the code is no longer

@@ -12,11 +12,13 @@ use windows::Win32::{
 };
 
 static TX: OnceLock<UnboundedSender<Event>> = OnceLock::new();
+
 fn format(name: PCWSTR) -> u32 {
     unsafe { RegisterClipboardFormatW(name) }
 }
 
 struct Open;
+
 impl Open {
     /// Another app may be using it this very moment, so ask a few times.
     fn new(h: Option<HWND>) -> Result<Open> {
