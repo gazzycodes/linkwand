@@ -1,6 +1,6 @@
 'use strict';
 // The phone's notifications: a card for each. A card is changed in place, so nothing jumps and no half-written answer is lost.
-const Notice = { list: [], pics: new Map(), typed: new Map(), open: new Set(), long: new Set(), fresh: new Set(), busy: false, again: false, looks: false, asked: 0 };
+const Notice = { list: [], pics: new Map(), typed: new Map(), open: new Set(), long: new Set(), fresh: new Set(), busy: false, again: false, looks: false, asked: 0, late: null };
 
 const NOTICE_TIPS = ['Notifications', [
   ['message-square', 'The phone\'s notifications here', 'They pop up on this PC as Windows\' own, and stay on the Notifications page until they are cleared. On the phone: Settings, Notifications on the PC. Android asks there once.'],
@@ -21,7 +21,7 @@ function newsRow() {
   const c = S.notices; if (!S.settings.notices || !c?.all) return '';
   return `<button class="card news${c.new ? ' new' : ''}"><span class="ic">${I('bell')}</span><span class="t"><b>${c.new ? `${c.new} new notification${c.new > 1 ? 's' : ''}` : `${c.all} notification${c.all > 1 ? 's' : ''}`}</b><small>${c.new ? 'From your phone' : 'On your phone, all seen'}</small></span>${I('chevron-right')}</button>`;
 }
-function noticesNews() { if (page === 'notices') noticesLoad(); else if (page === 'home') { const n = $('.news-at'), h = newsRow(); if (n && n.innerHTML !== h) n.innerHTML = h; } }
+function noticesNews() { if (page === 'notices') noticesLoad(); else if (page === 'home') { const n = $('.news-at'), h = newsRow(); if (n && n.innerHTML !== h && !isHeld(n)) n.innerHTML = h; } }
 
 // ---- looking at them ----
 /** While somebody looks at this page nothing has to pop up, and what is on it counts as seen. */
@@ -33,7 +33,10 @@ async function noticesLoad() {
   if (Notice.busy) { Notice.again = true; return; } Notice.busy = true;
   try {
     const r = await call('notices'), was = new Set(Notice.list.map((o) => o.n)); Notice.list = r.list; r.list.forEach((o) => { if (o.new) Notice.fresh.add(o.n); if (o.draft && !Notice.typed.has(o.n)) Notice.typed.set(o.n, o.draft); if (o.draft) Notice.open.add(o.n); });
-    if (page === 'notices') { if (r.ask) { Notice.asked = r.ask; const o = r.list.find((o) => o.n === r.ask); if (o?.reply && o.here) Notice.open.add(r.ask); } noticesDraw(was); if (r.list.some((o) => o.new) && Notice.looks) await call('notices:look', { on: true }); noticesSeen(); }
+    if (page === 'notices') { if (r.ask) { Notice.asked = r.ask; const o = r.list.find((o) => o.n === r.ask); if (o?.reply && o.here) Notice.open.add(r.ask); }
+      // A button somebody is pressing stays where it is. The page is painted once more when they let go.
+      if (isHeld($('#shelf'))) Notice.late ||= was; else noticesDraw(was);
+      if (r.list.some((o) => o.new) && Notice.looks) await call('notices:look', { on: true }); noticesSeen(); }
   } catch (e) { }
   Notice.busy = false; if (Notice.again) { Notice.again = false; noticesLoad(); }
 }
@@ -46,7 +49,7 @@ function noticesPage(m) {
     $('#shelf').onsubmit = (e) => { e.preventDefault(); noticeSend(+e.target.closest('[data-n]').dataset.n); };
     $('#shelf').oninput = (e) => { const c = e.target.closest('[data-n]'); Notice.typed.set(+c.dataset.n, e.target.value); $('.go', c).disabled = !e.target.value.trim(); };
   })) noticesLoad();
-  noticesNone();
+  noticesNone(); if (Notice.late) noticesDraw(Notice.late);
 }
 
 /** Why the page is empty, and what helps. */
@@ -60,7 +63,7 @@ function noticesNone() {
   else if (m && m.notices !== 'yes') h = say('message-square', 'See and answer your phone\'s notifications here', 'Android asks you once on the phone. You choose there which apps may come.', askFor('notices') + answer('notices'));
   else if (!p.notices) h = say('bell-off', 'Switched off on the phone', 'In LinkWand on the phone, open Settings, then Notifications on the PC.');
   else h = say('bell', 'All quiet', 'What arrives on your phone shows up here.');
-  const n = $('#n-none'); if (n.dataset.h !== h) { n.innerHTML = h; n.dataset.h = h; } $('#n-clear').disabled = !Notice.list.length || !s.notices; $('#shelf').hidden = !s.notices;
+  const n = $('#n-none'); if (n.dataset.h !== h && !isHeld(n)) { n.innerHTML = h; n.dataset.h = h; } $('#n-clear').disabled = !Notice.list.length || !s.notices; $('#shelf').hidden = !s.notices;
 }
 
 // ---- a card ----
@@ -74,7 +77,7 @@ const noticeDoes = (o) => !o.here ? '<p class="dim small">The phone isn\'t here 
 const noticeBox = (o) => !(o.reply && o.here && !o.hidden && Notice.open.has(o.n)) ? '' : `<form>${o.reply.quick.length ? `<div class="quick">${o.reply.quick.map((q, i) => `<button type="button" class="b" data-quick="${i}">${esc(q)}</button>`).join('')}</div>` : ''}<div class="row"><input class="field" maxlength="4000" autocomplete="off" placeholder="${esc(o.reply.label || 'Your answer')}" aria-label="Your answer to ${esc(o.title || o.name)}"><button class="b go">${I('send')}Send</button></div></form>`;
 
 function noticesDraw(was) {
-  const shelf = $('#shelf'); if (!shelf) return; noticesNone(); const first = !shelf.children.length, now = new Set(Notice.list.map((o) => String(o.n)));
+  const shelf = $('#shelf'); if (!shelf) return; was = Notice.late || was; Notice.late = null; noticesNone(); const first = !shelf.children.length, now = new Set(Notice.list.map((o) => String(o.n)));
   for (const c of [...shelf.children]) if (!now.has(c.dataset.n) && !c.dataset.gone) noticeAway(c, 0);
   let at = null; for (const o of Notice.list) {
     let c = noticeCard(o.n); if (c?.dataset.gone) continue;
