@@ -9,7 +9,8 @@ jobs:
   windows:
     if: ${{ !inputs.only && !inputs.pair && !startsWith(github.ref_name, 'try-android') }}
     runs-on: ${{ inputs.win || 'windows-latest' }}
-    timeout-minutes: 60
+    timeout-minutes: 90
+    strategy: { fail-fast: false, matrix: { first: [old, new], n: [1, 2] } }
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -37,12 +38,12 @@ jobs:
           dir out
       - run: gradle -q -p phone/sim installDist
       - uses: actions/upload-artifact@v4
-        with: { name: windows, path: out/LinkWand.exe, retention-days: 7 }
+        with: { name: "windows-${{ matrix.first }}-${{ matrix.n }}", path: out/LinkWand.exe, retention-days: 7 }
       - name: Use it
-        timeout-minutes: 40
+        timeout-minutes: 60
         env: { ONLY: "${{ startsWith(github.ref_name, 'try-windows-links') && 'Links and words|Cards and boxes|Thumbnails' || '' }}" }
         run: |
-          foreach ($v in 'new', 'old', 'new', 'old', 'new', 'old') { "===== $v"; copy out/$v.exe out/lab.exe -Force; Remove-Item -Recurse -Force "$env:RUNNER_TEMP/lab", "$env:RUNNER_TEMP/phone" -ErrorAction SilentlyContinue; powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1; Start-Sleep 5 }
+          $other = if ('${{ matrix.first }}' -eq 'new') { 'old' } else { 'new' }; foreach ($v in '${{ matrix.first }}', $other) { "===== $v"; copy out/$v.exe out/lab.exe -Force; Remove-Item -Recurse -Force "$env:RUNNER_TEMP/lab", "$env:RUNNER_TEMP/phone" -ErrorAction SilentlyContinue; powershell -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1; Start-Sleep 5 }
           exit 0
       - name: Use the webcam
         if: ${{ always() && !startsWith(github.ref_name, 'try-windows-links') }}
