@@ -1,0 +1,600 @@
+12-31 17:21:55.415  1962  2387 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat='linkwand://pair?v=1&s=j_ZzJCbtIfYEq-ik8kFqQw&f=4DjB3da3ukzv8WxKv9PGcs9zIfGweEEn_GpFi0ijRcU&n=Test PC' flg=0x10000000 pkg=com.urujlabs.linkwand} from uid 2000
+12-31 17:21:59.464  1962  2387 I ActivityTaskManager: START u0 {act=android.intent.action.VIEW dat=linkwand://pair?v=1&s=j_ZzJCbtIfYEq-ik8kFqQw&f=4DjB3da3ukzv8WxKv9PGcs9zIfGweEEn_GpFi0ijRcU&n=Test PC flg=0x10000000 pkg=com.urujlabs.linkwand cmp=com.urujlabs.linkwand/.ui.MainActivity} from uid 10116
+12-31 17:21:59.991  3701  3722 I E2E     :   ok    it asks before pairing
+12-31 17:22:01.193  1962  2387 E InputDispatcher: Window handle Window{ca4f506 u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} has no registered input channel
+12-31 17:22:02.087  1803  1803 I keystore: del USRPKEY_linkwand 10116
+12-31 17:22:02.088  1803  1803 I keystore: del USRSKEY_linkwand 10116
+12-31 17:22:02.088  1803  1803 I keystore: del USRCERT_linkwand 10116
+12-31 17:22:02.088  1803  1803 I keystore: del CACERT_linkwand 10116
+12-31 17:22:02.211  3701  3722 I E2E     :   ok    the PC asks too
+12-31 17:22:02.829  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:22:02.830  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:22:02.830  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:22:03.734  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:22:03.735  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:22:03.735  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:22:03.748  3701  3722 I E2E     :   ok    connected
+12-31 17:22:03.795  3701  3722 I E2E     :   ok    the setup begins
+12-31 17:22:08.378  3701  3722 I E2E     :   ok    the phone says so
+12-31 17:22:10.066  3701  3722 I E2E     :   ok    the first tips go away with one tap
+12-31 17:22:10.068  3701  3722 I E2E     : - Webcam
+12-31 17:22:10.134  3781  3781 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:22:10.135  3781  3781 I AndroidRuntime: Using default boot image
+12-31 17:22:10.136  3781  3781 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:22:10.185  3781  3781 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:22:10.188  3781  3781 D AndroidRuntime: Shutting down VM
+12-31 17:22:10.189  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:22:11.020  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:22:11.020  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:22:11.158  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:22:11.729  3701  3722 I E2E     :   ok    the phone says who wants a camera
+12-31 17:22:11.794  3701  3722 I E2E     :   ok    and its camera is off
+12-31 17:22:12.030  3701  3722 I E2E     :   ok    the word goes away when nobody wants it
+12-31 17:22:12.034  1962  2856 I ActivityTaskManager: START u0 {act=open. flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:22:12.040  1962  2856 W ActivityTaskManager: Activity start request from 10116 stopped
+12-31 17:22:18.370  3701  3722 I E2E     :   ok    the page says what to do
+12-31 17:22:19.549  1962  2614 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.android.permissioncontroller cmp=com.android.permissioncontroller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10116
+12-31 17:22:20.822  1962  1989 I ActivityTaskManager: Displayed com.android.permissioncontroller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity: +1s269ms
+12-31 17:22:23.115  2128  2128 V GrantPermissionsActivity: Logged buttons presented and clicked permissionGroupName=android.permission-group.CAMERA uid=10116 package=com.urujlabs.linkwand presentedButtons=9 clickedButton=1
+12-31 17:22:23.125  2128  2128 V GrantPermissionsActivity: Permission grant result requestId=8089473513549668157 callingUid=10116 callingPackage=com.urujlabs.linkwand permission=android.permission.CAMERA isImplicit=false result=4
+12-31 17:22:23.241  3701  3701 I linkwand: webcam OFF to STARTING 
+12-31 17:22:23.311  1794  2650 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:22:23.408  1794  2650 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:22:23.702  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:22:23.718  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:22:23.882  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:22:24.974  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:22:28.162  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:22:28.225  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:22:28.226  3701  3730 W linkwand: camera 0 failed at picture 45, reason 0
+12-31 17:23:20.524  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:31:06.222  3701  3730 I linkwand: video chip begins
+12-31 17:31:08.619  3701  3722 I E2E     :         this test phone's camera clock was off for 519 s
+12-31 17:31:09.506  3701  3722 I E2E     :   ok    the picture reaches the PC  (null)
+12-31 17:31:09.719  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:31:11.188  3701  3722 I E2E     :   ok    it says who can see you
+12-31 17:31:21.493  3701  3722 I E2E     :   ok    the preview outlines what others see
+12-31 17:31:21.594  3701  3722 I E2E     :   ok    Android shows that the camera is live
+12-31 17:31:21.689  3701  3722 I E2E     :   ok    as a service of the camera kind
+12-31 17:31:31.764  3701  3722 I E2E     :   ok    pictures keep coming  (4.208862781524658 a second, this app used 3950 ms of processor in 10 s, {"delay":203.48377990722656,"looks":0,"megabits":0.07658109813928604,"rate":4.208862781524658})
+12-31 17:31:31.786  3701  3722 I E2E     :   ok    programs get them  (5.3 a second)
+12-31 17:31:31.795  3701  3722 I E2E     :         the phone says: {"can_torch":false,"delay":235,"focuses":false,"front":false,"h":960,"hot":false,"least":1,"lens":"0","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1}
+12-31 17:31:37.576  3701  3722 I E2E     :   ok    Desk cuts to the desk
+12-31 17:31:43.285  3701  3722 I E2E     :   ok    Away shows the card
+12-31 17:31:47.229  3701  3722 I E2E     :   ok    Face is back
+12-31 17:31:57.211  3701  3722 I E2E     :   ok    a look picked here is on the PC
+12-31 17:32:02.551  3701  3722 I E2E     :   ok    and the finished picture is shown here
+12-31 17:32:32.845  3701  3722 I E2E     :   ok    a smaller picture when lighter  ({"can_torch":false,"delay":542,"focuses":false,"front":false,"h":960,"hot":false,"least":1,"lens":"0","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1})
+12-31 17:32:35.872  3701  3722 I E2E     :   ok    and it goes on
+12-31 17:32:35.881  1962  2387 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:32:36.102  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:32:36.107  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:32:43.864  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x720, SOONEST
+12-31 17:32:43.969  3701  3730 I linkwand: camera 0 closed in 102 ms
+12-31 17:32:43.971  1794  2044 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 1) for HAL version default and Camera API version 2
+12-31 17:32:43.972  1794  2044 I Camera2ClientBase: Camera 1: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:32:44.008  3701  3730 I linkwand: camera 1 draws on 2
+12-31 17:32:44.227  3701  3730 I linkwand: video chip begins
+12-31 17:32:48.155  3701  3722 I E2E     :   ok    the other camera films too  ({"can_torch":false,"delay":542,"focuses":true,"front":true,"h":720,"hot":false,"least":1,"lens":"1","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1})
+12-31 17:32:51.975  1794  2044 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:32:55.887  3701  3730 I linkwand: camera 1 holds its light at 10000000 ns, focus 4
+12-31 17:33:08.334  3701  3722 I E2E     :   ok    the camera itself says that its light is held  (holds)
+12-31 17:33:18.250  3701  3722 I E2E     :   ok    it stays so
+12-31 17:33:18.588  6157  6157 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:33:18.626  6157  6157 I AndroidRuntime: Using default boot image
+12-31 17:33:18.626  6157  6157 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:33:19.000  6157  6157 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:33:19.005  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:33:19.013  6157  6157 D AndroidRuntime: Shutting down VM
+12-31 17:33:19.027  6157  6188 I AndroidRuntime: NOTE: attach of thread 'Binder:6157_1' failed
+12-31 17:33:19.927  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:33:20.119  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:33:21.115  3701  3730 I linkwand: camera 1 draws on 1
+12-31 17:33:21.451  3701  3730 I linkwand: camera 1 lets its light move
+12-31 17:33:21.764  1962  3259 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:33:21.764  1962  3259 W ActivityTaskManager: Activity start request from 10116 stopped
+12-31 17:33:22.942  3701  3730 I linkwand: camera 1 holds its light at 10000000 ns, focus 5
+12-31 17:33:24.319  3701  3730 I linkwand: camera 1 draws on 1
+12-31 17:33:24.320  3701  3730 I linkwand: camera 1 draws on 2
+12-31 17:33:25.134  3701  3730 I linkwand: camera 1 lets its light move
+12-31 17:33:26.145  3701  3730 I linkwand: camera 1 holds its light at 10000000 ns, focus 4
+12-31 17:33:48.427  3701  3722 I E2E     :   ok    also after another app was in front  (holds, 2.6645736694335938)
+12-31 17:33:53.256  3701  3730 I linkwand: camera 1 lets its light move
+12-31 17:34:03.961  3701  3722 I E2E     :   ok    and one more tap lets it go  (lets)
+12-31 17:34:14.780  3701  3722 I E2E     :   ok    a pulled zoom slider is followed all the way  (1.2100000381469727 1.4800000190734863 1.75 2.0199999809265137 2.2899999618530273 2.5900001525878906 2.8600001335144043 3.130000114440918)
+12-31 17:34:16.371  3701  3722 I E2E     :   ok    and stays where the finger left it  ({"at":3.130000114440918,"least":1,"most":4,"person":true})
+12-31 17:34:16.450  3701  3722 I E2E     :   ok    the front camera itself still shows everything  ({"can_torch":false,"delay":604,"focuses":true,"front":true,"h":720,"hot":false,"least":1,"lens":"1","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1})
+12-31 17:34:22.664  3701  3722 I E2E     :   ok    the slider here follows the one on the PC  (0.0)
+12-31 17:34:26.778  3701  3722 I E2E     :   ok    Desk says what it is for
+12-31 17:34:29.189  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:34:29.300  3701  3730 I linkwand: camera 1 closed in 70 ms
+12-31 17:34:29.303  1794  2044 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:34:29.303  1794  2044 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:34:29.379  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:34:29.632  3701  3730 I linkwand: video chip begins
+12-31 17:34:33.517  3701  3722 I E2E     :   ok    one tap has the back camera look at the desk  ({"can_torch":false,"delay":256,"focuses":false,"front":false,"h":960,"hot":false,"least":1,"lens":"0","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1})
+12-31 17:34:38.839  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x720, SOONEST
+12-31 17:34:38.951  1794  2044 I Camera2ClientBase: Closed Camera 1. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:34:39.008  3701  3730 I linkwand: camera 0 closed in 166 ms
+12-31 17:34:39.014  1794  2650 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 1) for HAL version default and Camera API version 2
+12-31 17:34:39.015  1794  2650 I Camera2ClientBase: Camera 1: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:34:39.038  3701  3730 I linkwand: camera 1 draws on 2
+12-31 17:34:39.298  3701  3730 I linkwand: video chip begins
+12-31 17:34:41.082  3701  3722 I E2E     :   ok    and one more the front one at the face  ({"can_torch":false,"delay":454,"focuses":true,"front":true,"h":720,"hot":false,"least":1,"lens":"1","lenses":[{"id":"0","name":"Back"},{"id":"1","name":"Front"}],"locked":false,"most":10,"torch":false,"w":1280,"zoom":1})
+12-31 17:34:43.641  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.18}
+12-31 17:34:43.695  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.18} for displayId=0
+12-31 17:34:43.701  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:34:43.750  3701  3730 I linkwand: camera 1 closed in 45 ms
+12-31 17:34:43.763  1794  2044 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:34:43.779  1794  2044 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:34:43.828  1794  2650 I Camera2ClientBase: Closed Camera 1. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:34:43.847  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:34:44.176  3701  3730 I linkwand: video chip begins
+12-31 17:34:50.680  1794  2650 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:34:51.434  3701  3722 I E2E     :   ok    sideways it still films  ({"delay":493.8006591796875,"looks":0,"megabits":1.2058405876159668,"rate":2.9524378776550293})
+12-31 17:34:51.678  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.46}
+12-31 17:34:51.726  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.46} for displayId=0
+12-31 17:34:51.782  1962  2407 W system_server: Long monitor contention with owner android.display (1984) at boolean com.android.server.wm.ActivityTaskManagerService.updateDisplayOverrideConfiguration(android.content.res.Configuration, int)(ActivityTaskManagerService.java:4414) waiters=1 in void com.android.server.wm.WindowManagerService.updateRotationUnchecked(boolean, boolean) for 113ms
+12-31 17:34:52.372  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:34:52.372  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:34:53.320  1962  3259 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:34:53.866  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:34:53.867  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:34:53.884  3701  3730 W linkwand: camera 0 failed at picture 32, reason 0
+12-31 17:34:58.850  3701  3722 I E2E     :   ok    the microphone is off by itself
+12-31 17:35:01.805  1962  3266 I ActivityTaskManager: START u0 {act=android.content.pm.action.REQUEST_PERMISSIONS pkg=com.android.permissioncontroller cmp=com.android.permissioncontroller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity (has extras)} from uid 10116
+12-31 17:35:02.838  1962  1989 I ActivityTaskManager: Displayed com.android.permissioncontroller/com.android.packageinstaller.permission.ui.GrantPermissionsActivity: +593ms
+12-31 17:35:07.606  2128  2128 V GrantPermissionsActivity: Logged buttons presented and clicked permissionGroupName=android.permission-group.MICROPHONE uid=10116 package=com.urujlabs.linkwand presentedButtons=9 clickedButton=1
+12-31 17:35:07.613  2128  2128 V GrantPermissionsActivity: Permission grant result requestId=-7745609586820435676 callingUid=10116 callingPackage=com.urujlabs.linkwand permission=android.permission.RECORD_AUDIO isImplicit=false result=4
+12-31 17:35:08.968  3701  3722 I E2E     :   ok    a tap here switches it on  ({"busy":0,"dry":1,"jumps":0,"microphone":"CABLE Output (Test Virtual Cable)","moments":0,"on":true,"outlets":[{"cable":false,"id":"speakers","name":"Speakers (Test)"},{"cable":true,"id":"cable","name":"CABLE Input (Test Virtual Cable)"}],"problem":null,"to":"cable"})
+12-31 17:35:14.336  3701  3722 I E2E     :   ok    the page can't be missed
+12-31 17:35:20.782  3701  3722 I E2E     :   ok    Android says so too
+12-31 17:35:24.825  3701  3722 I E2E     :   ok    the PC plays it  (4.0192718505859375 s in 4 s)
+12-31 17:35:25.558  8118  8118 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:35:25.559  8118  8118 I AndroidRuntime: Using default boot image
+12-31 17:35:25.560  8118  8118 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:35:26.205  8118  8118 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:35:26.255  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:35:26.350  8118  8118 D AndroidRuntime: Shutting down VM
+12-31 17:35:26.437  8118  8146 I AndroidRuntime: NOTE: attach of thread 'Binder:8118_1' failed
+12-31 17:35:27.645  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:35:29.569  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:35:29.764  3701  3722 I E2E     :   ok    it goes on under other apps
+12-31 17:35:29.772  1962  2165 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:35:29.772  1962  2165 W ActivityTaskManager: Activity start request from 10116 stopped
+12-31 17:35:31.748  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:35:31.748  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:35:38.592  3701  7959 I linkwand: microphone closed
+12-31 17:35:38.944  3701  3722 I E2E     :   ok    Mute closes it, not only the sound
+12-31 17:35:43.258  3701  3722 I E2E     :   ok    on again without a question
+12-31 17:35:43.702  3701  8310 I linkwand: microphone closed
+12-31 17:35:46.157  3701  3722 I E2E     :   ok    the PC can mute it
+12-31 17:35:48.721  3701  3722 I E2E     :   ok    and it stays off
+12-31 17:35:51.993  8428  8428 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:35:51.999  8428  8428 I AndroidRuntime: Using default boot image
+12-31 17:35:51.999  8428  8428 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:35:52.291  8428  8428 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:35:52.301  8428  8428 D AndroidRuntime: Shutting down VM
+12-31 17:35:52.417  3701  3730 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:35:52.808  3701  8424 I linkwand: microphone closed
+12-31 17:35:52.811  3701  3722 I E2E     :   ok    with the screen off nothing listens
+12-31 17:35:53.063  3701  3730 I linkwand: camera 0 closed in 324 ms
+12-31 17:35:53.175  8460  8460 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:35:53.199  8460  8460 I AndroidRuntime: Using default boot image
+12-31 17:35:53.199  8460  8460 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:35:53.322  8460  8460 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:35:53.378  8460  8460 D AndroidRuntime: Shutting down VM
+12-31 17:35:54.418  3701  3701 I linkwand: webcam PAUSED to STARTING 
+12-31 17:35:54.451  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:35:54.455  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:35:54.456  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:35:54.510  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:35:54.559  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:35:54.882  3701  3730 I linkwand: video chip begins
+12-31 17:35:58.539  3701  3722 I E2E     :   ok    back at the phone both go on, and it says so
+12-31 17:36:01.647  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:02.598  3701  3701 I linkwand: webcam LIVE to OFF 
+12-31 17:36:03.103  3701  3880 I chatty  : uid=10116(com.urujlabs.linkwand) identical 1 line
+12-31 17:36:03.128  3701  8506 I linkwand: microphone closed
+12-31 17:36:03.257  3701  3730 I linkwand: camera 0 closed in 222 ms
+12-31 17:36:03.377  3701  3722 I E2E     :   ok    one tap stops both
+12-31 17:36:04.019  3701  3701 I linkwand: webcam OFF to STARTING 
+12-31 17:36:04.038  1794  2650 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:36:04.043  1794  2650 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:04.123  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:36:04.136  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:36:04.256  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:36:04.496  3701  3730 I linkwand: video chip begins
+12-31 17:36:05.589  3701  3722 I E2E     :   ok    the next time it starts without the microphone
+12-31 17:36:14.225  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:15.145  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:36:15.968  3701  3722 I E2E     :   ok    the screen rests
+12-31 17:36:25.461  3701  3722 I E2E     :   ok    and it goes on filming  (3.357937812805176 a second, 2.786785125732422 before, 840 ms of processor in 8 s)
+12-31 17:36:25.860  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:36:26.883  3701  3722 I E2E     :   ok    a touch wakes it
+12-31 17:36:29.895  3701  3730 I linkwand: webcam LIVE to RESTING 
+12-31 17:36:31.528  3701  3722 I E2E     :   ok    while nobody looks it rests
+12-31 17:36:39.534  3701  3722 I E2E     :         resting it used 3840 ms of processor in 8 s
+12-31 17:36:39.613  3701  3730 I linkwand: webcam RESTING to LIVE 
+12-31 17:36:40.284  3701  3722 I E2E     :   ok    and wakes when someone does  (747 ms)
+12-31 17:36:41.001  9176  9176 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:36:41.012  9176  9176 I AndroidRuntime: Using default boot image
+12-31 17:36:41.012  9176  9176 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:36:41.625  9176  9176 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:36:41.631  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:36:41.648  9176  9176 D AndroidRuntime: Shutting down VM
+12-31 17:36:42.992  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:36:44.109  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:36:45.335  3701  3722 I E2E     :   ok    it goes on under other apps  ({"delay":607.0232543945312,"looks":0,"megabits":0.04151703789830208,"rate":2.134478807449341})
+12-31 17:36:45.338  1962  1979 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:36:45.426  1962  1979 W ActivityTaskManager: Activity start request from 10116 stopped
+12-31 17:36:47.018  9270  9270 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:36:47.029  9270  9270 I AndroidRuntime: Using default boot image
+12-31 17:36:47.029  9270  9270 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:36:47.426  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:36:47.426  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:36:47.565  9270  9270 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:36:47.575  9270  9270 D AndroidRuntime: Shutting down VM
+12-31 17:36:48.405  3701  3730 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:36:49.202  3701  3730 I linkwand: camera 0 closed in 358 ms
+12-31 17:36:49.347  3701  3722 I E2E     :   ok    dark at once, round 1
+12-31 17:36:49.380  1962  1998 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP_SLEEPING
+12-31 17:36:49.506  9340  9340 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:36:49.507  9340  9340 I AndroidRuntime: Using default boot image
+12-31 17:36:49.507  9340  9340 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:36:49.573  9340  9340 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:36:49.577  1962  1998 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP
+12-31 17:36:49.580  9340  9340 D AndroidRuntime: Shutting down VM
+12-31 17:36:49.760  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:50.794  3701  3701 I linkwand: webcam PAUSED to STARTING 
+12-31 17:36:50.815  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:36:50.822  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:36:50.822  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:50.854  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:36:50.921  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:36:51.217  3701  3730 I linkwand: video chip begins
+12-31 17:36:51.647  3701  3722 I E2E     :   ok    and on again, round 1
+12-31 17:36:52.251  9384  9384 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:36:52.296  9384  9384 I AndroidRuntime: Using default boot image
+12-31 17:36:52.297  9384  9384 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:36:52.546  9384  9384 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:36:52.616  9384  9384 D AndroidRuntime: Shutting down VM
+12-31 17:36:52.810  3701  3730 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:36:53.588  3701  3730 I linkwand: camera 0 closed in 228 ms
+12-31 17:36:53.697  3701  3722 I E2E     :   ok    dark at once, round 2
+12-31 17:36:53.878  9432  9432 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:36:53.880  9432  9432 I AndroidRuntime: Using default boot image
+12-31 17:36:53.881  9432  9432 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:36:54.043  1962  1998 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP_SLEEPING
+12-31 17:36:54.111  9432  9432 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:36:54.114  1962  1998 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP
+12-31 17:36:54.119  9432  9432 D AndroidRuntime: Shutting down VM
+12-31 17:36:54.787  1794  2650 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:55.169  3701  3701 I linkwand: webcam PAUSED to STARTING 
+12-31 17:36:55.185  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:36:55.207  1794  2650 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:36:55.207  1794  2650 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:55.228  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:36:55.305  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:36:55.522  3701  3730 I linkwand: video chip begins
+12-31 17:36:55.935  3701  3722 I E2E     :   ok    and on again, round 2
+12-31 17:36:56.443  9477  9477 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:36:56.462  9477  9477 I AndroidRuntime: Using default boot image
+12-31 17:36:56.463  9477  9477 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:36:57.073  9477  9477 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:36:57.084  9477  9477 D AndroidRuntime: Shutting down VM
+12-31 17:36:57.301  3701  3730 I linkwand: webcam LIVE to PAUSED in the dark
+12-31 17:36:58.151  3701  3730 I linkwand: camera 0 closed in 280 ms
+12-31 17:36:58.418  3701  3722 I E2E     :   ok    with the screen off the camera is off  (mWakefulness=Asleep; mLastSleepTime=953122 (1332 ms ago); mLastSleepReason=sleep_button)
+12-31 17:36:58.446  3701  3722 I E2E     :   ok    the PC shows the away card
+12-31 17:36:58.519  1962  1998 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP_SLEEPING
+12-31 17:36:58.581  9529  9529 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:36:58.587  9529  9529 I AndroidRuntime: Using default boot image
+12-31 17:36:58.587  9529  9529 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:36:58.664  9529  9529 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:36:58.667  1962  1998 D ActivityTaskManager: Top Process State changed to PROCESS_STATE_TOP
+12-31 17:36:58.670  9529  9529 D AndroidRuntime: Shutting down VM
+12-31 17:36:59.732  3701  3701 I linkwand: webcam PAUSED to STARTING 
+12-31 17:36:59.749  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:36:59.753  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:36:59.753  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:36:59.760  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:00.028  3701  3730 I linkwand: video chip begins
+12-31 17:37:00.250  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:37:00.752  3701  3722 I E2E     :   ok    back at the phone it goes on
+12-31 17:37:01.462  9575  9575 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:01.482  9575  9575 I AndroidRuntime: Using default boot image
+12-31 17:37:01.482  9575  9575 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:01.936  9575  9575 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-31 17:37:01.941  9575  9575 D AndroidRuntime: Shutting down VM
+12-31 17:37:01.992  9575  9603 I AndroidRuntime: NOTE: attach of thread 'Binder:9575_1' failed
+12-31 17:37:02.774  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:37:02.796  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:37:02.796  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:37:02.889  3701  3730 I linkwand: webcam LIVE to WAITING 
+12-31 17:37:03.581  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:09.753  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:37:09.753  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:37:09.753  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:37:09.773  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:10.003  3701  3730 I linkwand: webcam WAITING to LIVE 
+12-31 17:37:10.305  9728  9728 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:10.317  9728  9728 I AndroidRuntime: Using default boot image
+12-31 17:37:10.317  9728  9728 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:11.030  9728  9728 D AndroidRuntime: Calling main entry com.android.commands.svc.Svc
+12-31 17:37:11.048  9728  9728 D AndroidRuntime: Shutting down VM
+12-31 17:37:11.354  3701  3722 I E2E     :   ok    after lost Wi-Fi it goes on by itself
+12-31 17:37:11.376  3701  3730 I linkwand: webcam LIVE to OFF Stopped on the PC
+12-31 17:37:12.049  3701  3730 I linkwand: camera 0 closed in 137 ms
+12-31 17:37:12.165  3701  3722 I E2E     :   ok    Stop on the PC ends it here too
+12-31 17:37:12.371  3701  3722 I E2E     :   ok    and says so
+12-31 17:37:13.055  9790  9790 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:13.056  9790  9790 I AndroidRuntime: Using default boot image
+12-31 17:37:13.057  9790  9790 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:13.123  9790  9790 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:37:13.138  9790  9790 D AndroidRuntime: Shutting down VM
+12-31 17:37:13.140  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:37:18.302  3701  3722 I E2E     :   ok    nothing on the PC starts it again
+12-31 17:37:18.303  1962  2407 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:37:18.401  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:18.410  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:18.520  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:18.556  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:18.573  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:37:21.115  3701  3701 I linkwand: webcam OFF to STARTING 
+12-31 17:37:21.364  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:37:21.557  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:21.558  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:21.616  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:21.616  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:21.860  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:37:21.911  3701  3730 I linkwand: video chip begins
+12-31 17:37:22.343  3701  3722 I E2E     :   ok    a tap here does
+12-31 17:37:23.038  9853  9853 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:23.109  9853  9853 I AndroidRuntime: Using default boot image
+12-31 17:37:23.110  9853  9853 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:23.540  9853  9853 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:37:23.557  9853  9853 D AndroidRuntime: Shutting down VM
+12-31 17:37:23.593  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:37:24.009  3701  3701 I linkwand: webcam LIVE to OFF 
+12-31 17:37:24.109  1962  1962 I NotificationService: Cannot find enqueued record for key: 0|com.urujlabs.linkwand|11|null|10116
+12-31 17:37:24.639  3701  3730 I linkwand: camera 0 closed in 274 ms
+12-31 17:37:24.745  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:37:24.869  3701  3722 I E2E     :   ok    Stop in the notification ends it  (button true, camera off true, PC knows true)
+12-31 17:37:24.970  3701  3722 I E2E     :   ok    and the notification goes
+12-31 17:37:24.981  1962  1980 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:37:24.981  1962  1980 W ActivityTaskManager: Activity start request from 10116 stopped
+12-31 17:37:28.590  1794  2650 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:28.590  1794  2650 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:28.725  1794  2650 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:28.725  1794  2650 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:28.744  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:37:31.814  3701  3701 I linkwand: webcam OFF to STARTING 
+12-31 17:37:31.866  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:37:32.138  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:32.140  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:32.214  1794  2650 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:32.298  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:37:32.394  3701  3730 I linkwand: video chip begins
+12-31 17:37:32.787  9937  9937 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:32.809  9937  9937 I AndroidRuntime: Using default boot image
+12-31 17:37:32.809  9937  9937 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:33.142  9937  9937 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:37:33.146  9937  9937 D AndroidRuntime: Shutting down VM
+12-31 17:37:33.149  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:37:33.923  3701  3701 I linkwand: webcam LIVE to OFF 
+12-31 17:37:34.027  1962  1962 I NotificationService: Cannot find enqueued record for key: 0|com.urujlabs.linkwand|11|null|10116
+12-31 17:37:34.465  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:37:34.736  3701  3730 I linkwand: camera 0 closed in 464 ms
+12-31 17:37:34.829  3701  3722 I E2E     :   ok    Stop in the notification ends it, round 1  (button true, camera off true, PC knows true)
+12-31 17:37:34.852  3701  3722 I E2E     :   ok    and the notification goes, round 1
+12-31 17:37:34.853  1962  2407 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:37:34.853  1962  2407 W ActivityTaskManager: Activity start request from 10116 stopped
+12-31 17:37:38.301  1794  2650 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:38.301  1794  2650 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:38.569  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:38.572  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:38.614  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:37:40.885  3701  3701 I linkwand: webcam OFF to STARTING 
+12-31 17:37:41.090  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:37:41.290  1794  2650 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:41.305  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:41.306  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:41.464  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:37:41.675  3701  3730 I linkwand: video chip begins
+12-31 17:37:42.241 10022 10022 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:42.372 10022 10022 I AndroidRuntime: Using default boot image
+12-31 17:37:42.372 10022 10022 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:42.953 10022 10022 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:37:42.984 10022 10022 D AndroidRuntime: Shutting down VM
+12-31 17:37:43.053 10022 10050 I AndroidRuntime: NOTE: attach of thread 'Binder:10022_1' failed
+12-31 17:37:43.092  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:37:43.364  3701  3701 I linkwand: webcam LIVE to OFF 
+12-31 17:37:43.574  1962  1962 I NotificationService: Cannot find enqueued record for key: 0|com.urujlabs.linkwand|11|null|10116
+12-31 17:37:43.968  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:37:43.968  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:37:44.529  3701  3730 I linkwand: camera 0 closed in 292 ms
+12-31 17:37:44.678  3701  3722 I E2E     :   ok    Stop in the notification ends it, round 2  (button true, camera off true, PC knows true)
+12-31 17:37:44.726  3701  3722 I E2E     :   ok    and the notification goes, round 2
+12-31 17:37:44.727  1962  1979 I ActivityTaskManager: START u0 {act=open.webcam flg=0x14000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 10116
+12-31 17:37:44.727  1962  1979 W ActivityTaskManager: Activity start request from 10116 stopped
+12-31 17:37:48.097  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:48.108  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:48.276  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:48.306  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:48.439  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:37:51.811  3701  3701 I linkwand: webcam OFF to STARTING 
+12-31 17:37:51.951  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:37:52.071  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:52.072  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:37:52.249  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:37:52.415  3701  3730 I linkwand: video chip begins
+12-31 17:37:52.556 10108 10108 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:52.570 10108 10108 I AndroidRuntime: Using default boot image
+12-31 17:37:52.570 10108 10108 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:52.593  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:52.732 10108 10108 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:37:52.757  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:37:52.920 10108 10108 D AndroidRuntime: Shutting down VM
+12-31 17:37:53.158  3701  3701 I linkwand: webcam LIVE to OFF 
+12-31 17:37:53.294  1962  1962 I NotificationService: Cannot find enqueued record for key: 0|com.urujlabs.linkwand|11|null|10116
+12-31 17:37:53.820  3701  3730 I linkwand: camera 0 closed in 307 ms
+12-31 17:37:54.041  3701  3722 I E2E     :   ok    Stop in the notification ends it, round 3  (button true, camera off true, PC knows true)
+12-31 17:37:54.134  3701  3722 I E2E     :   ok    and the notification goes, round 3
+12-31 17:37:54.137  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:37:54.228  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:54.228  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:54.230  1794  2044 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:54.230  1794  2044 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:54.382 10154 10154 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:37:54.387 10154 10154 I AndroidRuntime: Using default boot image
+12-31 17:37:54.387 10154 10154 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:37:54.578 10154 10154 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:37:54.592 10154 10154 D AndroidRuntime: Shutting down VM
+12-31 17:37:54.602  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:37:55.550  1962  1980 I ActivityTaskManager: START u0 {act=open.webcam.live flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity (has extras)} from uid 2000
+12-31 17:37:55.642  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:55.644  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:55.676  1794  1794 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:37:55.719  1794  1794 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:37:55.769  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:37:58.433  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:38:04.327  3701  3722 I E2E     :   ok    the page shows its button and waits
+12-31 17:38:04.415 10187 10187 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:38:04.437 10187 10187 I AndroidRuntime: Using default boot image
+12-31 17:38:04.437 10187 10187 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:38:04.611 10187 10187 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:38:04.624 10187 10187 D AndroidRuntime: Shutting down VM
+12-31 17:38:04.625  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:38:05.856  1757  1757 E Layer   : [Surface(name=AppWindowToken{1523134 token=Token{ba3cc07 ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6}}})/@0xc96c80b - animation-leash#0] No local sync point found
+12-31 17:38:06.316  3701  3730 I linkwand: camera 0 closed in 179 ms
+12-31 17:38:13.016  1962  1980 I ActivityTaskManager: START u0 {act=open.webcam.live flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.Inside (has extras)} from uid 10116
+12-31 17:38:13.270  1794  2044 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:38:13.271  1794  2044 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:38:13.301  3701  3701 I linkwand: webcam OFF to STARTING 
+12-31 17:38:13.412  3701  3730 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:38:13.489  3701  3730 I linkwand: camera 0 draws on 1
+12-31 17:38:13.936  3701  3730 I linkwand: webcam STARTING to LIVE 
+12-31 17:38:13.936  3701  3730 I linkwand: video chip begins
+12-31 17:38:13.936  3701  3730 I linkwand: camera 0 draws on 2
+12-31 17:38:14.676  1794  1794 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:38:14.680  3701  3716 I chatty  : uid=10116(com.urujlabs.linkwand) identical 2 lines
+12-31 17:38:14.930  3701  3722 I E2E     :   ok    Go live in the notification goes live  (null)
+12-31 17:38:15.030  3701  3730 I linkwand: webcam LIVE to OFF Stopped on the PC
+12-31 17:38:15.099  3701  3722 I E2E     :   ok    and stops again
+12-31 17:38:15.113  3701  3722 I E2E     : 81 passed, 0 failed
+12-31 17:38:15.113  3701  3722 I E2E     : ALL GOOD
+12-31 17:38:15.173  1962  1980 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10116 user=0: finished inst
+12-31 17:38:15.173  1962  1980 I ActivityManager: Killing 3701:com.urujlabs.linkwand/u0a116 (adj 0): stop com.urujlabs.linkwand
+12-31 17:38:15.174  1962  1980 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.webcam.WebcamService in 1000ms
+12-31 17:38:15.180  1962  1980 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.LinkService in 1000ms
+12-31 17:38:15.181  1962  1980 W ActivityTaskManager: Force removing ActivityRecord{3709246 u0 com.urujlabs.linkwand/.ui.MainActivity t6 f}: app died, no saved state
+12-31 17:38:15.184  3688  3688 D AndroidRuntime: Shutting down VM
+12-31 17:38:15.243  1962  1980 I ActivityManager:   Force stopping service ServiceRecord{5fb69bb u0 com.urujlabs.linkwand/.app.LinkService}
+12-31 17:38:15.390  1794  2650 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 3701, UID 10116)
+12-31 17:38:15.644  1962  1979 I ActivityTaskManager: START u0 {act=open.webcam.live flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.Inside (has extras)} from uid 0
+12-31 17:38:15.793  1962  1991 I ActivityManager: Start proc 10278:com.urujlabs.linkwand/u0a116 for activity {com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:38:16.009  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.74}
+12-31 17:38:16.022  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.74} for displayId=0
+12-31 17:38:16.170 10278 10278 W RenderThread: type=1400 audit(0.0:149): avc: denied { write } for name="property_service" dev="tmpfs" ino=196 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.urujlabs.linkwand
+12-31 17:38:16.352 10278 10278 I linkwand: webcam OFF to STARTING 
+12-31 17:38:16.398 10278 10308 I linkwand: webcam STARTING to WAITING 
+12-31 17:38:16.883 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x720, SOONEST
+12-31 17:38:17.019  1794  2669 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:38:17.019  1794  2669 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 10278, UID 10116)
+12-31 17:38:17.057 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:38:17.746 10278 10308 I linkwand: video chip begins
+12-31 17:38:17.755  1962  1989 I ActivityTaskManager: Displayed com.urujlabs.linkwand/.ui.Inside: +2s96ms
+12-31 17:38:17.775  1962  1985 I WindowManager: Screen frozen for +1s856ms due to Window{8820991 u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:38:22.943  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:38:22.943  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:38:22.943  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:38:23.437 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:38:23.572 10278 10308 I linkwand: webcam WAITING to LIVE 
+12-31 17:38:24.102 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:38:43.532  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.101}
+12-31 17:38:43.598  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.101} for displayId=0
+12-31 17:38:43.886  1962  2614 W system_server: Long monitor contention with owner android.display (1984) at boolean com.android.server.wm.ActivityTaskManagerService.updateDisplayOverrideConfiguration(android.content.res.Configuration, int)(ActivityTaskManagerService.java:4414) waiters=2 in int com.android.server.wm.WindowManagerService.addWindow(com.android.server.wm.Session, android.view.IWindow, int, android.view.WindowManager$LayoutParams, int, int, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.graphics.Rect, android.view.DisplayCutout$ParcelableWrapper, android.view.InputChannel, android.view.InsetsState) for 278ms
+12-31 17:38:44.002 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:38:44.124 10278 10308 I linkwand: camera 0 draws on 1
+12-31 17:38:44.124 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:38:44.130 10278 10308 W linkwand: camera 0 failed at picture 184, reason 0
+12-31 17:38:44.487 10278 10308 I linkwand: video chip begins
+12-31 17:38:54.586  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.129}
+12-31 17:38:54.636  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.129} for displayId=0
+12-31 17:38:54.854 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x720, SOONEST
+12-31 17:38:54.913 10278 10308 I linkwand: camera 0 draws on 1
+12-31 17:38:54.913 10278 10308 W linkwand: camera 0 failed at picture 245, reason 0
+12-31 17:38:54.913 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:38:55.135 10278 10308 I linkwand: video chip begins
+12-31 17:38:57.766  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.157}
+12-31 17:38:57.786  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.157} for displayId=0
+12-31 17:38:57.789 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:38:57.939 10278 10308 I linkwand: camera 0 draws on 1
+12-31 17:38:57.940 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:38:58.246 10278 10308 I linkwand: video chip begins
+12-31 17:39:00.103 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x720, SOONEST
+12-31 17:39:00.167 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:00.168 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:00.172 10278 10308 W linkwand: camera 0 failed at picture 277, reason 0
+12-31 17:39:00.220  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.185}
+12-31 17:39:00.238  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(126, 0 - 2400, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_270} s.185} for displayId=0
+12-31 17:39:00.697 10278 10308 I linkwand: video chip begins
+12-31 17:39:00.724 10278 10308 I linkwand: camera 0 draws on 1
+12-31 17:39:00.724 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:04.678 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:39:04.774 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:04.777 10278 10308 W linkwand: camera 0 failed at picture 308, reason 0
+12-31 17:39:05.030 10278 10308 I linkwand: video chip begins
+12-31 17:39:05.036 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:09.865  1962  1984 I ActivityTaskManager: Config changes=20000000 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.213}
+12-31 17:39:09.871  1962  1984 I ActivityTaskManager: Override config changes=20000000 {1.0 310mcc260mnc [en_US] ldltr sw411dp w866dp h387dp 420dpi nrml long land finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 2400, 1080) mAppBounds=Rect(0, 0 - 2274, 1080) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_90} s.213} for displayId=0
+12-31 17:39:10.137 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x720, SOONEST
+12-31 17:39:10.247 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:10.250 10278 10308 W linkwand: camera 0 failed at picture 339, reason 0
+12-31 17:39:10.252 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:10.707 10278 10308 I linkwand: video chip begins
+12-31 17:39:14.988 10278 10308 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-31 17:39:15.087 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:15.089  1962  1984 I ActivityTaskManager: Config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.241}
+12-31 17:39:15.141  1962  1984 I ActivityTaskManager: Override config changes=20000480 {1.0 310mcc260mnc [en_US] ldltr sw411dp w411dp h842dp 420dpi nrml long port finger qwerty/v/v -nav/h winConfig={ mBounds=Rect(0, 0 - 1080, 2400) mAppBounds=Rect(0, 0 - 1080, 2274) mWindowingMode=fullscreen mDisplayWindowingMode=fullscreen mActivityType=undefined mAlwaysOnTop=undefined mRotation=ROTATION_0} s.241} for displayId=0
+12-31 17:39:15.471 10278 10308 I linkwand: video chip begins
+12-31 17:39:15.571 10278 10308 I linkwand: camera 0 draws on 1
+12-31 17:39:15.571 10278 10308 I linkwand: camera 0 draws on 2
+12-31 17:39:17.125 10278 10308 I linkwand: camera 0 draws on 1
+12-31 17:39:19.762 10278 10308 I linkwand: webcam LIVE to OFF Stopped on the PC
+12-31 17:39:20.167 11457 11457 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:39:20.168 11457 11457 I AndroidRuntime: Using default boot image
+12-31 17:39:20.168 11457 11457 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:39:20.239 11457 11457 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:39:20.245 11457 11457 D AndroidRuntime: Shutting down VM
+12-31 17:39:20.248  1962  1982 I ActivityTaskManager: START u0 {act=android.intent.action.MAIN cat=[android.intent.category.HOME] flg=0x10000100 cmp=com.android.launcher3/.Launcher (has extras)} from uid 0
+12-31 17:39:20.371 10278 10308 I linkwand: camera 0 closed in 218 ms
+12-31 17:39:20.397  1794  2669 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-31 17:39:20.398  1794  2669 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 10278, UID 10116)
+12-31 17:39:20.426 10278 10308 I linkwand: camera 0 draws on 1
+12-31 17:39:21.663 10278 10308 I linkwand: camera 0 closed in 144 ms
+12-31 17:39:22.554  1962  2054 W InputDispatcher: channel '8820991 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside (server)' ~ Consumer closed input channel or an error occurred.  events=0x9
+12-31 17:39:22.555  1962  2054 E InputDispatcher: channel '8820991 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside (server)' ~ Channel is unrecoverably broken and will be disposed!
+12-31 17:39:22.566  1794  2650 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 10278, UID 10116)
+12-31 17:39:22.567  1794  2650 I Camera2ClientBase: Closed Camera 0. Client was: com.urujlabs.linkwand (PID 10278, UID 10116)
+12-31 17:39:22.577  1962  2165 I WindowManager: WIN DEATH: Window{8820991 u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside}
+12-31 17:39:22.577  1962  2165 W InputDispatcher: Attempted to unregister already unregistered input channel '8820991 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.Inside (server)'
+12-31 17:39:22.583  1962  3266 I ActivityManager: Process com.urujlabs.linkwand (pid 10278) has died: fore  +50 FGS 
+12-31 17:39:22.603  1962  3266 W ActivityManager: Scheduling restart of crashed service com.urujlabs.linkwand/.app.LinkService in 1000ms
+12-31 17:39:23.615  1962  1991 I ActivityManager: Start proc 11483:com.urujlabs.linkwand/u0a116 for service {com.urujlabs.linkwand/com.urujlabs.linkwand.app.LinkService}
+12-31 17:39:25.589 11511 11511 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:39:25.590 11511 11511 I AndroidRuntime: Using default boot image
+12-31 17:39:25.590 11511 11511 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:39:25.648 11511 11511 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:39:25.652 11511 11511 D AndroidRuntime: Shutting down VM
+12-31 17:39:29.003  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}
+12-31 17:39:29.005  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}
+12-31 17:39:29.006  2113  2113 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}
+12-31 17:39:29.941 11548 11548 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 2000 <<<<<<
+12-31 17:39:29.945 11548 11548 I AndroidRuntime: Using default boot image
+12-31 17:39:29.945 11548 11548 I AndroidRuntime: Leaving lock profiling enabled
+12-31 17:39:30.190 11548 11548 D AndroidRuntime: Calling main entry com.android.commands.input.Input
+12-31 17:39:30.286 11548 11548 D AndroidRuntime: Shutting down VM
+12-31 17:39:30.350 11483 11483 W RenderThread: type=1400 audit(0.0:163): avc: denied { write } for name="property_service" dev="tmpfs" ino=196 scontext=u:r:untrusted_app:s0:c116,c256,c512,c768 tcontext=u:object_r:property_socket:s0 tclass=sock_file permissive=0 app=com.urujlabs.linkwand
+12-31 17:39:31.164  1757  1757 E Layer   : [Surface(name=AppWindowToken{ee9d0d4 token=Token{29da627 ActivityRecord{5f00e6 u0 com.urujlabs.linkwand/.ui.Inside t7}}})/@0x60cc495 - animation-leash#0] No local sync point found
