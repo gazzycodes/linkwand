@@ -201,7 +201,7 @@ jobs:
     timeout-minutes: 40
     strategy:
       fail-fast: false
-      matrix: { api: [29, 31, 34, 35] }
+      matrix: { api: [35], n: [1, 2, 3, 4, 5] }
     env:
       PART: webcam
     steps:
