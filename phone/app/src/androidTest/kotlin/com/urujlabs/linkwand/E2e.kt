@@ -439,6 +439,12 @@ class E2e : Instrumentation() {
     }
 
     private fun all() {
+        fun cams(v: android.view.View): android.view.TextureView? = (v as? android.view.TextureView) ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { cams(g.getChildAt(it)) } }
+        fun cam() = main { android.view.inspector.WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { cams(it) } }
+        fun stamp() = cam().let { c -> main { c?.surfaceTexture?.timestamp ?: 0L } }
+        /** Pictures come, new ones all the time, and they show something. */
+        fun live(): String? { var a = stamp(); var fresh = 0; repeat(8) { SystemClock.sleep(150); val b = stamp(); if (b != a) fresh++; a = b }; val px = cam().let { c -> main { c?.getBitmap(36, 48)?.let { b -> IntArray(36 * 48).also { b.getPixels(it, 0, 36, 0, 0, 36, 48) } } } }?.map { android.graphics.Color.green(it) } ?: return "no camera view"
+            val mid = px.average(); val spread = kotlin.math.sqrt(px.sumOf { (it - mid) * (it - mid) } / px.size); return if (fresh >= 3 && spread > 5) null else "$fresh of 8 looks were new, spread ${spread.toInt()}, middle ${mid.toInt()}" }
         step("Pairing") {
             // The questions after pairing have a test of their own, tools/ci/allow.py.
             if (Build.VERSION.SDK_INT >= 33) ui.grantRuntimePermission(pkg, "android.permission.POST_NOTIFICATIONS")
@@ -646,12 +652,6 @@ class E2e : Instrumentation() {
             tap("Picture"); SystemClock.sleep(1500); shot("31-picture"); val w = targetContext.resources.displayMetrics; log(true); touch(w.widthPixels * .3f, w.heightPixels * .47f); check("a tap in the picture grabs", until { "grab" in log() }); SystemClock.sleep(1200); shot("32-grabbed"); back(); back(); SystemClock.sleep(800); sh("input keyevent 3"); check("the camera is off again", until { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }, Regex("Active Camera Clients:[\\s\\S]{0,120}").find(sh("dumpsys media.camera"))?.value)
         }
         step("Tuning the aim") {
-            fun cams(v: android.view.View): android.view.TextureView? = (v as? android.view.TextureView) ?: (v as? android.view.ViewGroup)?.let { g -> (0 until g.childCount).firstNotNullOfOrNull { cams(g.getChildAt(it)) } }
-            fun cam() = main { android.view.inspector.WindowInspector.getGlobalWindowViews().firstNotNullOfOrNull { cams(it) } }
-            fun stamp() = cam().let { c -> main { c?.surfaceTexture?.timestamp ?: 0L } }
-            /** Pictures come, new ones all the time, and they show something. */
-            fun live(): String? { var a = stamp(); var fresh = 0; repeat(8) { SystemClock.sleep(150); val b = stamp(); if (b != a) fresh++; a = b }; val px = cam().let { c -> main { c?.getBitmap(36, 48)?.let { b -> IntArray(36 * 48).also { b.getPixels(it, 0, 36, 0, 0, 36, 48) } } } }?.map { android.graphics.Color.green(it) } ?: return "no camera view"
-                val mid = px.average(); val spread = kotlin.math.sqrt(px.sumOf { (it - mid) * (it - mid) } / px.size); return if (fresh >= 3 && spread > 5) null else "$fresh of 8 looks were new, spread ${spread.toInt()}, middle ${mid.toInt()}" }
             fun off() = until(6000) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }
             fun slide(name: String, to: Float) { nodes().first { it.className == "android.widget.SeekBar" && it.contentDescription == name }.let { box(it) }.let { b -> touch(b.left + b.width() * to, b.exactCenterY()) }; SystemClock.sleep(150) }
             ui.grantRuntimePermission(pkg, "android.permission.CAMERA"); open("aim"); check("the camera shows the monitor", has("Aim at something", 15000) && live() == null, live()); val first = cam()!!.surfaceTexture; val bad = ArrayList<String>()
@@ -700,5 +700,12 @@ class E2e : Instrumentation() {
             check("it stands in the list of apps", there, texts().takeLast(12)); shot("70-icon"); find("LinkWand")?.let { n -> touch(box(n).exactCenterX(), box(n).exactCenterY()) }; check("a tap there opens it", there && sees("Copy to PC", ms = 12000), texts().takeLast(6))
         }
         step("Unpairing") { pc("unpair", "id" to state().getJSONArray("phones").getJSONObject(0).getString("id")); check("the phone forgets too", sees("Scan the code on your PC", ms = 12000)); shot("60-unpaired"); check("the notification is gone", until { "Connected to" !in sh("dumpsys notification --noredact").substringBefore("mArchive") }) }
+        step("Scanner") {
+            if (state().getJSONArray("phones").length() > 0) pc("unpair", "id" to state().getJSONArray("phones").getJSONObject(0).getString("id")); open(); ui.grantRuntimePermission(pkg, "android.permission.CAMERA"); check("nothing is paired", sees("Scan the code on your PC", ms = 12000)); tap("Scan the code on your PC"); check("the scanner shows what the camera sees", has("Point at the code") && until(15000) { live() == null }, live())
+            fun hang(why: String?) = cam()!!.let { c -> c.javaClass.getDeclaredMethod("stop").apply { isAccessible = true }.let { m -> val h = c.javaClass.getDeclaredMethod("getH").apply { isAccessible = true }.invoke(c) as android.os.Handler; h.post { m.invoke(c) } }; if (why != null) c.javaClass.getDeclaredField("fail").apply { isAccessible = true }.get(c).let { f -> @Suppress("UNCHECKED_CAST") main { (f as (String) -> Unit)(why) } } }
+            hang(null); check("its camera hangs: it says so", has("Waiting for the camera", 7000)); shot("61-scan-waiting"); check("then it starts again by itself", until(12000) { live() == null } && has("Open LinkWand on the PC", 5000), live())
+            hang("The camera didn't start"); check("the camera fails: it says so", has("The camera didn't start", 3000)); shot("62-scan-failed"); tap("Try again"); check("Try again starts it", until(12000) { live() == null } && has("Point at the code", 3000), live())
+            tap("Close"); check("closing it closes the camera", until(6000) { Regex("Active Camera Clients:\\s*\\[\\s*\\]").containsMatchIn(sh("dumpsys media.camera")) }); shot("63-scan-closed")
+        }
     }
 }
