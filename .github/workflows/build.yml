@@ -102,9 +102,9 @@ jobs:
       - uses: actions/cache@v4
         with: { path: "~/.cargo/registry\npc/target", key: "lin-${{ hashFiles('pc/Cargo.lock') }}-${{ github.run_number }}", restore-keys: "lin-${{ hashFiles('pc/Cargo.lock') }}\nlin-" }
       - run: cargo build --manifest-path pc/Cargo.toml -p linkwand-core --features lab --example fake_pc & cd phone && ./gradlew --no-daemon :app:assembleRelease :app:assembleReleaseAndroidTest -PbuildNumber=${{ github.run_number }} && wait && mkdir ../out && cp app/build/outputs/apk/release/app-release.apk ../out/app.apk && cp app/build/outputs/apk/androidTest/release/app-release-androidTest.apk ../out/test.apk && cp ../pc/target/debug/examples/fake_pc ../out/ && cp -r ../pc/app/ui ../out/ui && ls -l ../out
-      - name: The published keyboard, and a hand to knock with in its name
+      - name: The published keyboard under both its names, and a hand to knock with in its name
         run: |
-          curl -sfL -o out/keyboard.apk https://github.com/gazzycodes/keyboard/raw/apk/My-Keyboard.apk; b=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); j=$(ls -d $ANDROID_HOME/platforms/android-3[5-9]/android.jar | head -1); mkdir k && javac -d k -cp $j tools/ci/Keyboard.java && $b/d8 --min-api 31 --output out/keyboard.dex.jar k/*.class && mv out/keyboard.dex.jar out/keyboard.dex; mkdir c && javac -d c -cp $j tools/ci/Copy.java && $b/d8 --min-api 29 --output out/copy.dex.jar c/*.class && mv out/copy.dex.jar out/copy.dex; ls -l out; [ -s out/keyboard.apk ]
+          curl -sfL -o out/keyboard.apk https://github.com/gazzycodes/thumbolt/raw/apk/My-Keyboard.apk; curl -sfL -o out/thumbolt.apk https://github.com/gazzycodes/thumbolt/raw/apk/Thumbolt.apk; b=$(ls -d $ANDROID_HOME/build-tools/* | sort -V | tail -1); j=$(ls -d $ANDROID_HOME/platforms/android-3[5-9]/android.jar | head -1); mkdir k && javac -d k -cp $j tools/ci/Keyboard.java && $b/d8 --min-api 31 --output out/keyboard.dex.jar k/*.class && mv out/keyboard.dex.jar out/keyboard.dex; mkdir c && javac -d c -cp $j tools/ci/Copy.java && $b/d8 --min-api 29 --output out/copy.dex.jar c/*.class && mv out/copy.dex.jar out/copy.dex; ls -l out; [ -s out/keyboard.apk ] && [ -s out/thumbolt.apk ]
       - uses: actions/upload-artifact@v4
         with: { name: android, path: out, retention-days: 7 }
       - name: Put the app on its own branch
@@ -123,7 +123,7 @@ jobs:
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - run: tools/ci/pc.sh
       - if: inputs.pair
-        run: mkdir -p out/pair && cp out/keyboard.apk out/pair/ && git fetch -q --depth 1 origin ${{ inputs.pair }} 1aa26e7266927cf57597939717ba198811d69e4d && git show ${{ inputs.pair }}:LinkWand.apk > out/pair/LinkWand.apk && git show 1aa26e7266927cf57597939717ba198811d69e4d:Sidekick.apk > out/pair/Sidekick.apk; ls -l out/pair
+        run: mkdir -p out/pair && cp out/keyboard.apk out/thumbolt.apk out/pair/ && git fetch -q --depth 1 origin ${{ inputs.pair }} 1aa26e7266927cf57597939717ba198811d69e4d ce9e35e7cf9043ffdcc48674561ecb317e1661f4 && git show ce9e35e7cf9043ffdcc48674561ecb317e1661f4:LinkWand.apk > out/pair/LinkWand-before.apk && git show ${{ inputs.pair }}:LinkWand.apk > out/pair/LinkWand.apk && git show 1aa26e7266927cf57597939717ba198811d69e4d:Sidekick.apk > out/pair/Sidekick.apk; ls -l out/pair
       - uses: reactivecircus/android-emulator-runner@v2
         env: { ONLY: "${{ inputs.only }}", PART: "${{ matrix.part }}" }
         with:
