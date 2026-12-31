@@ -49,4 +49,4 @@ tap() {
 open_app() { adb shell am start -n "${1:-$APP}/.ui.MainActivity" >/dev/null; }
 
 version() { adb shell dumpsys package "$1" | grep -oE 'versionName=[^ ]*' | head -1 | tr -d '\r'; }
-user_of() { adb shell dumpsys package "$1" | grep -oE "(userId|appId)=[0-9]+" | head -1 | cut -d= -f2; }
+user_of() { adb shell pm list packages -U "$1" | tr -d '\r' | sed -n "s/^package:$1 uid:\([0-9]*\).*/\1/p" | head -1; }
