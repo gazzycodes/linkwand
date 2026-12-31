@@ -130,7 +130,16 @@ pub async fn send<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, load: &Load, p: 
 
 /// What a batch already finished, kept between tries so a broken link never starts it over.
 #[derive(Default)]
-pub struct Memo { roots: Vec<(String, PathBuf)>, got: std::collections::BTreeMap<u64, PathBuf> }
+pub struct Memo { roots: Vec<(String, PathBuf)>, got: std::collections::BTreeMap<u64, PathBuf>, half: Option<PathBuf> }
+impl Memo { /** Nobody goes on with this batch: what came of the last file goes. */ pub fn sweep(&mut self) { if let Some(p) = self.half.take() { let _ = std::fs::remove_file(p); } } }
+
+/// Half files that are being written right now. The same file sent twice at once must not end up in one.
+static BUSY: std::sync::Mutex<std::collections::BTreeSet<PathBuf>> = std::sync::Mutex::new(std::collections::BTreeSet::new());
+struct Half(PathBuf);
+impl Half { fn take(to: &Path, size: u64, mtime: i64) -> Half { let mut b = BUSY.lock().unwrap(); let n = to.file_name().unwrap_or_default().to_string_lossy().into_owned(); let p = (1..).map(|k| to.with_file_name(if k == 1 { format!("{n}.{size:x}{mtime:x}{PART}") } else { format!("{n}.{size:x}{mtime:x}.{k}{PART}") })).find(|p| !b.contains(p)).unwrap(); b.insert(p.clone()); Half(p) } }
+impl Drop for Half { fn drop(&mut self) { BUSY.lock().unwrap().remove(&self.0); } }
+/// Finding a free name and taking it is one step, or two batches could pick the same.
+static NAMING: std::sync::Mutex<()> = std::sync::Mutex::new(());
 
 /// Where things go: files and folders in one, loose photos and videos in another when there is one.
 /// The note says what couldn't be used; the other side hears it too.
@@ -153,7 +162,7 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, 
     let roots = &mut memo.roots; let mut missing: Vec<String> = vec![]; let behind: String = head["left"].as_str().unwrap_or("").chars().take(400).collect();
     let tell = |missing: &[String]| *p.note.lock().unwrap() = [into.note.clone(), behind.clone(), left(missing)].into_iter().filter(|t| !t.is_empty()).collect::<Vec<_>>().join(". "); tell(&[]);
     for k in 0..n {
-        let h = message(s).await?; p.go()?;
+        let h = reply(s).await?; p.go()?;
         let size = h["size"].as_u64().context("no size")?; let mtime = h["mtime"].as_i64().unwrap_or(0);
         if memo.got.contains_key(&k) { frame::write(s, &Frame::msg(json!({"skip": true}))).await?; p.done.fetch_add(size, Relaxed); p.files.fetch_add(1, Relaxed); continue }
         if h["gone"] == true { missing.push(h["name"].as_str().unwrap_or("").chars().take(200).collect()); tell(&missing); p.done.fetch_add(size, Relaxed); frame::write(s, &Frame::msg(json!({"ok": true}))).await?; continue }
@@ -167,11 +176,12 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, 
             root(roots, dir, first)?.join(rest)
         };
         if let Some(d) = to.parent() { std::fs::create_dir_all(d)? }
-        let part = to.with_file_name(format!("{}.{:x}{:x}{PART}", to.file_name().unwrap().to_string_lossy(), size, mtime));
-        let mut f = std::fs::OpenOptions::new().create(true).read(true).append(true).open(&part).with_context(|| format!("can't write in {}", dir.display()))?;
+        let half = Half::take(&to, size, mtime); let part = &half.0;
+        let mut f = std::fs::OpenOptions::new().create(true).read(true).append(true).open(part).with_context(|| format!("can't write in {}", dir.display()))?; memo.half = Some(part.clone());
         let mut have = f.metadata()?.len(); if have > size { f.set_len(0)?; have = 0 }
         let mut d = digest::Context::new(&digest::SHA256);
-        if have > 0 { f.seek(SeekFrom::Start(0))?; let mut b = vec![0u8; CHUNK]; loop { let n = f.read(&mut b)?; if n == 0 { break } d.update(&b[..n]) } }
+        // Many gigabytes take a while to read again, so it happens aside and the link goes on meanwhile.
+        if have > 0 { (f, d) = tokio::task::spawn_blocking(move || -> Result<_> { f.seek(SeekFrom::Start(0))?; let mut b = vec![0u8; CHUNK]; loop { let n = f.read(&mut b)?; if n == 0 { break } d.update(&b[..n]) } Ok((f, d)) }).await?? }
         frame::write(s, &Frame::msg(json!({"have": have}))).await?;
         p.done.fetch_add(have, Relaxed);
         let mut at = have; let sha;
@@ -179,13 +189,14 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, 
             match frame::read(s).await? {
                 Frame::Chunk(b) => { p.go()?; at += b.len() as u64; if at > size { bail!("more than it said") } f.write_all(&b)?; d.update(&b); p.done.fetch_add(b.len() as u64, Relaxed); }
                 Frame::Msg(v, _) if v["t"] == "end" => { sha = v["sha"].as_str().unwrap_or("").to_string(); break }
+                Frame::Msg(v, _) if v["err"].is_string() => bail!("{}", v["err"].as_str().unwrap_or("")),
                 _ => bail!("not a piece of a file"),
             }
         }
-        if at != size || sha != b64(d.finish().as_ref()) { drop(f); let _ = std::fs::remove_file(&part); bail!("{} arrived damaged", to.display()) }
-        if mtime > 0 { let _ = f.set_modified(UNIX_EPOCH + Duration::from_millis(mtime as u64)); }
+        if at != size || sha != b64(d.finish().as_ref()) { drop(f); memo.sweep(); bail!("{} {DAMAGED}", to.display()) }
+        from_outside(part, &to); if mtime > 0 { let _ = f.set_modified(UNIX_EPOCH + Duration::from_millis(mtime as u64)); }
         drop(f);
-        let to = free_name(&to); std::fs::rename(&part, &to)?;
+        let to = { let _one = NAMING.lock().unwrap(); let to = free_name(&to); std::fs::rename(part, &to)?; to }; memo.half = None;
         // On record before the answer: if the answer gets lost, the next try skips it instead of making a second copy.
         memo.got.insert(k, to); p.files.fetch_add(1, Relaxed);
         frame::write(s, &Frame::msg(json!({"ok": true}))).await?;
@@ -198,7 +209,7 @@ pub async fn receive<S: AsyncRead + AsyncWrite + Unpin>(s: &mut S, into: &Into, 
     Ok(if memo.got.is_empty() { memo.roots.iter().map(|r| r.1.clone()).collect() } else { memo.got.values().cloned().collect() })
 }
 /// The folder a batch puts its own folder `first` in: a new name once when there is one like it already, then always the same.
-fn root(roots: &mut Vec<(String, PathBuf)>, dir: &Path, first: String) -> Result<PathBuf> { Ok(match roots.iter().find(|r| r.0 == first) { Some(r) => r.1.clone(), None => { let r = free_name(&dir.join(&first)); std::fs::create_dir_all(&r)?; roots.push((first, r.clone())); r } }) }
+fn root(roots: &mut Vec<(String, PathBuf)>, dir: &Path, first: String) -> Result<PathBuf> { Ok(match roots.iter().find(|r| r.0 == first) { Some(r) => r.1.clone(), None => { let _one = NAMING.lock().unwrap(); let r = free_name(&dir.join(&first)); std::fs::create_dir_all(&r)?; roots.push((first, r.clone())); r } }) }
 
 pub async fn message<S: AsyncRead + Unpin>(s: &mut S) -> Result<Value> { match frame::read(s).await? { Frame::Msg(v, _) => Ok(v), _ => bail!("expected a message") } }
 async fn reply<S: AsyncRead + Unpin>(s: &mut S) -> Result<Value> { let v = message(s).await?; if let Some(e) = v["err"].as_str() { bail!("{e}") } Ok(v) }
@@ -215,6 +226,25 @@ fn room(dir: &Path) -> Option<u64> {
 fn room(_: &Path) -> Option<u64> { None }
 
 /// Was it the link that failed, so that trying again makes sense?
+/// Something went wrong on the way. The next try starts that file over.
+pub const DAMAGED: &str = "arrived damaged";
+
+/// Programs, scripts and documents that can run something get the mark Windows puts on downloads, so it asks before it starts one.
+pub fn runs(n: &str) -> bool { let e = n.rsplit_once('.').map(|x| x.1.to_ascii_lowercase()).unwrap_or_default(); matches!(e.as_str(), "exe" | "msi" | "msix" | "appx" | "msixbundle" | "appinstaller" | "bat" | "cmd" | "com" | "scr" | "pif" | "cpl" | "ps1" | "psm1" | "vbs" | "vbe" | "js" | "jse" | "wsf" | "wsh" | "hta" | "lnk" | "url" | "reg" | "inf" | "jar" | "chm" | "iso" | "img" | "vhd" | "vhdx" | "docm" | "dotm" | "xlsm" | "xltm" | "xlam" | "xll" | "pptm" | "ppsm" | "ppam" | "zip" | "7z" | "rar") }
+#[cfg(windows)]
+fn from_outside(p: &Path, name: &Path) { if runs(&name.to_string_lossy()) { let mut s = p.as_os_str().to_owned(); s.push(":Zone.Identifier"); let _ = std::fs::write(s, "[ZoneTransfer]\r\nZoneId=3\r\n"); } }
+#[cfg(not(windows))]
+fn from_outside(_: &Path, _: &Path) {}
+
+/// Halves that nobody came back for, a week old or more. Looks in the folder and one below, where they are made.
+pub fn tidy(dir: &Path, deep: u8) {
+    for e in std::fs::read_dir(dir).into_iter().flatten().flatten() {
+        let Ok(m) = e.metadata() else { continue }; let old = m.modified().is_ok_and(|t| t.elapsed().is_ok_and(|a| a > Duration::from_secs(7 * 86400)));
+        if m.is_dir() { if deep > 0 { tidy(&e.path(), deep - 1) } } else if old && e.file_name().to_string_lossy().ends_with(PART) { let _ = std::fs::remove_file(e.path()); }
+    }
+}
+
+/// Did the way to the other side break? Then trying again helps.
 pub fn link_broke(e: &anyhow::Error) -> bool {
     use std::io::ErrorKind::*;
     e.chain().any(|c| c.downcast_ref::<std::io::Error>().is_some_and(|i| matches!(i.kind(), UnexpectedEof | ConnectionReset | ConnectionAborted | BrokenPipe | TimedOut | NotConnected | ConnectionRefused | HostUnreachable | NetworkUnreachable | NetworkDown)))

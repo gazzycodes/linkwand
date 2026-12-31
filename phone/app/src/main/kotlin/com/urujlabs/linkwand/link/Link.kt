@@ -135,10 +135,13 @@ class Session(val pc: Pc, private val link: Link, internal val pipe: Pipe, priva
 class Link(val host: Host, private val port: Int = 47111, private val findPort: Int = Find.PORT) {
     private val pool = Executors.newCachedThreadPool { Thread(it, "link").apply { isDaemon = true } }
     private val sessions = ConcurrentHashMap<String, Session>()
-    private val openers = ConcurrentHashMap<Long, LinkedBlockingQueue<Pair<Pipe, Socket>>>()
+    /** Who waits for a line, and from which PC. */
+    private val openers = ConcurrentHashMap<Long, Pair<String, LinkedBlockingQueue<Pair<Pipe, Socket>>>>()
     private val asks = ConcurrentHashMap<Long, LinkedBlockingQueue<Frame.Msg>>()
     private val sides = HashMap<String, Pipe>()
     private val next = AtomicLong(1)
+    /** A few transfers move at a time and the others wait their turn. All at once they would only get in each other's way. */
+    private val turns = java.util.concurrent.Semaphore(6, true)
     private val waiting = java.util.concurrent.ConcurrentLinkedDeque<Socket>()
     private val lines: MutableSet<Socket> = ConcurrentHashMap.newKeySet()
     /** The port the phone answers on right now. */
@@ -222,10 +225,10 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
                 host.event(Event.Changed)
                 try { me.run() } finally { sessions.remove(pc.id, me); synchronized(sides) { sides.remove(pc.id) }; host.event(Event.Changed) }
             }
-            "open" -> { val q = openers.remove(h.optLong("id")) ?: throw IOException("nobody waits for this"); val gate = Object(); val held = Held(s, gate); q.put(pipe to held); held.hold() }
+            "open" -> { val id = h.optLong("id"); val q = openers[id]?.takeIf { it.first == pc.id && openers.remove(id, it) }?.second ?: throw IOException("nobody waits for this"); val gate = Object(); val held = Held(s, gate); q.put(pipe to held); held.hold() }
             "side" -> { s.soTimeout = 0; while (running && s.isConnected) { val f = pipe.read() as? Frame.Msg ?: break; pool.execute { val r = try { host.answer(f.json).also { it.json.put("ok", true) } } catch (e: Exception) { Frame.Msg(obj("ok" to false, "err" to (e.message ?: "That didn't work"))) }; r.json.put("t", "re").put("q", f.json.optLong("q")); try { pipe.write(r) } catch (_: Exception) { } } } }
             "put" -> { val m = moves.firstOrNull { it.id == h.optString("batch") } ?: Move(h.optString("batch"), false, pc.id, h.optString("title")).also { add(it) }
-                if (m.p.stop) { pipe.write(Frame.Msg(obj("err" to "Stopped on the phone"))); drain(pipe, s); return }
+                if (m.p.stop || m.state == "failed") { pipe.write(Frame.Msg(obj("err" to if (m.p.stop) "Stopped on the phone" else m.err))); drain(pipe, s); return }
                 settle(m, pipe, s) { h.remove("tree"); m.got = Batch.receive(pipe, host.sink(h), m.p, m.memo, m.id) } }
             "get" -> { val items = try { host.items(h).also { if (it.none) throw Refused("Those are no longer on the phone") } } catch (e: Exception) { pipe.write(Frame.Msg(obj("err" to (e.message ?: "Can't read that")))); drain(pipe, s); return }
                 val m = moves.firstOrNull { it.id == h.optString("batch") } ?: Move(h.optString("batch"), true, pc.id, label(items)).also { add(it) }
@@ -242,11 +245,11 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
     private fun drain(p: Pipe, s: Socket) { try { s.soTimeout = 2000; while (true) p.read() } catch (_: Exception) { } }
     /** What was picked, as people see it: a whole folder counts as one thing and goes by its own name. */
     private fun label(i: List<Item>) = named(i.map { it.name })
-    private fun add(m: Move) { moves.add(0, m); while (moves.size > 60) moves.removeAt(moves.size - 1); host.event(Event.Changed) }
+    private fun add(m: Move) { moves.add(0, m); /* What still moves never falls off the list. */ while (moves.size > 60) moves.remove(moves.lastOrNull { it.state != "go" && it.state != "wait" } ?: break); host.event(Event.Changed) }
 
     private fun settle(m: Move, p: Pipe, s: Socket, work: () -> Unit) {
-        m.state = "go"; m.err = ""; host.event(Event.Changed); s.soTimeout = 30_000
-        try { work(); m.state = "done"; if (!m.out) host.event(Event.Arrived(m)) }
+        m.state = "go"; m.err = ""; host.event(Event.Changed); s.soTimeout = 30_000; p.quiet = { s.soTimeout = it }
+        try { work(); m.state = "done"; m.redo = null; if (!m.out) host.event(Event.Arrived(m)) }
         catch (e: Stopped) { m.state = "stopped"; try { p.write(Frame.Msg(obj("err" to "Stopped on the phone"))) } catch (_: Exception) { } }
         catch (e: Refused) { m.state = "failed"; m.err = e.message ?: ""; try { p.write(Frame.Msg(obj("err" to m.err))); drain(p, s) } catch (_: Exception) { } }
         catch (e: IOException) { m.state = if (m.p.stop) "stopped" else "wait"; m.err = e.message ?: "" }
@@ -269,7 +272,7 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
 
     /** Asks the PC for another line. */
     private fun open(s: Session): Pair<Pipe, Socket> {
-        val id = next.getAndIncrement(); val q = LinkedBlockingQueue<Pair<Pipe, Socket>>(); openers[id] = q; s.send("dial", "id" to id)
+        val id = next.getAndIncrement(); val q = LinkedBlockingQueue<Pair<Pipe, Socket>>(); openers[id] = s.pc.id to q; s.send("dial", "id" to id)
         return q.poll(10, TimeUnit.SECONDS) ?: run { openers.remove(id); throw IOException("the PC didn't open a line") }
     }
 
@@ -314,7 +317,7 @@ class Link(val host: Host, private val port: Int = 47111, private val findPort: 
         val end = System.currentTimeMillis() + 3_600_000
         while (true) {
             val s = session(m.pc)
-            if (s != null) try { val (p, c) = open(s); try { settle(m, p, c) { p.write(Frame.Msg(op)); work(p) } } finally { c.close() } } catch (_: IOException) { m.state = "wait" }
+            if (s != null) { turns.acquire(); try { if (!m.p.stop) { val (p, c) = open(s); try { settle(m, p, c) { p.write(Frame.Msg(op)); work(p) } } finally { c.close() } } } catch (_: IOException) { m.state = "wait" } finally { turns.release() } }
             if (m.state != "wait" && s != null) return
             if (m.p.stop) { m.state = "stopped"; break }
             if (System.currentTimeMillis() > end || !running && s == null && m.state == "stopped") { m.state = "failed"; m.err = "The PC didn't come back"; break }

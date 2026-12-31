@@ -189,7 +189,40 @@ class ScreensTest {
     @Test fun daySetup() { again("82-day", "paper"); Rig.s.store.set("theme", "moss") }
     @Test fun looks() { for (t in listOf("ember", "aurora", "ink", "paper")) { val a = Rig.open(); Rig.s.store.set("theme", t); a.repaint(); if (Rig.s.link.now == null) Rig.pair(); a.back(); shot(a, "40-$t-home"); val c = ControlPage(a, "remote"); a.open(c); shot(a, "41-$t-remote"); a.back(); a.finish() }; Rig.s.store.set("theme", "moss") }
 
+    /** Each page can be opened by name, and a notification's button does what it says. */
+    @Test fun openingPages() {
+        Rig.open(Manifest.permission.CAMERA).finish(); Rig.pair(); val w = Rig.s.webcam
+        fun opened(page: String, by: String): MainActivity = org.robolectric.Robolectric.buildActivity(MainActivity::class.java, android.content.Intent().setClassName(Rig.app, "com.urujlabs.linkwand.ui.$by").putExtra("page", page)).setup().get()
+        var began = false; val ear = { began = began || w.on || w.trouble.isNotEmpty() /* this computer has no camera, and it says so */ }; w.hear(ear)
+        for (page in listOf("control", "aim", "moves", "webcam")) { val a = opened(page, "MainActivity"); Rig.idle(300); Rig.yes("$page opens", a.now !is HomePage); Rig.yes("and nothing begins", !began); a.finish() }
+        var a = opened("webcam.live", "MainActivity"); Rig.idle(500); Rig.yes("the webcam's page comes, and the camera waits for a tap", a.now is WebcamPage && !began); a.finish()
+        a = opened("webcam.live", "Inside"); Rig.idle(500); Rig.yes("from our own notification it goes live", a.now is WebcamPage && began); w.stop(); a.finish(); w.deaf(ear)
+    }
+
+    /** Whatever is opened again and again during a day leaves nothing running behind. */
+    @Test fun openedOften() {
+        val a = Rig.open(); Rig.pair(); fun busy() = Thread.getAllStackTraces().keys.count { it.name.startsWith("pool-") || it.name.startsWith("webcam") || it.name == "cam" }
+        fun round() { for (p in listOf({ BrowsePage(a) }, { MovesPage(a) }, { SettingsPage(a) }, { GuidePage(a) }, { ControlPage(a, "pad") }, { WebcamPage(a) })) { a.open(p()); Rig.idle(60); Thread.sleep(40); Rig.idle(30); a.back() } }
+        round(); val was = busy(); repeat(12) { round() }; Rig.yes("no threads stay behind", Rig.until(12000) { busy() <= was + 1 }, "$was before, ${busy()} after")
+    }
+
+    /** The link may go in any moment, also in the middle of telling the app about it: here it is gone at the second look. */
+    @Test fun linkGoesAnyMoment() {
+        Rig.open(); Rig.pair(); val s = Rig.s; s.shown(true); val f = s.link.javaClass.getDeclaredField("sessions").apply { isAccessible = true }; val real = f.get(s.link) as java.util.concurrent.ConcurrentHashMap<String, com.urujlabs.linkwand.link.Session>; var looks = 0
+        val once = object : java.util.concurrent.ConcurrentHashMap<String, com.urujlabs.linkwand.link.Session>(real) { override val values: MutableCollection<com.urujlabs.linkwand.link.Session> get() = if (looks++ == 0) super.values else java.util.ArrayList() }
+        fun calm(what: String, f0: () -> Unit) { looks = 0; f.set(s.link, once); val r = runCatching(f0); f.set(s.link, real); Rig.yes(what, r.isSuccess, r.exceptionOrNull() ?: "") }
+        calm("news about the link") { s.event(com.urujlabs.linkwand.link.Event.Changed) }
+    }
+
     // ---- the webcam ----
+
+    /** A line that ends while the screen is dark starts nothing new. It once went live again there, and then threw itself out. */
+    @Test fun darkStaysDark() {
+        Rig.open(Manifest.permission.CAMERA); Rig.pair(); webcam("PAUSED"); val w = Rig.s.webcam
+        val at = (w.javaClass.getDeclaredField("h").apply { isAccessible = true }.get(w) as android.os.Handler).looper
+        w.ended("The link to the PC broke", false); org.robolectric.Shadows.shadowOf(at).idleFor(java.time.Duration.ofSeconds(3))
+        Rig.yes("a line that ends in the dark isn't replaced", w.trouble == "" && w.phase == com.urujlabs.linkwand.webcam.Webcam.Phase.PAUSED, "${w.phase} ${w.trouble}"); webcam("OFF")
+    }
 
     /** Puts the webcam into a state by hand. The real camera and video chip are tried on real Androids. */
     private fun webcam(phase: String, more: org.json.JSONObject = obj()) {

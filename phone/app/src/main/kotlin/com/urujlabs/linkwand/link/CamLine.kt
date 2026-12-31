@@ -78,6 +78,10 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
     private var asked = false
     private var number = 0
 
+    /** When the PC last said anything. An older LinkWand there doesn't answer every second, so its silence means nothing. */
+    @Volatile private var heard = now()
+    @Volatile private var answers = false
+
     /** About how long a picture takes from the phone to other programs on the PC. */
     val delay get() = pace.delay
 
@@ -113,13 +117,18 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
         out.offer(Frame.Chunk(bytes))
     }
 
-    fun say(t: String, vararg kv: Pair<String, Any?>) { if (open) out.offer(Frame.msg(t, *kv)) }
+    fun say(t: String, vararg kv: Pair<String, Any?>) {
+        if (!open) return
+        out.offer(Frame.msg(t, *kv))
+        if (t == "about" && answers && now() - heard > QUIET) Thread { end("The PC went quiet", false) }.apply { isDaemon = true; start() }
+    }
 
     /** Says goodbye and hangs up. From now on nothing is heard from this line, so it can't end the one after it. */
     fun close() {
         if (!open || left) return
-        say("bye")
+        // First, because the PC hangs up as soon as it reads the goodbye, and that is no broken link.
         left = true
+        say("bye")
         Thread { Thread.sleep(250); end("", true) }.apply { isDaemon = true; start() }
     }
 
@@ -136,8 +145,10 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
     }
 
     private fun hear(m: Frame.Msg) {
+        heard = now()
         if (left) return
         when (m.t) {
+            "here" -> answers = true
             "got" -> pace.got(m.json.optInt("n"), now())
             "key" -> ears.key()
             "stop" -> end(m.json.optString("why"), true)
@@ -147,13 +158,17 @@ class CamLine internal constructor(private val pipe: Pipe, private val socket: S
 
     private fun end(why: String, final: Boolean) {
         synchronized(this) { if (!open) return; open = false }
-        try { socket.close() } catch (_: Exception) { }
         if (!left) ears.ended(why, final)
+        // Last, because hanging up on a dead network can take its time.
+        try { socket.close() } catch (_: Exception) { }
     }
 
     companion object {
         /** The PC reads the same in `pc/core/src/cam.rs`. */
         const val HEAD = 8
+
+        /** The PC gives up on a silent phone after the same time. */
+        private const val QUIET = 8000L
         private fun now() = System.nanoTime() / 1_000_000
 
         private fun marks(key: Boolean, front: Boolean, sound: Boolean) =

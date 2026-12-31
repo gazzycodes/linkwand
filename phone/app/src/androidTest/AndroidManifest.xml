@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The test brings an app of its own along: another one on this phone, which shares files the way chat and mail apps do. -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <activity android:name="com.urujlabs.linkwand.other.Shares" android:exported="true" android:process=":other" android:label="Another app" />
+        <provider android:name="com.urujlabs.linkwand.other.Holds" android:authorities="com.example.shares" android:exported="false" android:grantUriPermissions="true" android:process=":other" />
+    </application>
+</manifest>

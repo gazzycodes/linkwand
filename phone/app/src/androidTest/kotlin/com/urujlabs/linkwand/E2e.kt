@@ -92,6 +92,11 @@ class E2e : Instrumentation() {
     private fun open(page: String = "") { targetContext.startActivity(Intent().setClassName(pkg, "$pkg.ui.MainActivity").setAction("open.$page").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP).putExtra("page", page)); SystemClock.sleep(900) }
     private val board get() = targetContext.getSystemService(ClipboardManager::class.java)
     private fun <T> main(f: () -> T): T { var r: Result<T>? = null; runOnMainSync { r = runCatching(f) }; return r!!.getOrThrow() }
+    /** Holds the app's icon among all apps, as people do, and picks "Copy to PC" there. */
+    private fun shortcut(copy: () -> Unit) {
+        val d = targetContext.resources.displayMetrics; copy(); slide(1, d.widthPixels * .5f, d.heightPixels * .8f, 0f, -d.heightPixels * .6f, steps = 12); SystemClock.sleep(1500); repeat(4) { if (find("LinkWand") == null) { slide(1, d.widthPixels * .5f, d.heightPixels * .7f, 0f, -d.heightPixels * .35f); SystemClock.sleep(900) } }
+        val i = find("LinkWand") ?: return say("        this phone's home screen shows no list of apps: " + texts().joinToString(" | ").take(300)); val r = box(i); touch(r.exactCenterX(), r.exactCenterY(), 1200); shot("05-shortcut"); check("the icon's menu is there", sees("Copy to PC", ms = 4000)); tap("Copy to PC"); check("and with the shortcut on the icon", until { "from the shortcut" in log() })
+    }
     private fun ticks() = File("/proc/self/stat").readText().substringAfterLast(')').trim().split(' ').let { it[11].toLong() + it[12].toLong() }
     private fun frames() = Regex("Total frames rendered: (\\d+)").findAll(sh("dumpsys gfxinfo $pkg")).sumOf { it.groupValues[1].toLong() }
     private fun rows(u: Uri, where: String, vararg a: String): List<Pair<String, Long>> = targetContext.contentResolver.query(u, arrayOf("_display_name", "_size", "_id"), where, a, "_id DESC")!!.use { c -> List(c.count) { c.moveToPosition(it); c.getString(0) to c.getLong(1) } }
@@ -180,6 +185,7 @@ class E2e : Instrumentation() {
         microphone()
         webcamAway()
         webcamEnds()
+        webcamOpened()
     }
 
     /**
@@ -410,6 +416,28 @@ class E2e : Instrumentation() {
         look()
     }
 
+    /** The two ways to the page: from outside it only shows, and the button in this app's own notification goes live. */
+    private fun webcamOpened() {
+        cameraOff()
+        sh("input keyevent 3")
+        SystemClock.sleep(800)
+        sh("am start -n $pkg/.ui.MainActivity -a open.webcam.live --es page webcam.live")
+        // The page has a preview of its own, which stays on the phone. So the camera may run, but nothing may be live.
+        check("the page shows its button and waits", sees("Go live") && !until(6000) { !cam().isNull("live") } && find("Go live") != null)
+        sh("input keyevent 3")
+        look("Meetings")
+        until(15000) { "Meetings wants a camera" in posted() }
+        shade()
+        inShade("Meetings wants a camera")
+        shot("79-webcam-wanted")
+        tap("Go live")
+        sh("cmd statusbar collapse")
+        check("Go live in the notification goes live", flows(25000), cam().opt("problem"))
+        pc("cam:stop")
+        check("and stops again", until { cam().isNull("live") })
+        look()
+    }
+
     private fun all() {
         step("Pairing") {
             // The questions after pairing have a test of their own, tools/ci/allow.py.
@@ -423,10 +451,28 @@ class E2e : Instrumentation() {
             fake("text", "text" to "from the PC 🌊"); check("PC to phone", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "from the PC 🌊" })
             log(true); main { board.setPrimaryClip(ClipData.newPlainText("x", "copied here ü")) }; tap("Copy to PC"); check("phone to PC, with the button", until { "copied here ü" in log() })
             log(true); main { board.setPrimaryClip(ClipData.newPlainText("x", "from another app")) }; sh("input keyevent 3"); SystemClock.sleep(1200); sh("cmd statusbar expand-settings"); SystemClock.sleep(800); sh("cmd statusbar add-tile $pkg/.app.ClipTile"); SystemClock.sleep(1500); check("and with the button in Quick Settings", (1..4).any { sh("cmd statusbar click-tile $pkg/.app.ClipTile"); until(4000) { "from another app" in log() } }); shot("05-tile"); sh("cmd statusbar collapse"); SystemClock.sleep(700)
+            fun put(t: String) { log(true); main { board.setPrimaryClip(ClipData.newPlainText("x", t)) }; sh("input keyevent 3"); SystemClock.sleep(1200) }
+            put("not by itself"); sh("am start -n $pkg/.app.ClipActivity"); check("nothing goes without one of the app's own buttons", !until(5000) { "not by itself" in log() })
+            open(); val sent = targetContext.getSystemService(android.app.NotificationManager::class.java).activeNotifications.firstNotNullOfOrNull { n -> n.notification.actions?.firstOrNull { it.title == "Send copy" } }; if (sent == null) say("        no notification on this Android without permission") else { put("from the notification"); shade(); inShade("Connected to"); if (find("Send copy") != null) tap("Send copy") else { sh("cmd statusbar collapse"); sent.actionIntent.send() }; check("and with the button in the notification", until { "from the notification" in log() }); sh("cmd statusbar collapse"); SystemClock.sleep(700) }
+            shortcut { put("from the shortcut") }
             log(true); targetContext.startActivity(Intent(Intent.ACTION_PROCESS_TEXT).setClassName(pkg, "$pkg.app.SendActivity").setType("text/plain").putExtra(Intent.EXTRA_PROCESS_TEXT, "a selected word").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check("and from selected text", until { "a selected word" in log() })
             log(true); targetContext.startActivity(Intent(Intent.ACTION_SEND).setClassName(pkg, "$pkg.app.SendActivity").setType("text/plain").putExtra(Intent.EXTRA_TEXT, "https://example.com/a").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)); check("a shared link opens on the PC", until { "\"open\"" in log() })
             val t = ArrayList<Long>(); open(); repeat(10) { i -> val s = System.nanoTime(); fake("text", "text" to "speed $i"); if (until(3000) { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "speed $i" }) t += (System.nanoTime() - s) / 1_000_000 }; check("copies are here fast", t.size == 10, "middle ${t.sorted().getOrNull(5)} ms with looking")
             fake("text", "text" to "same"); SystemClock.sleep(600); log(true); sh("input keyevent 3"); SystemClock.sleep(900); open(); SystemClock.sleep(1200); check("what came from the PC isn't sent back", "same" !in log())
+        }
+        step("Shared by another app") {
+            // The test's own package is another app here: it hands over its files and is gone, long before the last one is read.
+            fun share(vararg n: String): JSONObject { val had = state().getJSONArray("moves").optJSONObject(0)?.optString("id"); sh("input keyevent 3"); SystemClock.sleep(900); sh("am start -n $pkg.test/$pkg.other.Shares --es names ${n.joinToString(",")}"); fun m() = state().getJSONArray("moves").optJSONObject(0) ?: JSONObject()
+                until(15000) { m().optString("id").let { it.isNotEmpty() && it != had } }; until(90000) { m().optString("state") !in listOf("go", "wait") }; return m() }
+            share("20-a.bin", "20-b.bin", "20-c.bin").let { check("three files from it all arrive", it.optString("state") == "done" && it.optInt("files") == 3 && it.optString("note").isEmpty(), "${it.optString("state")}, ${it.optInt("files")} files, ${it.optString("note")}${it.optString("err")}") }
+            share("stream-9-d.bin").let { check("one that comes as a stream too", it.optString("state") == "done" && it.optLong("total") == 9L shl 20, "${it.optString("state")}, ${it.optLong("total")} bytes, ${it.optString("err")}") }
+            share("stream-400-e.bin").let { check("also a very large one", it.optString("state") == "done" && it.optLong("total") == 400L shl 20, "${it.optString("state")}, ${it.optLong("total")} bytes, ${it.optString("err")}") }
+        }
+        step("Very long copies") {
+            // Only the app on the screen may look at what is copied.
+            open()
+            for (n in listOf(300_000, 600_000, 1_000_000)) { fake("text", "text" to "long ".repeat(n / 5)); SystemClock.sleep(4000); val t = main { board.primaryClip?.getItemAt(0)?.text?.length }; say("        $n letters copied on the PC: the phone has $t") }
+            check("the app goes on after them", linked()); fake("text", "text" to "short again"); check("and takes the next one", until { main { board.primaryClip?.getItemAt(0)?.text?.toString() } == "short again" })
         }
         step("Switching the clipboard") {
             fun pcHas(a: Boolean, b: Boolean) = until { state().getJSONObject("settings").let { it.getBoolean("clip_in") == a && it.getBoolean("clip_out") == b } }

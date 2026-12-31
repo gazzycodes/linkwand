@@ -94,13 +94,13 @@ pub async fn serve<T: AsyncRead + AsyncWrite + Unpin + Send + 'static>(line: T, 
         }
         anyhow::Ok(())
     });
-    let end = hear(&mut read, &*cam, run).await;
+    let end = hear(&mut read, &*cam, run, &tx).await;
     cam.end(run);
     writer.abort();
     end
 }
 
-async fn hear<R: AsyncRead + Unpin>(read: &mut R, cam: &dyn Cam, run: u64) -> Result<()> {
+async fn hear<R: AsyncRead + Unpin>(read: &mut R, cam: &dyn Cam, run: u64, back: &mpsc::UnboundedSender<Frame>) -> Result<()> {
     loop {
         // A live phone says something at least every second, also while nobody looks.
         match timeout(Duration::from_secs(8), frame::read(read)).await {
@@ -109,7 +109,13 @@ async fn hear<R: AsyncRead + Unpin>(read: &mut R, cam: &dyn Cam, run: u64) -> Re
                 cam.picture(run, head, coded)
             }
             Ok(Ok(Frame::Msg(v, _))) if v["t"] == "bye" => return Ok(()),
-            Ok(Ok(Frame::Msg(v, _))) => cam.heard(run, &v),
+            Ok(Ok(Frame::Msg(v, _))) => {
+                // So that the phone notices a PC that went to sleep or lost its network without a word.
+                if v["t"] == "about" {
+                    let _ = back.send(Frame::msg(json!({"t": "here"})));
+                }
+                cam.heard(run, &v)
+            }
             Ok(Ok(Frame::Input(_))) => bail!("a mouse on the camera's line"),
             Ok(Err(e)) => return Err(e),
             Err(_) => bail!("the camera went quiet"),
