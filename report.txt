@@ -1,0 +1,370 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231014306
+Username: runnervm8z2it\runneradmin
+RunAs User: runnervm8z2it\runneradmin
+Configuration Name: 
+Machine: runnervm8z2it (Microsoft Windows NT 10.0.26100.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe -NoProfile -ExecutionPolicy Bypass -File tools/windows.ps1
+Process ID: 1608
+PSVersion: 5.1.26100.34029
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.26100.34029
+BuildVersion: 10.0.26100.34029
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.26100.0
+  ok    the app starts  ()
+  the question was there after 759 ms
+  ok    paired with the real app
+  monitor 1024 x 768
+LEFT OUT: Mouse
+LEFT OUT: Remote: double click and drag with an unsteady hand
+LEFT OUT: Keyboard
+LEFT OUT: Clipboard
+LEFT OUT: Switching the clipboard
+LEFT OUT: Files
+LEFT OUT: Dragging files in and out
+LEFT OUT: Point to grab
+LEFT OUT: Point to grab in Explorer with several tabs and windows
+LEFT OUT: Point to grab with several documents
+LEFT OUT: The words of a window
+Links and words in a page, msedge
+  look 1: 729 ms, [{"far":20,"kind":"link","name":"","box":[52,220,120,63],"url":"https://example.org/picture?a=1&b=2"},{"kind":"page","name":"Links","url":"http://127.0.0.1:47306/"}]
+  ok    Microsoft Edge: the link under the aim comes first  (58 ms, [{"far":0,"kind":"link","name":"The first link","box":[52,120,87,17],"url":"http://127.0.0.1:47306/first"}, {"far":14,"kind":"link","name":"The second link right under it","box":[52,142,206,17],"url":"http://127.0.0.1:47306/second"}])
+  ok    Microsoft Edge: the page is still there after it  ({"app":"Microsoft Edge","q":5,"shut":false,"exe":"msedge","t":"re","maybe":false,"why":"","window":393950,"ok":true,"title":"Links - Profile 1 - Microsoft\u200b Edge","items":[{"far":0,"kind":"link","name":"The first link","box":[52,120,87,17],"url":"http://127.0.0.1:47306/first"},{"far":14,"kind":"link","name":"The second link right under it","box":[52,142,206,17],"url":"http://127.0.0.1:47306/second"},{"kind":"page","name":"Links","url":"http://127.0.0.1:47306/"}]})
+  ok    Microsoft Edge: the near one is offered too
+  ok    Microsoft Edge: its place on the screen
+  ok    Microsoft Edge: aimed a little beside it, it is still found  (722 ms, [{"far":12,"kind":"link","name":"The first link","box":[52,120,87,17],"url":"http://127.0.0.1:47306/first"}, {"far":34,"kind":"link","name":"The second link right under it","box":[52,142,206,17],"url":"http://127.0.0.1:47306/second"}])
+  ok    Microsoft Edge: a picture that is a link  ([{"far":0,"kind":"link","name":"","box":[52,220,120,63],"url":"https://example.org/picture?a=1&b=2"}])
+  ok    Microsoft Edge: nothing that isn't a web address  ([])
+  ok    Microsoft Edge: where no link is, none is offered  ([])
+  ok    Microsoft Edge: what the aim can hold on to: both links, once each  (52 ms, 3 found [{"at":[95,128],"kind":"link","name":"The first link","box":[52,120,87,17],"url":"http://127.0.0.1:47306/first"}, {"at":[155,150],"kind":"link","name":"The second link right under it","box":[52,142,206,17],"url":"http://127.0.0.1:47306/second"}, {"at":[60,274],"kind":"link","name":"","box":[52,220,120,63],"url":"https://example.org/picture?a=1&b=2"}])
+  ok    Microsoft Edge: in a long list of links most of the near ones  ([130 ms, 6 found, 37 ms, 8 found, 38 ms, 9 found, 39 ms, 10 found, 40 ms, 11 found, 40 ms, 11 found, 147 ms, 10 found, 40 ms, 11 found])
+    nothing near 672,197: 8 672,197 is 50030 Links; 27 672,197 is 50030 Links; 54 672,197 is 50030 Links; 88 672,197 is 50030 Links; 93 672,214 is 50030 Links; 109 672,214 is 50030 Links; 113 672,180 is 50030 Links; 130 672,180 is 50030 Links; 134 721,197 is 50030 Links; 152 721,197 is 50030 Links; 156 623,197 is 50030 Links; 172 623,197 is 50030 Links; 181 672,263 is 50030 Links; 198 672,263 is 50030 Links; 202 672,131 is 50030 Links; 219 672,131 is 50030 Links;
+    nothing near 672,308: 9 672,308 is 50030 Links; 26 672,308 is 50030 Links; 53 672,308 is 50030 Links; 86 672,308 is 50030 Links; 92 672,325 is 50030 Links; 110 672,325 is 50030 Links; 115 672,291 is 50030 Links; 133 672,291 is 50030 Links; 138 721,308 is 50030 Links; 157 721,308 is 50030 Links; 161 623,308 is 50030 Links; 178 623,308 is 50030 Links; 182 672,374 is 50030 Links; 200 672,374 is 50030 Links; 206 672,242 is 50030 Links; 222 672,242 is 50030 Links;
+    nothing near 672,419: 7 672,419 is 50030 Links; 23 672,419 is 50030 Links; 50 672,419 is 50030 Links; 83 672,419 is 50030 Links; 88 672,436 is 50030 Links; 104 672,436 is 50030 Links; 109 672,402 is 50030 Links; 127 672,402 is 50030 Links; 132 721,419 is 50030 Links; 149 721,419 is 50030 Links; 154 623,419 is 50030 Links; 172 623,419 is 50030 Links; 177 672,485 is 50030 Links; 193 672,485 is 50030 Links; 198 672,353 is 50030 Links; 215 672,353 is 50030 Links;
+  ok    Microsoft Edge: that takes little time  ([208, 212, 213, 218, 220, 246, 253, 254] ms)
+  ok    Microsoft Edge: for a still picture, every link in that part  (554 ms, 25 links: 1 to 25)
+  FAIL  Microsoft Edge: quick, on a page with 1,500 links  ([710, 711, 717, 721, 721, 724, 734, 735, 742, 789, 799, 846] ms)
+  ok    Microsoft Edge: nobody waits long for words  (328 ms)
+  ok    Microsoft Edge: the words of the page  (328 ms, seen, , 328 letters: @ Links|C 0 127.0.0.1:47306|The first link|The second link right under it|Not a web address|Plain words about nothing in particular, number 4711|a field in the )
+  ok    Microsoft Edge: never what is in a password field
+  once more: 321 ms, seen
+  once more: 319 ms, seen
+  once more: 337 ms, seen
+  once more: 316 ms, seen
+  ok    Microsoft Edge: quick each time, and the browser never stands still  ([322, 319, 337, 316] ms)
+  between two points: 61 ms, 8030 letters : The first link|The second link right under it||Not a web address|Plain words about nothing in particular, number 4711.|a field in the page|Row 1|Row 2|Row 3|Row 4|Row 5|Row 6|Row 7|Row 8|Row 9|Row 10|
+  ok    Microsoft Edge: nor with the cursor in it, all chosen  (seen @ Links
+C 0 127.0.0.1:47306
+The first link
+The second link r)
+  by looking at its picture: en-US  328 letters: @ Links|C 0 127.0.0.1:47306|The first link|The second link right under it|Not a web address|Plain words about nothing in particular, number 4711|a field in the page|Chat|Row 1|Row 2|Row 3|Row 4|Row 5|
+  ok    Microsoft Edge: read off the picture  (@ Links
+C 0 127.0.0.1:47306
+The first link
+The second link right under it
+Not a web address
+Plain words about nothing in particular, number 4711
+a field in the page
+Chat
+Row 1
+Row 2
+Row 3
+Row 4
+Row 5
+Row 6
+Row 7
+Row 8
+Row 9
+Row 10
+Row 11
+Row 12
+Row 13
+Row 14
+Row 15
+Row 16
+Row 17
+Row 18
+Row 19
+Row 20)
+  ok    Microsoft Edge: and no password there
+  ok    Microsoft Edge: what is selected comes instead of everything  ({"how":"selected","q":50,"t":"re","text":"Plain words","ok":true})
+Links and words in a page, chrome
+  look 1: 730 ms, [{"far":27,"kind":"link","name":"","box":[48,227,120,63],"url":"https://example.org/picture?a=1&b=2"},{"far":34,"kind":"link","name":"The second link right under it","box":[48,149,206,17],"url":"http://127.0.0.1:47306/second"},{"kind":"page","name":"Links","url":"http://127.0.0.1:47306/"}]
+  ok    Google Chrome: the link under the aim comes first  (58 ms, [{"far":0,"kind":"link","name":"The first link","box":[48,127,87,17],"url":"http://127.0.0.1:47306/first"}, {"far":14,"kind":"link","name":"The second link right under it","box":[48,149,206,17],"url":"http://127.0.0.1:47306/second"}])
+  ok    Google Chrome: the page is still there after it  ({"app":"Google Chrome","q":54,"shut":false,"exe":"chrome","t":"re","maybe":false,"why":"","window":3605144,"ok":true,"title":"Links - Google Chrome","items":[{"far":0,"kind":"link","name":"The first link","box":[48,127,87,17],"url":"http://127.0.0.1:47306/first"},{"far":14,"kind":"link","name":"The second link right under it","box":[48,149,206,17],"url":"http://127.0.0.1:47306/second"},{"kind":"page","name":"Links","url":"http://127.0.0.1:47306/"}]})
+  ok    Google Chrome: the near one is offered too
+  ok    Google Chrome: its place on the screen
+  ok    Google Chrome: aimed a little beside it, it is still found  (734 ms, [{"far":12,"kind":"link","name":"The first link","box":[48,127,87,17],"url":"http://127.0.0.1:47306/first"}, {"far":34,"kind":"link","name":"The second link right under it","box":[48,149,206,17],"url":"http://127.0.0.1:47306/second"}])
+  ok    Google Chrome: a picture that is a link  ([{"far":0,"kind":"link","name":"","box":[48,227,120,63],"url":"https://example.org/picture?a=1&b=2"}])
+  ok    Google Chrome: nothing that isn't a web address  ([])
+  ok    Google Chrome: where no link is, none is offered  ([])
+  ok    Google Chrome: what the aim can hold on to: both links, once each  (27 ms, 3 found [{"at":[91,135],"kind":"link","name":"The first link","box":[48,127,87,17],"url":"http://127.0.0.1:47306/first"}, {"at":[151,157],"kind":"link","name":"The second link right under it","box":[48,149,206,17],"url":"http://127.0.0.1:47306/second"}, {"at":[56,281],"kind":"link","name":"","box":[48,227,120,63],"url":"https://example.org/picture?a=1&b=2"}])
+  ok    Google Chrome: in a long list of links most of the near ones  ([141 ms, 6 found, 35 ms, 8 found, 35 ms, 9 found, 37 ms, 10 found, 37 ms, 11 found, 37 ms, 11 found, 146 ms, 10 found, 37 ms, 11 found])
+    nothing near 668,204: 5 668,204 is 50030 Links; 21 668,204 is 50030 Links; 48 668,204 is 50030 Links; 80 668,204 is 50030 Links; 85 668,221 is 50030 Links; 101 668,221 is 50030 Links; 105 668,187 is 50030 Links; 122 668,187 is 50030 Links; 127 717,204 is 50030 Links; 144 717,204 is 50030 Links; 148 619,204 is 50030 Links; 166 619,204 is 50030 Links; 172 668,270 is 50030 Links; 189 668,270 is 50030 Links; 193 668,138 is 50030 Links; 209 668,138 is 50030 Links;
+    nothing near 668,315: 5 668,315 is 50030 Links; 22 668,315 is 50030 Links; 49 668,315 is 50030 Links; 81 668,315 is 50030 Links; 86 668,332 is 50030 Links; 103 668,332 is 50030 Links; 107 668,298 is 50030 Links; 124 668,298 is 50030 Links; 128 717,315 is 50030 Links; 145 717,315 is 50030 Links; 149 619,315 is 50030 Links; 168 619,315 is 50030 Links; 173 668,381 is 50030 Links; 190 668,381 is 50030 Links; 194 668,249 is 50030 Links; 211 668,249 is 50030 Links;
+    nothing near 668,352: 2 668,352 is 50030 Links; 20 668,352 is 50030 Links; 47 668,352 is 50030 Links; 82 668,352 is 50030 Links; 88 668,369 is 50030 Links; 113 668,369 is 50030 Links; 121 668,335 is 50030 Links; 139 668,335 is 50030 Links; 146 717,352 is 50030 Links; 164 717,352 is 50030 Links; 169 619,352 is 50030 Links; 187 619,352 is 50030 Links; 197 668,418 is 50030 Links; 214 668,418 is 50030 Links; 220 668,286 is 50030 Links; 241 668,286 is 50030 Links;
+    nothing near 668,426: 8 668,426 is 50030 Links; 27 668,426 is 50030 Links; 56 668,426 is 50030 Links; 92 668,426 is 50030 Links; 96 668,443 is 50030 Links; 114 668,443 is 50030 Links; 121 668,409 is 50030 Links; 138 668,409 is 50030 Links; 145 717,426 is 50030 Links; 163 717,426 is 50030 Links; 166 619,426 is 50030 Links; 185 619,426 is 50030 Links; 192 668,492 is 50030 Links; 209 668,492 is 50030 Links; 214 668,360 is 50030 Links; 232 668,360 is 50030 Links;
+    nothing near 668,463: 8 668,463 is 50030 Links; 30 668,463 is 50030 Links; 59 668,463 is 50030 Links; 96 668,463 is 50030 Links; 104 668,480 is 50030 Links; 124 668,480 is 50030 Links; 132 668,446 is 50030 Links; 154 668,446 is 50030 Links; 158 717,463 is 50030 Links; 181 717,463 is 50030 Links; 190 619,463 is 50030 Links; 208 619,463 is 50030 Links; 218 668,529 is 50030 Links; 242 668,529 is 50030 Links; 250 668,397 is 50030 Links; 269 668,397 is 50030 Links;
+  ok    Google Chrome: that takes little time  ([206, 209, 239, 241, 255, 273, 278, 327] ms)
+  ok    Google Chrome: for a still picture, every link in that part  (666 ms, 24 links: 1 to 24)
+  FAIL  Google Chrome: quick, on a page with 1,500 links  ([713, 713, 715, 715, 716, 723, 724, 726, 729, 729, 735, 773] ms)
+  ok    Google Chrome: nobody waits long for words  (307 ms)
+  ok    Google Chrome: the words of the page  (307 ms, seen, , 319 letters: e Links|The first link|127.0.0.1:47306|The second link right under it|Not a web address|Plain words about nothing in particular, number 4711|a field in the page)
+  ok    Google Chrome: never what is in a password field
+  once more: 306 ms, seen
+  once more: 321 ms, seen
+  once more: 306 ms, seen
+  once more: 307 ms, seen
+  ok    Google Chrome: quick each time, and the browser never stands still  ([306, 321, 306, 308] ms)
+  between two points: 51 ms, 8030 letters : The first link|The second link right under it||Not a web address|Plain words about nothing in particular, number 4711.|a field in the page|Row 1|Row 2|Row 3|Row 4|Row 5|Row 6|Row 7|Row 8|Row 9|Row 10|
+  ok    Google Chrome: nor with the cursor in it, all chosen  (seen e Links
+The first link
+127.0.0.1:47306
+The second link right)
+  by looking at its picture: en-US  319 letters: e Links|The first link|127.0.0.1:47306|The second link right under it|Not a web address|Plain words about nothing in particular, number 4711|a field in the page|Row 1|Row 2|Row 3|Row 4|Row 5|Row 6|Row
+  ok    Google Chrome: read off the picture  (e Links
+The first link
+127.0.0.1:47306
+The second link right under it
+Not a web address
+Plain words about nothing in particular, number 4711
+a field in the page
+Row 1
+Row 2
+Row 3
+Row 4
+Row 5
+Row 6
+Row 7
+Row 8
+Row 9
+Row 10
+Row 11
+Row 12
+Row 13
+Row 14
+Row 15
+Row 16
+Row 17
+Row 18
+Row 19
+Row 20
+Row 21
+R)
+  ok    Google Chrome: and no password there
+  ok    Google Chrome: what is selected comes instead of everything  ({"how":"selected","q":99,"t":"re","text":"Plain words","ok":true})
+Links and words in a page, firefox
+  look 1: 247 ms, [{"far":59,"kind":"link","name":"","box":[48,259,120,14],"url":"https://example.org/picture?a=1&b=2"},{"kind":"page","name":"Links","url":"http://127.0.0.1:47307/"}]
+  ok    Firefox: the link under the aim comes first  (122 ms, [{"far":0,"kind":"link","name":"The first link","box":[48,114,86,17],"url":"http://127.0.0.1:47307/first"}, {"far":14,"kind":"link","name":"The second link right under it","box":[48,136,205,17],"url":"http://127.0.0.1:47307/second"}])
+  ok    Firefox: the page is still there after it  ({"app":"Firefox","q":103,"shut":false,"exe":"firefox","t":"re","maybe":false,"why":"","window":655990,"ok":true,"title":"Links \u2014 Mozilla Firefox","items":[{"far":0,"kind":"link","name":"The first link","box":[48,114,86,17],"url":"http://127.0.0.1:47307/first"},{"far":14,"kind":"link","name":"The second link right under it","box":[48,136,205,17],"url":"http://127.0.0.1:47307/second"},{"kind":"page","name":"Links","url":"http://127.0.0.1:47307/"}]})
+  ok    Firefox: the near one is offered too
+  ok    Firefox: its place on the screen
+  ok    Firefox: aimed a little beside it, it is still found  (274 ms, [{"far":12,"kind":"link","name":"The first link","box":[48,114,86,17],"url":"http://127.0.0.1:47307/first"}, {"far":34,"kind":"link","name":"The second link right under it","box":[48,136,205,17],"url":"http://127.0.0.1:47307/second"}])
+  ok    Firefox: a picture that is a link  ([{"far":0,"kind":"link","name":"","box":[48,259,120,14],"url":"https://example.org/picture?a=1&b=2"}])
+  ok    Firefox: nothing that isn't a web address  ([])
+  ok    Firefox: where no link is, none is offered  ([])
+  ok    Firefox: what the aim can hold on to: both links, once each  (263 ms, 2 found [{"at":[68,124],"kind":"link","name":"The first link","box":[48,114,86,17],"url":"http://127.0.0.1:47307/first"}, {"at":[68,144],"kind":"link","name":"The second link right under it","box":[48,136,205,17],"url":"http://127.0.0.1:47307/second"}])
+  ok    Firefox: in a long list of links most of the near ones  ([290 ms, 6 found, 262 ms, 7 found, 263 ms, 8 found, 260 ms, 9 found, 263 ms, 9 found, 262 ms, 10 found, 290 ms, 10 found, 261 ms, 10 found])
+  ok    Firefox: that takes little time  ([290, 290, 291, 291, 292, 293, 294, 295] ms)
+  ok    Firefox: for a still picture, every link in that part  (1365 ms, 24 links: 1 to 24)
+  ok    Firefox: quick, on a page with 1,500 links  ([241, 242, 242, 242, 252, 255, 256, 259, 259, 260, 264, 289] ms)
+  ok    Firefox: nobody waits long for words  (57 ms)
+  ok    Firefox: the words of the page  (58 ms, app, , 304 letters: The first link|The second link right under it||Not a web address|Plain words about nothing in particular, number 4711.|a field in the page|Row 1|Row 2|Row 3|Row)
+  ok    Firefox: never what is in a password field
+  once more: 80 ms, app
+  once more: 82 ms, app
+  once more: 85 ms, app
+  once more: 121 ms, app
+  ok    Firefox: quick each time, and the browser never stands still  ([80, 82, 86, 121] ms)
+  between two points: 7 ms, 0 letters :
+  ok    Firefox: nor with the cursor in it, all chosen  (app The first link
+The second link right under it
+
+Not a web add)
+  by looking at its picture: en-US  324 letters: Links|The first link|http://127.O.O.1:47307|The second link right under it|Not a web address|Plain words about nothing in particular, number 4711|a field in the page|Row 1|Row 2|Row 3|Row 4|Row 5|Row
+  ok    Firefox: read off the picture  (Links
+The first link
+http://127.O.O.1:47307
+The second link right under it
+Not a web address
+Plain words about nothing in particular, number 4711
+a field in the page
+Row 1
+Row 2
+Row 3
+Row 4
+Row 5
+Row 6
+Row 7
+Row 8
+Row 9
+Row 10
+Row 11
+Row 12
+Row 13
+Row 14
+Row 15
+Row 16
+Row 17
+Row 18
+Row 19
+Row 20
+Row)
+  ok    Firefox: and no password there
+  ok    Firefox: what is selected comes instead of everything  ({"how":"selected","q":148,"t":"re","text":"Plain words","ok":true})
+Thumbnails, msedge
+  ok    Microsoft Edge: ready soon after the first look  (88 ms)
+  ok    Microsoft Edge, side: and it holds on to it  (0 of 40 looks lost it, middle 29 ms, slowest 115 ms)
+  ok    Microsoft Edge, side: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, side: right at 25 of 25 places
+  ok    Microsoft Edge, side: each picture gives its own title's link  (5 pictures, 0 places under a marker so far; [])
+  ok    Microsoft Edge, grid: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 77 ms)
+  ok    Microsoft Edge, grid: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, grid: right at 29 of 29 places
+  ok    Microsoft Edge, grid: each picture gives its own title's link  (6 pictures, 1 places under a marker so far; [])
+  ok    Microsoft Edge, full: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 690 ms)
+  ok    Microsoft Edge, full: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, full: right at 29 of 29 places
+  ok    Microsoft Edge, full: each picture gives its own title's link  (6 pictures, 2 places under a marker so far; [])
+    nothing near 500,400: 2 500,400 is 50030 Watch lis; 19 500,400 is 50030 Watch lis; 46 500,400 is 50030 Watch lis; 79 500,400 is 50030 Watch lis; 82 500,417 is 50006 ; 86 500,383 is 50006 ; 89 549,400 is 50006 ; 92 451,400 is 50030 Watch lis; 109 451,400 is 50030 Watch lis; 130 500,466 is 50020 The film ; 145 500,334 is 50030 Watch lis; 163 500,334 is 50030 Watch lis;
+  ok    Microsoft Edge, watch: and it holds on to it  (0 of 40 looks lost it, middle 61 ms, slowest 790 ms)
+  ok    Microsoft Edge, watch: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, watch: right at 20 of 20 places
+  ok    Microsoft Edge, watch: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+    nothing near 500,400: 2 500,400 is 50030 Watch lis; 19 500,400 is 50030 Watch lis; 46 500,400 is 50030 Watch lis; 79 500,400 is 50030 Watch lis; 85 500,417 is 50030 Watch lis; 101 500,417 is 50030 Watch lis; 106 500,383 is 50030 Watch lis; 123 500,383 is 50030 Watch lis; 126 549,400 is 50030 Watch lis; 143 549,400 is 50030 Watch lis; 146 451,400 is 50030 Watch lis; 163 451,400 is 50030 Watch lis; 168 500,466 is 50030 Watch lis; 184 500,466 is 50030 Watch lis; 200 500,334 is 50030 Watch lis; 232 500,334 is 50030 Watch lis;
+  ok    Microsoft Edge, watch?y=350: and it holds on to it  (0 of 40 looks lost it, middle 47 ms, slowest 502 ms)
+  ok    Microsoft Edge, watch?y=350: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, watch?y=350: right at 25 of 25 places
+  ok    Microsoft Edge, watch?y=350: each picture gives its own title's link  (5 pictures, 2 places under a marker so far; [])
+    nothing near 500,400: 3 500,400 is 50030 Watch lis; 22 500,400 is 50030 Watch lis; 49 500,400 is 50030 Watch lis; 83 500,400 is 50030 Watch lis; 90 500,417 is 50030 Watch lis; 107 500,417 is 50030 Watch lis; 114 500,383 is 50030 Watch lis; 132 500,383 is 50030 Watch lis; 137 549,400 is 50030 Watch lis; 154 549,400 is 50030 Watch lis; 157 451,400 is 50030 Watch lis; 174 451,400 is 50030 Watch lis; 181 500,466 is 50030 Watch lis; 198 500,466 is 50030 Watch lis; 205 500,334 is 50030 Watch lis; 222 500,334 is 50020 Words of ;
+  ok    Microsoft Edge, watch?y=1500: and it holds on to it  (0 of 40 looks lost it, middle 29 ms, slowest 657 ms)
+  ok    Microsoft Edge, watch?y=1500: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, watch?y=1500: right at 25 of 25 places
+  ok    Microsoft Edge, watch?y=1500: each picture gives its own title's link  (5 pictures, 2 places under a marker so far; [])
+  ok    Microsoft Edge, shorts: and it holds on to it  (0 of 36 looks lost it, middle 27 ms, slowest 568 ms)
+  ok    Microsoft Edge, shorts: and each grab there takes it  (0 of 9 found nothing)
+    Microsoft Edge, shorts: right at 20 of 20 places
+  ok    Microsoft Edge, shorts: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+  ok    Microsoft Edge, search: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 94 ms)
+  ok    Microsoft Edge, search: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, search: right at 20 of 20 places
+  ok    Microsoft Edge, search: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+  ok    Microsoft Edge, shop: and it holds on to it  (0 of 40 looks lost it, middle 27 ms, slowest 76 ms)
+  ok    Microsoft Edge, shop: and each grab there takes it  (0 of 10 found nothing)
+    Microsoft Edge, shop: right at 20 of 20 places
+  ok    Microsoft Edge, shop: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+  ok    Microsoft Edge: a picture with a link of its own keeps it  ({"at":[40,631],"kind":"link","name":"An advert with a link of its own","box":[32,480,300,160],"url":"http://127.0.0.1:47346/advert"})
+  ok    Microsoft Edge: a picture that belongs to nothing gets nobody's link  (null [])
+  ok    Microsoft Edge: there the phone is told to ask, and beside it isn't  (on the picture (true, true), on the empty page (false, false))
+  ok    Microsoft Edge: aiming at them stays quick  (middle 29 ms, slowest 813 ms of 573)
+Thumbnails, chrome
+  ok    Google Chrome: ready soon after the first look  (84 ms)
+  ok    Google Chrome, side: and it holds on to it  (0 of 40 looks lost it, middle 29 ms, slowest 102 ms)
+  ok    Google Chrome, side: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, side: right at 25 of 25 places
+  ok    Google Chrome, side: each picture gives its own title's link  (5 pictures, 0 places under a marker so far; [])
+  ok    Google Chrome, grid: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 76 ms)
+  ok    Google Chrome, grid: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, grid: right at 29 of 29 places
+  ok    Google Chrome, grid: each picture gives its own title's link  (6 pictures, 1 places under a marker so far; [])
+  ok    Google Chrome, full: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 2777 ms)
+  ok    Google Chrome, full: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, full: right at 29 of 29 places
+  ok    Google Chrome, full: each picture gives its own title's link  (6 pictures, 2 places under a marker so far; [])
+    nothing near 500,400: 3 500,400 is 50026 Unable to; 20 500,400 is 50030 Watch lis; 47 500,400 is 50030 Watch lis; 80 500,400 is 50030 Watch lis; 83 500,417 is 50030 Watch lis; 100 500,417 is 50030 Watch lis; 103 500,383 is 50030 Watch lis; 121 500,383 is 50030 Watch lis; 125 549,400 is 50030 Watch lis; 143 549,400 is 50030 Watch lis; 147 451,400 is 50030 Watch lis; 164 451,400 is 50030 Watch lis; 182 500,466 is 50020 The film ; 195 500,334 is 50030 Watch lis; 214 500,334 is 50030 Watch lis;
+  ok    Google Chrome, watch: and it holds on to it  (0 of 40 looks lost it, middle 61 ms, slowest 741 ms)
+  ok    Google Chrome, watch: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, watch: right at 20 of 20 places
+  ok    Google Chrome, watch: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+    nothing near 500,400: 2 500,400 is 50030 Watch lis; 20 500,400 is 50030 Watch lis; 48 500,400 is 50030 Watch lis; 81 500,400 is 50030 Watch lis; 87 500,417 is 50030 Watch lis; 104 500,417 is 50030 Watch lis; 109 500,383 is 50030 Watch lis; 127 500,383 is 50020 Words of ; 137 549,400 is 50030 Watch lis; 153 549,400 is 50030 Watch lis; 156 451,400 is 50030 Watch lis; 173 451,400 is 50030 Watch lis; 179 500,466 is 50030 Watch lis; 195 500,466 is 50030 Watch lis; 200 500,334 is 50030 Watch lis; 217 500,334 is 50030 Watch lis;
+  ok    Google Chrome, watch?y=350: and it holds on to it  (0 of 40 looks lost it, middle 44 ms, slowest 497 ms)
+  ok    Google Chrome, watch?y=350: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, watch?y=350: right at 20 of 20 places
+  ok    Google Chrome, watch?y=350: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+    nothing near 500,400: 2 500,400 is 50030 Watch lis; 23 500,400 is 50030 Watch lis; 50 500,400 is 50030 Watch lis; 83 500,400 is 50030 Watch lis; 90 500,417 is 50030 Watch lis; 107 500,417 is 50030 Watch lis; 113 500,383 is 50030 Watch lis; 133 500,383 is 50030 Watch lis; 139 549,400 is 50030 Watch lis; 155 549,400 is 50030 Watch lis; 159 451,400 is 50030 Watch lis; 179 451,400 is 50030 Watch lis; 185 500,466 is 50030 Watch lis; 201 500,466 is 50030 Watch lis; 207 500,334 is 50030 Watch lis; 224 500,334 is 50020 Words of ;
+  ok    Google Chrome, watch?y=1500: and it holds on to it  (0 of 40 looks lost it, middle 29 ms, slowest 664 ms)
+  ok    Google Chrome, watch?y=1500: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, watch?y=1500: right at 25 of 25 places
+  ok    Google Chrome, watch?y=1500: each picture gives its own title's link  (5 pictures, 2 places under a marker so far; [])
+  ok    Google Chrome, shorts: and it holds on to it  (0 of 36 looks lost it, middle 27 ms, slowest 545 ms)
+  ok    Google Chrome, shorts: and each grab there takes it  (0 of 9 found nothing)
+    Google Chrome, shorts: right at 20 of 20 places
+  ok    Google Chrome, shorts: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+  ok    Google Chrome, search: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 101 ms)
+  ok    Google Chrome, search: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, search: right at 15 of 15 places
+  ok    Google Chrome, search: each picture gives its own title's link  (3 pictures, 2 places under a marker so far; [])
+  ok    Google Chrome, shop: and it holds on to it  (0 of 40 looks lost it, middle 27 ms, slowest 80 ms)
+  ok    Google Chrome, shop: and each grab there takes it  (0 of 10 found nothing)
+    Google Chrome, shop: right at 20 of 20 places
+  ok    Google Chrome, shop: each picture gives its own title's link  (4 pictures, 2 places under a marker so far; [])
+  ok    Google Chrome: a picture with a link of its own keeps it  ({"at":[36,638],"kind":"link","name":"An advert with a link of its own","box":[28,487,300,160],"url":"http://127.0.0.1:47346/advert"})
+  ok    Google Chrome: a picture that belongs to nothing gets nobody's link  (null [])
+  ok    Google Chrome: there the phone is told to ask, and beside it isn't  (on the picture (true, true), on the empty page (false, false))
+  ok    Google Chrome: aiming at them stays quick  (middle 29 ms, slowest 2777 ms of 563)
+Thumbnails, firefox
+  ok    Firefox: ready soon after the first look  (366 ms)
+  ok    Firefox, side: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 354 ms)
+  ok    Firefox, side: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, side: right at 29 of 29 places
+  ok    Firefox, side: each picture gives its own title's link  (6 pictures, 1 places under a marker so far; [])
+    13 at 810,178, 325 ms:
+    13 straight away: no picture there;
+  ok    Firefox, grid: and it holds on to it  (0 of 40 looks lost it, middle 27 ms, slowest 387 ms)
+  ok    Firefox, grid: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, grid: right at 28 of 29 places
+  FAIL  Firefox, grid: each picture gives its own title's link  (6 pictures, 2 places under a marker so far; [13 at 810,178 holds null])
+  ok    Firefox, full: and it holds on to it  (0 of 40 looks lost it, middle 27 ms, slowest 358 ms)
+  ok    Firefox, full: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, full: right at 29 of 29 places
+  ok    Firefox, full: each picture gives its own title's link  (6 pictures, 3 places under a marker so far; [])
+  ok    Firefox, watch: and it holds on to it  (0 of 40 looks lost it, middle 58 ms, slowest 418 ms)
+  ok    Firefox, watch: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, watch: right at 20 of 20 places
+  ok    Firefox, watch: each picture gives its own title's link  (4 pictures, 3 places under a marker so far; [])
+  ok    Firefox, watch?y=350: and it holds on to it  (0 of 40 looks lost it, middle 51 ms, slowest 362 ms)
+  ok    Firefox, watch?y=350: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, watch?y=350: right at 25 of 25 places
+  ok    Firefox, watch?y=350: each picture gives its own title's link  (5 pictures, 3 places under a marker so far; [])
+  ok    Firefox, watch?y=1500: and it holds on to it  (0 of 40 looks lost it, middle 28 ms, slowest 378 ms)
+  ok    Firefox, watch?y=1500: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, watch?y=1500: right at 25 of 25 places
+  ok    Firefox, watch?y=1500: each picture gives its own title's link  (5 pictures, 3 places under a marker so far; [])
+  ok    Firefox, shorts: and it holds on to it  (0 of 36 looks lost it, middle 27 ms, slowest 351 ms)
+  ok    Firefox, shorts: and each grab there takes it  (0 of 9 found nothing)
+    Firefox, shorts: right at 20 of 20 places
+  ok    Firefox, shorts: each picture gives its own title's link  (4 pictures, 3 places under a marker so far; [])
+  ok    Firefox, search: and it holds on to it  (0 of 40 looks lost it, middle 27 ms, slowest 342 ms)
+  ok    Firefox, search: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, search: right at 20 of 20 places
+  ok    Firefox, search: each picture gives its own title's link  (4 pictures, 3 places under a marker so far; [])
+  ok    Firefox, shop: and it holds on to it  (0 of 40 looks lost it, middle 27 ms, slowest 346 ms)
+  ok    Firefox, shop: and each grab there takes it  (0 of 10 found nothing)
+    Firefox, shop: right at 20 of 20 places
+  ok    Firefox, shop: each picture gives its own title's link  (4 pictures, 3 places under a marker so far; [])
+  ok    Firefox: a picture with a link of its own keeps it  ({"at":[128,544],"kind":"link","name":"An advert with a link of its own","box":[28,473,300,160],"url":"http://127.0.0.1:47347/advert"})
+  ok    Firefox: a picture that belongs to nothing gets nobody's link  (null [])
+  ok    Firefox: there the phone is told to ask, and beside it isn't  (on the picture (true, true), on the empty page (false, false))
+  ok    Firefox: aiming at them stays quick  (middle 28 ms, slowest 764 ms of 578)
+LEFT OUT: Cards and boxes in msedge
+LEFT OUT: Cards and boxes in chrome
+LEFT OUT: Cards and boxes in another app
+LEFT OUT: Point to grab with several pages, msedge
+LEFT OUT: Point to grab with several pages, chrome
+LEFT OUT: The front app and what plays
+LEFT OUT: Sleep and wake
+
+157 passed, 3 failed
+  ok    still running after all that  ()
+ONLY A PART WAS TESTED: Links and words|Thumbnails
+1 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231015801
+**********************
