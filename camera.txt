@@ -1,0 +1,1500 @@
+12-30 23:57:36.537  1960  2002 I PackageManager: Un-granting permission android.permission.BIND_WALLPAPER from package com.android.camera2 (protectionLevel=18 flags=0x20d8bc45)
+12-30 23:57:37.935  1960  2002 W PackageManager: Cannot whitelist unknown permission: android.permission.FOREGROUND_SERVICE_CAMERA
+12-30 23:57:38.044  1960  2002 I PackageManager: Un-granting permission android.permission.BIND_WALLPAPER from package com.android.camera2 (protectionLevel=18 flags=0x20d8bc45)
+12-30 23:57:38.589  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:38.793  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:39.343  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:39.344  3700  3724 W Gralloc3: mapper 3.x is not supported
+12-30 23:57:39.346  3700  3724 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-30 23:57:39.346  3700  3724 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff60d000 size 0x2000
+12-30 23:57:39.346  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:39.347  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:40.758  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:40.906  3687  3699 W Gralloc3: mapper 3.x is not supported
+12-30 23:57:40.912  3687  3699 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-30 23:57:40.913  3687  3699 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff60b000 size 0x2000
+12-30 23:57:45.248  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3526656
+12-30 23:57:45.349  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 3526656
+12-30 23:57:46.128  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:48.411  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:50.018  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:53.502  1960  2845 I ActivityManager: Killing 3337:com.android.camera2/u0a110 (adj 985): empty #17
+12-30 23:57:54.154  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:55.470  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:55.520  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:55.543  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:55.557  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:57.834  3700  3721 I E2E     :   ok    the phone says who wants a camera
+12-30 23:57:57.847  3700  3721 I E2E     :   ok    and its camera is off
+12-30 23:57:57.957  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:58.023  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:57:58.300  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:00.550  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:00.565  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:00.736  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 274432
+12-30 23:58:00.949  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 274432
+12-30 23:58:01.024  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 274432
+12-30 23:58:02.886  3700  3700 I CameraManagerGlobal: Connecting to camera service
+12-30 23:58:02.899  1801  2148 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10116 pid=3700
+12-30 23:58:02.912  1801  2148 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10116 pid=3700
+12-30 23:58:02.929  1801  2148 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10116 pid=3700
+12-30 23:58:02.946  1801  2148 W ServiceManager: Permission failure: android.permission.CAMERA from uid=10116 pid=3700
+12-30 23:58:04.037  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:05.250  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 11345920
+12-30 23:58:05.258  2122  3902 W Gralloc3: mapper 3.x is not supported
+12-30 23:58:05.260  2122  3902 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-30 23:58:05.260  2122  3902 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff609000 size 0x2000
+12-30 23:58:05.262  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 11345920
+12-30 23:58:05.263  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 11345920
+12-30 23:58:05.709  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:05.923  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:06.074  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:06.106  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 11341824
+12-30 23:58:06.266  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 11341824
+12-30 23:58:07.103  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 10371072
+12-30 23:58:08.060  2122  2122 V GrantPermissionsActivity: Logged buttons presented and clicked permissionGroupName=android.permission-group.CAMERA uid=10116 package=com.urujlabs.linkwand presentedButtons=9 clickedButton=1
+12-30 23:58:08.061  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 11341824
+12-30 23:58:08.066  2122  2122 V GrantPermissionsActivity: Permission grant result requestId=2263837374130125815 callingUid=10116 callingPackage=com.urujlabs.linkwand permission=android.permission.CAMERA isImplicit=false result=4
+12-30 23:58:08.140  3700  3908 I OMXClient: IOmx service obtained
+12-30 23:58:08.140  1825  1884 I OMXMaster: makeComponentInstance(OMX.google.h264.encoder) in android.hardwar process
+12-30 23:58:08.151  3700  3907 I MediaCodec: MediaCodec will operate in async mode
+12-30 23:58:08.210  3700  3908 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-30 23:58:08.211  1825  2237 E OMXNodeInstance: setConfig(0xe88191a0:google.h264.encoder, ConfigLatency(0x6f800005)) ERROR: Undefined(0x80001001)
+12-30 23:58:08.211  3700  3908 W ACodec  : [OMX.google.h264.encoder] failed setLatency. Failure is fine since this key is optional
+12-30 23:58:08.212  3700  3908 I ACodec  : setupAVCEncoderParameters with [profile: Baseline] [level: Level41]
+12-30 23:58:08.212  3700  3908 I ACodec  : [OMX.google.h264.encoder] cannot encode color aspects. Ignoring.
+12-30 23:58:08.212  3700  3908 I ACodec  : [OMX.google.h264.encoder] cannot encode HDR static metadata. Ignoring.
+12-30 23:58:08.212  3700  3908 I ACodec  : setupVideoEncoder succeeded
+12-30 23:58:08.213  1825  2237 E OMXNodeInstance: setConfig(0xe88191a0:google.h264.encoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-30 23:58:08.213  3700  3908 I ACodec  : codec does not support config priority (err -2147483648)
+12-30 23:58:08.213  3700  3908 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-30 23:58:08.213  1825  2237 E OMXNodeInstance: getConfig(0xe88191a0:google.h264.encoder, ConfigLatency(0x6f800005)) ERROR: Undefined(0x80001001)
+12-30 23:58:08.213  1825  2237 E OMXNodeInstance: getConfig(0xe88191a0:google.h264.encoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-30 23:58:08.215  1825  2237 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-30 23:58:08.215  1825  2237 D GraphicBufferSource: requesting color aspects (R:2(Limited), P:1(BT709_5), M:1(BT709_5), T:3(SMPTE170M))
+12-30 23:58:08.216  3700  3729 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-30 23:58:08.268  1801  2148 I CameraService: CameraService::connect call (PID -1 "com.urujlabs.linkwand", camera ID 0) for HAL version default and Camera API version 2
+12-30 23:58:08.305  1801  2148 I Camera2ClientBase: Camera 0: Opened. Client: com.urujlabs.linkwand (PID 3700, UID 10116)
+12-30 23:58:08.305  1801  2148 I CameraDeviceClient: CameraDeviceClient 0: Opened
+12-30 23:58:08.313  1715  1814 E libc    : Access denied finding property "ro.camera.req.fmq.size"
+12-30 23:58:08.314  1715  1814 E libc    : Access denied finding property "ro.camera.res.fmq.size"
+12-30 23:58:08.379  1801  2148 W CameraDeviceClient: createSurfaceFromGbp: Camera 0 with consumer usage flag: 256: Forcing asynchronous mode for stream
+12-30 23:58:08.379  1801  2148 W CameraDeviceClient: createSurfaceFromGbp: Camera 0: Overriding format 0x1 to IMPLEMENTATION_DEFINED
+12-30 23:58:08.410  1801  2148 W H2BGraphicBufferProducer: getConsumerUsage is not fully supported
+12-30 23:58:08.417  1801  2148 I chatty  : uid=1047(cameraserver) Binder:1801_3 identical 4 lines
+12-30 23:58:08.417  1801  2148 W H2BGraphicBufferProducer: getConsumerUsage is not fully supported
+12-30 23:58:08.417  1801  2148 D Camera3-Device: Set real time priority for request queue thread (tid 3915)
+12-30 23:58:08.424  3700  3729 I linkwand: camera 0 draws on 2
+12-30 23:58:08.434  1825  2237 W Gralloc3: mapper 3.x is not supported
+12-30 23:58:08.310  1715  1715 W HwBinder:1715_1: type=1400 audit(0.0:47): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=254 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-30 23:58:08.310  1715  1715 W HwBinder:1715_1: type=1400 audit(0.0:48): avc: denied { read } for name="u:object_r:default_prop:s0" dev="tmpfs" ino=254 scontext=u:r:hal_camera_default:s0 tcontext=u:object_r:default_prop:s0 tclass=file permissive=0
+12-30 23:58:08.581  1825  2237 W Gralloc3: allocator 3.x is not supported
+12-30 23:58:08.581  1737  1772 W gralloc_ranchu: gralloc_alloc: Requested YCbCr_420_888, taking experimental path. usage=30003
+12-30 23:58:08.582  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1847296
+12-30 23:58:08.591  1825  2237 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-30 23:58:08.591  1825  2237 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff607000 size 0x2000
+12-30 23:58:08.596  1801  3915 W Gralloc3: mapper 3.x is not supported
+12-30 23:58:08.738  1801  3915 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-30 23:58:08.738  1801  3915 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff605000 size 0x2000
+12-30 23:58:08.760  3700  3718 W Gralloc3: allocator 3.x is not supported
+12-30 23:58:08.772  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4919296
+12-30 23:58:08.887  1715  3889 D eglCodecCommon: allocate: Ask for block of size 0x1000
+12-30 23:58:08.887  1715  3889 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff603000 size 0x2000
+12-30 23:58:08.899  1715  3889 D eglCodecCommon: allocate: Ask for block of size 0x1c3000
+12-30 23:58:08.899  1715  3889 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff441000 size 0x1c4000
+12-30 23:58:08.939  1715  3889 D eglCodecCommon: allocate: Ask for block of size 0x4b1000
+12-30 23:58:08.939  1715  3889 D eglCodecCommon: allocate: ioctl allocate returned offset 0x3ff153000 size 0x4b2000
+12-30 23:58:08.995  1715  3912 I EmulatedCamera3_QemuSensor: captureYU12: Dimensions for the current request (1280x960) differ from the previous request (-1x-1). Restarting camera
+12-30 23:58:09.940  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -502317419 is not increasing. Prev timestamp 0
+12-30 23:58:09.941  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -502317419 is not increasing. Prev timestamp 0
+12-30 23:58:09.942  3700  3734 W ujlabs.linkwan: Long monitor contention with owner webcam (3729) at boolean android.os.BinderProxy.transactNative(int, android.os.Parcel, android.os.Parcel, int)(BinderProxy.java:-2) waiters=0 in void android.hardware.camera2.impl.CameraDeviceImpl$CameraDeviceCallbacks.onCaptureStarted(android.hardware.camera2.impl.CaptureResultExtras, long) for 452ms
+12-30 23:58:09.999  3700  3729 I linkwand: camera 0 draws on 2
+12-30 23:58:10.094  1737  1772 W gralloc_ranchu: gralloc_alloc: Requested YCbCr_420_888, taking experimental path. usage=30003
+12-30 23:58:10.094  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1847296
+12-30 23:58:10.192  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4919296
+12-30 23:58:10.235  1737  1772 W gralloc_ranchu: gralloc_alloc: Requested YCbCr_420_888, taking experimental path. usage=30003
+12-30 23:58:10.235  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1847296
+12-30 23:58:10.268  1737  1758 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 274432
+12-30 23:58:10.311  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:10.351  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4919296
+12-30 23:58:10.373  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4919296
+12-30 23:58:10.477  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:10.518  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 274432
+12-30 23:58:10.615  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:10.625  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 274432
+12-30 23:58:10.822  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:10.834  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 4919296
+12-30 23:58:10.896  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:10.936  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:11.060  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:11.139  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:11.170  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:11.231  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:11.670  1825  1884 I chatty  : uid=1046(mediacodec) HwBinder:1825_1 identical 6 lines
+12-30 23:58:11.781  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:11.857  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -499950067 is not increasing. Prev timestamp -499950067
+12-30 23:58:11.861  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -499950067 is not increasing. Prev timestamp -499950067
+12-30 23:58:11.879  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:11.921  1801  1883 E Camera3-Stream: returnBuffer: Stream 1: timestamp -499884079 is not increasing. Prev timestamp -499884079
+12-30 23:58:11.921  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -499884079 is not increasing. Prev timestamp -499884079
+12-30 23:58:12.034  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.274  1825  1884 I chatty  : uid=1046(mediacodec) HwBinder:1825_1 identical 3 lines
+12-30 23:58:12.357  1825  1884 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.382  1801  1883 E Camera3-Stream: returnBuffer: Stream 1: timestamp -499382070 is not increasing. Prev timestamp -499382070
+12-30 23:58:12.386  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -499382070 is not increasing. Prev timestamp -499382070
+12-30 23:58:12.467  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.489  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -499284101 is not increasing. Prev timestamp -499284101
+12-30 23:58:12.490  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -499284101 is not increasing. Prev timestamp -499284101
+12-30 23:58:12.579  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.591  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.644  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -499117434 is not increasing. Prev timestamp -499117434
+12-30 23:58:12.650  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -499117434 is not increasing. Prev timestamp -499117434
+12-30 23:58:12.663  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.694  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -499084082 is not increasing. Prev timestamp -499084082
+12-30 23:58:12.694  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -499084082 is not increasing. Prev timestamp -499084082
+12-30 23:58:12.773  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.813  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -498984079 is not increasing. Prev timestamp -498984079
+12-30 23:58:12.814  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -498984079 is not increasing. Prev timestamp -498984079
+12-30 23:58:12.844  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -498984079 is not increasing. Prev timestamp -498984079
+12-30 23:58:12.850  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -498984079 is not increasing. Prev timestamp -498984079
+12-30 23:58:12.864  1801  1886 E Camera3-Stream: returnBuffer: Stream 1: timestamp -498984079 is not increasing. Prev timestamp -498984079
+12-30 23:58:12.864  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -498984079 is not increasing. Prev timestamp -498984079
+12-30 23:58:12.987  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:12.997  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:13.055  1825  1884 E BufferQueueProducer: [GraphicBufferSource] dequeueBuffer: BufferQueue has been abandoned
+12-30 23:58:13.055  1801  3915 E Camera3-OutputStream: getBufferLockedCommon: Stream 1: Can't dequeue next output buffer: No such device (-19)
+12-30 23:58:13.065  1825  1884 E BufferQueueProducer: [GraphicBufferSource] queueBuffer: BufferQueue has been abandoned
+12-30 23:58:13.192  1825  1887 E BufferQueueProducer: [GraphicBufferSource] queueBuffer: BufferQueue has been abandoned
+12-30 23:58:13.215  3700  3928 I OMXClient: IOmx service obtained
+12-30 23:58:13.215  1825  1887 I OMXMaster: makeComponentInstance(OMX.google.h264.encoder) in android.hardwar process
+12-30 23:58:13.219  3700  3927 I MediaCodec: MediaCodec will operate in async mode
+12-30 23:58:13.222  3700  3928 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-30 23:58:13.223  1825  1887 E OMXNodeInstance: setConfig(0xe88191a0:google.h264.encoder, ConfigLatency(0x6f800005)) ERROR: Undefined(0x80001001)
+12-30 23:58:13.223  3700  3928 W ACodec  : [OMX.google.h264.encoder] failed setLatency. Failure is fine since this key is optional
+12-30 23:58:13.223  3700  3928 I ACodec  : setupAVCEncoderParameters with [profile: Baseline] [level: Level41]
+12-30 23:58:13.223  3700  3928 I ACodec  : [OMX.google.h264.encoder] cannot encode color aspects. Ignoring.
+12-30 23:58:13.223  3700  3928 I ACodec  : [OMX.google.h264.encoder] cannot encode HDR static metadata. Ignoring.
+12-30 23:58:13.223  3700  3928 I ACodec  : setupVideoEncoder succeeded
+12-30 23:58:13.223  1825  1887 E OMXNodeInstance: setConfig(0xe88191a0:google.h264.encoder, ConfigPriority(0x6f800002)) ERROR: Undefined(0x80001001)
+12-30 23:58:13.223  3700  3928 I ACodec  : codec does not support config priority (err -2147483648)
+12-30 23:58:13.223  3700  3928 W OMXUtils: do not know color format 0x7f000789 = 2130708361
+12-30 23:58:13.223  1825  1887 E OMXNodeInstance: getConfig(0xe88191a0:google.h264.encoder, ConfigLatency(0x6f800005)) ERROR: Undefined(0x80001001)
+12-30 23:58:13.223  1825  1887 E OMXNodeInstance: getConfig(0xe88191a0:google.h264.encoder, ConfigAndroidVendorExtension(0x6f100004)) ERROR: Undefined(0x80001001)
+12-30 23:58:13.227  1825  1887 D GraphicBufferSource: setting dataspace: 0x104, acquired=0
+12-30 23:58:13.227  1825  1887 D GraphicBufferSource: requesting color aspects (R:2(Limited), P:1(BT709_5), M:1(BT709_5), T:3(SMPTE170M))
+12-30 23:58:13.229  3700  3729 I linkwand: video chip OMX.google.h264.encoder, 1280x960, SOONEST
+12-30 23:58:13.243  1801  2148 I CameraLatencyHistogram: Stream 1 dequeueBuffer latency histogram (43) samples:
+12-30 23:58:13.243  1801  2148 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-30 23:58:13.243  1801  2148 I CameraLatencyHistogram:      79.07   6.98   2.33   2.33   0.00   2.33   0.00   0.00   0.00   6.98 (%)
+12-30 23:58:13.243  1801  2148 I CameraLatencyHistogram: Stream 1 latency histogram for wait on max_buffers (13) samples:
+12-30 23:58:13.244  1801  2148 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-30 23:58:13.244  1801  2148 I CameraLatencyHistogram:      84.62   0.00   15.38   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-30 23:58:13.259  1801  2148 W H2BGraphicBufferProducer: getConsumerUsage is not fully supported
+12-30 23:58:13.270  1801  2148 I chatty  : uid=1047(cameraserver) Binder:1801_3 identical 4 lines
+12-30 23:58:13.270  1801  2148 W H2BGraphicBufferProducer: getConsumerUsage is not fully supported
+12-30 23:58:13.271  1801  2148 D Camera3-Device: Set real time priority for request queue thread (tid 3915)
+12-30 23:58:13.272  3700  3729 I linkwand: camera 0 draws on 2
+12-30 23:58:13.274  1737  1772 W gralloc_ranchu: gralloc_alloc: Requested YCbCr_420_888, taking experimental path. usage=30003
+12-30 23:58:13.274  3700  3729 W linkwand: camera 0 failed at picture 42, reason 0
+12-30 23:58:13.274  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1847296
+12-30 23:58:13.285  1737  1772 W gralloc_ranchu: gralloc_alloc: Requested YCbCr_420_888, taking experimental path. usage=30003
+12-30 23:58:13.286  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1847296
+12-30 23:58:13.333  1737  1772 W gralloc_ranchu: gralloc_alloc: Requested YCbCr_420_888, taking experimental path. usage=30003
+12-30 23:58:13.334  1737  1772 D gralloc_ranchu: gralloc_alloc: Creating ashmem region of size 1847296
+12-30 23:58:13.434  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -498384106 is not increasing. Prev timestamp 0
+12-30 23:58:13.538  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -498384106 is not increasing. Prev timestamp -498384106
+12-30 23:58:13.544  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -498384106 is not increasing. Prev timestamp -498384106
+12-30 23:58:13.651  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:13.666  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:13.770  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:13.847  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -497950769 is not increasing. Prev timestamp -497950769
+12-30 23:58:13.848  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -497950769 is not increasing. Prev timestamp -497950769
+12-30 23:58:13.877  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:13.989  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:13.999  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.021  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -497717440 is not increasing. Prev timestamp -497717440
+12-30 23:58:14.021  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -497717440 is not increasing. Prev timestamp -497717440
+12-30 23:58:14.092  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.140  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -497650784 is not increasing. Prev timestamp -497650784
+12-30 23:58:14.143  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -497650784 is not increasing. Prev timestamp -497650784
+12-30 23:58:14.187  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.388  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 4 lines
+12-30 23:58:14.510  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.557  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -497217447 is not increasing. Prev timestamp -497217447
+12-30 23:58:14.557  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -497217447 is not increasing. Prev timestamp -497217447
+12-30 23:58:14.620  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.666  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -497117318 is not increasing. Prev timestamp -497117318
+12-30 23:58:14.666  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -497117318 is not increasing. Prev timestamp -497117318
+12-30 23:58:14.712  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.762  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -497017453 is not increasing. Prev timestamp -497017453
+12-30 23:58:14.783  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -497017453 is not increasing. Prev timestamp -497017453
+12-30 23:58:14.836  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.853  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:14.913  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -496884121 is not increasing. Prev timestamp -496884121
+12-30 23:58:14.916  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -496884121 is not increasing. Prev timestamp -496884121
+12-30 23:58:14.990  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:15.307  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 5 lines
+12-30 23:58:15.335  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:15.358  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -496417460 is not increasing. Prev timestamp -496417460
+12-30 23:58:15.367  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -496417460 is not increasing. Prev timestamp -496417460
+12-30 23:58:15.469  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:15.981  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 9 lines
+12-30 23:58:15.999  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.017  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -495750804 is not increasing. Prev timestamp -495750804
+12-30 23:58:16.036  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -495750804 is not increasing. Prev timestamp -495750804
+12-30 23:58:16.093  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.142  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -495650489 is not increasing. Prev timestamp -495650489
+12-30 23:58:16.144  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -495650489 is not increasing. Prev timestamp -495650489
+12-30 23:58:16.196  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.375  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 4 lines
+12-30 23:58:16.387  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.550  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.560  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.626  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.697  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.769  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -495050795 is not increasing. Prev timestamp -495050795
+12-30 23:58:16.769  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -495050795 is not increasing. Prev timestamp -495050795
+12-30 23:58:16.787  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.812  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -494982477 is not increasing. Prev timestamp -494982477
+12-30 23:58:16.812  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -494982477 is not increasing. Prev timestamp -494982477
+12-30 23:58:16.876  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:16.952  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -494850809 is not increasing. Prev timestamp -494850809
+12-30 23:58:16.953  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -494850809 is not increasing. Prev timestamp -494850809
+12-30 23:58:16.989  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.028  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -494784145 is not increasing. Prev timestamp -494784145
+12-30 23:58:17.028  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -494784145 is not increasing. Prev timestamp -494784145
+12-30 23:58:17.137  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.160  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.261  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.300  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.323  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -494417204 is not increasing. Prev timestamp -494417204
+12-30 23:58:17.323  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -494417204 is not increasing. Prev timestamp -494417204
+12-30 23:58:17.415  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.453  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -494350811 is not increasing. Prev timestamp -494350811
+12-30 23:58:17.458  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -494350811 is not increasing. Prev timestamp -494350811
+12-30 23:58:17.558  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.622  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.717  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.904  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:17.927  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:17.969  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -493817474 is not increasing. Prev timestamp -493817474
+12-30 23:58:17.969  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -493817474 is not increasing. Prev timestamp -493817474
+12-30 23:58:18.025  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.109  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.124  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -493650676 is not increasing. Prev timestamp -493650676
+12-30 23:58:18.124  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -493650676 is not increasing. Prev timestamp -493650676
+12-30 23:58:18.222  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.267  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:18.374  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.396  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -493350823 is not increasing. Prev timestamp -493350823
+12-30 23:58:18.397  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -493350823 is not increasing. Prev timestamp -493350823
+12-30 23:58:18.492  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.545  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.554  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.631  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.866  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:18.876  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:18.912  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -492850300 is not increasing. Prev timestamp -492850300
+12-30 23:58:18.912  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -492850300 is not increasing. Prev timestamp -492850300
+12-30 23:58:18.996  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:19.166  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 4 lines
+12-30 23:58:19.251  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:19.279  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -492484168 is not increasing. Prev timestamp -492484168
+12-30 23:58:19.279  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -492484168 is not increasing. Prev timestamp -492484168
+12-30 23:58:19.375  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:19.386  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:19.426  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -492350838 is not increasing. Prev timestamp -492350838
+12-30 23:58:19.426  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -492350838 is not increasing. Prev timestamp -492350838
+12-30 23:58:19.490  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:19.544  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -492250832 is not increasing. Prev timestamp -492250832
+12-30 23:58:19.544  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -492250832 is not increasing. Prev timestamp -492250832
+12-30 23:58:19.552  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:19.613  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -492183983 is not increasing. Prev timestamp -492183983
+12-30 23:58:19.613  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -492183983 is not increasing. Prev timestamp -492183983
+12-30 23:58:19.652  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.105  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 8 lines
+12-30 23:58:20.192  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.224  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -491550073 is not increasing. Prev timestamp -491550073
+12-30 23:58:20.227  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -491550073 is not increasing. Prev timestamp -491550073
+12-30 23:58:20.309  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.325  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.397  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -491384177 is not increasing. Prev timestamp -491384177
+12-30 23:58:20.397  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -491384177 is not increasing. Prev timestamp -491384177
+12-30 23:58:20.463  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.509  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.572  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.672  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.723  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.811  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:20.922  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:20.948  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -490816720 is not increasing. Prev timestamp -490816720
+12-30 23:58:20.952  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -490816720 is not increasing. Prev timestamp -490816720
+12-30 23:58:21.010  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:21.537  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 10 lines
+12-30 23:58:21.627  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:21.668  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -490114535 is not increasing. Prev timestamp -490114535
+12-30 23:58:21.668  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -490114535 is not increasing. Prev timestamp -490114535
+12-30 23:58:21.691  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:21.746  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -490050856 is not increasing. Prev timestamp -490050856
+12-30 23:58:21.746  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -490050856 is not increasing. Prev timestamp -490050856
+12-30 23:58:21.821  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:21.873  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -489917525 is not increasing. Prev timestamp -489917525
+12-30 23:58:21.873  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -489917525 is not increasing. Prev timestamp -489917525
+12-30 23:58:21.913  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:22.030  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:22.039  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:22.066  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -489682055 is not increasing. Prev timestamp -489682055
+12-30 23:58:22.067  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -489682055 is not increasing. Prev timestamp -489682055
+12-30 23:58:22.148  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:22.486  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 5 lines
+12-30 23:58:22.526  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:22.586  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -489217529 is not increasing. Prev timestamp -489217529
+12-30 23:58:22.589  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -489217529 is not increasing. Prev timestamp -489217529
+12-30 23:58:22.626  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:22.957  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 6 lines
+12-30 23:58:22.992  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.125  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -488716074 is not increasing. Prev timestamp -488716074
+12-30 23:58:23.125  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -488716074 is not increasing. Prev timestamp -488716074
+12-30 23:58:23.136  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.280  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:23.299  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.351  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -488417542 is not increasing. Prev timestamp -488417542
+12-30 23:58:23.351  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -488417542 is not increasing. Prev timestamp -488417542
+12-30 23:58:23.410  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.463  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -488316059 is not increasing. Prev timestamp -488316059
+12-30 23:58:23.471  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -488316059 is not increasing. Prev timestamp -488316059
+12-30 23:58:23.557  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.587  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.628  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.722  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:23.975  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 5 lines
+12-30 23:58:24.058  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.104  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -487684212 is not increasing. Prev timestamp -487684212
+12-30 23:58:24.104  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -487684212 is not increasing. Prev timestamp -487684212
+12-30 23:58:24.170  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.231  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.276  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -487517548 is not increasing. Prev timestamp -487517548
+12-30 23:58:24.289  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -487517548 is not increasing. Prev timestamp -487517548
+12-30 23:58:24.364  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.394  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:24.483  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.526  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -487250890 is not increasing. Prev timestamp -487250890
+12-30 23:58:24.528  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -487250890 is not increasing. Prev timestamp -487250890
+12-30 23:58:24.605  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.615  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:24.673  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.729  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -487050057 is not increasing. Prev timestamp -487050057
+12-30 23:58:24.735  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -487050057 is not increasing. Prev timestamp -487050057
+12-30 23:58:24.757  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:24.800  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -486982026 is not increasing. Prev timestamp -486982026
+12-30 23:58:24.801  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -486982026 is not increasing. Prev timestamp -486982026
+12-30 23:58:24.856  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:25.242  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 7 lines
+12-30 23:58:25.341  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:25.425  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -486417563 is not increasing. Prev timestamp -486417563
+12-30 23:58:25.425  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -486417563 is not increasing. Prev timestamp -486417563
+12-30 23:58:25.443  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:25.747  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 5 lines
+12-30 23:58:25.797  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:25.832  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:25.932  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:25.977  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -485817202 is not increasing. Prev timestamp -485817202
+12-30 23:58:25.978  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -485817202 is not increasing. Prev timestamp -485817202
+12-30 23:58:25.999  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.049  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -485750902 is not increasing. Prev timestamp -485750902
+12-30 23:58:26.049  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -485750902 is not increasing. Prev timestamp -485750902
+12-30 23:58:26.098  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.181  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.190  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -485617568 is not increasing. Prev timestamp -485617568
+12-30 23:58:26.190  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -485617568 is not increasing. Prev timestamp -485617568
+12-30 23:58:26.225  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.331  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.358  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -485417573 is not increasing. Prev timestamp -485417573
+12-30 23:58:26.358  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -485417573 is not increasing. Prev timestamp -485417573
+12-30 23:58:26.429  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.469  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -485317412 is not increasing. Prev timestamp -485317412
+12-30 23:58:26.469  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -485317412 is not increasing. Prev timestamp -485317412
+12-30 23:58:26.574  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.596  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.622  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -485150900 is not increasing. Prev timestamp -485150900
+12-30 23:58:26.623  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -485150900 is not increasing. Prev timestamp -485150900
+12-30 23:58:26.690  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.719  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -485050910 is not increasing. Prev timestamp -485050910
+12-30 23:58:26.719  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -485050910 is not increasing. Prev timestamp -485050910
+12-30 23:58:26.789  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.846  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -484949189 is not increasing. Prev timestamp -484949189
+12-30 23:58:26.847  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -484949189 is not increasing. Prev timestamp -484949189
+12-30 23:58:26.858  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:26.915  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -484884237 is not increasing. Prev timestamp -484884237
+12-30 23:58:26.917  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -484884237 is not increasing. Prev timestamp -484884237
+12-30 23:58:26.954  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.052  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:27.116  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.191  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.229  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:27.335  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.399  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -484384244 is not increasing. Prev timestamp -484384244
+12-30 23:58:27.445  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -484384244 is not increasing. Prev timestamp -484384244
+12-30 23:58:27.454  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.490  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:27.618  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.704  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -484084253 is not increasing. Prev timestamp -484084253
+12-30 23:58:27.709  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -484084253 is not increasing. Prev timestamp -484084253
+12-30 23:58:27.726  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.752  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -484017294 is not increasing. Prev timestamp -484017294
+12-30 23:58:27.753  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -484017294 is not increasing. Prev timestamp -484017294
+12-30 23:58:27.833  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.862  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -483917583 is not increasing. Prev timestamp -483917583
+12-30 23:58:27.867  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -483917583 is not increasing. Prev timestamp -483917583
+12-30 23:58:27.938  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:27.963  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -483815067 is not increasing. Prev timestamp -483815067
+12-30 23:58:27.966  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -483815067 is not increasing. Prev timestamp -483815067
+12-30 23:58:28.085  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:28.192  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 2 lines
+12-30 23:58:28.239  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:28.281  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:28.428  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:28.459  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:28.492  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -483317586 is not increasing. Prev timestamp -483317586
+12-30 23:58:28.514  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -483317586 is not increasing. Prev timestamp -483317586
+12-30 23:58:28.691  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:28.903  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:28.943  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:28.948  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -482817596 is not increasing. Prev timestamp -482817596
+12-30 23:58:28.948  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -482817596 is not increasing. Prev timestamp -482817596
+12-30 23:58:29.100  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:29.130  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -482649065 is not increasing. Prev timestamp -482649065
+12-30 23:58:29.168  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -482649065 is not increasing. Prev timestamp -482649065
+12-30 23:58:29.230  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:29.382  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:29.601  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:29.619  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -482217507 is not increasing. Prev timestamp -482217507
+12-30 23:58:29.619  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -482217507 is not increasing. Prev timestamp -482217507
+12-30 23:58:29.653  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:29.733  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:29.869  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:29.909  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -481912070 is not increasing. Prev timestamp -481912070
+12-30 23:58:29.916  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -481912070 is not increasing. Prev timestamp -481912070
+12-30 23:58:29.965  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:30.538  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 9 lines
+12-30 23:58:30.597  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:30.722  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:30.785  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:30.822  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -480950942 is not increasing. Prev timestamp -480950942
+12-30 23:58:30.829  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -480950942 is not increasing. Prev timestamp -480950942
+12-30 23:58:30.908  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:30.930  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:31.029  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:31.064  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -480717619 is not increasing. Prev timestamp -480717619
+12-30 23:58:31.067  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -480717619 is not increasing. Prev timestamp -480717619
+12-30 23:58:31.126  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:31.176  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -480617615 is not increasing. Prev timestamp -480617615
+12-30 23:58:31.190  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -480617615 is not increasing. Prev timestamp -480617615
+12-30 23:58:31.230  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:31.705  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 8 lines
+12-30 23:58:31.728  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:31.816  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:31.835  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:31.906  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:31.969  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -479817624 is not increasing. Prev timestamp -479817624
+12-30 23:58:31.969  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -479817624 is not increasing. Prev timestamp -479817624
+12-30 23:58:31.977  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.054  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -479750958 is not increasing. Prev timestamp -479750958
+12-30 23:58:32.055  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -479750958 is not increasing. Prev timestamp -479750958
+12-30 23:58:32.096  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.214  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:32.242  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.324  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -479484300 is not increasing. Prev timestamp -479484300
+12-30 23:58:32.325  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -479484300 is not increasing. Prev timestamp -479484300
+12-30 23:58:32.335  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.364  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:32.462  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.503  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -479248073 is not increasing. Prev timestamp -479248073
+12-30 23:58:32.504  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -479248073 is not increasing. Prev timestamp -479248073
+12-30 23:58:32.557  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -479248073 is not increasing. Prev timestamp -479248073
+12-30 23:58:32.558  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -479248073 is not increasing. Prev timestamp -479248073
+12-30 23:58:32.617  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.630  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.671  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -479083073 is not increasing. Prev timestamp -479083073
+12-30 23:58:32.671  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -479083073 is not increasing. Prev timestamp -479083073
+12-30 23:58:32.715  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -479083073 is not increasing. Prev timestamp -479083073
+12-30 23:58:32.717  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -479083073 is not increasing. Prev timestamp -479083073
+12-30 23:58:32.727  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:32.958  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 4 lines
+12-30 23:58:32.987  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:33.055  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -478717642 is not increasing. Prev timestamp -478717642
+12-30 23:58:33.064  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -478717642 is not increasing. Prev timestamp -478717642
+12-30 23:58:33.074  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:33.094  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -478684308 is not increasing. Prev timestamp -478684308
+12-30 23:58:33.095  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -478684308 is not increasing. Prev timestamp -478684308
+12-30 23:58:33.194  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:33.310  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:33.341  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:33.374  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -478417646 is not increasing. Prev timestamp -478417646
+12-30 23:58:33.375  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -478417646 is not increasing. Prev timestamp -478417646
+12-30 23:58:33.492  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:33.695  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:33.734  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:33.758  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -478017644 is not increasing. Prev timestamp -478017644
+12-30 23:58:33.759  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -478017644 is not increasing. Prev timestamp -478017644
+12-30 23:58:33.846  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:33.981  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:34.007  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:34.092  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -477717645 is not increasing. Prev timestamp -477717645
+12-30 23:58:34.092  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -477717645 is not increasing. Prev timestamp -477717645
+12-30 23:58:34.104  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:34.140  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -477617652 is not increasing. Prev timestamp -477617652
+12-30 23:58:34.140  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -477617652 is not increasing. Prev timestamp -477617652
+12-30 23:58:34.217  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:34.621  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 7 lines
+12-30 23:58:34.755  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:34.763  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -476984326 is not increasing. Prev timestamp -476984326
+12-30 23:58:34.763  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -476984326 is not increasing. Prev timestamp -476984326
+12-30 23:58:34.839  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:35.047  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:35.073  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:35.133  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -476650989 is not increasing. Prev timestamp -476650989
+12-30 23:58:35.134  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -476650989 is not increasing. Prev timestamp -476650989
+12-30 23:58:35.153  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:35.264  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:35.357  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:35.459  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -476384330 is not increasing. Prev timestamp -476384330
+12-30 23:58:35.459  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -476384330 is not increasing. Prev timestamp -476384330
+12-30 23:58:35.479  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:35.778  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:35.801  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:35.847  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -475917662 is not increasing. Prev timestamp -475917662
+12-30 23:58:35.848  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -475917662 is not increasing. Prev timestamp -475917662
+12-30 23:58:35.890  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:36.047  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:36.138  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:36.207  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -475584340 is not increasing. Prev timestamp -475584340
+12-30 23:58:36.209  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -475584340 is not increasing. Prev timestamp -475584340
+12-30 23:58:36.238  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:36.264  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -475484340 is not increasing. Prev timestamp -475484340
+12-30 23:58:36.265  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -475484340 is not increasing. Prev timestamp -475484340
+12-30 23:58:36.324  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:36.383  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -475417672 is not increasing. Prev timestamp -475417672
+12-30 23:58:36.387  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -475417672 is not increasing. Prev timestamp -475417672
+12-30 23:58:36.397  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:36.446  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -475351007 is not increasing. Prev timestamp -475351007
+12-30 23:58:36.446  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -475351007 is not increasing. Prev timestamp -475351007
+12-30 23:58:36.553  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:36.666  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:36.692  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:36.724  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -475049613 is not increasing. Prev timestamp -475049613
+12-30 23:58:36.724  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -475049613 is not increasing. Prev timestamp -475049613
+12-30 23:58:36.897  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.022  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:37.068  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.138  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -474651015 is not increasing. Prev timestamp -474651015
+12-30 23:58:37.142  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -474651015 is not increasing. Prev timestamp -474651015
+12-30 23:58:37.154  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.200  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -474584347 is not increasing. Prev timestamp -474584347
+12-30 23:58:37.200  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -474584347 is not increasing. Prev timestamp -474584347
+12-30 23:58:37.260  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.310  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -474484348 is not increasing. Prev timestamp -474484348
+12-30 23:58:37.310  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -474484348 is not increasing. Prev timestamp -474484348
+12-30 23:58:37.339  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.398  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -474417669 is not increasing. Prev timestamp -474417669
+12-30 23:58:37.399  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -474417669 is not increasing. Prev timestamp -474417669
+12-30 23:58:37.416  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.523  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:37.563  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.613  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -474151015 is not increasing. Prev timestamp -474151015
+12-30 23:58:37.613  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -474151015 is not increasing. Prev timestamp -474151015
+12-30 23:58:37.718  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.760  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -474017680 is not increasing. Prev timestamp -474017680
+12-30 23:58:37.761  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -474017680 is not increasing. Prev timestamp -474017680
+12-30 23:58:37.822  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.861  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -473917688 is not increasing. Prev timestamp -473917688
+12-30 23:58:37.861  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -473917688 is not increasing. Prev timestamp -473917688
+12-30 23:58:37.922  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:37.961  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -473817684 is not increasing. Prev timestamp -473817684
+12-30 23:58:37.962  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -473817684 is not increasing. Prev timestamp -473817684
+12-30 23:58:38.031  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.077  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -473717688 is not increasing. Prev timestamp -473717688
+12-30 23:58:38.077  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -473717688 is not increasing. Prev timestamp -473717688
+12-30 23:58:38.128  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.162  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.274  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:38.286  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.311  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -473451019 is not increasing. Prev timestamp -473451019
+12-30 23:58:38.319  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -473451019 is not increasing. Prev timestamp -473451019
+12-30 23:58:38.407  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.544  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 2 lines
+12-30 23:58:38.559  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.589  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -473179650 is not increasing. Prev timestamp -473179650
+12-30 23:58:38.589  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -473179650 is not increasing. Prev timestamp -473179650
+12-30 23:58:38.705  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.761  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -473017058 is not increasing. Prev timestamp -473017058
+12-30 23:58:38.767  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -473017058 is not increasing. Prev timestamp -473017058
+12-30 23:58:38.810  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.913  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 2 lines
+12-30 23:58:38.930  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:38.957  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -472783934 is not increasing. Prev timestamp -472783934
+12-30 23:58:38.958  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -472783934 is not increasing. Prev timestamp -472783934
+12-30 23:58:39.045  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.062  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.091  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -472650723 is not increasing. Prev timestamp -472650723
+12-30 23:58:39.091  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -472650723 is not increasing. Prev timestamp -472650723
+12-30 23:58:39.163  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.215  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -472584364 is not increasing. Prev timestamp -472584364
+12-30 23:58:39.218  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -472584364 is not increasing. Prev timestamp -472584364
+12-30 23:58:39.244  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.260  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -472513063 is not increasing. Prev timestamp -472513063
+12-30 23:58:39.261  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -472513063 is not increasing. Prev timestamp -472513063
+12-30 23:58:39.340  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.405  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 2 lines
+12-30 23:58:39.510  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.522  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.641  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.661  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.702  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -472084374 is not increasing. Prev timestamp -472084374
+12-30 23:58:39.706  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -472084374 is not increasing. Prev timestamp -472084374
+12-30 23:58:39.810  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.833  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:39.927  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:39.989  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -471817694 is not increasing. Prev timestamp -471817694
+12-30 23:58:39.994  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -471817694 is not increasing. Prev timestamp -471817694
+12-30 23:58:40.062  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.071  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:40.146  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.204  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -471550166 is not increasing. Prev timestamp -471550166
+12-30 23:58:40.210  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -471550166 is not increasing. Prev timestamp -471550166
+12-30 23:58:40.229  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.264  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -471517712 is not increasing. Prev timestamp -471517712
+12-30 23:58:40.265  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -471517712 is not increasing. Prev timestamp -471517712
+12-30 23:58:40.325  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.379  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -471413071 is not increasing. Prev timestamp -471413071
+12-30 23:58:40.379  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -471413071 is not increasing. Prev timestamp -471413071
+12-30 23:58:40.399  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.454  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -471351039 is not increasing. Prev timestamp -471351039
+12-30 23:58:40.454  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -471351039 is not increasing. Prev timestamp -471351039
+12-30 23:58:40.478  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.678  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:40.707  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.827  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -471051007 is not increasing. Prev timestamp -471051007
+12-30 23:58:40.827  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -471051007 is not increasing. Prev timestamp -471051007
+12-30 23:58:40.845  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.892  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470884386 is not increasing. Prev timestamp -470884386
+12-30 23:58:40.893  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470884386 is not increasing. Prev timestamp -470884386
+12-30 23:58:40.939  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:40.954  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.009  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470784061 is not increasing. Prev timestamp -470784061
+12-30 23:58:41.014  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470784061 is not increasing. Prev timestamp -470784061
+12-30 23:58:41.023  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.053  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470717717 is not increasing. Prev timestamp -470717717
+12-30 23:58:41.054  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470717717 is not increasing. Prev timestamp -470717717
+12-30 23:58:41.129  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.171  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470615046 is not increasing. Prev timestamp -470615046
+12-30 23:58:41.175  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470615046 is not increasing. Prev timestamp -470615046
+12-30 23:58:41.219  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.278  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:41.289  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.346  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470417724 is not increasing. Prev timestamp -470417724
+12-30 23:58:41.347  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470417724 is not increasing. Prev timestamp -470417724
+12-30 23:58:41.367  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.400  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470349510 is not increasing. Prev timestamp -470349510
+12-30 23:58:41.401  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470349510 is not increasing. Prev timestamp -470349510
+12-30 23:58:41.446  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470349510 is not increasing. Prev timestamp -470349510
+12-30 23:58:41.446  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470349510 is not increasing. Prev timestamp -470349510
+12-30 23:58:41.483  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.586  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:41.669  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.704  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470051050 is not increasing. Prev timestamp -470051050
+12-30 23:58:41.705  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470051050 is not increasing. Prev timestamp -470051050
+12-30 23:58:41.761  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470051050 is not increasing. Prev timestamp -470051050
+12-30 23:58:41.764  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470051050 is not increasing. Prev timestamp -470051050
+12-30 23:58:41.770  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -470051050 is not increasing. Prev timestamp -470051050
+12-30 23:58:41.771  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -470051050 is not increasing. Prev timestamp -470051050
+12-30 23:58:41.853  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.908  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:41.936  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:41.975  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -469817069 is not increasing. Prev timestamp -469817069
+12-30 23:58:41.979  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -469817069 is not increasing. Prev timestamp -469817069
+12-30 23:58:42.046  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:42.074  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -469684391 is not increasing. Prev timestamp -469684391
+12-30 23:58:42.079  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -469684391 is not increasing. Prev timestamp -469684391
+12-30 23:58:42.153  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:42.183  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -469583069 is not increasing. Prev timestamp -469583069
+12-30 23:58:42.184  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -469583069 is not increasing. Prev timestamp -469583069
+12-30 23:58:42.271  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:42.286  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:42.350  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -469451060 is not increasing. Prev timestamp -469451060
+12-30 23:58:42.351  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -469451060 is not increasing. Prev timestamp -469451060
+12-30 23:58:42.357  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:42.406  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -469384395 is not increasing. Prev timestamp -469384395
+12-30 23:58:42.407  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -469384395 is not increasing. Prev timestamp -469384395
+12-30 23:58:42.479  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:42.804  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 5 lines
+12-30 23:58:42.835  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:42.882  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -468917732 is not increasing. Prev timestamp -468917732
+12-30 23:58:42.883  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -468917732 is not increasing. Prev timestamp -468917732
+12-30 23:58:42.956  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.032  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -468782071 is not increasing. Prev timestamp -468782071
+12-30 23:58:43.033  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -468782071 is not increasing. Prev timestamp -468782071
+12-30 23:58:43.043  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.078  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -468684404 is not increasing. Prev timestamp -468684404
+12-30 23:58:43.089  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -468684404 is not increasing. Prev timestamp -468684404
+12-30 23:58:43.167  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.197  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:43.281  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.311  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -468484406 is not increasing. Prev timestamp -468484406
+12-30 23:58:43.341  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -468484406 is not increasing. Prev timestamp -468484406
+12-30 23:58:43.353  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.420  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.484  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -468317742 is not increasing. Prev timestamp -468317742
+12-30 23:58:43.485  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -468317742 is not increasing. Prev timestamp -468317742
+12-30 23:58:43.510  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.522  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -468246021 is not increasing. Prev timestamp -468246021
+12-30 23:58:43.523  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -468246021 is not increasing. Prev timestamp -468246021
+12-30 23:58:43.619  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.684  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 2 lines
+12-30 23:58:43.775  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.849  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -467984408 is not increasing. Prev timestamp -467984408
+12-30 23:58:43.853  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -467984408 is not increasing. Prev timestamp -467984408
+12-30 23:58:43.860  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:43.901  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 1 line
+12-30 23:58:43.987  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.078  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -467751069 is not increasing. Prev timestamp -467751069
+12-30 23:58:44.081  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -467751069 is not increasing. Prev timestamp -467751069
+12-30 23:58:44.093  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.146  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -467617742 is not increasing. Prev timestamp -467617742
+12-30 23:58:44.150  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -467617742 is not increasing. Prev timestamp -467617742
+12-30 23:58:44.201  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.232  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.292  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -467517745 is not increasing. Prev timestamp -467517745
+12-30 23:58:44.292  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -467517745 is not increasing. Prev timestamp -467517745
+12-30 23:58:44.357  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.634  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 6 lines
+12-30 23:58:44.734  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.754  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -466984414 is not increasing. Prev timestamp -466984414
+12-30 23:58:44.757  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -466984414 is not increasing. Prev timestamp -466984414
+12-30 23:58:44.807  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -466984414 is not increasing. Prev timestamp -466984414
+12-30 23:58:44.807  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -466984414 is not increasing. Prev timestamp -466984414
+12-30 23:58:44.896  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.915  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:44.982  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -466817749 is not increasing. Prev timestamp -466817749
+12-30 23:58:44.982  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -466817749 is not increasing. Prev timestamp -466817749
+12-30 23:58:44.994  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:45.090  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:45.099  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:45.130  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -466617762 is not increasing. Prev timestamp -466617762
+12-30 23:58:45.134  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -466617762 is not increasing. Prev timestamp -466617762
+12-30 23:58:45.206  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:45.727  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 9 lines
+12-30 23:58:45.801  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:45.867  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -465951101 is not increasing. Prev timestamp -465951101
+12-30 23:58:45.867  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -465951101 is not increasing. Prev timestamp -465951101
+12-30 23:58:45.874  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:45.961  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.010  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -465784430 is not increasing. Prev timestamp -465784430
+12-30 23:58:46.011  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -465784430 is not increasing. Prev timestamp -465784430
+12-30 23:58:46.035  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.078  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -465717772 is not increasing. Prev timestamp -465717772
+12-30 23:58:46.078  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -465717772 is not increasing. Prev timestamp -465717772
+12-30 23:58:46.120  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.130  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:46.227  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.234  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -465517765 is not increasing. Prev timestamp -465517765
+12-30 23:58:46.235  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -465517765 is not increasing. Prev timestamp -465517765
+12-30 23:58:46.328  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.363  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -465384267 is not increasing. Prev timestamp -465384267
+12-30 23:58:46.368  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -465384267 is not increasing. Prev timestamp -465384267
+12-30 23:58:46.430  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.482  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -465311073 is not increasing. Prev timestamp -465311073
+12-30 23:58:46.484  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -465311073 is not increasing. Prev timestamp -465311073
+12-30 23:58:46.516  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.656  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:46.697  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:46.749  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:47.024  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 4 lines
+12-30 23:58:47.191  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:47.219  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:47.385  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:47.411  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:47.437  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -464317778 is not increasing. Prev timestamp -464317778
+12-30 23:58:47.438  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -464317778 is not increasing. Prev timestamp -464317778
+12-30 23:58:47.495  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:47.557  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -464251116 is not increasing. Prev timestamp -464251116
+12-30 23:58:47.573  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -464251116 is not increasing. Prev timestamp -464251116
+12-30 23:58:47.600  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:47.639  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -464117785 is not increasing. Prev timestamp -464117785
+12-30 23:58:47.639  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -464117785 is not increasing. Prev timestamp -464117785
+12-30 23:58:47.667  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:47.695  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -464084454 is not increasing. Prev timestamp -464084454
+12-30 23:58:47.696  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -464084454 is not increasing. Prev timestamp -464084454
+12-30 23:58:47.825  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.061  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 3 lines
+12-30 23:58:48.087  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.132  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463650049 is not increasing. Prev timestamp -463650049
+12-30 23:58:48.137  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463650049 is not increasing. Prev timestamp -463650049
+12-30 23:58:48.168  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.203  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463584451 is not increasing. Prev timestamp -463584451
+12-30 23:58:48.204  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463584451 is not increasing. Prev timestamp -463584451
+12-30 23:58:48.258  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.285  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463484459 is not increasing. Prev timestamp -463484459
+12-30 23:58:48.285  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463484459 is not increasing. Prev timestamp -463484459
+12-30 23:58:48.353  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.409  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463382037 is not increasing. Prev timestamp -463382037
+12-30 23:58:48.409  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463382037 is not increasing. Prev timestamp -463382037
+12-30 23:58:48.442  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.455  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.490  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463251127 is not increasing. Prev timestamp -463251127
+12-30 23:58:48.493  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463251127 is not increasing. Prev timestamp -463251127
+12-30 23:58:48.562  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.609  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463184462 is not increasing. Prev timestamp -463184462
+12-30 23:58:48.610  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463184462 is not increasing. Prev timestamp -463184462
+12-30 23:58:48.623  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.658  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463117074 is not increasing. Prev timestamp -463117074
+12-30 23:58:48.658  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463117074 is not increasing. Prev timestamp -463117074
+12-30 23:58:48.723  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:48.824  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -463013072 is not increasing. Prev timestamp -463013072
+12-30 23:58:48.824  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -463013072 is not increasing. Prev timestamp -463013072
+12-30 23:58:48.864  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.209  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 5 lines
+12-30 23:58:49.231  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.288  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -462517804 is not increasing. Prev timestamp -462517804
+12-30 23:58:49.296  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -462517804 is not increasing. Prev timestamp -462517804
+12-30 23:58:49.352  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.466  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 2 lines
+12-30 23:58:49.479  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.513  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -462250066 is not increasing. Prev timestamp -462250066
+12-30 23:58:49.514  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -462250066 is not increasing. Prev timestamp -462250066
+12-30 23:58:49.587  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.640  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -462151138 is not increasing. Prev timestamp -462151138
+12-30 23:58:49.642  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -462151138 is not increasing. Prev timestamp -462151138
+12-30 23:58:49.666  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.743  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -462084466 is not increasing. Prev timestamp -462084466
+12-30 23:58:49.744  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -462084466 is not increasing. Prev timestamp -462084466
+12-30 23:58:49.816  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.841  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -462017807 is not increasing. Prev timestamp -462017807
+12-30 23:58:49.845  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -462017807 is not increasing. Prev timestamp -462017807
+12-30 23:58:49.917  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:49.977  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:50.008  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -461751134 is not increasing. Prev timestamp -461751134
+12-30 23:58:50.009  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -461751134 is not increasing. Prev timestamp -461751134
+12-30 23:58:50.119  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:50.394  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 5 lines
+12-30 23:58:50.482  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:50.528  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -461248221 is not increasing. Prev timestamp -461248221
+12-30 23:58:50.554  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -461248221 is not increasing. Prev timestamp -461248221
+12-30 23:58:50.607  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:50.625  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:50.683  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -461117809 is not increasing. Prev timestamp -461117809
+12-30 23:58:50.683  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -461117809 is not increasing. Prev timestamp -461117809
+12-30 23:58:50.791  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:50.852  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:50.893  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:50.920  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -460851149 is not increasing. Prev timestamp -460851149
+12-30 23:58:50.922  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -460851149 is not increasing. Prev timestamp -460851149
+12-30 23:58:51.002  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:51.024  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -460751147 is not increasing. Prev timestamp -460751147
+12-30 23:58:51.024  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -460751147 is not increasing. Prev timestamp -460751147
+12-30 23:58:51.124  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:51.177  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -460583069 is not increasing. Prev timestamp -460583069
+12-30 23:58:51.181  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -460583069 is not increasing. Prev timestamp -460583069
+12-30 23:58:51.200  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:51.235  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -460551147 is not increasing. Prev timestamp -460551147
+12-30 23:58:51.235  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -460551147 is not increasing. Prev timestamp -460551147
+12-30 23:58:51.324  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:51.366  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:51.455  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:51.500  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -460251158 is not increasing. Prev timestamp -460251158
+12-30 23:58:51.500  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -460251158 is not increasing. Prev timestamp -460251158
+12-30 23:58:51.581  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:51.981  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 6 lines
+12-30 23:58:52.036  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.060  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.162  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:52.170  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.215  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -459551164 is not increasing. Prev timestamp -459551164
+12-30 23:58:52.216  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -459551164 is not increasing. Prev timestamp -459551164
+12-30 23:58:52.279  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.352  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -459451166 is not increasing. Prev timestamp -459451166
+12-30 23:58:52.352  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -459451166 is not increasing. Prev timestamp -459451166
+12-30 23:58:52.381  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.395  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -459350068 is not increasing. Prev timestamp -459350068
+12-30 23:58:52.395  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -459350068 is not increasing. Prev timestamp -459350068
+12-30 23:58:52.488  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.726  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 4 lines
+12-30 23:58:52.745  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.782  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -458984496 is not increasing. Prev timestamp -458984496
+12-30 23:58:52.783  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -458984496 is not increasing. Prev timestamp -458984496
+12-30 23:58:52.868  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.919  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -458881021 is not increasing. Prev timestamp -458881021
+12-30 23:58:52.921  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -458881021 is not increasing. Prev timestamp -458881021
+12-30 23:58:52.926  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:52.971  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -458817840 is not increasing. Prev timestamp -458817840
+12-30 23:58:52.977  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -458817840 is not increasing. Prev timestamp -458817840
+12-30 23:58:53.048  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:53.327  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 5 lines
+12-30 23:58:53.373  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:53.397  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -458351176 is not increasing. Prev timestamp -458351176
+12-30 23:58:53.397  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -458351176 is not increasing. Prev timestamp -458351176
+12-30 23:58:53.457  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:54.006  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 9 lines
+12-30 23:58:54.089  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:54.159  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -457647835 is not increasing. Prev timestamp -457647835
+12-30 23:58:54.160  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -457647835 is not increasing. Prev timestamp -457647835
+12-30 23:58:54.187  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:54.192  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -457584511 is not increasing. Prev timestamp -457584511
+12-30 23:58:54.195  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -457584511 is not increasing. Prev timestamp -457584511
+12-30 23:58:54.297  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:54.639  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 7 lines
+12-30 23:58:54.739  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:54.783  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -456984517 is not increasing. Prev timestamp -456984517
+12-30 23:58:54.784  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -456984517 is not increasing. Prev timestamp -456984517
+12-30 23:58:54.833  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:54.876  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:54.998  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.006  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -456783940 is not increasing. Prev timestamp -456783940
+12-30 23:58:55.016  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -456783940 is not increasing. Prev timestamp -456783940
+12-30 23:58:55.029  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.374  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 4 lines
+12-30 23:58:55.386  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.415  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -456351196 is not increasing. Prev timestamp -456351196
+12-30 23:58:55.415  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -456351196 is not increasing. Prev timestamp -456351196
+12-30 23:58:55.484  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.530  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -456251190 is not increasing. Prev timestamp -456251190
+12-30 23:58:55.530  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -456251190 is not increasing. Prev timestamp -456251190
+12-30 23:58:55.573  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.588  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:55.656  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.694  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -456084534 is not increasing. Prev timestamp -456084534
+12-30 23:58:55.695  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -456084534 is not increasing. Prev timestamp -456084534
+12-30 23:58:55.756  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.812  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -455982070 is not increasing. Prev timestamp -455982070
+12-30 23:58:55.815  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -455982070 is not increasing. Prev timestamp -455982070
+12-30 23:58:55.822  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:55.901  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -455917450 is not increasing. Prev timestamp -455917450
+12-30 23:58:55.901  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -455917450 is not increasing. Prev timestamp -455917450
+12-30 23:58:55.928  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.106  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:56.199  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.253  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -455551194 is not increasing. Prev timestamp -455551194
+12-30 23:58:56.254  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -455551194 is not increasing. Prev timestamp -455551194
+12-30 23:58:56.297  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.311  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:56.398  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.440  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -455351029 is not increasing. Prev timestamp -455351029
+12-30 23:58:56.440  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -455351029 is not increasing. Prev timestamp -455351029
+12-30 23:58:56.468  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.561  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:56.608  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.723  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -455117872 is not increasing. Prev timestamp -455117872
+12-30 23:58:56.723  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -455117872 is not increasing. Prev timestamp -455117872
+12-30 23:58:56.732  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.948  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:58:56.959  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:56.992  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -454784541 is not increasing. Prev timestamp -454784541
+12-30 23:58:56.992  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -454784541 is not increasing. Prev timestamp -454784541
+12-30 23:58:57.054  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:57.101  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -454684546 is not increasing. Prev timestamp -454684546
+12-30 23:58:57.101  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -454684546 is not increasing. Prev timestamp -454684546
+12-30 23:58:57.132  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:57.175  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -454617877 is not increasing. Prev timestamp -454617877
+12-30 23:58:57.176  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -454617877 is not increasing. Prev timestamp -454617877
+12-30 23:58:57.223  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:57.657  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 8 lines
+12-30 23:58:57.697  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:57.733  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:57.832  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:57.842  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -453917639 is not increasing. Prev timestamp -453917639
+12-30 23:58:57.842  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -453917639 is not increasing. Prev timestamp -453917639
+12-30 23:58:57.924  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.157  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:58:58.208  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.223  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.312  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.360  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -453449073 is not increasing. Prev timestamp -453449073
+12-30 23:58:58.366  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -453449073 is not increasing. Prev timestamp -453449073
+12-30 23:58:58.404  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.511  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.545  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:58:58.570  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.637  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -453151226 is not increasing. Prev timestamp -453151226
+12-30 23:58:58.671  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -453151226 is not increasing. Prev timestamp -453151226
+12-30 23:58:58.697  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.765  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:58.803  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -452982734 is not increasing. Prev timestamp -452982734
+12-30 23:58:58.814  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -452982734 is not increasing. Prev timestamp -452982734
+12-30 23:58:58.917  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:59.450  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 10 lines
+12-30 23:58:59.528  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:59.598  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -452217899 is not increasing. Prev timestamp -452217899
+12-30 23:58:59.599  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -452217899 is not increasing. Prev timestamp -452217899
+12-30 23:58:59.606  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:59.651  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -452151237 is not increasing. Prev timestamp -452151237
+12-30 23:58:59.651  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -452151237 is not increasing. Prev timestamp -452151237
+12-30 23:58:59.724  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:59.757  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:59.856  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -451951242 is not increasing. Prev timestamp -451951242
+12-30 23:58:59.857  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -451951242 is not increasing. Prev timestamp -451951242
+12-30 23:58:59.910  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:58:59.962  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:59:00.023  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.141  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.297  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:59:00.317  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.355  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -451417908 is not increasing. Prev timestamp -451417908
+12-30 23:59:00.355  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -451417908 is not increasing. Prev timestamp -451417908
+12-30 23:59:00.442  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.452  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.496  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -451251248 is not increasing. Prev timestamp -451251248
+12-30 23:59:00.496  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -451251248 is not increasing. Prev timestamp -451251248
+12-30 23:59:00.557  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.618  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -451182071 is not increasing. Prev timestamp -451182071
+12-30 23:59:00.618  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -451182071 is not increasing. Prev timestamp -451182071
+12-30 23:59:00.646  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.807  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 4 lines
+12-30 23:59:00.934  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:00.960  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -450851248 is not increasing. Prev timestamp -450851248
+12-30 23:59:00.960  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -450851248 is not increasing. Prev timestamp -450851248
+12-30 23:59:01.012  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.057  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -450717921 is not increasing. Prev timestamp -450717921
+12-30 23:59:01.058  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -450717921 is not increasing. Prev timestamp -450717921
+12-30 23:59:01.143  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.279  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:59:01.362  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.410  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -450384584 is not increasing. Prev timestamp -450384584
+12-30 23:59:01.411  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -450384584 is not increasing. Prev timestamp -450384584
+12-30 23:59:01.420  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.592  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:59:01.629  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.645  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.738  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.778  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -450017922 is not increasing. Prev timestamp -450017922
+12-30 23:59:01.781  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -450017922 is not increasing. Prev timestamp -450017922
+12-30 23:59:01.805  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:01.859  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -449944070 is not increasing. Prev timestamp -449944070
+12-30 23:59:01.860  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -449944070 is not increasing. Prev timestamp -449944070
+12-30 23:59:01.925  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:02.188  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 4 lines
+12-30 23:59:02.207  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:02.294  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -449517933 is not increasing. Prev timestamp -449517933
+12-30 23:59:02.295  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -449517933 is not increasing. Prev timestamp -449517933
+12-30 23:59:02.306  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:02.402  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:02.432  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -449317923 is not increasing. Prev timestamp -449317923
+12-30 23:59:02.435  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -449317923 is not increasing. Prev timestamp -449317923
+12-30 23:59:02.453  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:02.533  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:02.573  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -449216072 is not increasing. Prev timestamp -449216072
+12-30 23:59:02.574  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -449216072 is not increasing. Prev timestamp -449216072
+12-30 23:59:02.655  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:02.871  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 5 lines
+12-30 23:59:03.025  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:03.064  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -448751272 is not increasing. Prev timestamp -448751272
+12-30 23:59:03.064  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -448751272 is not increasing. Prev timestamp -448751272
+12-30 23:59:03.096  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:03.189  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:03.239  1801  1883 E Camera3-Stream: returnBuffer: Stream 2: timestamp -448551274 is not increasing. Prev timestamp -448551274
+12-30 23:59:03.239  1801  1883 E Camera3-Stream: returnBuffer: Stream 0: timestamp -448551274 is not increasing. Prev timestamp -448551274
+12-30 23:59:03.271  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:03.528  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 4 lines
+12-30 23:59:03.565  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:03.620  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -448151274 is not increasing. Prev timestamp -448151274
+12-30 23:59:03.621  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -448151274 is not increasing. Prev timestamp -448151274
+12-30 23:59:03.717  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:03.728  1801  1886 E Camera3-Stream: returnBuffer: Stream 2: timestamp -448051276 is not increasing. Prev timestamp -448051276
+12-30 23:59:03.728  1801  1886 E Camera3-Stream: returnBuffer: Stream 0: timestamp -448051276 is not increasing. Prev timestamp -448051276
+12-30 23:59:03.731  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.014  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 4 lines
+12-30 23:59:04.032  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.055  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -447684617 is not increasing. Prev timestamp -447684617
+12-30 23:59:04.056  1801  3935 E Camera3-Stream: returnBuffer: Stream 0: timestamp -447684617 is not increasing. Prev timestamp -447684617
+12-30 23:59:04.122  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.165  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -447617950 is not increasing. Prev timestamp -447617950
+12-30 23:59:04.184  1801  3935 E Camera3-Stream: returnBuffer: Stream 0: timestamp -447617950 is not increasing. Prev timestamp -447617950
+12-30 23:59:04.232  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.424  1825  1887 I chatty  : uid=1046(mediacodec) HwBinder:1825_2 identical 4 lines
+12-30 23:59:04.489  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.518  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.656  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:59:04.694  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.744  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -447017956 is not increasing. Prev timestamp -447017956
+12-30 23:59:04.745  1801  1885 E Camera3-Stream: returnBuffer: Stream 0: timestamp -447017956 is not increasing. Prev timestamp -447017956
+12-30 23:59:04.768  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.792  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -446984612 is not increasing. Prev timestamp -446984612
+12-30 23:59:04.792  1801  1885 E Camera3-Stream: returnBuffer: Stream 0: timestamp -446984612 is not increasing. Prev timestamp -446984612
+12-30 23:59:04.905  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:04.911  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:59:05.025  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.047  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -446717956 is not increasing. Prev timestamp -446717956
+12-30 23:59:05.054  1801  1885 E Camera3-Stream: returnBuffer: Stream 0: timestamp -446717956 is not increasing. Prev timestamp -446717956
+12-30 23:59:05.127  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.148  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.207  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -446584618 is not increasing. Prev timestamp -446584618
+12-30 23:59:05.210  1801  1885 E Camera3-Stream: returnBuffer: Stream 0: timestamp -446584618 is not increasing. Prev timestamp -446584618
+12-30 23:59:05.304  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.315  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:59:05.401  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.437  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -446317960 is not increasing. Prev timestamp -446317960
+12-30 23:59:05.437  1801  1885 E Camera3-Stream: returnBuffer: Stream 0: timestamp -446317960 is not increasing. Prev timestamp -446317960
+12-30 23:59:05.449  1801  2823 I CameraLatencyHistogram: Stream 0 dequeueBuffer latency histogram (989) samples:
+12-30 23:59:05.449  1801  2823 I CameraLatencyHistogram:         5     10     15     20     25     30     35     40     45    inf (max ms)
+12-30 23:59:05.449  1801  2823 I CameraLatencyHistogram:      86.45   5.97   2.33   1.01   1.82   0.81   0.91   0.20   0.10   0.40 (%)
+12-30 23:59:05.449  1801  2823 I CameraLatencyHistogram: Stream 0 latency histogram for wait on max_buffers (218) samples:
+12-30 23:59:05.449  1801  2823 I CameraLatencyHistogram:        33     66     99    132    165    198    231    264    297    inf (max ms)
+12-30 23:59:05.449  1801  2823 I CameraLatencyHistogram:      98.62   1.38   0.00   0.00   0.00   0.00   0.00   0.00   0.00   0.00 (%)
+12-30 23:59:05.451  1801  2823 W H2BGraphicBufferProducer: getConsumerUsage is not fully supported
+12-30 23:59:05.469  1801  2823 D Camera3-Device: Set real time priority for request queue thread (tid 3915)
+12-30 23:59:05.472  3700  3729 I linkwand: camera 0 draws on 1
+12-30 23:59:05.560  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.614  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -446184630 is not increasing. Prev timestamp -446184630
+12-30 23:59:05.625  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.674  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -446117960 is not increasing. Prev timestamp -446117960
+12-30 23:59:05.705  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:05.980  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 8 lines
+12-30 23:59:06.054  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.088  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445684628 is not increasing. Prev timestamp -445684628
+12-30 23:59:06.131  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.147  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.190  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445584633 is not increasing. Prev timestamp -445584633
+12-30 23:59:06.233  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.247  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.293  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445484644 is not increasing. Prev timestamp -445484644
+12-30 23:59:06.317  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.380  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445417976 is not increasing. Prev timestamp -445417976
+12-30 23:59:06.396  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.419  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445348002 is not increasing. Prev timestamp -445348002
+12-30 23:59:06.487  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.531  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445251310 is not increasing. Prev timestamp -445251310
+12-30 23:59:06.557  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.608  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445182070 is not increasing. Prev timestamp -445182070
+12-30 23:59:06.625  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.669  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445117978 is not increasing. Prev timestamp -445117978
+12-30 23:59:06.691  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.737  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -445051310 is not increasing. Prev timestamp -445051310
+12-30 23:59:06.758  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:06.806  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -444984616 is not increasing. Prev timestamp -444984616
+12-30 23:59:06.843  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:07.198  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 9 lines
+12-30 23:59:07.207  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:07.254  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -444517972 is not increasing. Prev timestamp -444517972
+12-30 23:59:07.293  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:07.451  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 4 lines
+12-30 23:59:07.526  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:07.566  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -444217976 is not increasing. Prev timestamp -444217976
+12-30 23:59:07.595  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:07.681  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -444150857 is not increasing. Prev timestamp -444150857
+12-30 23:59:07.687  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.128  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 11 lines
+12-30 23:59:08.139  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.184  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -443584658 is not increasing. Prev timestamp -443584658
+12-30 23:59:08.225  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.332  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:59:08.348  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.392  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -443384647 is not increasing. Prev timestamp -443384647
+12-30 23:59:08.424  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.467  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:59:08.478  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.526  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -443251322 is not increasing. Prev timestamp -443251322
+12-30 23:59:08.566  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.693  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 4 lines
+12-30 23:59:08.716  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.761  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -443017995 is not increasing. Prev timestamp -443017995
+12-30 23:59:08.781  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.827  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -442951333 is not increasing. Prev timestamp -442951333
+12-30 23:59:08.848  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.915  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -442884664 is not increasing. Prev timestamp -442884664
+12-30 23:59:08.927  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:08.957  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -442817987 is not increasing. Prev timestamp -442817987
+12-30 23:59:09.024  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:09.069  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -442718002 is not increasing. Prev timestamp -442718002
+12-30 23:59:09.094  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:09.138  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -442651318 is not increasing. Prev timestamp -442651318
+12-30 23:59:09.157  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:09.208  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -442584661 is not increasing. Prev timestamp -442584661
+12-30 23:59:09.227  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:09.273  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -442517999 is not increasing. Prev timestamp -442517999
+12-30 23:59:09.318  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:09.927  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 18 lines
+12-30 23:59:09.951  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.005  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441780065 is not increasing. Prev timestamp -441780065
+12-30 23:59:10.010  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.047  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441716961 is not increasing. Prev timestamp -441716961
+12-30 23:59:10.131  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.145  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.190  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441584677 is not increasing. Prev timestamp -441584677
+12-30 23:59:10.237  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.246  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.295  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441484661 is not increasing. Prev timestamp -441484661
+12-30 23:59:10.345  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.355  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.393  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441383067 is not increasing. Prev timestamp -441383067
+12-30 23:59:10.458  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.500  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441284681 is not increasing. Prev timestamp -441284681
+12-30 23:59:10.526  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.568  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441218019 is not increasing. Prev timestamp -441218019
+12-30 23:59:10.590  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.641  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441151340 is not increasing. Prev timestamp -441151340
+12-30 23:59:10.657  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.703  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441084657 is not increasing. Prev timestamp -441084657
+12-30 23:59:10.728  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:10.770  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -441018013 is not increasing. Prev timestamp -441018013
+12-30 23:59:10.802  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:11.560  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 19 lines
+12-30 23:59:11.573  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:11.621  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -440150804 is not increasing. Prev timestamp -440150804
+12-30 23:59:11.668  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:11.677  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:11.706  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -440051352 is not increasing. Prev timestamp -440051352
+12-30 23:59:11.791  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:11.868  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 2 lines
+12-30 23:59:11.884  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:11.930  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439851357 is not increasing. Prev timestamp -439851357
+12-30 23:59:11.952  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.009  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439784697 is not increasing. Prev timestamp -439784697
+12-30 23:59:12.016  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.047  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439715522 is not increasing. Prev timestamp -439715522
+12-30 23:59:12.119  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.166  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439618027 is not increasing. Prev timestamp -439618027
+12-30 23:59:12.187  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.240  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439549074 is not increasing. Prev timestamp -439549074
+12-30 23:59:12.251  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.300  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439484700 is not increasing. Prev timestamp -439484700
+12-30 23:59:12.320  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.368  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439418034 is not increasing. Prev timestamp -439418034
+12-30 23:59:12.394  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.454  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439351367 is not increasing. Prev timestamp -439351367
+12-30 23:59:12.468  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.491  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439284052 is not increasing. Prev timestamp -439284052
+12-30 23:59:12.559  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:12.608  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -439184703 is not increasing. Prev timestamp -439184703
+12-30 23:59:12.644  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.230  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 16 lines
+12-30 23:59:13.236  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.289  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -438484708 is not increasing. Prev timestamp -438484708
+12-30 23:59:13.323  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.435  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:59:13.454  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.476  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -438284702 is not increasing. Prev timestamp -438284702
+12-30 23:59:13.563  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.582  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.629  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -438151378 is not increasing. Prev timestamp -438151378
+12-30 23:59:13.647  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.704  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -438084706 is not increasing. Prev timestamp -438084706
+12-30 23:59:13.716  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.763  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -438018051 is not increasing. Prev timestamp -438018051
+12-30 23:59:13.785  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.830  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437951372 is not increasing. Prev timestamp -437951372
+12-30 23:59:13.849  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.914  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437883074 is not increasing. Prev timestamp -437883074
+12-30 23:59:13.920  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:13.949  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437818033 is not increasing. Prev timestamp -437818033
+12-30 23:59:14.021  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.068  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437716819 is not increasing. Prev timestamp -437716819
+12-30 23:59:14.090  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.142  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437651052 is not increasing. Prev timestamp -437651052
+12-30 23:59:14.156  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.203  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437584719 is not increasing. Prev timestamp -437584719
+12-30 23:59:14.226  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.269  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437518055 is not increasing. Prev timestamp -437518055
+12-30 23:59:14.292  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.345  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437451381 is not increasing. Prev timestamp -437451381
+12-30 23:59:14.364  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.404  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437384710 is not increasing. Prev timestamp -437384710
+12-30 23:59:14.446  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.508  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:59:14.534  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.551  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437213513 is not increasing. Prev timestamp -437213513
+12-30 23:59:14.620  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.666  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437118051 is not increasing. Prev timestamp -437118051
+12-30 23:59:14.685  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.734  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -437051391 is not increasing. Prev timestamp -437051391
+12-30 23:59:14.752  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.811  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436984724 is not increasing. Prev timestamp -436984724
+12-30 23:59:14.825  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.868  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436918060 is not increasing. Prev timestamp -436918060
+12-30 23:59:14.889  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.947  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436851393 is not increasing. Prev timestamp -436851393
+12-30 23:59:14.972  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:14.984  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436784720 is not increasing. Prev timestamp -436784720
+12-30 23:59:15.053  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:15.103  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436684726 is not increasing. Prev timestamp -436684726
+12-30 23:59:15.121  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:15.185  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436618054 is not increasing. Prev timestamp -436618054
+12-30 23:59:15.192  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:15.223  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436551395 is not increasing. Prev timestamp -436551395
+12-30 23:59:15.295  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:15.340  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436451396 is not increasing. Prev timestamp -436451396
+12-30 23:59:15.378  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:15.667  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 7 lines
+12-30 23:59:15.677  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:15.707  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -436051396 is not increasing. Prev timestamp -436051396
+12-30 23:59:15.789  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:15.958  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 5 lines
+12-30 23:59:16.001  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.010  1825  1887 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.077  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.131  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435651404 is not increasing. Prev timestamp -435651404
+12-30 23:59:16.146  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.198  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435584726 is not increasing. Prev timestamp -435584726
+12-30 23:59:16.218  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.265  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435518066 is not increasing. Prev timestamp -435518066
+12-30 23:59:16.285  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.343  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435451402 is not increasing. Prev timestamp -435451402
+12-30 23:59:16.355  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.382  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435384734 is not increasing. Prev timestamp -435384734
+12-30 23:59:16.453  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.506  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435284725 is not increasing. Prev timestamp -435284725
+12-30 23:59:16.517  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.567  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435212348 is not increasing. Prev timestamp -435212348
+12-30 23:59:16.597  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.633  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435151410 is not increasing. Prev timestamp -435151410
+12-30 23:59:16.654  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.708  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435084738 is not increasing. Prev timestamp -435084738
+12-30 23:59:16.719  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.772  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -435018059 is not increasing. Prev timestamp -435018059
+12-30 23:59:16.786  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.834  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -434951409 is not increasing. Prev timestamp -434951409
+12-30 23:59:16.856  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.908  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -434884730 is not increasing. Prev timestamp -434884730
+12-30 23:59:16.925  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:16.990  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -434818056 is not increasing. Prev timestamp -434818056
+12-30 23:59:17.009  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:17.035  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -434751413 is not increasing. Prev timestamp -434751413
+12-30 23:59:17.113  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.001  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 24 lines
+12-30 23:59:18.021  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.048  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -433718070 is not increasing. Prev timestamp -433718070
+12-30 23:59:18.132  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.142  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.174  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -433584756 is not increasing. Prev timestamp -433584756
+12-30 23:59:18.261  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.373  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 3 lines
+12-30 23:59:18.381  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.411  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -433351420 is not increasing. Prev timestamp -433351420
+12-30 23:59:18.482  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.533  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -433251426 is not increasing. Prev timestamp -433251426
+12-30 23:59:18.550  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.580  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -433184758 is not increasing. Prev timestamp -433184758
+12-30 23:59:18.649  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.696  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -433084757 is not increasing. Prev timestamp -433084757
+12-30 23:59:18.714  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.764  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -433018097 is not increasing. Prev timestamp -433018097
+12-30 23:59:18.794  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.831  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432951427 is not increasing. Prev timestamp -432951427
+12-30 23:59:18.852  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.910  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432884023 is not increasing. Prev timestamp -432884023
+12-30 23:59:18.916  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:18.951  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432818101 is not increasing. Prev timestamp -432818101
+12-30 23:59:19.017  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.068  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432716422 is not increasing. Prev timestamp -432716422
+12-30 23:59:19.087  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.132  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432651432 is not increasing. Prev timestamp -432651432
+12-30 23:59:19.154  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.206  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432584769 is not increasing. Prev timestamp -432584769
+12-30 23:59:19.220  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.268  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432518099 is not increasing. Prev timestamp -432518099
+12-30 23:59:19.290  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.333  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432451429 is not increasing. Prev timestamp -432451429
+12-30 23:59:19.354  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.399  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432384770 is not increasing. Prev timestamp -432384770
+12-30 23:59:19.425  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.469  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432318103 is not increasing. Prev timestamp -432318103
+12-30 23:59:19.496  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.543  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432251438 is not increasing. Prev timestamp -432251438
+12-30 23:59:19.564  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.588  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432184764 is not increasing. Prev timestamp -432184764
+12-30 23:59:19.660  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:19.696  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -432084775 is not increasing. Prev timestamp -432084775
+12-30 23:59:19.780  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:20.697  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 24 lines
+12-30 23:59:20.714  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:20.753  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -431018113 is not increasing. Prev timestamp -431018113
+12-30 23:59:20.817  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:20.825  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:20.868  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -430918111 is not increasing. Prev timestamp -430918111
+12-30 23:59:20.887  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:20.937  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -430851449 is not increasing. Prev timestamp -430851449
+12-30 23:59:20.957  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:21.004  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -430784788 is not increasing. Prev timestamp -430784788
+12-30 23:59:21.024  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:21.066  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -430718120 is not increasing. Prev timestamp -430718120
+12-30 23:59:21.092  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:21.135  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -430651452 is not increasing. Prev timestamp -430651452
+12-30 23:59:21.157  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:21.206  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -430584788 is not increasing. Prev timestamp -430584788
+12-30 23:59:21.224  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:21.269  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -430518108 is not increasing. Prev timestamp -430518108
+12-30 23:59:21.305  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:22.567  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 34 lines
+12-30 23:59:22.580  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:22.614  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -429150525 is not increasing. Prev timestamp -429150525
+12-30 23:59:22.679  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:22.722  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -429051472 is not increasing. Prev timestamp -429051472
+12-30 23:59:22.766  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:22.788  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:22.826  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428951366 is not increasing. Prev timestamp -428951366
+12-30 23:59:22.850  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:22.897  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428884798 is not increasing. Prev timestamp -428884798
+12-30 23:59:22.927  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.000  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428818137 is not increasing. Prev timestamp -428818137
+12-30 23:59:23.014  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.017  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428751469 is not increasing. Prev timestamp -428751469
+12-30 23:59:23.085  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.130  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428651475 is not increasing. Prev timestamp -428651475
+12-30 23:59:23.155  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.207  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428584809 is not increasing. Prev timestamp -428584809
+12-30 23:59:23.224  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.267  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428518134 is not increasing. Prev timestamp -428518134
+12-30 23:59:23.290  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.336  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428451277 is not increasing. Prev timestamp -428451277
+12-30 23:59:23.354  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.405  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428384803 is not increasing. Prev timestamp -428384803
+12-30 23:59:23.421  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.467  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428318142 is not increasing. Prev timestamp -428318142
+12-30 23:59:23.491  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.534  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428251477 is not increasing. Prev timestamp -428251477
+12-30 23:59:23.556  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.604  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428182633 is not increasing. Prev timestamp -428182633
+12-30 23:59:23.623  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.668  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428118141 is not increasing. Prev timestamp -428118141
+12-30 23:59:23.691  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.739  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -428051476 is not increasing. Prev timestamp -428051476
+12-30 23:59:23.761  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:23.808  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -427984802 is not increasing. Prev timestamp -427984802
+12-30 23:59:23.843  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:24.017  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 5 lines
+12-30 23:59:24.030  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:24.081  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -427684817 is not increasing. Prev timestamp -427684817
+12-30 23:59:24.109  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:24.725  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 17 lines
+12-30 23:59:24.742  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:24.787  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426983008 is not increasing. Prev timestamp -426983008
+12-30 23:59:24.822  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:24.861  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:59:24.877  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:24.924  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426851230 is not increasing. Prev timestamp -426851230
+12-30 23:59:24.972  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:24.982  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.035  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426751487 is not increasing. Prev timestamp -426751487
+12-30 23:59:25.049  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.094  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426684827 is not increasing. Prev timestamp -426684827
+12-30 23:59:25.119  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.165  1801  1885 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426618152 is not increasing. Prev timestamp -426618152
+12-30 23:59:25.185  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.233  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426551493 is not increasing. Prev timestamp -426551493
+12-30 23:59:25.253  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.293  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426484829 is not increasing. Prev timestamp -426484829
+12-30 23:59:25.320  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.364  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426418161 is not increasing. Prev timestamp -426418161
+12-30 23:59:25.388  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.429  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426351496 is not increasing. Prev timestamp -426351496
+12-30 23:59:25.453  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.499  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426284579 is not increasing. Prev timestamp -426284579
+12-30 23:59:25.520  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.578  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -426218153 is not increasing. Prev timestamp -426218153
+12-30 23:59:25.623  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.820  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 6 lines
+12-30 23:59:25.852  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.894  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.941  1825  2237 I chatty  : uid=1046(mediacodec) HwBinder:1825_3 identical 1 line
+12-30 23:59:25.949  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:25.972  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -425783688 is not increasing. Prev timestamp -425783688
+12-30 23:59:26.059  1825  2237 W GraphicBufferSource: Dropping frame that's going backward in time
+12-30 23:59:26.091  1801  3935 E Camera3-Stream: returnBuffer: Stream 2: timestamp -425683062 is not increasing. Prev timestamp -425683062
