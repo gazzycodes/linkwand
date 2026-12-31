@@ -5,8 +5,6 @@ import android.app.Notification
 import android.app.NotificationManager
 import android.app.Person
 import android.app.RemoteInput
-import android.content.ComponentName
-import android.content.Context
 import android.content.Intent
 import android.content.pm.ApplicationInfo
 import android.content.res.Resources
@@ -31,47 +29,6 @@ import java.util.concurrent.ScheduledFuture
 import java.util.concurrent.TimeUnit
 import org.json.JSONArray
 import org.json.JSONObject
-
-/**
- * Where Android hands over what lands in the shade. Bound only while a PC wants it, so away from the PC it costs
- * nothing at all.
- */
-class Ears : NotificationListenerService() {
-    companion object {
-        @Volatile
-        var now: Ears? = null
-            private set
-
-        fun name(c: Context) = ComponentName(c, Ears::class.java)
-    }
-
-    private val s
-        get() = LinkWand.of(this)
-
-    override fun onListenerConnected() {
-        now = this
-        s.notices.look()
-        s.news()
-    }
-
-    override fun onListenerDisconnected() {
-        if (now === this) now = null
-        s.news()
-    }
-
-    override fun onDestroy() {
-        if (now === this) now = null
-        super.onDestroy()
-    }
-
-    override fun onNotificationPosted(n: StatusBarNotification?, r: RankingMap?) {
-        if (n != null) s.notices.posted(n, r)
-    }
-
-    override fun onNotificationRemoved(n: StatusBarNotification?) {
-        if (n != null) s.notices.gone(n.key)
-    }
-}
 
 /**
  * What the owner decided about one app. [off]: nothing of it leaves the phone. [bare]: the PC hears that something
