@@ -1,0 +1,45 @@
+- Sidekick and the PC
+  ok    com.uruj.sidekick is on the phone  (versionName=0.175)
+  ok    com.urujlabs.thumbolt is on the phone  (versionName=0.210)
+  ok    Thumbolt is the phone's keyboard
+        com.uruj.sidekick listens on 47111
+  ok    Sidekick is paired
+  ok    the keyboard is running
+- LinkWand is installed, not paired yet
+  ok    it says that pairing comes first
+  ok    and that the keyboard's copies wait for it
+  ok    until then a copy stays on the phone, as it says  (0)
+- Paired
+        com.urujlabs.linkwand listens on 33779
+        it was shown the old code and said so; trying again
+  ok    LinkWand is paired
+  ok    it says that Sidekick can go now
+  ok    a copy reaches the PC by itself
+  ok    once  (1)
+  ok    and the one from before stays where it was  (0)
+  ok    a copy on the PC can be pasted on the phone
+  ok    and the keyboard doesn't send it back  (0)
+- Sidekick goes
+  ok    it's gone, by the button in LinkWand
+  ok    and nothing speaks of it any more
+  ok    copies go on reaching the PC
+  ok    with copies to the PC switched off they don't go  (0)
+  ok    switched on again, they do
+  ok    and the one in between isn't sent later  (0)
+- The version before this one, for somebody who has only LinkWand and Thumbolt
+  ok    it is on the phone  (versionName=0.197)
+        com.urujlabs.linkwand listens on 47111
+  ok    it is paired
+  ok    a copy reaches the PC
+- This version over it
+  ok    it goes over the one before  (versionName=0.197, now versionName=0.262)
+  ok    the link is back by itself, with no new code
+  ok    a copy reaches the PC by itself
+  ok    once  (1)
+  ok    and the one from before isn't sent again  (1)
+  ok    a copy on the PC can be pasted on the phone
+  ok    and the keyboard doesn't send it back  (0)
+  ok    with copies to the PC switched off they don't go  (0)
+  ok    switched on again, they do
+  ok    and the one in between isn't sent later  (0)
+  ok    nothing crashed

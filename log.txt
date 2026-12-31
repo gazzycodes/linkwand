@@ -1,0 +1,600 @@
+12-31 18:28:50.623  6256  6256 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:28:50.718  6256  6256 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:28:51.825  6256  6256 D AndroidRuntime: Shutting down VM
+12-31 18:28:52.710  1099  1177 V WindowManagerShell: Transition requested (#22): android.os.BinderProxy@1a2dcc4 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 effectiveUid=10218 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.packageinstaller/com.android.packageinstaller.UninstallerActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=3 lastActiveTime=241496 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@533e7ad} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{47e8ae2 com.android.packageinstaller.UninstallerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 22 }
+12-31 18:28:53.990   670   692 V WindowManager: Sent Transition (#22) createdAt=12-31 18:28:52.707 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=10 effectiveUid=10218 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.google.android.packageinstaller/com.android.packageinstaller.UninstallerActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=3 lastActiveTime=241496 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{1731ceb Task{9c58b05 #10 type=standard A=10218:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 0 - 0, 0) topActivityInfo=ActivityInfo{1ee463c com.android.packageinstaller.UninstallerActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=true isVisible=true isVisibleRequested=true isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=true isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 22 }
+12-31 18:28:54.937  6291  6291 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:28:54.948  6291  6291 I AndroidRuntime: Using default boot image
+12-31 18:28:54.948  6291  6291 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:28:55.098  6291  6291 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:28:56.134  6291  6291 D AndroidRuntime: Shutting down VM
+12-31 18:28:57.188  3418  3418 I UninstallerActivity: Uninstalling extras=Bundle[{com.android.packageinstaller.extra.IS_CLONE_APP=false, com.android.packageinstaller.extra.APP_LABEL=Sidekick, com.android.packageinstaller.applicationInfo=ApplicationInfo{abd56df com.uruj.sidekick}, android.intent.extra.UNINSTALL_ALL_USERS=false, com.android.packageinstaller.extra.UNINSTALL_ID=-2147483647}]
+12-31 18:28:57.193   670   701 I ActivityManager: Force stopping com.uruj.sidekick appid=10216 user=0: deletePackageX
+12-31 18:28:57.194   670   728 I AppsFilter: interaction: PackageSetting{a8a783b com.android.microdroid.empty_payload/10211} -> PackageSetting{6840e67 com.uruj.sidekick/10216} BLOCKED
+12-31 18:28:57.196   670   701 I ActivityManager: Killing 3711:com.uruj.sidekick/u0a216 (adj 200): stop com.uruj.sidekick due to deletePackageX
+12-31 18:28:57.202   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10216 in package com.uruj.sidekick
+12-31 18:28:57.202   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10216 in package com.uruj.sidekick
+12-31 18:28:57.202   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10216 in package com.uruj.sidekick
+12-31 18:28:57.204   670   701 W ActivityTaskManager: Force removing ActivityRecord{132295677 u0 com.uruj.sidekick/.ui.MainActivity t8 f}}: app died, no saved state
+12-31 18:28:57.205   670   774 W UsageStatsService: Unexpected activity event reported! (com.uruj.sidekick/com.uruj.sidekick.ui.MainActivity event : 23 instanceId : 175595679)
+12-31 18:28:57.210   670   701 W NotificationService: com.uruj.sidekick:10216 trying to cancel notification for nonexistent pkg com.uruj.sidekick in user 0
+12-31 18:28:57.213  1408  1408 I NotificationListener: received notification removed event - com.uruj.sidekick#UserHandle{0},category=-1
+12-31 18:28:57.243   670  2389 V ActivityManager: Got obituary of 3711:com.uruj.sidekick
+12-31 18:28:57.679   670  1056 D BackgroundInstallControlService: handlePackageRemove: removing com.uruj.sidekick from 0
+12-31 18:28:57.690   670   728 I ActivityManager: Force stopping com.uruj.sidekick appid=10216 user=0: pkg removed
+12-31 18:28:57.730   670   807 V StorageManagerService: Package com.uruj.sidekick does not have legacy storage
+12-31 18:28:57.734  1261  1261 D CarrierSvcBindHelper: onPackageRemoved: com.uruj.sidekick
+12-31 18:28:57.734  1261  1519 I SatelliteAppTracker: onPackageRemoved : com.uruj.sidekick
+12-31 18:28:57.740  3418  3418 I UninstallFinish: Uninstall finished extras=Bundle[{android.content.pm.extra.STATUS=0, com.android.packageinstaller.extra.IS_CLONE_APP=false, android.content.pm.extra.PACKAGE_NAME=com.uruj.sidekick, com.android.packageinstaller.extra.APP_LABEL=Sidekick, com.android.packageinstaller.applicationInfo=Supplier{VAL_PARCELABLE@532+1468}, android.intent.extra.UNINSTALL_ALL_USERS=false, android.content.pm.extra.LEGACY_STATUS=1, com.android.packageinstaller.extra.UNINSTALL_ID=-2147483647, android.content.pm.extra.STATUS_MESSAGE=DELETE_SUCCEEDED}]
+12-31 18:28:57.790   670   777 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=com.uruj.sidekick
+12-31 18:28:57.791   670  1039 I AppWidgetServiceImpl: removeHostsAndProvidersForPackageLocked() pkg=com.uruj.sidekick userId=0
+12-31 18:28:57.801   670  1003 W WifiService: Couldn't get PackageInfo for package:com.uruj.sidekick
+12-31 18:28:57.801   670  1003 D WifiService: Remove settings for package:com.uruj.sidekick
+12-31 18:28:57.801   670  1003 D WifiConfigManager: Remove all networks for app ApplicationInfo{47a0c3e com.uruj.sidekick}
+12-31 18:28:57.801   670  1003 V WifiScanRequestProxy: Clearing scan request timestamps for uid=10216, packageName=com.uruj.sidekick
+12-31 18:28:57.817   670  1055 D ShortcutService: removing package: com.uruj.sidekick userId=0
+12-31 18:28:57.855   670  1003 I PasspointManager: No app ops listener found for com.uruj.sidekick
+12-31 18:28:57.856   670  1003 W WifiService: Couldn't get PackageInfo for package:com.uruj.sidekick
+12-31 18:28:57.856   670  1003 D WifiService: Remove settings for package:com.uruj.sidekick
+12-31 18:28:57.856   670  1003 D WifiConfigManager: Remove all networks for app ApplicationInfo{f3d198f com.uruj.sidekick}
+12-31 18:28:57.856   670  1003 V WifiScanRequestProxy: Clearing scan request timestamps for uid=10216, packageName=com.uruj.sidekick
+12-31 18:28:57.856   670  1003 I PasspointManager: No app ops listener found for com.uruj.sidekick
+12-31 18:28:57.901   670   670 I Telecom : CarModeTracker: Package com.uruj.sidekick is not tracked.: SSH.oR@AWM🔒
+12-31 18:28:57.973  1102  1209 W LightPackageInfoLiveData: Package "com.uruj.sidekick" not found for user UserHandle{0}
+12-31 18:28:58.002  1447  6358 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) com.uruj.sidekick
+12-31 18:28:58.056   670   692 V WindowManager:         {m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{161564574 u0 com.urujlabs.linkwand/.ui.MainActivity)/@0xa09e0c5 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffeeedf4 component=com.urujlabs.linkwand/.ui.MainActivity opt={t=FROM_STYLE mUserId=0}}
+12-31 18:28:58.062  1099  1177 V WindowManagerShell:         {m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{161564574 u0 com.urujlabs.linkwand/.ui.MainActivity)/@0x953f2db sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffeeedf4 component=com.urujlabs.linkwand/.ui.MainActivity opt={t=FROM_STYLE mUserId=0}}
+12-31 18:28:58.062  1099  1177 V WindowManagerShell: Transition doesn't have explicit remote, search filters for match for {id=24 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{228826351 u0 com.android.settings/.spa.SpaActivity)/@0x4c87fea sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffeeedf4 component=com.android.settings/.spa.SpaActivity opt={t=FROM_STYLE mUserId=0}},{m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{161564574 u0 com.urujlabs.linkwand/.ui.MainActivity)/@0x953f2db sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffeeedf4 component=com.urujlabs.linkwand/.ui.MainActivity opt={t=FROM_STYLE mUserId=0}}]}
+12-31 18:28:58.063  1099  1177 V WindowManagerShell: start default transition animation, info = {id=24 t=CLOSE f=0x0 trk=0 r=[0@Point(0, 0)] c=[{m=CLOSE f=FILLS_TASK leash=Surface(name=ActivityRecord{228826351 u0 com.android.settings/.spa.SpaActivity)/@0x4c87fea sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffeeedf4 component=com.android.settings/.spa.SpaActivity opt={t=FROM_STYLE mUserId=0}},{m=TO_FRONT f=FILLS_TASK leash=Surface(name=ActivityRecord{161564574 u0 com.urujlabs.linkwand/.ui.MainActivity)/@0x953f2db sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 bc=ffeeedf4 component=com.urujlabs.linkwand/.ui.MainActivity opt={t=FROM_STYLE mUserId=0}}]}
+12-31 18:28:58.073   670   670 I ConditionProviders: Disallowing condition provider com.uruj.sidekick (userSet: true)
+12-31 18:28:58.238   670   700 D LauncherAppsService: onPackageRemoved: triggering onPackageRemoved for user=UserHandle{0}, packageName=com.uruj.sidekick
+12-31 18:28:58.238   670   700 D LauncherAppsService: onPackageRemoved: Skipping - appId not allowed for user=UserHandle{0}, packageName=com.uruj.sidekick
+12-31 18:28:58.238   670   700 D LauncherAppsService: onPackageRemoved: triggering onPackageRemoved for user=UserHandle{0}, packageName=com.uruj.sidekick
+12-31 18:28:58.238   670   700 D LauncherAppsService: onPackageRemoved: triggering onPackageRemoved for user=UserHandle{0}, packageName=com.uruj.sidekick
+12-31 18:28:58.238  1408  1435 D LauncherAppsCallbackImpl: onPackageRemoved triggered for packageName=com.uruj.sidekick, user=UserHandle{0}
+12-31 18:28:58.238  1408  1435 D PackageUpdatedTask: Package updated: mOp=REMOVE packages=[com.uruj.sidekick], user=UserHandle{0}
+12-31 18:28:58.241  1408  1435 D PackageUpdatedTask: REMOVE: removing package=com.uruj.sidekick
+12-31 18:28:58.243  1408  1435 D PackageUpdatedTask: OP_REMOVE: removing packages=[com.uruj.sidekick]
+12-31 18:28:58.243  1408  1435 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[com.uruj.sidekick] removedComponents=[]]
+12-31 18:28:58.373  1902  1902 I AiAiEcho: AppFetcherImplV2 onPackageRemoved com.uruj.sidekick.
+12-31 18:28:58.377  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.377  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.377  1099  1563 W ResourcesManager: failed to preload asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.377  1099  1563 W ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.377  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.377  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.377  1099  1563 E ResourcesManager: failed to add asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.377  1099  1563 E ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.377  1099  1563 E Notification: ApplicationInfo ApplicationInfo{996e4d9 com.uruj.sidekick} not found
+12-31 18:28:58.378  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.378  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.378  1099  1563 W ResourcesManager: failed to preload asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.378  1099  1563 W ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.378  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.378  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.378  1099  1563 E ResourcesManager: failed to add asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.378  1099  1563 E ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.390  1099  1563 W PackageManager: Failure retrieving resources for com.uruj.sidekick
+12-31 18:28:58.396  1917  2495 D MediaProvider: Deleted 0 Android/media items belonging to com.uruj.sidekick on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-31 18:28:58.397  1917  2495 I FuseDaemon: Successfully deleted rows in leveldb for owner_id:  and ownerPackageIdentifier: com.uruj.sidekick::0
+12-31 18:28:58.417   670   802 I ImeTracker: com.urujlabs.linkwand:7239e334: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-31 18:28:58.472  1408  1408 I NotificationListener: received notification removed event - com.uruj.sidekick#UserHandle{0},category=-1
+12-31 18:28:58.573  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.573  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.574  1099  1563 W ResourcesManager: failed to preload asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.574  1099  1563 W ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.574  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.574  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.574  1099  1563 E ResourcesManager: failed to add asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.574  1099  1563 E ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.604  1595  6368 I Blockstore: [PackageIntentOperation] Deleted restore credential for package com.uruj.sidekick is successful: true [CONTEXT service_id=258 ]
+12-31 18:28:58.604  1595  6368 I Blockstore: [DataStoreImpl] Clearing all the Blockstore Data for package com.uruj.sidekick [CONTEXT service_id=258 ]
+12-31 18:28:58.606  1595  6368 I Blockstore: [DataStoreImpl] Removing Blockstore data for packages [com.uruj.sidekick] [CONTEXT service_id=258 ]
+12-31 18:28:58.620  1099  1563 W PackageManager: Failure retrieving resources for com.uruj.sidekick
+12-31 18:28:58.620  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.620  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.625  1102  1102 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for com.uruj.sidekick for u0
+12-31 18:28:58.626  1917  2495 D MediaGrants: Removed 0 media_grants for 0 user for [com.uruj.sidekick]. Reason: Package orphaned
+12-31 18:28:58.635  1099  1563 W ResourcesManager: failed to preload asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.635  1099  1563 W ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.635  1099  1563 W ziparchive: Unable to open '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': No such file or directory
+12-31 18:28:58.635  1099  1563 E ndroid.systemui: Failed to open APK '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk': I/O error
+12-31 18:28:58.638  1099  1563 E ResourcesManager: failed to add asset path '/data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk'
+12-31 18:28:58.638  1099  1563 E ResourcesManager: java.io.IOException: Failed to load asset path /data/app/~~JKN9CJrfJdoDioSOgpTXuw==/com.uruj.sidekick-CrrPOgNalC7bMfv1tFwdYA==/base.apk
+12-31 18:28:58.638  1099  1563 W PackageManager: Failure retrieving resources for com.uruj.sidekick
+12-31 18:28:58.844  4522  4522 I ImeTracker: com.urujlabs.linkwand:7239e334: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-31 18:28:58.979  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:28:59.294  1595  6143 I Icing   : doRemovePackageData com.uruj.sidekick
+12-31 18:29:00.225  1595  6369 W SQLiteLog: (28) double-quoted string literal: "com.uruj.sidekick"
+12-31 18:29:00.307   670  1591 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=com.urujlabs.linkwand/.ui.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-31 18:29:00.313  1099  1177 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}, wasVisible=true
+12-31 18:29:03.406  6570  6570 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:03.410  6570  6570 I AndroidRuntime: Using default boot image
+12-31 18:29:03.410  6570  6570 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:03.498  6570  6570 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:04.525  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@37364; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 632 - 1038, 632); boundsInWindow: Rect(42, 632 - 1038, 632); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.525  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d732; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 648 - 1038, 648); boundsInWindow: Rect(42, 648 - 1038, 648); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.531  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@432d7; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 1821 - 1038, 1821); boundsInWindow: Rect(42, 1821 - 1038, 1821); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.537  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@47a2a; boundsInParent: Rect(0, 0 - 110, 110); boundsInScreen: Rect(74, 2347 - 184, 2337); boundsInWindow: Rect(74, 2347 - 184, 2337); packageName: com.urujlabs.linkwand; className: android.widget.FrameLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.537  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4856d; boundsInParent: Rect(0, 0 - 788, 97); boundsInScreen: Rect(218, 2354 - 1006, 2337); boundsInWindow: Rect(218, 2354 - 1006, 2337); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.537  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@49471; boundsInParent: Rect(0, 0 - 996, 3); boundsInScreen: Rect(42, 2484 - 1038, 2337); boundsInWindow: Rect(42, 2484 - 1038, 2337); packageName: com.urujlabs.linkwand; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.537  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@49832; boundsInParent: Rect(0, 0 - 996, 163); boundsInScreen: Rect(42, 2487 - 1038, 2337); boundsInWindow: Rect(42, 2487 - 1038, 2337); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.537  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4b63a; boundsInParent: Rect(0, 0 - 996, 3); boundsInScreen: Rect(42, 2650 - 1038, 2337); boundsInWindow: Rect(42, 2650 - 1038, 2337); packageName: com.urujlabs.linkwand; className: android.view.View; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.537  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4b9fb; boundsInParent: Rect(0, 0 - 996, 163); boundsInScreen: Rect(42, 2653 - 1038, 2337); boundsInWindow: Rect(42, 2653 - 1038, 2337); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.538  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4d803; boundsInParent: Rect(0, 0 - 996, 174); boundsInScreen: Rect(42, 2816 - 1038, 2337); boundsInWindow: Rect(42, 2816 - 1038, 2337); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.538  6570  6570 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@4e707; boundsInParent: Rect(0, 0 - 996, 153); boundsInScreen: Rect(42, 2990 - 1038, 2337); boundsInWindow: Rect(42, 2990 - 1038, 2337); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:29:04.579  6570  6570 D AndroidRuntime: Shutting down VM
+12-31 18:29:06.757   670   692 V WindowManager:         {WCT{RemoteToken{1731ceb Task{9c58b05 #10 type=standard A=10218:com.urujlabs.linkwand}}} m=TO_BACK f=NONE leash=Surface(name=Task=10)/@0xd22532 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1}
+12-31 18:29:07.834   670   802 W InputMethodManagerService: Delegator package does not match. Ignoring startStylusHandwriting
+12-31 18:29:09.806  6611  6611 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:09.809  6611  6611 I AndroidRuntime: Using default boot image
+12-31 18:29:09.809  6611  6611 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:09.901  6611  6611 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:10.941  6611  6611 D AndroidRuntime: Shutting down VM
+12-31 18:29:12.903  6646  6646 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:12.909  6646  6646 I AndroidRuntime: Using default boot image
+12-31 18:29:12.909  6646  6646 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:13.012  6646  6646 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:14.037  6646  6646 D AndroidRuntime: Shutting down VM
+12-31 18:29:15.954  6690  6690 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:15.957  6690  6690 I AndroidRuntime: Using default boot image
+12-31 18:29:15.957  6690  6690 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:16.045  6690  6690 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:17.091  6690  6690 D AndroidRuntime: Shutting down VM
+12-31 18:29:19.000  6706  6706 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:19.003  6706  6706 I AndroidRuntime: Using default boot image
+12-31 18:29:19.003  6706  6706 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:19.089  6706  6706 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:20.113  6706  6706 D AndroidRuntime: Shutting down VM
+12-31 18:29:22.024  6722  6722 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:22.027  6722  6722 I AndroidRuntime: Using default boot image
+12-31 18:29:22.027  6722  6722 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:22.110  6722  6722 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:23.133  6722  6722 D AndroidRuntime: Shutting down VM
+12-31 18:29:25.060  6738  6738 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:25.063  6738  6738 I AndroidRuntime: Using default boot image
+12-31 18:29:25.063  6738  6738 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:25.147  6738  6738 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:26.175  6738  6738 D AndroidRuntime: Shutting down VM
+12-31 18:29:28.088  6753  6753 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:28.091  6753  6753 I AndroidRuntime: Using default boot image
+12-31 18:29:28.091  6753  6753 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:28.178  6753  6753 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:29.232  6753  6753 D AndroidRuntime: Shutting down VM
+12-31 18:29:31.140  6768  6768 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:31.143  6768  6768 I AndroidRuntime: Using default boot image
+12-31 18:29:31.143  6768  6768 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:31.241  6768  6768 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:29:32.271  6768  6768 D AndroidRuntime: Shutting down VM
+12-31 18:29:36.183  6787  6787 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:36.186  6787  6787 I AndroidRuntime: Using default boot image
+12-31 18:29:36.186  6787  6787 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:36.277  6787  6787 D AndroidRuntime: Calling main entry Copy
+12-31 18:29:36.295  6787  6787 I AndroidRuntime: VM exiting with result code 0.
+12-31 18:29:36.533  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}(0)
+12-31 18:29:36.533  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}(0)
+12-31 18:29:36.533  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}(0)
+12-31 18:29:36.575  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:29:38.640  6804  6804 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:38.645  6804  6804 I AndroidRuntime: Using default boot image
+12-31 18:29:38.645  6804  6804 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:38.920  6804  6804 D AndroidRuntime: Calling main entry Copy
+12-31 18:29:38.956  6804  6804 I AndroidRuntime: VM exiting with result code 0.
+12-31 18:29:45.257  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}(0)
+12-31 18:29:45.257  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}(0)
+12-31 18:29:45.257  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}(0)
+12-31 18:29:45.302  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:29:48.137  6818  6818 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:48.140  6818  6818 I AndroidRuntime: Using default boot image
+12-31 18:29:48.140  6818  6818 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:48.223  6818  6818 D AndroidRuntime: Calling main entry Copy
+12-31 18:29:48.238  6818  6818 I AndroidRuntime: VM exiting with result code 0.
+12-31 18:29:48.328   670   728 I AppsFilter: interaction: PackageSetting{a8a783b com.android.microdroid.empty_payload/10211} -> PackageSetting{632e12d com.urujlabs.linkwand/10218} BLOCKED
+12-31 18:29:48.329   670   701 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10218 user=-1: deletePackageX
+12-31 18:29:48.332   670   701 I ActivityManager: Killing 4522:com.urujlabs.linkwand/u0a218 (adj 100): stop com.urujlabs.linkwand due to deletePackageX
+12-31 18:29:48.336   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10218 in package com.urujlabs.linkwand
+12-31 18:29:48.336   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10218 in package com.urujlabs.linkwand
+12-31 18:29:48.336   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10218 in package com.urujlabs.linkwand
+12-31 18:29:48.337   670   701 W ActivityTaskManager: Force removing ActivityRecord{161564574 u0 com.urujlabs.linkwand/.ui.MainActivity t10 f}}: app died, no saved state
+12-31 18:29:48.337   670   774 W UsageStatsService: Unexpected activity event reported! (com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity event : 23 instanceId : 100343590)
+12-31 18:29:48.361   670  2382 V ActivityManager: Got obituary of 4522:com.urujlabs.linkwand
+12-31 18:29:48.402  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:29:48.692   670  1056 D BackgroundInstallControlService: handlePackageRemove: removing com.urujlabs.linkwand from 0
+12-31 18:29:48.716   670   728 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10218 user=0: pkg removed
+12-31 18:29:48.767  1261  1519 I SatelliteAppTracker: onPackageRemoved : com.urujlabs.linkwand
+12-31 18:29:48.792  1261  1261 D CarrierSvcBindHelper: onPackageRemoved: com.urujlabs.linkwand
+12-31 18:29:48.808   670  1003 W WifiService: Couldn't get PackageInfo for package:com.urujlabs.linkwand
+12-31 18:29:48.808   670  1003 D WifiService: Remove settings for package:com.urujlabs.linkwand
+12-31 18:29:48.808   670  1003 D WifiConfigManager: Remove all networks for app ApplicationInfo{acd2e2a com.urujlabs.linkwand}
+12-31 18:29:48.808   670  1003 V WifiScanRequestProxy: Clearing scan request timestamps for uid=10218, packageName=com.urujlabs.linkwand
+12-31 18:29:48.808   670  1003 I PasspointManager: No app ops listener found for com.urujlabs.linkwand
+12-31 18:29:48.826   670  1039 I AppWidgetServiceImpl: removeHostsAndProvidersForPackageLocked() pkg=com.urujlabs.linkwand userId=0
+12-31 18:29:48.851   670   807 V StorageManagerService: Package com.urujlabs.linkwand does not have legacy storage
+12-31 18:29:48.921   670   777 I RollbackManager: broadcast=ACTION_PACKAGE_FULLY_REMOVED pkg=com.urujlabs.linkwand
+12-31 18:29:48.922   670  1003 W WifiService: Couldn't get PackageInfo for package:com.urujlabs.linkwand
+12-31 18:29:48.922   670  1003 D WifiService: Remove settings for package:com.urujlabs.linkwand
+12-31 18:29:48.922   670  1003 D WifiConfigManager: Remove all networks for app ApplicationInfo{9d13e71 com.urujlabs.linkwand}
+12-31 18:29:48.922   670  1003 V WifiScanRequestProxy: Clearing scan request timestamps for uid=10218, packageName=com.urujlabs.linkwand
+12-31 18:29:48.922   670  1003 I PasspointManager: No app ops listener found for com.urujlabs.linkwand
+12-31 18:29:48.929   670  1055 D ShortcutService: removing package: com.urujlabs.linkwand userId=0
+12-31 18:29:48.955   670   670 I Telecom : CarModeTracker: Package com.urujlabs.linkwand is not tracked.: SSH.oR@AW0🔒
+12-31 18:29:48.958   670   670 I ConditionProviders: Disallowing condition provider com.urujlabs.linkwand (userSet: true)
+12-31 18:29:49.120   670   700 D LauncherAppsService: onPackageRemoved: triggering onPackageRemoved for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:49.120   670   700 D LauncherAppsService: onPackageRemoved: Skipping - appId not allowed for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:49.120   670   700 D LauncherAppsService: onPackageRemoved: triggering onPackageRemoved for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:49.125  1902  1902 I AiAiEcho: AppFetcherImplV2 onPackageRemoved com.urujlabs.linkwand.
+12-31 18:29:49.150   670   700 D LauncherAppsService: onPackageRemoved: triggering onPackageRemoved for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:49.151  1408  1435 D LauncherAppsCallbackImpl: onPackageRemoved triggered for packageName=com.urujlabs.linkwand, user=UserHandle{0}
+12-31 18:29:49.151  1408  1435 D PackageUpdatedTask: Package updated: mOp=REMOVE packages=[com.urujlabs.linkwand], user=UserHandle{0}
+12-31 18:29:49.281  1408  1435 D PackageUpdatedTask: REMOVE: removing package=com.urujlabs.linkwand
+12-31 18:29:49.306  1408  1435 D PackageUpdatedTask: OP_REMOVE: removing packages=[com.urujlabs.linkwand]
+12-31 18:29:49.306  1408  1435 D ModelWriter: removing items from db . Reason: [removed because the corresponding package or component is removed. mOp=3 removedPackages=[com.urujlabs.linkwand] removedComponents=[]]
+12-31 18:29:49.490   670   757 D InstallDependencyHelper: No missing dependency for com.urujlabs.linkwand
+12-31 18:29:49.517  1102  1102 D PersistedStoragePackageUninstalledReceiver: Received android.intent.action.PACKAGE_FULLY_REMOVED for com.urujlabs.linkwand for u0
+12-31 18:29:49.689   670  3451 I ArtService: Adjusting the compiler filter for 'com.urujlabs.linkwand' from 'speed-profile' to 'verify' because there is no valid profile
+12-31 18:29:49.785  1917  2495 D MediaProvider: Deleted 0 Android/media items belonging to com.urujlabs.linkwand on /data/user/0/com.google.android.providers.media.module/databases/external.db
+12-31 18:29:49.785  1917  2495 I FuseDaemon: Successfully deleted rows in leveldb for owner_id:  and ownerPackageIdentifier: com.urujlabs.linkwand::0
+12-31 18:29:49.801  1917  2495 D MediaGrants: Removed 0 media_grants for 0 user for [com.urujlabs.linkwand]. Reason: Package orphaned
+12-31 18:29:49.833  6316  6318 I artd    : GetBestInfo: /data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/base.apk has no usable artifacts
+12-31 18:29:49.918  6316  6317 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/base.apk --oat-fd=8 --oat-location=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:com.urujlabs.linkwand,app-version-name:0.197,app-version-code:197,art-version:360527520
+12-31 18:29:49.918  6316  6317 I artd    : Opened FDs: 7:/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/base.apk 8:/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/oat/x86_64/base.odex.lZz3rU.tmp 9:/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/oat/x86_64/base.vdex.TiKc0C.tmp 10:/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/oat/x86_64/base.odex.swap.5uXRWq.tmp 
+12-31 18:29:49.951  1447  6870 I ProximityAuth: [RecentAppsMediator] Package removed: (user=UserHandle{0}) com.urujlabs.linkwand
+12-31 18:29:50.194  1595  6861 I Blockstore: [PackageIntentOperation] Deleted restore credential for package com.urujlabs.linkwand is successful: true [CONTEXT service_id=258 ]
+12-31 18:29:50.202  1595  6861 I Blockstore: [DataStoreImpl] Clearing all the Blockstore Data for package com.urujlabs.linkwand [CONTEXT service_id=258 ]
+12-31 18:29:50.204  1595  6861 I Blockstore: [DataStoreImpl] Removing Blockstore data for packages [com.urujlabs.linkwand] [CONTEXT service_id=258 ]
+12-31 18:29:50.251  6884  6884 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/base.apk --oat-fd=8 --oat-location=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:com.urujlabs.linkwand,app-version-name:0.197,app-version-code:197,art-version:360527520
+12-31 18:29:50.285  6884  6884 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw== --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-name:com.urujlabs.linkwand,app-version-name:0.197,app-version-code:197,art-version:360527520
+12-31 18:29:50.521  1595  6892 W SQLiteLog: (28) double-quoted string literal: "com.urujlabs.linkwand"
+12-31 18:29:50.626  1595  6859 I Icing   : doRemovePackageData com.urujlabs.linkwand
+12-31 18:29:50.884   670  3451 I ArtService: Dexopt result: [packageName = com.urujlabs.linkwand] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=953, dex2oatCpuTimeMillis=190, sizeBytes=64084, sizeBeforeBytes=0, extendedStatusFlags=[]}
+12-31 18:29:51.012   670   728 D BackupManagerService: [UserID:0] restoreAtInstall pkg=com.urujlabs.linkwand token=4 restoreSet=0
+12-31 18:29:51.014   670   728 I PackageManager: installation completed for package:com.urujlabs.linkwand. Final code path: /data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==
+12-31 18:29:51.015   670   728 I AppsFilter: interaction: PackageSetting{272fc65 com.android.microdroid.empty_payload/10211} -> PackageSetting{917adee com.urujlabs.linkwand/10219} BLOCKED
+12-31 18:29:51.021   670  1064 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10219, mPackageName='com.urujlabs.linkwand, mAppProcessToken='null'}
+12-31 18:29:51.021  1261  1519 I SatelliteAppTracker: onPackageAdded : com.urujlabs.linkwand
+12-31 18:29:51.026  1261  1261 D CarrierSvcBindHelper: onPackageAdded: com.urujlabs.linkwand
+12-31 18:29:51.030   670  1056 D BackgroundInstallControlService: handlePackageAdd: checking com.urujlabs.linkwand
+12-31 18:29:51.030   670  1056 D BackgroundInstallControlService: handlePackageAdd com.urujlabs.linkwand: installer (null) doesn't have INSTALL_PACKAGES permission, skipping
+12-31 18:29:51.035   538   758 D NativePermissionController: updatePackagesForUid, UidPackageState{uid: 10219, packageNames: [com.urujlabs.linkwand]}
+12-31 18:29:51.077   670  1055 D ShortcutService: adding package: com.urujlabs.linkwand userId=0
+12-31 18:29:51.082  1408  1435 D SessionCommitReceiver: Removing unneeded PromiseIcon for package: com.urujlabs.linkwand, install reason: 0, alreadyAddedPromiseIcon: false
+12-31 18:29:51.094  1102  1102 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.urujlabs.linkwand, current user: UserHandle{0}, packageChangeEvent: NEW_INSTALL, intent user: UserHandle{0}
+12-31 18:29:51.111   670   670 I AppsFilter: interaction: PackageSetting{f7b4b2 com.android.microdroid.empty_payload/10211} -> PackageSetting{6325c03 com.urujlabs.linkwand/10219} BLOCKED
+12-31 18:29:51.137  1261  1519 I SatelliteAppTracker: onPackageModified : com.urujlabs.linkwand
+12-31 18:29:51.155  1261  1517 D ImsResolver: maybeAddedImsService, packageName: com.urujlabs.linkwand
+12-31 18:29:51.155  1261  1517 V ImsResolver: searchForImsServices: package=com.urujlabs.linkwand, users=[UserHandle{0}]
+12-31 18:29:51.155  1261  1517 V ImsResolver: searchForImsServices: package=com.urujlabs.linkwand, users=[UserHandle{0}]
+12-31 18:29:51.171  1261  1261 W VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain com.urujlabs.linkwand
+12-31 18:29:51.180  1261  1261 D CarrierSvcBindHelper: onPackageModified: com.urujlabs.linkwand
+12-31 18:29:51.207  6316  6316 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-31 18:29:51.384  1595  6861 I Blockstore: [DataStoreImpl] Clearing Blockstore Data for package com.urujlabs.linkwand [CONTEXT service_id=258 ]
+12-31 18:29:51.567   670   700 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:51.570  1902  1902 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.urujlabs.linkwand], userId:[0], reason:[package is added.].
+12-31 18:29:51.683  1447  6871 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.urujlabs.linkwand
+12-31 18:29:51.692  1447  6887 I FontLog : Package com.urujlabs.linkwand has no metadata [CONTEXT service_id=132 ]
+12-31 18:29:51.740  1261  1517 D ImsResolver: maybeAddedImsService, packageName: com.urujlabs.linkwand
+12-31 18:29:51.743   670  1055 D ShortcutService: changing package: com.urujlabs.linkwand userId=0
+12-31 18:29:51.756   670   700 D LauncherAppsService: onPackageAdded: Skipping - package filtered for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:51.756   670   700 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:51.756   670   700 D LauncherAppsService: onPackageAdded: triggering onPackageAdded for user=UserHandle{0}, packageName=com.urujlabs.linkwand
+12-31 18:29:51.763  1408  1435 D LauncherAppsCallbackImpl: onPackageAdded triggered for packageName=com.urujlabs.linkwand, user=UserHandle{0}
+12-31 18:29:51.763  1408  1435 D PackageUpdatedTask: Package updated: mOp=ADD packages=[com.urujlabs.linkwand], user=UserHandle{0}
+12-31 18:29:51.780   670  1386 V SplashScreenExceptionList: SplashScreen checking exception for package com.urujlabs.linkwand (target sdk:35) -> false
+12-31 18:29:51.781  1902  6235 I AiAiEcho: AppIndexer Package:[com.urujlabs.linkwand] UserProfile:[0] Enabled:[true].
+12-31 18:29:51.781  1902  6235 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.urujlabs.linkwand], userId:[0], reason:[package is updated.].
+12-31 18:29:51.784   670  1386 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=com.urujlabs.linkwand/.ui.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=0
+12-31 18:29:51.787  1099  1177 V WindowManagerShell: Transition requested (#27): android.os.BinderProxy@e03fe00 TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10219 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=300571 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{android.window.IWindowContainerToken$Stub$Proxy@3175639} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{64b447e com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 27 }
+12-31 18:29:51.792   670  1591 I AppsFilter: interaction: PackageSetting{f7b4b2 com.android.microdroid.empty_payload/10211} -> PackageSetting{faefdc9 com.urujlabs.linkwand/10219} BLOCKED
+12-31 18:29:51.823  1261  1517 V ImsResolver: searchForImsServices: package=com.urujlabs.linkwand, users=[UserHandle{0}]
+12-31 18:29:51.823  1261  1517 V ImsResolver: searchForImsServices: package=com.urujlabs.linkwand, users=[UserHandle{0}]
+12-31 18:29:51.828  1261  1261 D SatelliteController: packageStateChanged: package:com.urujlabs.linkwand DefaultSmsPackageName:com.google.android.apps.messaging
+12-31 18:29:51.834   670  1039 I AppWidgetServiceImpl: Updating package stopped masked state for uid 10219 package com.urujlabs.linkwand isStopped false
+12-31 18:29:51.923  6973  6973 I ujlabs.linkwand: Using CollectorTypeCMC GC.
+12-31 18:29:51.923  6973  6973 W ujlabs.linkwand: Unexpected CPU variant for x86: x86_64.
+12-31 18:29:51.923  6973  6973 W ujlabs.linkwand: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-31 18:29:51.934  6973  6973 E ujlabs.linkwand: Not starting debugger since process cannot load the jdwp agent.
+12-31 18:29:52.164   670  1386 D CoreBackPreview: Window{4fc1b89 u0 Splash Screen com.urujlabs.linkwand}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@48bfaae, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-31 18:29:52.205   670   695 W system_server: Long monitor contention with owner android.imms2 (803) at void com.android.server.inputmethod.InputMethodManagerService$MyPackageMonitor.onFinishPackageChangesInternal()(InputMethodManagerService.java:949) waiters=0 in void com.android.server.inputmethod.InputMethodManagerService$LocalServiceImpl.reportImeControl(android.os.IBinder) for 132ms
+12-31 18:29:52.379   670   702 I ActivityManager: Start proc 6973:com.urujlabs.linkwand/u0a219 for next-top-activity {com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}
+12-31 18:29:52.480  6973  6973 D nativeloader: Configuring clns-9 for other apk /data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.urujlabs.linkwand
+12-31 18:29:52.492  6973  6973 I ujlabs.linkwand: AssetManager2(0x77ca83f1e3d8) locale list changing from [] to [en-US]
+12-31 18:29:52.505  6973  6973 V GraphicsEnvironment: com.urujlabs.linkwand is not listed in per-application setting
+12-31 18:29:52.506  6973  6973 V GraphicsEnvironment: com.urujlabs.linkwand is not listed in ANGLE allowlist or settings, returning default
+12-31 18:29:52.509  1408  1435 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[com.urujlabs.linkwand], user=UserHandle{0}
+12-31 18:29:52.731   670   692 V WindowManager: Sent Transition (#27) createdAt=12-31 18:29:51.772 via request=TransitionRequestInfo { type = OPEN, triggerTask = TaskInfo{userId=0 taskId=11 effectiveUid=10219 displayId=0 isRunning=true baseIntent=Intent { flg=0x10000000 cmp=com.urujlabs.linkwand/.ui.MainActivity } baseActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} origActivity=null realActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity} numActivities=1 lastActiveTime=300571 supportsMultiWindow=true resizeMode=1 isResizeable=true minWidth=-1 minHeight=-1 defaultMinSize=220 token=WCT{RemoteToken{b2525f6 Task{5d03a82 #11 type=standard A=10219:com.urujlabs.linkwand}}} topActivityType=1 pictureInPictureParams=null shouldDockBigOverlays=false launchIntoPipHostTaskId=-1 lastParentTaskIdBeforePip=-1 displayCutoutSafeInsets=Rect(0, 128 - 0, 0) topActivityInfo=ActivityInfo{2a64df7 com.urujlabs.linkwand.ui.MainActivity} launchCookies=[] positionInParent=Point(0, 0) parentTaskId=-1 isFocused=false isVisible=false isVisibleRequested=false isTopActivityNoDisplay=false isSleeping=false locusId=null displayAreaFeatureId=1 isTopActivityTransparent=false isActivityStackTransparent=false lastNonFullscreenBounds=Rect(276, 692 - 804, 1772) capturedLink=null capturedLinkTimestamp=0 requestedVisibleTypes=-9 topActivityRequestOpenInBrowserEducationTimestamp=0 appCompatTaskInfo=AppCompatTaskInfo { topActivityInSizeCompat=false eligibleForLetterboxEducation= false isLetterboxEducationEnabled= true isLetterboxDoubleTapEnabled= false eligibleForUserAspectRatioButton= false topActivityBoundsLetterboxed= false isFromLetterboxDoubleTap= false topActivityLetterboxVerticalPosition= -1 topActivityLetterboxHorizontalPosition= -1 topActivityLetterboxWidth=-1 topActivityLetterboxHeight=-1 topActivityAppBounds=Rect(0, 0 - 1080, 2400) isUserFullscreenOverrideEnabled=false isSystemFullscreenOverrideEnabled=false hasMinAspectRatioOverride=false topActivityLetterboxBounds=null cameraCompatTaskInfo=CameraCompatTaskInfo { freeformCameraCompatMode=inactive}} topActivityMainWindowFrame=null}, pipChange = null, remoteTransition = null, displayChange = null, flags = 0, debugId = 27 }
+12-31 18:29:52.732   670   692 V WindowManager:         {WCT{RemoteToken{b2525f6 Task{5d03a82 #11 type=standard A=10219:com.urujlabs.linkwand}}} m=OPEN f=NONE leash=Surface(name=Task=11)/@0x3498e09 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1},
+12-31 18:29:52.785  6973  6973 I ujlabs.linkwand: AssetManager2(0x77ca83f19298) locale list changing from [] to [en-US]
+12-31 18:29:53.360   670  2381 D CoreBackPreview: Window{5932256 u0 com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}: Setting back callback OnBackInvokedCallbackInfo{mCallback=android.window.IOnBackInvokedCallback$Stub$Proxy@648e7c4, mPriority=0, mIsAnimationCallback=false, mOverrideBehavior=0}
+12-31 18:29:54.473   670   692 I ActivityTaskManager: Displayed com.urujlabs.linkwand/.ui.MainActivity for user 0: +2s699ms
+12-31 18:29:55.240   670  1227 D CoreBackPreview: Window{4fc1b89 u0 Splash Screen com.urujlabs.linkwand EXITING}: Setting back callback null
+12-31 18:29:55.885   670   802 I ImeTracker: com.urujlabs.linkwand:afa9b40: onRequestHide at ORIGIN_SERVER reason HIDE_UNSPECIFIED_WINDOW fromUser false
+12-31 18:29:55.886  6973  6973 I ImeTracker: com.urujlabs.linkwand:afa9b40: onCancelled at PHASE_CLIENT_ALREADY_HIDDEN
+12-31 18:29:59.091  7031  7031 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:29:59.094  7031  7031 I AndroidRuntime: Using default boot image
+12-31 18:29:59.094  7031  7031 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:29:59.181  7031  7031 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:00.210  7031  7031 I AccessibilityNodeInfoDumper: Skipping invisible child: android.view.accessibility.AccessibilityNodeInfo@d794; boundsInParent: Rect(0, 0 - 996, 0); boundsInScreen: Rect(42, 1220 - 1038, 1220); boundsInWindow: Rect(42, 1220 - 1038, 1220); packageName: com.urujlabs.linkwand; className: android.widget.LinearLayout; text: null; error: null; maxTextLength: -1; stateDescription: null; contentDescription: null; tooltipText: null; containerTitle: null; viewIdResName: null; uniqueId: null; checkable: false; checked: false; focusable: false; focused: false; selected: false; clickable: false; longClickable: false; contextClickable: false; enabled: true; password: false; scrollable: false; granularScrollingSupported: false; importantForAccessibility: false; visible: false; actions: [AccessibilityAction: ACTION_SELECT - null, AccessibilityAction: ACTION_CLEAR_SELECTION - null, AccessibilityAction: ACTION_ACCESSIBILITY_FOCUS - null, AccessibilityAction: ACTION_SHOW_ON_SCREEN - null]; isTextSelectable: false
+12-31 18:30:00.213  7031  7031 D AndroidRuntime: Shutting down VM
+12-31 18:30:01.100   670  2387 I WifiService: acquireMulticastLock uid=10219 tag=linkwand
+12-31 18:30:01.332   614   661 I CameraService: CameraService::connect call (PID 6973 "com.urujlabs.linkwand", camera ID 10) and Camera API version 2
+12-31 18:30:01.333   614   661 I Camera2ClientBase: Camera 10: Opened. Client: com.urujlabs.linkwand (PID 6973, UID 10219)
+12-31 18:30:02.084  6973  6979 I ujlabs.linkwand: Background concurrent mark compact GC freed 2326KB AllocSpace bytes, 10(1968KB) LOS objects, 49% free, 4344KB/8689KB, paused 708us,6.789ms total 47.355ms
+12-31 18:30:03.473   670  1227 I ActivityManager: Background started FGS: Allowed [callingPackage: com.urujlabs.linkwand; callingUid: 10219; uidState: TOP ; uidBFSL: [BFSL]; intent: Intent { xflg=0x4 cmp=com.urujlabs.linkwand/.app.LinkService }; code:PROC_STATE_TOP; tempAllowListReason:<null>; allowWiu:12; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-31 18:30:03.477   670  1227 I WifiService: releaseMulticastLock uid=10219 tag=linkwand
+12-31 18:30:03.482  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}(0)
+12-31 18:30:03.483  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}(0)
+12-31 18:30:03.483  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}(0)
+12-31 18:30:03.693  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:30:03.696  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:30:04.383  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}(0)
+12-31 18:30:04.384  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}(0)
+12-31 18:30:04.384  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}(0)
+12-31 18:30:04.522   670  1228 I ActivityTaskManager: START u0 {flg=0x10000000 xflg=0x4 cmp=com.urujlabs.linkwand/.ui.MainActivity} with LAUNCH_SINGLE_TASK from uid 0 (BAL_ALLOW_ALLOWLISTED_UID) result code=3
+12-31 18:30:04.523  1099  1177 D WindowManagerShell: onActivityRestartAttempt: topActivity=ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity}, wasVisible=true
+12-31 18:30:04.590  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:30:06.438   670  4867 E SettingsToPropertiesMapper: invalid flag name: InputMethodManager__hide_ime_when_no_editor_focus
+12-31 18:30:06.699  7113  7113 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:06.706  7113  7113 I AndroidRuntime: Using default boot image
+12-31 18:30:06.706  7113  7113 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:06.908  7113  7113 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:07.962  7113  7113 D AndroidRuntime: Shutting down VM
+12-31 18:30:08.874  7136  7136 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:08.878  7136  7136 I AndroidRuntime: Using default boot image
+12-31 18:30:08.878  7136  7136 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:08.963  7136  7136 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:09.986  7136  7136 D AndroidRuntime: Shutting down VM
+12-31 18:30:10.907  7151  7151 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:10.912  7151  7151 I AndroidRuntime: Using default boot image
+12-31 18:30:10.912  7151  7151 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:10.999  7151  7151 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:12.024  7151  7151 D AndroidRuntime: Shutting down VM
+12-31 18:30:13.955  7177  7177 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:13.958  7177  7177 I AndroidRuntime: Using default boot image
+12-31 18:30:13.958  7177  7177 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:14.048  7177  7177 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:15.078  7177  7177 D AndroidRuntime: Shutting down VM
+12-31 18:30:15.996  7192  7192 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:15.999  7192  7192 I AndroidRuntime: Using default boot image
+12-31 18:30:16.000  7192  7192 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:16.086  7192  7192 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:17.122  7192  7192 D AndroidRuntime: Shutting down VM
+12-31 18:30:18.029  7207  7207 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:18.032  7207  7207 I AndroidRuntime: Using default boot image
+12-31 18:30:18.032  7207  7207 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:18.119  7207  7207 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:19.173  7207  7207 D AndroidRuntime: Shutting down VM
+12-31 18:30:21.118  7228  7228 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:21.121  7228  7228 I AndroidRuntime: Using default boot image
+12-31 18:30:21.121  7228  7228 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:21.212  7228  7228 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:22.243  7228  7228 D AndroidRuntime: Shutting down VM
+12-31 18:30:23.150  7243  7243 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:23.153  7243  7243 I AndroidRuntime: Using default boot image
+12-31 18:30:23.153  7243  7243 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:23.238  7243  7243 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:24.272  7243  7243 D AndroidRuntime: Shutting down VM
+12-31 18:30:25.176  7258  7258 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:25.179  7258  7258 I AndroidRuntime: Using default boot image
+12-31 18:30:25.180  7258  7258 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:25.264  7258  7258 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:26.295  7258  7258 D AndroidRuntime: Shutting down VM
+12-31 18:30:28.229  7279  7279 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:28.232  7279  7279 I AndroidRuntime: Using default boot image
+12-31 18:30:28.232  7279  7279 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:28.322  7279  7279 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:29.351  7279  7279 D AndroidRuntime: Shutting down VM
+12-31 18:30:30.274  7295  7295 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:30.277  7295  7295 I AndroidRuntime: Using default boot image
+12-31 18:30:30.277  7295  7295 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:30.362  7295  7295 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:31.395  7295  7295 D AndroidRuntime: Shutting down VM
+12-31 18:30:32.420   670   692 V WindowManager:         {WCT{RemoteToken{b2525f6 Task{5d03a82 #11 type=standard A=10219:com.urujlabs.linkwand}}} m=TO_BACK f=NONE leash=Surface(name=Task=11)/@0x3498e09 sb=Rect(0, 0 - 1080, 2400) eb=Rect(0, 0 - 1080, 2400) epz=Point(1080, 2400) d=0 taskParent=-1}
+12-31 18:30:32.969   670   802 W InputMethodManagerService: Delegator package does not match. Ignoring startStylusHandwriting
+12-31 18:30:33.010   614   614 I Camera2ClientBase: ~Camera2ClientBase: Client object's dtor for Camera Id 10 completed. Client was: com.urujlabs.linkwand (PID 6973, UID 10219)
+12-31 18:30:35.383  7339  7339 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:35.386  7339  7339 I AndroidRuntime: Using default boot image
+12-31 18:30:35.386  7339  7339 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:35.481  7339  7339 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:36.525  7339  7339 D AndroidRuntime: Shutting down VM
+12-31 18:30:38.444  7355  7355 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:38.448  7355  7355 I AndroidRuntime: Using default boot image
+12-31 18:30:38.448  7355  7355 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:38.549  7355  7355 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:39.576  7355  7355 D AndroidRuntime: Shutting down VM
+12-31 18:30:41.506  7371  7371 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:41.510  7371  7371 I AndroidRuntime: Using default boot image
+12-31 18:30:41.510  7371  7371 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:41.597  7371  7371 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:42.626  7371  7371 D AndroidRuntime: Shutting down VM
+12-31 18:30:44.553  7388  7388 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:44.556  7388  7388 I AndroidRuntime: Using default boot image
+12-31 18:30:44.556  7388  7388 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:44.645  7388  7388 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:45.685  7388  7388 D AndroidRuntime: Shutting down VM
+12-31 18:30:47.608  7404  7404 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:47.611  7404  7404 I AndroidRuntime: Using default boot image
+12-31 18:30:47.611  7404  7404 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:47.697  7404  7404 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:48.733  7404  7404 D AndroidRuntime: Shutting down VM
+12-31 18:30:50.668  7420  7420 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:50.671  7420  7420 I AndroidRuntime: Using default boot image
+12-31 18:30:50.671  7420  7420 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:50.758  7420  7420 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:51.803  7420  7420 D AndroidRuntime: Shutting down VM
+12-31 18:30:53.725  7435  7435 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:53.728  7435  7435 I AndroidRuntime: Using default boot image
+12-31 18:30:53.728  7435  7435 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:53.815  7435  7435 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:54.851  7435  7435 D AndroidRuntime: Shutting down VM
+12-31 18:30:56.776  7451  7451 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:30:56.779  7451  7451 I AndroidRuntime: Using default boot image
+12-31 18:30:56.779  7451  7451 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:30:56.864  7451  7451 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:30:57.893  7451  7451 D AndroidRuntime: Shutting down VM
+12-31 18:31:01.803  7469  7469 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:01.806  7469  7469 I AndroidRuntime: Using default boot image
+12-31 18:31:01.806  7469  7469 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:01.892  7469  7469 D AndroidRuntime: Calling main entry Copy
+12-31 18:31:01.908  7469  7469 I AndroidRuntime: VM exiting with result code 0.
+12-31 18:31:02.259   670   757 D InstallDependencyHelper: No missing dependency for com.urujlabs.linkwand
+12-31 18:31:02.278   670   728 I PackageManager: Update package com.urujlabs.linkwand code path from /data/app/~~L0B-9TZkxTvkF448GF86_A==/com.urujlabs.linkwand-PiB3dutzp9bKd3cNpiw5Cw== to /data/app/vmdl1139130931.tmp; Retain data and using new
+12-31 18:31:02.416   670  3451 I ArtService: Adjusting the compiler filter for 'com.urujlabs.linkwand' from 'speed-profile' to 'verify' because there is no valid profile
+12-31 18:31:02.446  7488  7490 I artd    : GetBestInfo: /data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/base.apk has no usable artifacts
+12-31 18:31:02.478  7488  7490 I artd    : Running dex2oat: /apex/com.android.art/bin/art_exec --drop-capabilities --set-task-profile=Dex2OatBootComplete --set-priority=background --keep-fds=7:8:9:10 -- /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:com.urujlabs.linkwand,app-version-name:0.262,app-version-code:262,art-version:360527520
+12-31 18:31:02.478  7488  7490 I artd    : Opened FDs: 7:/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/base.apk 8:/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/oat/x86_64/base.odex.bj836O.tmp 9:/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/oat/x86_64/base.vdex.1GXXTo.tmp 10:/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/oat/x86_64/base.odex.swap.BfIuUn.tmp 
+12-31 18:31:02.587  7492  7492 W dex2oat64: /apex/com.android.art/bin/dex2oat64 --zip-fd=7 --zip-location=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/base.apk --oat-fd=8 --oat-location=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/oat/x86_64/base.odex --output-vdex-fd=9 --swap-fd=10 --class-loader-context=PCL[] --classpath-dir=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ== --instruction-set=x86_64 --instruction-set-features=default --instruction-set-variant=x86_64 --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --runtime-arg -Xtarget-sdk-version:35 --runtime-arg -Xhidden-api-policy:enabled --runtime-arg -Xms64m --runtime-arg -Xmx512m --comments=app-name:com.urujlabs.linkwand,app-version-name:0.262,app-version-code:262,art-version:360527520
+12-31 18:31:02.587  7492  7492 I dex2oat64: /apex/com.android.art/bin/dex2oat64 --output-vdex-fd=9 --class-loader-context=PCL[] --classpath-dir=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ== --compiler-filter=verify --compilation-reason=install --max-image-block-size=524288 --resolve-startup-const-strings=true --generate-mini-debug-info --comments=app-name:com.urujlabs.linkwand,app-version-name:0.262,app-version-code:262,art-version:360527520
+12-31 18:31:03.310   670  3451 I ArtService: Dexopt result: [packageName = com.urujlabs.linkwand] DexContainerFileDexoptResult{dexContainerFile=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/base.apk, primaryAbi=true, abi=x86_64, actualCompilerFilter=verify, status=PERFORMED, dex2oatWallTimeMillis=825, dex2oatCpuTimeMillis=200, sizeBytes=64484, sizeBeforeBytes=0, extendedStatusFlags=[]}
+12-31 18:31:03.312   670   728 I AppsFilter: interaction: PackageSetting{a8a783b com.android.microdroid.empty_payload/10211} -> PackageSetting{3d1a52 com.urujlabs.linkwand/10219} BLOCKED
+12-31 18:31:03.312   670   728 I AppsFilter: interaction: PackageSetting{a8a783b com.android.microdroid.empty_payload/10211} -> PackageSetting{8d3443 com.urujlabs.linkwand/10219} BLOCKED
+12-31 18:31:03.740   670   701 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10219 user=-1: installPackageLI
+12-31 18:31:03.742   670   728 I PackageManager: installation completed for package:com.urujlabs.linkwand. Final code path: /data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==
+12-31 18:31:03.742   670   728 I AppsFilter: interaction: PackageSetting{f7b4b2 com.android.microdroid.empty_payload/10211} -> PackageSetting{dd32126 com.urujlabs.linkwand/10219} BLOCKED
+12-31 18:31:03.772   670   701 I ActivityManager: Killing 6973:com.urujlabs.linkwand/u0a219 (adj 50): stop com.urujlabs.linkwand due to installPackageLI
+12-31 18:31:03.783   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10219 in package com.urujlabs.linkwand
+12-31 18:31:03.783   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10219 in package com.urujlabs.linkwand
+12-31 18:31:03.783   670   701 W ForegroundServiceTypeLoggerModule: Logger should be tracking FGS types correctly for UID 10219 in package com.urujlabs.linkwand
+12-31 18:31:03.783   670   701 W ActivityTaskManager: Force removing ActivityRecord{189250488 u0 com.urujlabs.linkwand/.ui.MainActivity t11 f}}: app died, no saved state
+12-31 18:31:03.790   670   774 W UsageStatsService: Unexpected activity event reported! (com.urujlabs.linkwand/com.urujlabs.linkwand.ui.MainActivity event : 23 instanceId : 235451795)
+12-31 18:31:03.840   670   728 I ActivityManager: Force stopping com.urujlabs.linkwand appid=10219 user=0: pkg removed
+12-31 18:31:03.904  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:31:03.924   670  2379 V ActivityManager: Got obituary of 6973:com.urujlabs.linkwand
+12-31 18:31:03.937  1804  1804 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.940  3665  3665 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.940  5446  5446 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.956   670  1055 D ShortcutService: replacing package: com.urujlabs.linkwand userId=0
+12-31 18:31:03.958  1102  1102 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.958  1936  1936 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.958  1902  1902 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.965   670   809 W PackageConfigPersister: App-specific configuration not found for packageName: com.urujlabs.linkwand and userId: 0
+12-31 18:31:03.985  1183  1183 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.992  4104  4104 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.993  1259  1259 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:03.994  4305  4305 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.005  1408  1408 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.006   670  1064 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10219, mPackageName='com.urujlabs.linkwand, mAppProcessToken='null'}
+12-31 18:31:04.008   670  1064 I SdkSandboxManager: No SDKs used. Skipping SDK data reconcilation for CallingInfo{mUid=10219, mPackageName='com.urujlabs.linkwand, mAppProcessToken='null'}
+12-31 18:31:04.009  1959  1959 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.010  1779  1779 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.014  1917  1917 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.015  1447  1447 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.018  1102  1102 I SafetyLabelChangedBroadcastReceiver: received broadcast packageName: com.urujlabs.linkwand, current user: UserHandle{0}, packageChangeEvent: UPDATE, intent user: UserHandle{0}
+12-31 18:31:04.020  1261  1519 I SatelliteAppTracker: onPackageUpdateFinished : com.urujlabs.linkwand
+12-31 18:31:04.020  1261  1519 I SatelliteAppTracker: onPackageModified : com.urujlabs.linkwand
+12-31 18:31:04.044  2263  2263 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.052   670   670 I Telecom : CarModeTracker: Package com.urujlabs.linkwand is not tracked.: SSH.oR@AYA🔒
+12-31 18:31:04.063   670   702 I ActivityManager: Start proc 7506:com.urujlabs.linkwand/u0a219 for broadcast {com.urujlabs.linkwand/com.urujlabs.linkwand.app.Boot}
+12-31 18:31:04.081  3176  3176 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.083  3191  3191 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.087  1368  1368 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.090  1261  1261 D CarrierSvcBindHelper: onPackageUpdateFinished: com.urujlabs.linkwand
+12-31 18:31:04.092  1261  1261 D CarrierSvcBindHelper: onPackageModified: com.urujlabs.linkwand
+12-31 18:31:04.097  7506  7506 I ujlabs.linkwand: Using CollectorTypeCMC GC.
+12-31 18:31:04.101   670   670 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.106  7506  7506 W ujlabs.linkwand: Unexpected CPU variant for x86: x86_64.
+12-31 18:31:04.106  7506  7506 W ujlabs.linkwand: Known variants: atom, sandybridge, silvermont, goldmont, goldmont-plus, goldmont-without-sha-xsaves, tremont, kabylake, alderlake, default
+12-31 18:31:04.114  7506  7506 E ujlabs.linkwand: Not starting debugger since process cannot load the jdwp agent.
+12-31 18:31:04.123  7488  7490 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-31 18:31:04.130   670   670 W AlarmManager: Package com.urujlabs.linkwand, uid 10219 lost permission to set exact alarms!
+12-31 18:31:04.141  1099  1099 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.146  1408  1435 D PackageUpdatedTask: Package updated: mOp=UPDATE packages=[com.urujlabs.linkwand], user=UserHandle{0}
+12-31 18:31:04.150  1902  6385 I AiAiEcho: AppIndexer Package:[com.urujlabs.linkwand] UserProfile:[0] Enabled:[true].
+12-31 18:31:04.150  1902  6385 I AiAiEcho: AppFetcherImplV2 updateApps package:[com.urujlabs.linkwand], userId:[0], reason:[package is updated.].
+12-31 18:31:04.155  2057  2057 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.195  7506  7506 D nativeloader: Configuring clns-9 for other apk /data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/base.apk. target_sdk_version=35, uses_libraries=, library_path=/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/lib/x86_64, permitted_path=/data:/mnt/expand:/data/user/0/com.urujlabs.linkwand
+12-31 18:31:04.218  7506  7506 I ujlabs.linkwand: AssetManager2(0x77ca83f1e3d8) locale list changing from [] to [en-US]
+12-31 18:31:04.220  7506  7506 V GraphicsEnvironment: com.urujlabs.linkwand is not listed in per-application setting
+12-31 18:31:04.221  7506  7506 V GraphicsEnvironment: com.urujlabs.linkwand is not listed in ANGLE allowlist or settings, returning default
+12-31 18:31:04.293   670  2388 I ActivityManager: Background started FGS: Allowed [callingPackage: com.urujlabs.linkwand; callingUid: 10219; uidState: RCVR; uidBFSL: n/a; intent: Intent { xflg=0x4 cmp=com.urujlabs.linkwand/.app.LinkService }; code:PACKAGE_REPLACED; tempAllowListReason:<9e8ed55 android.intent.action.MY_PACKAGE_REPLACED/u0,reasonCode:PACKAGE_REPLACED,duration:20000,callingUid:1000>; allowWiu:-1; targetSdkVersion:35; callerTargetSdkVersion:35; startForegroundCount:0; bindFromPackage:null: isBindService:false]
+12-31 18:31:04.314  7488  7490 I artd    : GetBestInfo: odex next to the dex file (/data/app/~~6Az0-V_QTydQ_1jxWXAijA==/com.urujlabs.linkwand-sEBj0N1aQQFxh2L6PXwFGQ==/oat/x86_64/base.odex) is kOatUpToDate with filter 'verify' executable 'false'
+12-31 18:31:04.322   670  2380 W ActivityManager: Foreground service started from background can not have location/camera/microphone access: service com.urujlabs.linkwand/.app.LinkService
+12-31 18:31:04.322  1261  1261 W VvmPkgInstalledRcvr: carrierVvmPkgAdded: carrier vvm packages doesn't contain com.urujlabs.linkwand
+12-31 18:31:04.337  1261  1261 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.338  1261  1517 D ImsResolver: maybeAddedImsService, packageName: com.urujlabs.linkwand
+12-31 18:31:04.338  1261  1517 V ImsResolver: searchForImsServices: package=com.urujlabs.linkwand, users=[UserHandle{0}]
+12-31 18:31:04.338  1261  1517 V ImsResolver: searchForImsServices: package=com.urujlabs.linkwand, users=[UserHandle{0}]
+12-31 18:31:04.340  1261  1261 D SatelliteController: packageStateChanged: package:com.urujlabs.linkwand DefaultSmsPackageName:com.google.android.apps.messaging
+12-31 18:31:04.469  4734  4734 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.491  1595  1595 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.551  5315  5315 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:04.846  1447  7556 I ProximityAuth: [RecentAppsMediator] Package added: (user=UserHandle{0}) com.urujlabs.linkwand
+12-31 18:31:04.874  1595  7538 W SQLiteLog: (28) double-quoted string literal: "com.urujlabs.linkwand"
+12-31 18:31:04.961  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:31:04.984  1447  7556 I FontLog : Package com.urujlabs.linkwand has no metadata [CONTEXT service_id=132 ]
+12-31 18:31:10.261  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}(0)
+12-31 18:31:10.261  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}(0)
+12-31 18:31:10.262  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}(0)
+12-31 18:31:10.468  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:31:13.678  7589  7589 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:13.681  7589  7589 I AndroidRuntime: Using default boot image
+12-31 18:31:13.681  7589  7589 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:13.768  7589  7589 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:14.806  7589  7589 D AndroidRuntime: Shutting down VM
+12-31 18:31:16.713  7608  7608 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:16.716  7608  7608 I AndroidRuntime: Using default boot image
+12-31 18:31:16.716  7608  7608 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:16.800  7608  7608 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:17.827  7608  7608 D AndroidRuntime: Shutting down VM
+12-31 18:31:19.740  7625  7625 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:19.743  7625  7625 I AndroidRuntime: Using default boot image
+12-31 18:31:19.743  7625  7625 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:19.830  7625  7625 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:20.864  7625  7625 D AndroidRuntime: Shutting down VM
+12-31 18:31:22.773  7642  7642 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:22.776  7642  7642 I AndroidRuntime: Using default boot image
+12-31 18:31:22.776  7642  7642 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:22.860  7642  7642 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:23.887  7642  7642 D AndroidRuntime: Shutting down VM
+12-31 18:31:25.814  7657  7657 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:25.817  7657  7657 I AndroidRuntime: Using default boot image
+12-31 18:31:25.817  7657  7657 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:25.902  7657  7657 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:26.926  7657  7657 D AndroidRuntime: Shutting down VM
+12-31 18:31:28.840  7673  7673 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:28.843  7673  7673 I AndroidRuntime: Using default boot image
+12-31 18:31:28.843  7673  7673 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:28.929  7673  7673 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:29.952  7673  7673 D AndroidRuntime: Shutting down VM
+12-31 18:31:30.441  1879  1879 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:30.594  1704  1704 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:30.619  2581  2581 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:31.391  3796  3796 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:31.888  7738  7738 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:31.891  7738  7738 I AndroidRuntime: Using default boot image
+12-31 18:31:31.891  7738  7738 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:31.988  7738  7738 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:33.037  7738  7738 D AndroidRuntime: Shutting down VM
+12-31 18:31:34.962  7768  7768 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:34.965  7768  7768 I AndroidRuntime: Using default boot image
+12-31 18:31:34.965  7768  7768 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:35.073  7768  7768 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:36.100  7768  7768 D AndroidRuntime: Shutting down VM
+12-31 18:31:37.259  2647  2647 D ActivityThread: Package [com.urujlabs.linkwand] reported as REPLACED, but missing application info. Assuming REMOVED.
+12-31 18:31:41.310  7794  7794 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:41.313  7794  7794 I AndroidRuntime: Using default boot image
+12-31 18:31:41.313  7794  7794 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:41.396  7794  7794 D AndroidRuntime: Calling main entry Copy
+12-31 18:31:41.411  7794  7794 I AndroidRuntime: VM exiting with result code 0.
+12-31 18:31:49.280  7828  7828 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:31:49.292  7828  7828 I AndroidRuntime: Using default boot image
+12-31 18:31:49.298  7828  7828 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:31:49.587  7828  7828 D AndroidRuntime: Calling main entry com.android.commands.uiautomator.Launcher
+12-31 18:31:50.691  7828  7828 D AndroidRuntime: Shutting down VM
+12-31 18:31:58.029  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}(0)
+12-31 18:31:58.029  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}(0)
+12-31 18:31:58.030  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}(0)
+12-31 18:31:58.236  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:32:00.097  7852  7852 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:32:00.100  7852  7852 I AndroidRuntime: Using default boot image
+12-31 18:32:00.100  7852  7852 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:32:00.186  7852  7852 D AndroidRuntime: Calling main entry Copy
+12-31 18:32:00.200  7852  7852 I AndroidRuntime: VM exiting with result code 0.
+12-31 18:32:06.453  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ToPcTile}(0)
+12-31 18:32:06.454  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.FromPcTile}(0)
+12-31 18:32:06.454  1099  1099 D TileServices: Couldn't find tile for ComponentInfo{com.urujlabs.linkwand/com.urujlabs.linkwand.app.ClipTile}(0)
+12-31 18:32:06.505  1408  1408 I NotificationListener: received notification removed event - com.urujlabs.linkwand#UserHandle{0},category=-1
+12-31 18:32:09.361  7869  7869 D AndroidRuntime: >>>>>> START com.android.internal.os.RuntimeInit uid 0 <<<<<<
+12-31 18:32:09.364  7869  7869 I AndroidRuntime: Using default boot image
+12-31 18:32:09.364  7869  7869 I AndroidRuntime: Leaving lock profiling enabled
+12-31 18:32:09.447  7869  7869 D AndroidRuntime: Calling main entry Copy
+12-31 18:32:09.460  7869  7869 I AndroidRuntime: VM exiting with result code 0.
