@@ -1,0 +1,36 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231161237
+Username: runnervm4wwbs\runneradmin
+RunAs User: runnervm4wwbs\runneradmin
+Configuration Name: 
+Machine: runnervm4wwbs (Microsoft Windows NT 10.0.20348.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command . 'D:\a\_temp\bfe53773-9f00-4d72-85fa-727f61c6f5de.ps1'
+Process ID: 2648
+PSVersion: 5.1.20348.6016
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.20348.6016
+BuildVersion: 10.0.20348.6016
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+  ok    the app runs where there is sound  ()
+  ok    it finds the outputs  (Remote Audio, cable: False)
+  ok    loudspeakers are never chosen by themselves  ()
+  ok    a phone is live  ()
+  ok    without a cable the microphone stays off, and the window says why  (This PC has no virtual cable yet)
+  ok    it is off  ()
+  ok    with an output chosen it comes on  ()
+  ok    the tone comes out of Windows as it was sung  ({"gaps":0,"loud":0.36621221899986267,"rough":0.024038497358560562,"seconds":2.0,"waves":500.0})
+  ok    without clicks or gaps  ({"gaps":0,"loud":0.36621221899986267,"rough":0.024038497358560562,"seconds":2.0,"waves":500.0})
+  ok    muted it is silent  ({"gaps":0,"loud":0.0,"rough":0.0,"seconds":0.0,"waves":0.0})
+  ok    the first phone has left  ()
+  ok    a phone speaks  ()
+  ok    what it says comes out word for word  ({"alike":{"bad":[],"half":0.9982298016548157,"least":0.9883915781974792,"pieces":57,"worst":[0.985171377658844,0.11395831406116486,0.4375]},"gaps":307,"loud":0.9599371552467346,"rough":0.16803602874279022,"seconds":6.009291648864746,"waves":1188.326416015625}, jumps: 0, dry: 1, quiet moments used: 19, output ran out: 0)
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231161457
+**********************

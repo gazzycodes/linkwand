@@ -1,0 +1,91 @@
+﻿**********************
+Windows PowerShell transcript start
+Start time: 20261231161502
+Username: runnervm4wwbs\runneradmin
+RunAs User: runnervm4wwbs\runneradmin
+Configuration Name: 
+Machine: runnervm4wwbs (Microsoft Windows NT 10.0.20348.0)
+Host Application: C:\Windows\System32\WindowsPowerShell\v1.0\powershell.EXE -command . 'D:\a\_temp\03429438-b0c6-4352-a9b7-eb20723761e4.ps1'
+Process ID: 9428
+PSVersion: 5.1.20348.6016
+PSEdition: Desktop
+PSCompatibleVersions: 1.0, 2.0, 3.0, 4.0, 5.0, 5.1.20348.6016
+BuildVersion: 10.0.20348.6016
+CLRVersion: 4.0.30319.42000
+WSManStackVersion: 3.0
+PSRemotingProtocolVersion: 2.3
+SerializationVersion: 1.1.0.1
+**********************
+Windows 10.0.20348.0, Microsoft Windows Server 2022 Datacenter, x64
+can: false, in place: false
+camera access here: Allow  HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam
+camera access here: Allow  HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam
+camera access here:   HKCU:\SOFTWARE\Microsoft\Windows\CurrentVersion\CapabilityAccessManager\ConsentStore\webcam\NonPackaged
+
+Name                Status StartType
+----                ------ ---------
+camsvc             Running    Manual
+FrameServer        Stopped    Manual
+FrameServerMonitor Stopped    Manual
+- The older way, for this person only
+
+
+DirectShow: LinkWand Webcam
+  ok    it is in the list  ()
+  ok    and in the list of 32 bit programs  ()
+without LinkWand running:
+using 1920x1080, 64 bit program
+151 pictures in 5.0 s, 30.0 a second
+151 with a readable time; age: middle 2 ms, 95 of 100 under 4 ms
+  ok    a 64 bit program sees the pictures  ()
+using 1920x1080, 32 bit program
+151 pictures in 5.0 s, 30.1 a second
+151 with a readable time; age: middle 2 ms, 95 of 100 under 4 ms
+  ok    a 32 bit program sees the pictures  ()
+  ok    Edge-older lists: LinkWand Webcam
+  ok    Edge-older, LinkWand Webcam, asked 1280x720: 1280x720, 30.3 new pictures a second, 7 ms old
+  ok    Edge-older, LinkWand Webcam, asked 1920x1080: 1920x1080, 30.3 new pictures a second, 7 ms old
+  ok    Edge-older, LinkWand Webcam, asked 640x480: 640x480, 30.3 new pictures a second, 3 ms old
+  ok    Firefox-older lists: LinkWand Webcam
+  ok    Firefox-older, LinkWand Webcam, asked 1280x720: 1280x720, 29.3 new pictures a second, 8 ms old
+  ok    Firefox-older, LinkWand Webcam, asked 1920x1080: 1920x1080, 30.3 new pictures a second, 8 ms old
+  ok    Firefox-older, LinkWand Webcam, asked 640x480: 640x480, 30.3 new pictures a second, 4 ms old
+  ok    Chrome-older lists: LinkWand Webcam
+  ok    Chrome-older, LinkWand Webcam, asked 1280x720: 1280x720, 30.3 new pictures a second, 7 ms old
+  ok    Chrome-older, LinkWand Webcam, asked 1920x1080: 1920x1080, 30.3 new pictures a second, 8 ms old
+  ok    Chrome-older, LinkWand Webcam, asked 640x480: 640x480, 30.3 new pictures a second, 3 ms old
+1.5 s: [Look { process: 8880, service: false, size: (1920, 1080) }]
+6.5 s: []
+8.7 s: [Look { process: 9704, service: false, size: (1920, 1080) }]
+13.8 s: []
+16.2 s: [Look { process: 9672, service: false, size: (1280, 720) }]
+20.5 s: [Look { process: 9672, service: false, size: (1920, 1080) }]
+24.7 s: [Look { process: 9672, service: false, size: (640, 480) }]
+29.0 s: []
+31.7 s: [Look { process: 4064, service: false, size: (1280, 720) }]
+36.0 s: [Look { process: 4064, service: false, size: (1920, 1080) }]
+40.3 s: [Look { process: 4064, service: false, size: (640, 480) }]
+47.5 s: []
+49.5 s: [Look { process: 4512, service: false, size: (1280, 720) }]
+53.8 s: [Look { process: 4512, service: false, size: (1920, 1080) }]
+58.0 s: []
+58.1 s: [Look { process: 4512, service: false, size: (640, 480) }]
+62.3 s: []
+- The way of Windows 11
+
+can: false, in place: true
+probe-x64.exe : FAILED Not implemented (0x80004001)
+At D:\a\linkwand\linkwand\tools\webcam\lens.ps1:63 char:1
++ & $probe show-source 2>&1 | Out-Host
++ ~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (FAILED Not implemented (0x80004001):String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+
+  ok    this Windows is too old for it, as expected  ()
+
+can: false, in place: false
+0 problems
+**********************
+Windows PowerShell transcript end
+End time: 20261231161607
+**********************

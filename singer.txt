@@ -1,0 +1,10 @@
+  ok    paired
+  after 10 s: 3 ms there and back, 1 fresh starts
+  after 20 s: 3 ms there and back, 1 fresh starts
+  after 30 s: 3 ms there and back, 1 fresh starts
+  after 40 s: 3 ms there and back, 1 fresh starts
+  after 50 s: 3 ms there and back, 1 fresh starts
+  after 60 s: 3 ms there and back, 1 fresh starts
+  ok    the line held
+
+2 passed, 0 failed
