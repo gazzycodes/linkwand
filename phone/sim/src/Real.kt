@@ -678,10 +678,11 @@ fun real(dir: File) {
         Thread.sleep(800)
         val t0 = System.nanoTime()
         note("k1", "Are we still on for tonight? <b>&\"", *chat)
+        val has = until(9000) { pops().any { "Are we still on" in it } }
         check(
             "Windows has it",
-            until(9000) { pops().any { "Are we still on" in it } },
-            "${(System.nanoTime() - t0) / 1_000_000} ms",
+            has,
+            "${(System.nanoTime() - t0) / 1_000_000} ms" + if (has) "" else ", Windows said ${fake("closed")}",
         )
         Thread.sleep(1500)
         fake("screen", "path" to File(shots, "90-notice.png").absolutePath)

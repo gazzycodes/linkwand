@@ -14,6 +14,7 @@ import android.util.Size
 import android.view.Surface
 import android.view.TextureView
 import com.urujlabs.linkwand.core.Warp
+import java.util.concurrent.ConcurrentLinkedQueue
 import kotlin.math.abs
 import kotlin.math.max
 
@@ -37,6 +38,22 @@ class Cam(
 
     private companion object {
         val hand by lazy { Handler(HandlerThread("cam").apply { start() }.looper) }
+    }
+
+    /**
+     * What the camera thread should do next, in order. Reading a picture can take a slow phone longer than the camera
+     * takes to bring the next one. Then pictures pile up in the handler, and whatever is posted behind them would wait
+     * for all of them. So it's also looked for before every picture.
+     */
+    private val jobs = ConcurrentLinkedQueue<() -> Unit>()
+
+    private fun soon(job: () -> Unit) {
+        jobs.add(job)
+        h.post { work() }
+    }
+
+    private fun work() {
+        while (true) (jobs.poll() ?: return)()
     }
 
     private var dev: CameraDevice? = null
@@ -64,7 +81,7 @@ class Cam(
             val z = v.coerceIn(1f, max(1f, maxZoom))
             if (abs(z - field) < .01f) return
             field = z
-            h.post { push() }
+            soon { push() }
         }
 
     val most
@@ -83,17 +100,17 @@ class Cam(
         if (want) return
         want = true
         last = SystemClock.uptimeMillis()
-        h.post { start() }
+        soon { start() }
     }
 
     fun close() {
         want = false
-        h.post { stop() }
+        soon { stop() }
     }
 
     /** Once more from the beginning, when no pictures come. */
     fun again() {
-        h.post {
+        soon {
             stop()
             start()
         }
@@ -119,14 +136,14 @@ class Cam(
 
     override fun onSurfaceTextureAvailable(s: SurfaceTexture, w: Int, he: Int) {
         fit()
-        h.post { start() }
+        soon { start() }
     }
 
     override fun onSurfaceTextureSizeChanged(s: SurfaceTexture, w: Int, he: Int) = fit()
 
     // The camera lets go of it first. It starts by itself on the next one, unless it was closed on purpose.
     override fun onSurfaceTextureDestroyed(s: SurfaceTexture): Boolean {
-        h.post {
+        soon {
             stop()
             s.release()
         }
@@ -173,6 +190,7 @@ class Cam(
                 ImageReader.newInstance(size.width, size.height, ImageFormat.YUV_420_888, 2).apply {
                     setOnImageAvailableListener(
                         { r ->
+                            work()
                             try {
                                 r.acquireLatestImage()?.use { i ->
                                     val p = i.planes[0]
