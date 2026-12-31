@@ -144,6 +144,7 @@ pub fn answer(v: &Value, p: &EventLoopProxy<Ask>) -> Value {
         "find" => win::aim::find(v),
         "put" => win::aim::put(v),
         "shut" => win::shot::close_to_pictures(v),
+        "measure" => win::aim::measure(v),
         "chain" => win::aim::chain(v),
         "markers" => match win::aim::aim(v["on"] == true) {
             Ok(v) => v,

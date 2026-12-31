@@ -141,3 +141,113 @@ pub fn chain(v: &Value) -> Value {
     })
     .unwrap_or(Value::Null)
 }
+
+/// For now: which way of listing a crowded part of a page costs what.
+pub fn measure(v: &Value) -> Value {
+    let p = POINT { x: v["x"].as_i64().unwrap_or(0) as i32, y: v["y"].as_i64().unwrap_or(0) as i32 };
+    com(move || unsafe {
+        let a = uia()?;
+        let walk = a.ControlViewWalker()?;
+        let any = a.ControlViewCondition()?;
+        let mut e = a.ElementFromPoint(p)?;
+        // The part with the most pieces on the way up.
+        let mut best = (0, e.clone());
+        for _ in 0..12 {
+            let n = e.FindAll(TreeScope_Children, &any)?.Length()?;
+            if n > best.0 {
+                best = (n, e.clone())
+            }
+            if e.CurrentControlType()? == UIA_DocumentControlTypeId {
+                break;
+            }
+            e = walk.GetParentElement(&e)?;
+        }
+        let (n, big) = best;
+        let few = [UIA_ControlTypePropertyId, UIA_BoundingRectanglePropertyId];
+        let rect = [UIA_BoundingRectanglePropertyId];
+        let ids = [UIA_ControlTypePropertyId, UIA_BoundingRectanglePropertyId, UIA_RuntimeIdPropertyId];
+        let all = [
+            UIA_ControlTypePropertyId,
+            UIA_BoundingRectanglePropertyId,
+            UIA_NamePropertyId,
+            UIA_ValueValuePropertyId,
+            UIA_NativeWindowHandlePropertyId,
+        ];
+        let mut out = vec![json!(["pieces", n])];
+        let ask = |props: &[UIA_PROPERTY_ID], live: bool| -> Result<IUIAutomationCacheRequest> {
+            let c = a.CreateCacheRequest()?;
+            for q in props {
+                c.AddProperty(*q)?
+            }
+            if !live {
+                c.SetAutomationElementMode(AutomationElementMode_None)?
+            }
+            Ok(c)
+        };
+        let every = a.CreateTrueCondition()?;
+        for round in 0..3 {
+            for (name, props, live, cond) in [
+                ("all, live", &all[..], true, &any),
+                ("all, dead", &all[..], false, &any),
+                ("few, live", &few[..], true, &any),
+                ("few, dead", &few[..], false, &any),
+                ("rect, dead", &rect[..], false, &any),
+                ("rect, dead, raw", &rect[..], false, &every),
+                ("ids, dead", &ids[..], false, &any),
+            ] {
+                let c = ask(props, live)?;
+                let t = std::time::Instant::now();
+                let l = big.FindAllBuildCache(TreeScope_Children, cond, &c)?;
+                let (m, t1) = (l.Length()?, t.elapsed());
+                for i in 0..m {
+                    let _ = l.GetElement(i)?.CachedBoundingRectangle();
+                }
+                drop(l);
+                out.push(json!([round, name, m, t1.as_millis() as u64, t.elapsed().as_millis() as u64]))
+            }
+            // The near ones once more, by their numbers or by their places.
+            let l = big.FindAllBuildCache(TreeScope_Children, &any, &ask(&ids, false)?)?;
+            let near: Vec<_> = (0..l.Length()?)
+                .filter_map(|i| l.GetElement(i).ok())
+                .filter(|e| {
+                    e.CachedBoundingRectangle().is_ok_and(|b| {
+                        b.right > b.left
+                            && (b.left - p.x).max(p.x - b.right).max(0) < 110
+                            && (b.top - p.y).max(p.y - b.bottom).max(0) < 110
+                    })
+                })
+                .collect();
+            for (name, what) in [("by id", UIA_RuntimeIdPropertyId), ("by place", UIA_BoundingRectanglePropertyId)] {
+                let t = std::time::Instant::now();
+                let r = (|| -> Result<i32> {
+                    let mut c: Option<IUIAutomationCondition> = None;
+                    for e in &near {
+                        let one: IUIAutomationCondition =
+                            a.CreatePropertyCondition(what, &e.GetCachedPropertyValue(what)?)?.cast()?;
+                        c = Some(match c {
+                            None => one,
+                            Some(o) => a.CreateOrCondition(&o, &one)?.cast()?,
+                        })
+                    }
+                    Ok(big
+                        .FindAllBuildCache(TreeScope_Children, &c.context("none near")?, &ask(&all, true)?)?
+                        .Length()?)
+                })();
+                out.push(json!([round, name, near.len(), t.elapsed().as_millis() as u64, format!("{r:?}")]))
+            }
+            let t = std::time::Instant::now();
+            let mut k = 0;
+            if let Ok(mut e) = walk.GetFirstChildElementBuildCache(&big, &ask(&all, true)?) {
+                k = 1;
+                while k < 40 {
+                    let Ok(m) = walk.GetNextSiblingElementBuildCache(&e, &ask(&all, true)?) else { break };
+                    e = m;
+                    k += 1
+                }
+            }
+            out.push(json!([round, "next to next", k, t.elapsed().as_millis() as u64]))
+        }
+        Ok(json!(out))
+    })
+    .unwrap_or_else(|e| json!(e.to_string()))
+}

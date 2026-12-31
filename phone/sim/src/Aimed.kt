@@ -1062,6 +1062,48 @@ class Aimed(
                 val ok = until(6000) { near(t.getInt("x") - 90, t.getInt("y") + 40, 110).first.isNotEmpty() }
                 check("$app: ready soon after the first look", ok, "${(System.nanoTime() - s) / 1_000_000} ms")
             }
+        /** The very first look and the very first grab on a page that only just opened. */
+        fun fresh(q: String, k: Int, where: (JSONObject) -> List<Int>) {
+            fun open(n: Int) {
+                keys(17, 76)
+                text("$u/$q?$n")
+                keys(13)
+            }
+            open(0)
+            Thread.sleep(2500)
+            near(500, 400, 110)
+            Thread.sleep(500)
+            val t =
+                find(w, "Clip number $k and a name that goes on").firstOrNull {
+                    it.getInt("kind") == 50005 && it.getInt("h") > 0
+                } ?: return println("    $q: no clip $k")
+            val (l, o, pw, ph) = where(t)
+            val px = l + pw / 2
+            val py = o + ph / 2
+            println("    $q measured: ${fake("measure", "x" to px, "y" to py)}")
+            val bad = ArrayList<String>()
+            for (n in 1..16) {
+                open(n)
+                Thread.sleep(if (n % 2 == 0) 900 else 1800)
+                ask("aim", "on" to true)
+                Thread.sleep(250)
+                if (n % 4 < 2) {
+                    val h = held(px, py)
+                    if (h?.optString("url") != "$u/v$k") bad += "look $n: ${h?.optString("url")}, $how"
+                }
+                val s = System.nanoTime()
+                val j = grab(px, py)
+                if (link(j).firstOrNull()?.optString("url") != "$u/v$k")
+                    bad += "grab $n after ${(System.nanoTime() - s) / 1_000_000} ms: ${j.optString("why")} ${link(j)}"
+                val again = held(px, py)
+                if (again?.optString("url") != "$u/v$k") bad += "look after $n: ${again?.optString("url")}, $how"
+            }
+            println("    $app, $q just opened, ${bad.size} misses")
+            bad.forEach { println("      $it") }
+        }
+        fresh("shorts", 21) { t -> listOf(t.getInt("x"), t.getInt("y") - 382, 210, 374) }
+        fresh("full", 52) { t -> listOf(t.getInt("x") - 48, t.getInt("y") - 180, 300, 168) }
+        fresh("grid", 12) { t -> listOf(t.getInt("x") - 48, t.getInt("y") - 180, 300, 168) }
         page("side", 1..6) { t -> listOf(t.getInt("x") - 176, t.getInt("y") - 1, 168, 94) }
         page("grid", 11..16) { t -> listOf(t.getInt("x") - 48, t.getInt("y") - 180, 300, 168) }
         page("full", 51..56) { t -> listOf(t.getInt("x") - 48, t.getInt("y") - 180, 300, 168) }
