@@ -335,7 +335,7 @@ fun main(a: Array<String>) {
     if (a.getOrNull(2) == "soak") soak(dir)
     else if (a.getOrNull(2) == "stream") stream(dir, Film(File(a[3])), a[4].toInt(), File(a[5]))
     else if (a.getOrNull(2) == "webcam") webcam(dir, Film(File(a[3])))
-    else if (real) real(dir) else if (a.getOrNull(2) == "notices") talking(dir) else scenario(dir, false)
+    else if (real) real(dir) else if (a.getOrNull(2) == "notices") talking(dir) else scenario(dir)
     println("\n$passes passed, $fails failed")
     exitProcess(if (fails == 0) 0 else 1)
 }
