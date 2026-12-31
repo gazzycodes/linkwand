@@ -793,6 +793,15 @@ class Aimed(
                                 "ago</small></div>$more</div></div>"
                         } +
                         "</div>",
+                // Many pieces, and lines without a height of their own: a browser says that those can't be seen.
+                "flat" to
+                    "<title>Flat list</title><body><div style='position:absolute;left:560px;top:20px;width:400px'>" +
+                        (1..900).joinToString("") { "<span>word $it </span>" } +
+                        "</div><ul style='position:absolute;left:20px;top:20px'>" +
+                        (71..78).joinToString("") {
+                            "<li style='height:0;margin-top:40px'><b style='float:left'>${title(it)}</b></li>"
+                        } +
+                        "</ul>",
                 // As long as the first page of a big site after some scrolling: listing its pieces takes a browser
                 // long.
                 "full" to
@@ -1054,6 +1063,29 @@ class Aimed(
         }
         ask("aim", "on" to true)
         Thread.sleep(1500)
+        /** On a busy page even links in lines without a height are found. */
+        fun flat() {
+            keys(17, 76)
+            text("$u/flat")
+            keys(13)
+            Thread.sleep(2200)
+            near(500, 400, 110)
+            Thread.sleep(700)
+            val bad = ArrayList<String>()
+            for (k in 72..77) {
+                val t = find(w, "Clip number $k and a name that goes on").firstOrNull { it.getInt("kind") == 50005 }
+                val x = t?.let { it.getInt("x") + it.getInt("w") / 2 } ?: 0
+                val y = t?.let { it.getInt("y") + it.getInt("h") / 2 } ?: 0
+                val s = System.nanoTime()
+                val h = held(x, y)?.optString("url")
+                val ms = (System.nanoTime() - s) / 1_000_000
+                val g = link(grab(x, y)).firstOrNull()?.optString("url")
+                println("    $k: $how, $ms ms")
+                if (h != "$u/v$k" || g != "$u/v$k") bad += "$k at $x,$y holds $h, grabbed $g"
+                Thread.sleep(400)
+            }
+            check("$app, flat: links in lines without a height", bad.isEmpty(), bad)
+        }
         // A browser gets its page ready for reading only once someone asks, so the very first looks can find nothing.
         find(w, "Clip number 2 and a name that goes on")
             .firstOrNull { it.getInt("kind") == 50005 }
@@ -1065,6 +1097,7 @@ class Aimed(
         page("side", 1..6) { t -> listOf(t.getInt("x") - 176, t.getInt("y") - 1, 168, 94) }
         page("grid", 11..16) { t -> listOf(t.getInt("x") - 48, t.getInt("y") - 180, 300, 168) }
         page("full", 51..56) { t -> listOf(t.getInt("x") - 48, t.getInt("y") - 180, 300, 168) }
+        flat()
         for (y in listOf("", "?y=350", "?y=1500")) page("watch$y", 101..124, 150) { t ->
             listOf(t.getInt("x") - 176, t.getInt("y") - 1, 168, 94)
         }

@@ -1,8 +1,9 @@
 //! Folders, icons, the bin, opening things: what Explorer does.
+use super::shot;
 use anyhow::{bail, Context, Result};
 use serde_json::{json, Value};
 use std::path::{Path, PathBuf};
-use windows::core::{Interface, GUID, HSTRING, PCWSTR};
+use windows::core::{Interface, GUID, HSTRING};
 use windows::Win32::{
     Foundation::*,
     Graphics::Gdi::*,
@@ -122,17 +123,7 @@ pub fn icon(p: &Path, n: u32) -> Result<Vec<u8>> {
         let mut m = BITMAP::default();
         GetObjectW(b.into(), std::mem::size_of::<BITMAP>() as i32, Some(&mut m as *mut _ as _));
         let (w, h) = (m.bmWidth, m.bmHeight.abs());
-        let mut i = BITMAPINFO {
-            bmiHeader: BITMAPINFOHEADER {
-                biSize: 40,
-                biWidth: w,
-                biHeight: -h,
-                biPlanes: 1,
-                biBitCount: 32,
-                ..Default::default()
-            },
-            ..Default::default()
-        };
+        let mut i = shot::plain(w, h);
         let mut px = vec![0u8; (w * h * 4) as usize];
         let s = GetDC(None);
         let got = GetDIBits(s, b, 0, h as u32, Some(px.as_mut_ptr() as _), &mut i, DIB_RGB_COLORS);
@@ -243,6 +234,3 @@ pub fn shortcut(at: &Path, to: &Path, args: &str, about: &str) -> Result<()> {
     })
     .context("shortcut")
 }
-
-#[allow(unused)]
-fn _k(_: PCWSTR) {}
