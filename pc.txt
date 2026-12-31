@@ -1,0 +1,11 @@
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] pairing 127.0.0.1:47111: Connection refused (os error 111)
+[pc] pairing 127.0.0.1:47111: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] pairing 127.0.0.1:47111: wrong code
+[pc] pairing 127.0.0.1:47111: received fatal alert: CertificateUnknown
+[pc] sdk_gphone64_x86_64: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] sdk_gphone64_x86_64: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
+[pc] pairing 127.0.0.1:47111: tls handshake eof
+[pc] pairing 127.0.0.1:47111: wrong code
+[pc] pairing 127.0.0.1:47111: received fatal alert: CertificateUnknown
+[pc] sdk_gphone64_x86_64: peer closed connection without sending TLS close_notify: https://docs.rs/rustls/latest/rustls/manual/_03_howto/index.html#unexpected-eof
